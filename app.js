@@ -115,9 +115,17 @@
     run(); return true;
   }
   function handleFail(res, retry) {
-    if (res.error === 'not_allowed' || res.error === 'no_token') {
+    if (res.error === 'not_allowed') {
+      /* 다른 계정으로 들어온 경우: 자동 로그인을 끄고 버튼만 보여 줘요(같은 계정으로 저절로 다시 시도하지 않게). */
       idToken = null;
-      needLogin(retry, res.error === 'not_allowed' ? ERR.not_allowed : '다시 로그인해 주세요. 입력한 값은 그대로 있어요.');
+      pending = retry;
+      try { google.accounts.id.disableAutoSelect(); } catch (x) { /* 구글 버튼이 아직 없으면 그냥 버튼 안내 */ }
+      showLogin(ERR.not_allowed);
+      return;
+    }
+    if (res.error === 'no_token') {
+      idToken = null;
+      needLogin(retry, '다시 로그인해 주세요. 입력한 값은 그대로 있어요.');
       return;
     }
     say(res.error === 'sheet' ? String(res.message || '시트를 읽다가 문제가 생겼어요.') : (ERR[res.error] || '알 수 없는 문제가 생겼어요.'), 'bad');

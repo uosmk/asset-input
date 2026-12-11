@@ -3,6 +3,7 @@
    - 화면에 넣는 글은 모두 textContent로 넣어서, 시트 글자에 코드가 섞여도 실행되지 않아요. */
 (function () {
   'use strict';
+  if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
   var cfg = window.APP_CONFIG || {};
   var idToken = null;
   var $ = function (id) { return document.getElementById(id); };
