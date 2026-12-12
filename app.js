@@ -324,7 +324,7 @@
     var again = el('button', 'save', '처음으로'); again.type = 'button';
     pair.appendChild(undo); pair.appendChild(fix); pair.appendChild(again);
     $('btns').textContent = ''; $('btns').appendChild(pair);
-    say(ok ? '잘못 넣었으면 되돌리기(지우기)나 다시 고치기(같은 날짜에 새 값)를 눌러요' : '시트를 열어 확인해 주세요', ok ? '' : 'bad');
+    say(ok ? '잘못 넣었으면 되돌리기나 다시 고치기를 눌러요' : '시트를 열어 확인해 주세요', ok ? '' : 'bad');
     var ref = { respRow: r.respRow, stamp: r.stamp };
     var doUndo = function () {
       undo.disabled = true; fix.disabled = true; undo.textContent = '되돌리는 중';
@@ -335,7 +335,7 @@
       });
     };
     undo.onclick = function () { withLogin(doUndo); };
-    again.onclick = function () { mode = 'load'; $('title').textContent = '자산 기록'; say(''); footButtons(false); load(); };
+    again.onclick = function () { mode = 'load'; $('title').textContent = '자산 기록'; $('dday').textContent = ''; say(''); footButtons(false); load(); };
     fix.onclick = function () { wantDate = r.date; again.onclick(); };
   }
 
@@ -508,7 +508,7 @@
     f.l = MONTH_L; /* 막대가 왼쪽 눈금 글자를 가리지 않게 글자 자리를 비워요 */
     var vals = idx.map(function (k) { return T.month[k]; });
     var recent = vals.slice(-12), avg = recent.reduce(function (s, v) { return s + v; }, 0) / recent.length;
-    var sc = scale(Math.min(0, Math.min.apply(null, vals)), Math.max(0, Math.max.apply(null, vals)), 3), ticks = sc.ticks;
+    var sc = scale(Math.min(0, Math.min.apply(null, vals)), Math.max(0, Math.max.apply(null, vals)), 5), ticks = sc.ticks;
     var band = (f.W - f.l - f.r) / n, bw = Math.max(2, Math.min(24, band - 2)), rr = Math.min(4, bw / 2);
     var xc = function (k) { return f.l + band * (idx.indexOf(k) + 0.5); };
     var y = function (v) { return f.t + (1 - (v - sc.a) / (sc.b - sc.a)) * (f.H - f.t - f.b); };
@@ -546,6 +546,10 @@
     if (!C.length) { plotNote('분류 칸이 없어요'); return; }
     T.dates.forEach(function (_, i) { if (C.some(function (c) { return c.values[i] !== null; })) { idx.push(i); } });
     if (!idx.length) { plotNote('그릴 기록이 없어요'); return; }
+    var many = function (k) { return C.filter(function (c) { return c.values[k] !== null && c.values[k] > 0; }).length >= 2; };
+    var from = -1; idx.some(function (k, j) { if (many(k)) { from = j; return true; } return false; });
+    var cut = from > 0 ? T.dates[idx[from]] : ''; /* 분류 없이 합계만 적던 앞쪽 기록은 빼요(한 색으로 보이면 헷갈려서) */
+    if (from > 0) { idx = idx.slice(from); }
     var i = pick(idx), f = frame();
     var pos = function (v) { return v !== null && v > 0 ? v : 0; };
     var tops = idx.map(function (k) { return C.reduce(function (s, c) { return s + pos(c.values[k]); }, 0); });
@@ -554,7 +558,7 @@
     var y = function (v) { return f.t + (1 - (v - sc.a) / (sc.b - sc.a)) * (f.H - f.t - f.b); };
     var bands = [];
     var svg = svgBox(f, '분류별 자산 구성, 분류 ' + C.length + '개');
-    gridY(svg, f, ticks, y); yearTicks(svg, f, x, T.dates);
+    gridY(svg, f, ticks, y); yearTicks(svg, f, function (j) { return x(idx[j]); }, idx.map(function (k) { return T.dates[k]; }));
     var below = idx.map(function () { return 0; });
     C.forEach(function (c, ci) {
       var top = idx.map(function (k, j) { return below[j] + pos(c.values[k]); });
@@ -581,7 +585,7 @@
     }
     $('keys').textContent = '';
     var big = C.reduce(function (b, c, k) { return pos(c.values[i]) > pos(C[b].values[i]) ? k : b; }, 0);
-    setHero('분류별 합 · ' + dlong(T.dates[i]), fmt(tot), [tot > 0 ? '가장 큰 몫은 ' + C[big].name + ' ' + Math.round(pos(C[big].values[i]) / tot * 100) + '%' : '']);
+    setHero('분류별 합 · ' + dlong(T.dates[i]), fmt(tot), [tot > 0 ? '가장 큰 몫은 ' + C[big].name + ' ' + Math.round(pos(C[big].values[i]) / tot * 100) + '%' : '', cut ? (parts(cut).y % 100) + '년 ' + parts(cut).m + '월부터 분류별로 적었어요' : '']);
     table('분류별 자산 구성', ['날짜'].concat(C.map(function (c) { return c.name; })), idx.map(function (k) { return [dlong(T.dates[k])].concat(C.map(function (c) { return fmt(c.values[k]); })); }));
     return idx;
   }
