@@ -12,11 +12,12 @@
 <meta name="apple-mobile-web-app-title" content="자산 기록">
 <title>자산 기록</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-48.png?v=16">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=16">
-<link rel="stylesheet" href="app.css?v=16">
-<script src="config.js?v=16"></script>
-<script src="app.js?v=16" defer></script>
+<link rel="icon" href="icons/favicon-48.png?v=17">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=17">
+<link rel="stylesheet" href="app.css?v=17">
+<script src="config.js?v=17"></script>
+<script src="lock.js?v=17" defer></script>
+<script src="app.js?v=17" defer></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
 <body>
@@ -29,7 +30,7 @@
     </div>
     <div class="tools">
       <button type="button" class="tool" id="chartBtn" disabled>그래프</button>
-      <button type="button" class="tool" id="updBtn">업데이트</button>
+      <button type="button" class="tool" id="menuBtn" aria-haspopup="dialog">메뉴</button>
     </div>
   </header>
   <section class="auth hide" id="auth" aria-label="로그인">
@@ -62,6 +63,32 @@
   <ul class="mix" id="mix" hidden></ul>
   <p class="sr" id="plotHelp">그래프를 짚거나 좌우 화살표를 누르면 그날 값이 위에 나와요.</p>
   <table class="sr" id="tbl"></table>
+</section>
+<section class="menu hide" id="menu" role="dialog" aria-modal="true" aria-labelledby="menuT">
+  <div class="menuIn">
+    <div class="menuHead"><h2 id="menuT">메뉴</h2><span class="menuVer" id="menuVer"></span></div>
+    <p class="menuInfo" id="menuInfo"></p>
+    <button type="button" class="mi" id="mLock">지금 잠그기</button>
+    <button type="button" class="mi" id="mKeep">로그인 유지 켜기</button>
+    <button type="button" class="mi" id="mBio">지문으로 열기 켜기</button>
+    <button type="button" class="mi" id="updBtn">업데이트 확인</button>
+    <button type="button" class="mi" id="mOut">이 기기에서 로그아웃</button>
+    <button type="button" class="mi danger" id="mOutAll">모든 기기에서 로그아웃</button>
+    <p class="msg" id="menuMsg" role="status" aria-live="polite"></p>
+    <button type="button" class="ghost mclose" id="mClose">닫기</button>
+  </div>
+</section>
+<section class="lock hide" id="lock" role="dialog" aria-modal="true" aria-labelledby="lockT">
+  <div class="lockIn">
+    <img class="lockLogo" src="icons/icon-192.png?v=17" alt="" width="64" height="64">
+    <h2 id="lockT">비밀번호를 눌러 주세요</h2>
+    <p class="lockP" id="lockP"></p>
+    <div class="dots" id="dots" role="img"></div>
+    <p class="lockMsg" id="lockMsg" role="status" aria-live="polite"></p>
+    <div class="pad" id="pad"></div>
+    <button type="button" class="save lockYes hide" id="lockYes">지문 켜기</button>
+    <button type="button" class="lockAlt" id="lockAlt">비밀번호를 잊었어요</button>
+  </div>
 </section>
 </body>
 </html>

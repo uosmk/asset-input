@@ -37,11 +37,44 @@
     }
     return { dates: d, total: tot, net: net, parent: par, month: mon, cats: cats.filter(function (k) { return k[1].some(function (v) { return v; }); }).map(function (k) { return { name: q.indexOf('xss') >= 0 && k[0] === '현금' ? '<img src=x onerror=alert(1)>' : k[0], values: k[1] }; }) };
   }
+  /* 지문 흉내(?bio): 진짜 지문 대신 같은 비밀값을 돌려주는 가짜 패스키 */
+  if (q.indexOf('bio') >= 0) {
+    var fakeSecret = new Uint8Array(32).map(function (_, i) { return (i * 37 + 11) & 255; });
+    window.PublicKeyCredential = { isUserVerifyingPlatformAuthenticatorAvailable: function () { return Promise.resolve(true); } };
+    var fakeCred = function (withPrf) { return { rawId: new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]).buffer, getClientExtensionResults: function () { return { prf: withPrf ? { enabled: true, results: { first: fakeSecret.buffer } } : { enabled: true } }; } }; };
+    try {
+      navigator.credentials.create = function () { return new Promise(function (r) { setTimeout(function () { r(fakeCred(false)); }, 500); }); };
+      navigator.credentials.get = function () { return q.indexOf('biocancel') >= 0 ? Promise.reject(new DOMException('x', 'NotAllowedError')) : new Promise(function (r) { setTimeout(function () { r(fakeCred(true)); }, 500); }); };
+    } catch (e) { /* 막히면 지문 없이 */ }
+  }
   var realFetch = window.fetch.bind(window);
   window.fetch = function (url, o) {
     if (String(url).indexOf('script.google.com') < 0) { return realFetch(url, o); }
     var body = JSON.parse(o.body);
     var reply = function (x, ms) { return new Promise(function (r) { setTimeout(function () { r({ json: function () { return Promise.resolve(x); } }); }, ms || 300); }); };
+    /* 로그인 유지 흉내(서버 버전 12처럼): 지어낸 서버 기록은 이 브라우저 localStorage 'demo.server'에만 */
+    var srv = JSON.parse(localStorage.getItem('demo.server') || '{}');
+    var keep = function () { localStorage.setItem('demo.server', JSON.stringify(srv)); };
+    if (q.indexOf('oldserver') >= 0 && /^(session|ping|bio|logout|logoutAll)$/.test(body.action)) { return reply({ ok: false, error: 'unknown_action' }); }
+    if (body.action === 'logout') { delete srv[body.sid]; keep(); return reply({ ok: true }); }
+    if (body.sid !== undefined) {
+      var rec = srv[body.sid], kind = body.pin !== undefined ? 'pin' : 'bio';
+      if (!rec) { return reply({ ok: false, error: 'session_gone' }); }
+      if (kind === 'bio' && !rec.bio) { return reply({ ok: false, error: 'bio_off' }); }
+      if (body[kind] !== rec[kind]) {
+        rec.f = (rec.f || 0) + 1;
+        if (rec.f >= 5) { delete srv[body.sid]; keep(); return reply({ ok: false, error: 'session_gone' }, 500); }
+        keep(); return reply({ ok: false, error: kind + '_wrong', left: 5 - rec.f }, 500);
+      }
+      rec.f = 0; keep();
+      if (body.action === 'ping') { return reply({ ok: true, data: { exp: rec.exp, bio: !!rec.bio, app: 12 } }, 400); }
+      if (body.action === 'bio') { if (body.newBio !== '' && kind !== 'pin') { return reply({ ok: false, error: 'not_allowed' }); } rec.bio = body.newBio || ''; keep(); return reply({ ok: true }); }
+      if (body.action === 'logoutAll') { var n = Object.keys(srv).length; srv = {}; keep(); return reply({ ok: true, data: { n: n } }); }
+      if (body.action === 'session') { return reply({ ok: false, error: 'not_allowed' }); }
+    } else if (body.action === 'session') {
+      srv[body.newSid] = { pin: body.newPin, bio: '', f: 0, exp: Date.now() + 30 * 86400000 }; keep();
+      return reply({ ok: true, data: { exp: srv[body.newSid].exp, days: 30 } }, 500);
+    } else if (body.action === 'logoutAll') { var m = Object.keys(srv).length; srv = {}; keep(); return reply({ ok: true, data: { n: m } }); }
     if (body.action === 'load') { return reply({ ok: true, data: data }); }
     if (body.action === 'trend') {
       if (q.indexOf('oldserver') >= 0) { return reply({ ok: false, error: 'unknown_action' }, 600); }
