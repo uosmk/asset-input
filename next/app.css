@@ -101,17 +101,17 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .grid line { stroke: var(--line); stroke-width: 1; }
 .grid line.zero { stroke: var(--mute); stroke-opacity: .55; }
 .tick { fill: var(--mute); font-size: 12px; font-variant-numeric: tabular-nums; }
-.reft { text-anchor: end; font-weight: 650; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.halo { paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
 .ln { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .ln.net { stroke: var(--up); } .ln.tot { stroke: var(--gray); stroke-width: 2; }
 .wash { fill: var(--up); fill-opacity: .12; }
 .pt.net { fill: var(--up); } .pt.tot { fill: var(--gray); }
 .ring { fill: var(--paper); }
 .cross { stroke: var(--mute); stroke-opacity: .5; stroke-width: 1; }
-.bar { opacity: .5; } .bar.on { opacity: 1; }
+.bar { opacity: .55; } .bar.on { opacity: 1; }
 .bar.up { fill: var(--up); } .bar.down { fill: var(--down); }
 .ref { stroke: var(--mute); stroke-width: 1.5; stroke-dasharray: 6 4; }
-.layer { stroke: var(--paper); stroke-width: 1.5; stroke-linejoin: round; fill-opacity: .88; }
+.layer { stroke: var(--paper); stroke-width: 2; stroke-linejoin: round; fill-opacity: .82; }
 .c0 { fill: var(--c0); background: var(--c0); } .c1 { fill: var(--c1); background: var(--c1); } .c2 { fill: var(--c2); background: var(--c2); } .c3 { fill: var(--c3); background: var(--c3); }
 .c4 { fill: var(--c4); background: var(--c4); } .c5 { fill: var(--c5); background: var(--c5); } .c6 { fill: var(--c6); background: var(--c6); } .c7 { fill: var(--c7); background: var(--c7); }
 .mix { flex: none; list-style: none; margin: 8px 0 0; padding: 6px 0 0; border-top: 1px solid var(--line); }
@@ -119,6 +119,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .mix .nm { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mix .am, .mix .pc { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mix .pc { color: var(--mute); font-size: 14px; }
+.mix li.zero { color: var(--mute); } .mix li.zero .mk { opacity: .4; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-height: 640px) { .when h1, .pick { font-size: 19px; } .row { min-height: 48px; } .row input { height: 40px; } .save, .ghost { height: 46px; } .top { padding-bottom: 6px; } .bal { margin-bottom: 6px; } .bal .net { font-size: 27px; } .hero { min-height: 92px; padding-top: 8px; } .hv { font-size: 34px; } .mix li { height: 23px; } }

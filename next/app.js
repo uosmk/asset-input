@@ -399,13 +399,13 @@
     return selAt;
   }
   function frame() { var p = $('plot'); var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(150, Math.floor(p.clientHeight)); return { W: W, H: H, l: 2, r: 12, t: 22, b: 24 }; }
-  function gridY(svg, f, ticks, y) {
+  function gridY(svg, f, ticks, y) { /* 가로 눈금선은 그래프 아래에, 눈금 글자는 labelsY로 맨 위에 */
     var g = sv('g', { 'class': 'grid' }, svg);
-    ticks.forEach(function (v) {
-      var yy = Math.round(y(v)) + 0.5;
-      sv('line', { x1: f.l, x2: f.W - f.r, y1: yy, y2: yy, 'class': v === 0 ? 'zero' : '' }, g);
-      var tx = sv('text', { x: f.l, y: yy - 5, 'class': 'tick' }, g); tx.textContent = short(v);
-    });
+    ticks.forEach(function (v) { var yy = Math.round(y(v)) + 0.5; sv('line', { x1: f.l, x2: f.W - f.r, y1: yy, y2: yy, 'class': v === 0 ? 'zero' : '' }, g); });
+  }
+  function labelsY(svg, f, ticks, y) {
+    var g = sv('g', { 'class': 'grid' }, svg);
+    ticks.forEach(function (v) { var tx = sv('text', { x: f.l, y: Math.round(y(v)) - 5, 'class': 'tick halo' }, g); tx.textContent = short(v); });
   }
   function yearTicks(svg, f, xs, dates) { /* x축: 해가 바뀌는 첫 칸에 연도 */
     var g = sv('g', { 'class': 'grid' }, svg), lastY = null, lastX = -99;
@@ -451,6 +451,7 @@
     sv('path', { d: linePath(idx, x, y, T.net) + 'L' + x(idx[idx.length - 1]).toFixed(1) + ',' + base + 'L' + x(idx[0]).toFixed(1) + ',' + base + 'Z', 'class': 'wash' }, svg);
     sv('path', { d: linePath(idx, x, y, T.total), 'class': 'ln tot' }, svg);
     sv('path', { d: linePath(idx, x, y, T.net), 'class': 'ln net' }, svg);
+    labelsY(svg, f, ticks, y);
     cross(svg, f, x(i));
     dot(svg, x(i), y(T.total[i]), 'pt tot'); dot(svg, x(i), y(T.net[i]), 'pt net');
     var k = $('keys'); k.textContent = ''; k.appendChild(key('ln', 'net', '순자산')); k.appendChild(key('ln', 'tot', '총합 (부모님 몫 포함)'));
@@ -488,10 +489,12 @@
     });
     var ya = Math.round(y(avg)) + 0.5;
     sv('line', { x1: f.l, x2: f.W - f.r, y1: ya, y2: ya, 'class': 'ref' }, svg);
-    var lab = sv('text', { x: f.W - f.r, y: ya + (avg >= 0 ? -6 : 14), 'class': 'tick reft' }, svg); lab.textContent = '평균 ' + sshort(avg);
-    var k2 = $('keys'); k2.textContent = ''; k2.appendChild(key('sq', 'up', '늘어난 때')); k2.appendChild(key('sq', 'down', '줄어든 때')); k2.appendChild(key('dash', '', '최근 12번 평균'));
+    labelsY(svg, f, ticks, y);
+    var k2 = $('keys'); k2.textContent = ''; k2.appendChild(key('sq', 'up', '늘어난 때')); k2.appendChild(key('sq', 'down', '줄어든 때')); k2.appendChild(key('dash', '', '최근 ' + recent.length + '번 평균 ' + sshort(avg)));
+    var ym = function (k) { return (parts(T.dates[k]).y % 100) + '년 ' + parts(T.dates[k]).m + '월'; };
     var best = idx.reduce(function (b, k) { return T.month[k] > T.month[b] ? k : b; }, idx[0]);
-    setHero('한 달 기준 순자산 변화 · ' + dlong(T.dates[i]), signed(T.month[i]), ['최근 ' + recent.length + '번 평균 ' + sshort(avg) + ' · 가장 많이 는 때 ' + sshort(T.month[best]) + ' (' + (parts(T.dates[best]).y % 100) + '년 ' + parts(T.dates[best]).m + '월)']);
+    var worst = idx.reduce(function (b, k) { return T.month[k] < T.month[b] ? k : b; }, idx[0]);
+    setHero('한 달 기준 순자산 변화 · ' + dlong(T.dates[i]), signed(T.month[i]), ['가장 많이 는 때 ' + sshort(T.month[best]) + ' (' + ym(best) + ')' + (T.month[worst] < 0 ? ' · 가장 많이 준 때 ' + sshort(T.month[worst]) + ' (' + ym(worst) + ')' : '')]);
     table('한 달 기준 순자산 변화', ['날짜', '변화'], idx.map(function (k) { return [dlong(T.dates[k]), signed(T.month[k])]; }));
     return idx;
   }
@@ -519,11 +522,12 @@
       sv('path', { d: d + 'Z', 'class': 'layer c' + ci }, svg);
       below = top;
     });
+    labelsY(svg, f, ticks, y);
     cross(svg, f, x(i));
     var tot = C.reduce(function (s, c) { return s + pos(c.values[i]); }, 0);
     var list = $('mix'); list.textContent = ''; list.hidden = false;
     for (var ci = C.length - 1; ci >= 0; ci--) { /* 위에 쌓인 분류부터 */
-      var v = C[ci].values[i], li = el('li');
+      var v = C[ci].values[i], li = el('li', v !== null && v > 0 ? '' : 'zero');
       var m = el('i', 'mk sq c' + ci); m.setAttribute('aria-hidden', 'true'); li.appendChild(m);
       li.appendChild(el('span', 'nm', C[ci].name));
       li.appendChild(el('span', 'am', v === null ? '-' : fmt(v)));
