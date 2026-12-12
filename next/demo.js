@@ -13,18 +13,20 @@
     prompt: function () { var cb = this.cb; if (q.indexOf('login') < 0) { setTimeout(function () { cb({ credential: token }); }, 50); } },
     disableAutoSelect: function () {}
   } } };
-  var names = ['통장(+외화)', '코인', '공제회', '적금(8/15~)', '예금', '청약', '도약계좌'];
+  var names = ['통장(+외화)', '비트코인', '공제회', '적금(8/15~)', '예금', '청약', '도약계좌'];
   var last = [3120000, 15420000, 8800000, 2400000, 950000, 4600000, 7300000];
   var monthly = [0, 0, 0, 300000, 0, 0, 700000];
-  var assets = names.map(function (n, i) { return { name: n, ratio: 1, excl: 0, ratioDate: '', ratio2: 0, start: '2025-01-16', end: q.indexOf('ended') >= 0 && i === 4 ? '2026-11-30' : '', monthly: monthly[i] }; });
+  var ratios = [1, 1, 0.5, 1, 1, 0, 1]; /* 순자산↔총합이 달라 보이게: 공제회 반반, 청약 부모님 것 */
+  var netOf = function (v) { return v.reduce(function (s, x, i) { return s + (x || 0) * ratios[i]; }, 0); };
+  var assets = names.map(function (n, i) { return { name: n, ratio: ratios[i], excl: 0, ratioDate: '', ratio2: 0, start: '2025-01-16', end: q.indexOf('ended') >= 0 && i === 4 ? '2026-11-30' : '', monthly: monthly[i] }; });
   var sum = function (a) { return a.reduce(function (s, v) { return s + v; }, 0); };
-  var opts = [{ date: '2026-12-16', recorded: false, values: names.map(function () { return null; }), prevNet: sum(last) }];
-  if (q.indexOf('many') >= 0) { opts.unshift({ date: '2026-11-16', recorded: true, values: last, prevNet: sum(last) - 900000 }); }
-  var data = { assets: assets, last: { date: '2026-11-16', values: last, total: sum(last), net: sum(last), chg: 900000 }, next: '2026-12-16', options: opts, today: '2026-12-12', checks: [], config: { app: { number: 13, date: '2026-12-12' }, assetEdit: q.indexOf('off') < 0, warn: { ratio: 2, minDiff: 100000, zeroFrom: 100000, perAsset: {} } } };
+  var opts = [{ date: '2026-12-16', recorded: false, values: names.map(function () { return null; }), prevNet: netOf(last) }];
+  if (q.indexOf('many') >= 0) { opts.unshift({ date: '2026-11-16', recorded: true, values: last, prevNet: netOf(last) - 900000 }); }
+  var data = { assets: assets, last: { date: '2026-11-16', values: last, total: sum(last), net: netOf(last), chg: 900000 }, next: '2026-12-16', options: opts, today: '2026-12-12', checks: [], config: { app: { number: 13, date: '2026-12-12' }, assetEdit: q.indexOf('off') < 0, warn: { ratio: 2, minDiff: 100000, zeroFrom: 100000, perAsset: {} } } };
   /* 종목 관리 흉내(서버 버전 13처럼). ?off: 아직 꺼 둔 상태, ?addfail: 시트 쪽에서 거절 */
   var cats = ['현금', '투자', '적금·청약', '군 관련', '연금', '기타'];
   var catOf = ['현금', '투자', '군 관련', '적금·청약', '현금', '적금·청약', '적금·청약'];
-  data.options.forEach(function (o) { o.prevTotal = o.prevNet; });
+  data.options.forEach(function (o) { o.prevTotal = sum(last); });
   data.manage = { on: q.indexOf('off') < 0, list: names.map(function (n, i) { return { name: n, cat: catOf[i], slot: i + 1, start: assets[i].start, end: assets[i].end, lastVal: '2026-11-16' }; }), cats: cats, free: 23, cancel: null, maxName: 20 };
   if (q.indexOf('ended') < 0) { data.manage.list[2].end = '2027-02-16'; assets[2].end = '2027-02-16'; }
   var clone = function () { return JSON.parse(JSON.stringify(data)); };

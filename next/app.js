@@ -31,7 +31,7 @@
     bad_request: '앱을 닫았다 다시 열어 주세요.',
     unknown_action: '서버가 아직 이 기능을 몰라요. 잠시 뒤 다시 해 주세요.',
     write_off: '저장은 12월 16일에 켜요. 그 전엔 예전 입력 화면에서 저장해 주세요.',
-    edit_off: '종목 바꾸기는 12월 16일 저장 시험 뒤에 켜요.',
+    edit_off: '12월 16일부터 쓸 수 있어요.',
     session_gone: '로그인 유지가 끝났어요. 구글로 다시 로그인해 주세요. 입력한 값은 그대로 있어요.',
     server: '서버에 문제가 생겼어요. 잠시 뒤 다시 해 주세요.',
     network: '인터넷 연결을 확인하고 다시 눌러 주세요.'
@@ -258,8 +258,8 @@
   /* 예상값 채우기는 한 번 더 누르면 채우기 전 값으로 돌아가요 */
   function fillExpected() {
     var all = inputs();
-    if (fillBack) { all.forEach(function (inp, j) { inp.value = fillBack[j] || ''; }); fillBack = null; say('채우기 전 값으로 돌렸어요'); }
-    else { fillBack = all.map(function (inp) { return inp.value; }); all.forEach(function (inp) { if (inp.dataset.exp) { setVal(inp, Number(inp.dataset.exp)); } }); say('지난 값 + 월 납입액으로 채웠어요. 다른 칸은 그대로예요'); }
+    if (fillBack) { all.forEach(function (inp, j) { inp.value = fillBack[j] || ''; }); fillBack = null; say(''); }
+    else { fillBack = all.map(function (inp) { return inp.value; }); all.forEach(function (inp) { if (inp.dataset.exp) { setVal(inp, Number(inp.dataset.exp)); } }); say(''); }
     var b = $('expBtn'); if (b) { b.textContent = fillBack ? '채우기 전으로' : '예상값 채우기'; }
     confirmArmed = false; earlyArmed = false; edited = true; update();
   }
@@ -297,8 +297,7 @@
     b.classList.toggle('dim', !busy && r.missing > 0); /* 빈 칸이 있어도 누를 수 있어요: 누르면 빈 칸으로 데려가요 */
     b.classList.toggle('warn', (confirmArmed || earlyArmed) && !busy);
     b.textContent = busy ? '저장하는 중' : confirmArmed ? '맞아요, 저장' : earlyArmed ? '그래도 지금 저장' : (cur.recorded ? dshort(cur.date) + ' 다시 저장' : dshort(cur.date) + ' 저장');
-    if (!busy && !confirmArmed && r.missing && $('msg').className.indexOf('bad') < 0) { say('빈 칸이 ' + r.missing + '개 있어요'); }
-    else if (!busy && !confirmArmed && !r.missing && $('msg').textContent.indexOf('빈 칸') === 0) { say(''); }
+    if (!busy && !confirmArmed && !r.missing && $('msg').textContent.indexOf('빈 칸') === 0) { say(''); }
   }
 
   function onSave() {
@@ -340,7 +339,7 @@
     var ok = !(r.mismatch && r.mismatch.length);
     $('title').textContent = ok ? '저장했어요' : '확인이 필요해요';
     $('title').classList.remove('hide'); $('dateSel').classList.add('hide');
-    $('dday').textContent = ok ? dshort(r.date) + ', 시트 ' + r.sheetRow + '행' : '다르게 들어간 칸: ' + r.mismatch.join(', '); $('dday').className = ok ? 'dday' : 'dday edit';
+    $('dday').textContent = ok ? dshort(r.date) : '다르게 들어간 칸: ' + r.mismatch.join(', '); $('dday').className = ok ? 'dday' : 'dday edit';
     var box = $('rows'); box.textContent = '';
     D.assets.forEach(function (a, k) {
       if (!active(a, r.date)) { return; }
@@ -357,7 +356,7 @@
     var again = el('button', 'save', '처음으로'); again.type = 'button';
     pair.appendChild(undo); pair.appendChild(fix); pair.appendChild(again);
     $('btns').textContent = ''; $('btns').appendChild(pair);
-    say(ok ? '잘못 넣었으면 되돌리기나 다시 고치기를 눌러요' : '시트를 열어 확인해 주세요', ok ? '' : 'bad');
+    say(ok ? '' : '시트를 열어 확인해 주세요', ok ? '' : 'bad');
     var ref = { respRow: r.respRow, stamp: r.stamp };
     var doUndo = function () {
       undo.disabled = true; fix.disabled = true; undo.textContent = '되돌리는 중';
@@ -498,7 +497,7 @@
     return best;
   }
 
-  /* 추이: 순자산(초록 선과 옅은 면) + 총합(회색 선). 둘 사이가 부모님 몫 */
+  /* 추이: 순자산(먹색 선과 옅은 면) + 총합(회색 선). 둘 사이가 부모님 몫 */
   function drawTrend() {
     var T = trend, idx = [];
     T.dates.forEach(function (_, i) { if (T.net[i] !== null && T.total[i] !== null) { idx.push(i); } });
@@ -523,7 +522,6 @@
     if (yn - yt >= 18) { /* 선 끝에 이름을 붙여요. 너무 붙으면 아래 범례로 */
       sv('text', { x: xe, y: yt, 'text-anchor': 'end', 'class': 'end sub halo' }, svg).textContent = '총합 ' + short(T.total[last]);
       sv('text', { x: xe, y: yn, 'text-anchor': 'end', 'class': 'end halo' }, svg).textContent = '순자산 ' + short(T.net[last]);
-      k.appendChild(el('span', 'key', '회색 선과 초록 선 사이가 부모님 몫이에요'));
     } else { k.appendChild(key('ln', 'net', '순자산')); k.appendChild(key('ln', 'tot', '총합 (부모님 몫 포함)')); }
     var prev = idx.indexOf(i) > 0 ? idx[idx.indexOf(i) - 1] : -1, ya = yearAgo(i, T.net);
     var s1 = (prev >= 0 ? '지난 기록보다 ' + sshort(T.net[i] - T.net[prev]) : '첫 기록') + (ya >= 0 ? ' · 1년 전보다 ' + sshort(T.net[i] - T.net[ya]) : '');
@@ -532,7 +530,7 @@
     return idx;
   }
 
-  /* 월 변화: 한 달 기준 순자산 변화 막대. 늘면 위(초록), 줄면 아래(빨강), 점선은 최근 12번 평균 */
+  /* 월 변화: 한 달 기준 순자산 변화 막대. 늘면 위(먹색), 줄면 아래(빨강), 점선은 최근 12번 평균 */
   function drawMonth() {
     var T = trend, idx = [];
     T.dates.forEach(function (_, i) { if (T.month[i] !== null) { idx.push(i); } });
@@ -671,7 +669,6 @@
 
   /* ---------- 잠금·로그인 유지 ---------- */
   var lockMode = '', lockThen = null, pinBuf = '', pinFirst = '', lockBusy = false, forgotArmed = false;
-  function dshortMs(ms) { var d = new Date(ms); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
   function lockSay(t, kind) { var m = $('lockMsg'); m.className = 'lockMsg' + (kind ? ' ' + kind : ''); m.textContent = t || ''; }
   function drawDots() {
     var d = $('dots'); d.textContent = '';
@@ -680,10 +677,10 @@
   }
   function shake() { var d = $('dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
   var LOCK_TEXT = {
-    set: ['비밀번호 6자리를 정해 주세요', '다음부터 30일 동안은 구글 로그인 없이 이 번호로 열어요', '나중에'],
-    set2: ['한 번 더 눌러 주세요', '방금 정한 6자리를 똑같이 눌러요', '처음부터'],
+    set: ['비밀번호 6자리를 정해 주세요', '', '나중에'],
+    set2: ['한 번 더 눌러 주세요', '', '처음부터'],
     open: ['비밀번호를 눌러 주세요', '', '비밀번호를 잊었어요'],
-    offer: ['지문으로도 열까요?', '폰에 이 앱 전용 잠금 열쇠를 하나 만들어요. 비밀번호도 계속 쓸 수 있어요', '다음에']
+    offer: ['지문으로도 열까요?', '', '다음에']
   };
   function showLock(m, then, msg) {
     lockMode = m; if (then !== undefined) { lockThen = then || null; }
@@ -691,7 +688,7 @@
     if (m === 'set') { pinFirst = ''; }
     var tx = LOCK_TEXT[m];
     $('lockT').textContent = tx[0];
-    $('lockP').textContent = m === 'open' && S ? '로그인 유지 ' + dshortMs(S.exp) + '까지' : tx[1];
+    $('lockP').textContent = tx[1];
     $('lockAlt').textContent = tx[2];
     $('pad').classList.toggle('hide', m === 'offer');
     $('dots').classList.toggle('hide', m === 'offer');
@@ -861,11 +858,6 @@
   var menuOpen = false, outAllArmed = false, outArmed = false;
   function menuSay(t, kind) { var m = $('menuMsg'); m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = t || ''; }
   function fillMenu() {
-    var bits = [];
-    if (S) { bits.push('로그인 유지 ' + dshortMs(S.exp) + '까지'); bits.push(S.bio ? '지문 켜짐' : '지문 꺼짐'); }
-    else { bits.push(idToken ? '로그인 유지 안 함(앱을 열 때마다 구글 로그인)' : '로그인 안 됨'); }
-    $('menuInfo').textContent = bits.join(', ');
-    $('menuVer').textContent = versions();
     $('mLock').classList.toggle('hide', !S);
     $('mKeep').classList.toggle('hide', !!S || !idToken || !LK);
     $('mBio').classList.toggle('hide', !S);
@@ -1060,7 +1052,7 @@
       mgEndFor = ''; mgView = 'list'; mgRender(false);
       var now = did.now !== undefined ? did.now : date, was = did.prev !== undefined ? did.prev : prev;
       if (isUndo) { mgSay('되돌렸어요'); return; }
-      var t = now === '' ? "'" + name + "'을(를) 다시 기록해요" : "'" + name + "' 종료일을 " + kday(now) + '로 적었어요';
+      var t = "'" + name + "' " + (now === '' ? '되살렸어요' : was ? '종료일 바꿨어요' : '뺐어요');
       mgToast(t, { name: name, prev: was });
     });
   }
@@ -1076,7 +1068,7 @@
   function mgBtn(text, cls, onClick, off) { var b = el('button', cls, text); b.type = 'button'; b.onclick = onClick; if (off) { b.disabled = true; b.dataset.off = '1'; } return b; }
   function mgRenderList(body, btns, focus) {
     var M = mgM(), ref = D.next || D.today, off = !M.on;
-    if (off) { body.appendChild(el('p', 'mgNote', '지금은 보기만 돼요. 12월 16일 저장 시험을 마친 뒤 종목 바꾸기를 켜요.')); }
+    if (off) { body.appendChild(el('p', 'mgNote', '12월 16일부터 쓸 수 있어요')); }
     var list = M.list.slice().sort(function (x, y) { return x.slot - y.slot; });
     var live = list.filter(function (a) { return !(a.end && a.end < ref); }), done = list.filter(function (a) { return a.end && a.end < ref; });
     var group = function (title, items, ended) {
@@ -1091,14 +1083,14 @@
         txt.appendChild(nm);
         var bits = [a.cat || '분류 없음'];
         var sh = shareNow(assetOf(a.name)); if (sh !== 1) { bits.push(pctText(sh)); }
-        bits.push(a.end ? (ended ? kday(a.end) + '에 끝남' : kday(a.end) + '까지') : (a.start ? kday(a.start) + '부터' : '시작일 없음'));
+        if (a.end) { bits.push(ended ? kday(a.end) + ' 끝남' : kday(a.end) + '까지'); }
         txt.appendChild(el('div', 'mgSub', bits.join(' · ')));
         li.appendChild(txt);
         if (isNew) {
           li.appendChild(mgBtn(mgCancelArmed ? '한 번 더 눌러 취소' : '추가 취소', 'mgB warn', function () {
-            if (!mgCancelArmed) { mgCancelArmed = true; mgSay('시트 다섯 곳을 더하기 전으로 돌려요. 한 번 더 누르면 취소해요', 'warn'); mgRender(false); return; }
+            if (!mgCancelArmed) { mgCancelArmed = true; mgRender(false); return; }
             mgCancelArmed = false;
-            mgCall({ action: 'assetCancel', name: a.name }, function () { mgView = 'list'; mgRender(false); mgSay("'" + a.name + "'을(를) 시트에서 지웠어요. 다섯 곳 모두 더하기 전으로 돌렸어요"); });
+            mgCall({ action: 'assetCancel', name: a.name }, function () { mgView = 'list'; mgRender(false); mgSay("'" + a.name + "' 취소했어요"); });
           }, off));
         } else if (ended) {
           li.appendChild(mgBtn('되살리기', 'mgB', function () { mgEnd(a.name, '', false); }, off));
@@ -1113,8 +1105,8 @@
     group('끝난 자산', done, true);
     var add = mgBtn('종목 더하기', 'save', function () { mgFresh(); mgEndFor = ''; mgCancelArmed = false; mgSay(''); mgToast(''); mgPush('add'); }, off || M.free <= 0 || !M.cats.length);
     btns.appendChild(add);
-    var foot = M.free <= 0 ? '자산 칸 30개가 다 찼어요. 끝난 자산은 시트에서 정리해 주세요.' : (M.free <= 5 ? '더 넣을 수 있는 칸 ' + M.free + '개. ' : '') + '빚(부채)은 시트에서 넣어 주세요.';
-    body.appendChild(el('p', 'mgFine', foot));
+    var foot = M.free <= 0 ? '자산 칸이 다 찼어요' : M.free <= 5 ? '남은 칸 ' + M.free + '개' : '';
+    if (foot) { body.appendChild(el('p', 'mgFine', foot)); }
     if (focus) { var h1 = body.querySelector('button') || add; if (h1 && !h1.disabled) { h1.focus(); } }
   }
   function mgEndPanel(a) {
@@ -1128,7 +1120,7 @@
       var d = inp.value; err.textContent = ''; inp.removeAttribute('aria-invalid');
       if (!YMD.test(d)) { help.textContent = ''; return; }
       var nx = D.next || '';
-      help.textContent = (nx && d < nx ? dshort(nx) + ' 기록부터 입력 칸에서 빠져요.' : kday(d) + ' 뒤의 기록부터 빠져요.') + ' 지난 값은 시트에 그대로 남아요.';
+      help.textContent = (nx && d < nx ? dshort(nx) + '부터 빠져요' : kday(d) + ' 뒤부터 빠져요');
     };
     inp.addEventListener('input', explain); explain();
     var row = el('div', 'pair');
@@ -1187,13 +1179,12 @@
       pw.appendChild(pct); pw.appendChild(el('span', 'cnt', '%')); R.f.appendChild(pw);
       pct.setAttribute('aria-describedby', R.err.id);
     }
-    R.f.appendChild(el('p', 'fh', '부모님 몫은 총합에만 들어가고 순자산에선 빠져요.'));
     R.f.appendChild(R.err);
     /* 시작일 */
     var T = field(body, '시작일', 'mgStart', 'start');
     var st = document.createElement('input'); st.type = 'date'; st.id = 'mgStart'; st.className = 'fi'; st.value = mgForm.start; if (startMin()) { st.min = startMin(); } st.max = startMax();
     var sh = el('p', 'fh');
-    var sx = function () { var fr = YMD.test(mgForm.start) ? firstRecord(mgForm.start) : ''; sh.textContent = !YMD.test(mgForm.start) ? '' : fr ? dshort(fr) + ' 기록부터 입력 칸이 생겨요.' : kday(mgForm.start) + ' 뒤의 첫 기록부터 입력 칸이 생겨요.'; };
+    var sx = function () { var fr = YMD.test(mgForm.start) ? firstRecord(mgForm.start) : ''; sh.textContent = !YMD.test(mgForm.start) ? '' : fr ? dshort(fr) + '부터 입력해요' : kday(mgForm.start) + ' 뒤부터 입력해요'; };
     st.addEventListener('input', function () { mgForm.start = st.value; sx(); if (mgErrs.start) { delete mgErrs.start; T.err.textContent = ''; st.removeAttribute('aria-invalid'); } });
     sx(); T.f.appendChild(st); T.f.appendChild(sh); T.f.appendChild(T.err);
     if (mgErrs.start) { st.setAttribute('aria-invalid', 'true'); }
@@ -1217,23 +1208,16 @@
       var d = el('div'); d.appendChild(el('dt', '', p[0])); d.appendChild(el('dd', '', p[1])); dl.appendChild(d);
     });
     body.appendChild(dl);
-    var what = el('div', 'mgWhat');
-    what.appendChild(el('p', 'fl', '시트에서 바뀌는 곳'));
-    var ul = el('ul');
-    ['자산목록: 빈 줄에 이름·분류·몫·시작일', '설문지 응답 시트1: 새 머리글 한 칸', '기록: 새 자산 칸에 값 받아오는 수식', '대시보드·빠른 입력: 숨겨 둔 그 자산 줄 펼치기'].forEach(function (t) { ul.appendChild(el('li', '', t)); });
-    what.appendChild(ul);
-    what.appendChild(el('p', 'fh', "값을 넣기 전까지는 목록의 '추가 취소'로 다섯 곳을 그대로 되돌릴 수 있어요."));
-    body.appendChild(what);
     var row = el('div', 'pair');
     row.appendChild(mgBtn('고치기', 'ghost', mgBack));
     var go = mgBtn('더하기', 'save', function () {
       var f = { name: mgForm.name, cat: mgForm.cat, ratio: r, start: mgForm.start };
       mgCall({ action: 'assetAdd', asset: f }, function (did) {
-        var nm = did.name || f.name, fr2 = firstRecord(f.start);
+        var nm = did.name || f.name;
         mgForm = null; mgView = 'list';
         try { var s = history.state; if (s && s.mg > 1) { history.go(1 - s.mg); } } catch (x) {}
         mgRender(false);
-        mgSay("'" + nm + "'을(를) 더했어요. " + (fr2 ? dshort(fr2) + ' 기록부터' : '시작일 뒤 첫 기록부터') + " 입력 칸이 나와요. 잘못 넣었으면 값을 넣기 전에 '추가 취소'를 눌러요");
+        mgSay("'" + nm + "' 더했어요");
       });
     }, !mgM().on);
     row.appendChild(go);
@@ -1267,7 +1251,7 @@
     menuSay('새 버전을 확인하는 중');
     latest().then(function (j) {
       if (!j) { menuSay('확인하지 못했어요. 인터넷 연결을 확인해 주세요', 'bad'); return; }
-      if (j.version <= CLIENT_VERSION) { $('menuBtn').classList.remove('new'); $('updBtn').classList.remove('new'); menuSay('최신 버전이에요'); return; }
+      if (j.version <= CLIENT_VERSION) { $('menuBtn').classList.remove('new'); $('updBtn').classList.remove('new'); menuSay('최신 버전이에요 (' + versions() + ')'); return; }
       menuSay('버전 ' + j.version + ' 받는 중');
       var v = '?v=' + j.version;
       Promise.all(['./', 'index.html', 'app.js' + v, 'app.css' + v, 'config.js' + v, 'lock.js' + v, 'fonts/pretendard.css' + v].map(function (u) {
