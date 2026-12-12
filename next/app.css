@@ -188,6 +188,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .mgName .nm { font-size: 17px; line-height: 1.3; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tag { flex: none; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 6px; }
 .mgSub { margin-top: 2px; font-size: 13px; line-height: 1.4; color: var(--mute); word-break: keep-all; }
+.mgSub span { white-space: nowrap; }
 .mgB { flex: none; height: 38px; min-width: 64px; padding: 0 13px; border: 1px solid var(--fieldLine); border-radius: 10px; background: var(--field); font-size: 14px; font-weight: 700; white-space: nowrap; }
 .mgB.warn { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
 .mgB:disabled { opacity: .4; cursor: default; }
