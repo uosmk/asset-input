@@ -9,7 +9,7 @@
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
-  var CLIENT_VERSION = 13;
+  var CLIENT_VERSION = 14;
   var cfg = window.APP_CONFIG || {};
   var D = null, cur = null, busy = false, confirmArmed = false, mode = 'load', edited = false, updArmed = false;
   var idToken = null, tokenExp = 0, pending = null, gisReady = false;
@@ -398,14 +398,15 @@
     if (selAt < 0 || list.indexOf(selAt) < 0) { var best = list[list.length - 1]; if (selAt >= 0) { list.forEach(function (i) { if (Math.abs(i - selAt) < Math.abs(best - selAt)) { best = i; } }); } selAt = best; }
     return selAt;
   }
-  function frame() { var p = $('plot'); var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(150, Math.floor(p.clientHeight)); return { W: W, H: H, l: 2, r: 12, t: 22, b: 24 }; }
+  var MONTH_L = 46;
+  function frame() { var p = $('plot'); var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(150, Math.floor(p.clientHeight)); return { W: W, H: H, l: 2, r: 12, t: 22, b: 24, lab: 2 }; }
   function gridY(svg, f, ticks, y) { /* 가로 눈금선은 그래프 아래에, 눈금 글자는 labelsY로 맨 위에 */
     var g = sv('g', { 'class': 'grid' }, svg);
-    ticks.forEach(function (v) { var yy = Math.round(y(v)) + 0.5; sv('line', { x1: f.l, x2: f.W - f.r, y1: yy, y2: yy, 'class': v === 0 ? 'zero' : '' }, g); });
+    ticks.forEach(function (v) { var yy = Math.round(y(v)) + 0.5; sv('line', { x1: f.lab, x2: f.W - f.r, y1: yy, y2: yy, 'class': v === 0 ? 'zero' : '' }, g); });
   }
   function labelsY(svg, f, ticks, y) {
     var g = sv('g', { 'class': 'grid' }, svg);
-    ticks.forEach(function (v) { var tx = sv('text', { x: f.l, y: Math.round(y(v)) - 5, 'class': 'tick halo' }, g); tx.textContent = short(v); });
+    ticks.forEach(function (v) { var tx = sv('text', { x: f.lab, y: Math.round(y(v)) - 5, 'class': 'tick halo' }, g); tx.textContent = short(v); });
   }
   function yearLabels(svg, f, pts) { /* x축 연도: 너무 붙으면 앞쪽 해를 빼고 최근 해를 남겨요 */
     var g = sv('g', { 'class': 'grid' }, svg), keep = [], nextX = 1e9;
@@ -470,6 +471,7 @@
     T.dates.forEach(function (_, i) { if (T.month[i] !== null) { idx.push(i); } });
     if (!idx.length) { plotNote('월 변화 기록이 없어요'); return; }
     var i = pick(idx), f = frame(), n = idx.length;
+    f.l = MONTH_L; /* 막대가 왼쪽 눈금 글자를 가리지 않게 글자 자리를 비워요 */
     var vals = idx.map(function (k) { return T.month[k]; });
     var recent = vals.slice(-12), avg = recent.reduce(function (s, v) { return s + v; }, 0) / recent.length;
     var ticks = niceTicks(Math.min(0, Math.min.apply(null, vals)), Math.max(0, Math.max.apply(null, vals)), 4);
@@ -497,7 +499,7 @@
     var ym = function (k) { return (parts(T.dates[k]).y % 100) + '년 ' + parts(T.dates[k]).m + '월'; };
     var best = idx.reduce(function (b, k) { return T.month[k] > T.month[b] ? k : b; }, idx[0]);
     var worst = idx.reduce(function (b, k) { return T.month[k] < T.month[b] ? k : b; }, idx[0]);
-    setHero('한 달 기준 순자산 변화 · ' + dlong(T.dates[i]), signed(T.month[i]), ['가장 많이 는 때 ' + sshort(T.month[best]) + ' (' + ym(best) + ')', T.month[worst] < 0 ? '가장 많이 준 때 ' + sshort(T.month[worst]) + ' (' + ym(worst) + ')' : '']);
+    setHero('한 달 기준 순자산 변화 · ' + dlong(T.dates[i]), signed(T.month[i]), ['가장 많이 늘어난 때 ' + sshort(T.month[best]) + ' (' + ym(best) + ')', T.month[worst] < 0 ? '가장 많이 줄어든 때 ' + sshort(T.month[worst]) + ' (' + ym(worst) + ')' : '']);
     table('한 달 기준 순자산 변화', ['날짜', '변화'], idx.map(function (k) { return [dlong(T.dates[k]), signed(T.month[k])]; }));
     return idx;
   }
@@ -555,7 +557,7 @@
     var svg = $('plot').querySelector('svg'); if (!svg || !shown.length) { return -1; }
     var r = svg.getBoundingClientRect(), f = frame(), px = clientX - r.left, best = shown[0], bd = Infinity;
     shown.forEach(function (k, j) {
-      var x = view === 'month' ? f.l + (f.W - f.l - f.r) / shown.length * (j + 0.5)
+      var x = view === 'month' ? MONTH_L + (f.W - MONTH_L - f.r) / shown.length * (j + 0.5)
         : f.l + 4 + (trend.t[shown[shown.length - 1]] === trend.t[shown[0]] ? 0.5 : (trend.t[k] - trend.t[shown[0]]) / (trend.t[shown[shown.length - 1]] - trend.t[shown[0]])) * (f.W - f.l - f.r - 4);
       if (Math.abs(x - px) < bd) { bd = Math.abs(x - px); best = k; }
     });
