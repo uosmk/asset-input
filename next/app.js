@@ -144,6 +144,7 @@
     }
     if (res.error === 'no_token') {
       idToken = null;
+      if (S) { dropSession(); setupSkip = true; } /* 서버를 버전 11로 되돌린 경우: 로그인 유지 없이 구글 로그인만 써요 */
       needLogin(retry, '다시 로그인해 주세요. 입력한 값은 그대로 있어요.');
       return;
     }
@@ -739,6 +740,11 @@
       if (res.error === 'pin_wrong' || res.error === 'bio_wrong') {
         proof = null; shake();
         lockSay((kind === 'pin' ? '비밀번호가 맞지 않아요. ' : '지문 확인 값이 맞지 않아요. ') + (res.left ? res.left + '번 더 틀리면 구글로 다시 로그인해야 해요' : ''), 'bad');
+        return;
+      }
+      if (res.error === 'no_token' || res.error === 'unknown_action') { /* 로그인 유지를 모르는 예전 서버 */
+        var then0 = lockThen; lockThen = null; proof = null; dropSession(); setupSkip = true; hideLock();
+        needLogin(then0 || load, '구글로 로그인해 주세요');
         return;
       }
       if (res.error === 'bio_off') { proof = null; S.bio = null; LK.write(S); showLock('open', undefined, '지문이 꺼져 있어요. 비밀번호로 열어 주세요'); return; }
