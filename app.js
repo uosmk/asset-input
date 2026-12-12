@@ -1,21 +1,20 @@
-/* 자산 기록 앱 (화면 버전 11)
+/* 자산 기록 앱 (화면 버전 13)
    - 로그인 증명(ID 토큰)은 이 화면의 메모리에만 둬요. 저장소·쿠키에 남기지 않아요.
    - 시트에서 온 글자는 모두 textContent로 넣어서, 시트 글자에 코드가 섞여도 실행되지 않아요.
-   - 그래프는 서버가 시트 도표를 PNG 그림으로 보내 주고, 화면은 그림 주소 모양을 확인한 뒤에만 보여 줘요.
+   - 그래프는 서버가 '차트데이터' 시트의 숫자만 보내 주고(action trend), 화면이 숫자 모양을 확인한 뒤 SVG로 직접 그려요.
+     입력 화면을 연 뒤 미리 받아 둬서 그래프 버튼을 누르면 바로 열려요.
    - 업데이트: version.json의 번호가 이 파일의 CLIENT_VERSION보다 크면 새 파일을 받아 다시 열어요.
      새 버전을 올릴 때는 CLIENT_VERSION, version.json, index.html의 ?v= 숫자를 같이 1 올려요. */
 (function () {
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
-  var CLIENT_VERSION = 12;
+  var CLIENT_VERSION = 13;
   var cfg = window.APP_CONFIG || {};
   var D = null, cur = null, busy = false, confirmArmed = false, mode = 'load', edited = false, updArmed = false;
   var idToken = null, tokenExp = 0, pending = null, gisReady = false;
-  var charts = null, chartAt = 0, chartsBusy = false, chartsOpen = false;
   var $ = function (id) { return document.getElementById(id); };
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
-  var PNG = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/;
 
   var ERR = {
     no_token: '로그인이 필요해요.',
@@ -151,7 +150,7 @@
     });
   }
   function init(data) {
-    D = data; mode = 'edit'; charts = null;
+    D = data; mode = 'edit'; trend = null; trendWait = null; selAt = -1;
     $('chartBtn').disabled = false;
     var sel = $('dateSel');
     sel.textContent = '';
@@ -162,6 +161,7 @@
     sel.value = String(pick);
     sel.onchange = function () { pickOption(+sel.value); };
     pickOption(pick);
+    setTimeout(function () { getTrend(); }, 400); /* 그래프 숫자 미리 받기 (실패해도 입력엔 영향 없음) */
   }
   function footButtons(withExp) {
     var b = el('button', 'save', '저장'); b.type = 'button'; b.id = 'save'; b.disabled = true; b.onclick = onSave;
@@ -317,16 +317,72 @@
     again.onclick = function () { mode = 'load'; $('title').textContent = '자산 기록'; say(''); footButtons(false); load(); };
   }
 
-  /* ---------- 그래프 ---------- */
-  function stageNote(t) { var s = $('stage'); s.textContent = ''; s.appendChild(el('p', 'note', t)); }
+  /* ---------- 그래프 (화면 13부터: 서버는 숫자만 보내고, 그림은 여기서 SVG로 그려요) ---------- */
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var YMD = /^\d{4}-\d{2}-\d{2}$/;
+  var trend = null, trendWait = null, view = 'trend', selAt = -1, chartsOpen = false;
+  function sv(tag, attrs, parent) { var e = document.createElementNS(SVGNS, tag); for (var k in attrs) { if (Object.prototype.hasOwnProperty.call(attrs, k)) { e.setAttribute(k, String(attrs[k])); } } if (parent) { parent.appendChild(e); } return e; }
+  function short(v) { /* 축과 짧은 글: 1억 2,345만 → 1.2억, 2,612만 */
+    if (v === null || v === undefined || !isFinite(v)) { return '-'; }
+    var s = v < 0 ? '−' : '', a = Math.abs(v);
+    if (a >= 1e8) { return s + (Math.round(a / 1e7) / 10).toLocaleString('ko-KR') + '억'; }
+    if (a >= 1e4) { return s + Math.round(a / 1e4).toLocaleString('ko-KR') + '만'; }
+    return s + Math.round(a).toLocaleString('ko-KR');
+  }
+  function sshort(v) { return (v > 0 ? '+' : '') + short(v); }
+  function dlong(s) { var p = parts(s); return (p.y % 100) + '년 ' + p.m + '월 ' + p.d + '일'; }
+  function ms(s) { var p = parts(s); return Date.UTC(p.y, p.m - 1, p.d); }
+  function niceTicks(lo, hi, want) { /* 눈금: 1·2·2.5·5 × 10ⁿ 간격, 0 포함 */
+    if (hi <= lo) { hi = lo + 1; }
+    var raw = (hi - lo) / want, mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), step = mag;
+    [1, 2, 2.5, 5, 10].some(function (m) { step = m * mag; return step >= raw; });
+    var out = [], a = Math.floor(lo / step) * step;
+    for (var v = a; v <= hi + step * 0.001; v += step) { out.push(Math.round(v)); }
+    if (out[out.length - 1] < hi) { out.push(out[out.length - 1] + step); }
+    return out;
+  }
+  /* 서버에서 온 숫자 확인: 모양이 하나라도 다르면 그리지 않아요 */
+  function cleanTrend(d) {
+    if (!d || !Array.isArray(d.dates) || !d.dates.length || d.dates.length > 1000) { return null; }
+    var n = d.dates.length;
+    if (!d.dates.every(function (x) { return typeof x === 'string' && YMD.test(x); })) { return null; }
+    var nums = function (a) { return Array.isArray(a) && a.length === n && a.every(function (x) { return x === null || (typeof x === 'number' && isFinite(x)); }); };
+    if (!nums(d.total) || !nums(d.net) || !nums(d.parent) || !nums(d.month)) { return null; }
+    var cats = Array.isArray(d.cats) ? d.cats.filter(function (c) { return c && typeof c.name === 'string' && c.name.length <= 40 && nums(c.values); }).slice(0, 12) : [];
+    if (cats.length > 8) { /* 색은 8개까지만: 9번째부터는 '그 밖'으로 합쳐요 */
+      var rest = { name: '그 밖', values: d.dates.map(function (_, i) { return cats.slice(7).reduce(function (s, c) { return s + (c.values[i] || 0); }, 0); }) };
+      cats = cats.slice(0, 7).concat([rest]);
+    }
+    return { dates: d.dates.slice(), t: d.dates.map(ms), total: d.total.slice(), net: d.net.slice(), parent: d.parent.slice(), month: d.month.slice(), cats: cats.map(function (c) { return { name: c.name, values: c.values.slice() }; }) };
+  }
+  function getTrend() { /* 한 번만 받아 두고 다시 써요. 입력 화면을 연 뒤 미리 받아 둬서 그래프가 바로 열려요 */
+    if (trend) { return Promise.resolve({ ok: true }); }
+    if (trendWait) { return trendWait; }
+    if (!tokenFresh()) { return Promise.resolve({ ok: false, error: 'no_token' }); }
+    trendWait = call({ action: 'trend' }).then(function (res) {
+      trendWait = null;
+      if (!res.ok) { return res; }
+      var t = cleanTrend(res.data);
+      if (!t) { return { ok: false, error: 'sheet', message: '그래프 숫자 모양이 이상해요. 차트데이터 시트를 확인해 주세요.' }; }
+      trend = t; return { ok: true };
+    });
+    return trendWait;
+  }
+  function plotNote(t) { var p = $('plot'); p.textContent = ''; p.appendChild(el('p', 'note', t)); $('mix').hidden = true; $('keys').textContent = ''; }
   function openCharts() {
     if (!D || chartsOpen) { return; }
     chartsOpen = true;
     $('charts').classList.remove('hide'); $('app').setAttribute('aria-hidden', 'true');
     try { history.pushState({ charts: 1 }, ''); } catch (x) {} /* 폰 뒤로 가기로 닫히게 */
     $('chartClose').focus();
-    if (charts) { showChart(chartAt); return; }
-    loadCharts();
+    if (trend) { draw(); return; }
+    setHero('', '불러오는 중', ''); plotNote('');
+    getTrend().then(function (res) {
+      if (!chartsOpen) { return; }
+      if (res.ok) { draw(); return; }
+      if (res.error === 'not_allowed' || res.error === 'no_token') { closeCharts(); handleFail(res, openCharts); return; }
+      setHero('', '', ''); plotNote(res.error === 'unknown_action' ? '서버를 새 버전으로 올리면 그래프가 보여요.' : failText(res));
+    });
   }
   function closeCharts(fromBack) {
     if (!chartsOpen) { return; }
@@ -335,59 +391,204 @@
     if (!fromBack) { try { if (history.state && history.state.charts) { history.back(); } } catch (x) {} }
     $('chartBtn').focus();
   }
-  function loadCharts() {
-    if (chartsBusy) { return; }
-    $('chips').textContent = '';
-    stageNote('불러오는 중');
-    if (!tokenFresh()) { closeCharts(); withLogin(openCharts); return; }
-    chartsBusy = true;
-    call({ action: 'charts' }).then(function (res) {
-      chartsBusy = false;
-      if (res.ok && res.data && Array.isArray(res.data.charts)) {
-        var list = res.data.charts.filter(function (c) { return c && typeof c.title === 'string' && typeof c.img === 'string' && PNG.test(c.img); });
-        if (!list.length) { stageNote('보여 줄 도표가 없어요'); return; }
-        charts = list; chartAt = 0;
-        renderChips(); showChart(0);
-        return;
-      }
-      if (res.error === 'not_allowed' || res.error === 'no_token') { closeCharts(); handleFail(res, openCharts); return; }
-      stageNote(failText(res));
+  function setHero(label, value, sub) { $('hL').textContent = label; $('hV').textContent = value; var s = $('hS'); s.textContent = ''; (Array.isArray(sub) ? sub : [sub]).forEach(function (x) { if (x) { s.appendChild(el('span', '', x)); } }); }
+  function key(kind, cls, text) { var k = el('span', 'key'); var m = el('i', 'mk ' + kind + ' ' + cls); m.setAttribute('aria-hidden', 'true'); k.appendChild(m); k.appendChild(document.createTextNode(text)); return k; }
+  function pick(list) { /* 보여 줄 수 있는 칸 중 sel에 가장 가까운 것 */
+    if (!list.length) { return -1; }
+    if (selAt < 0 || list.indexOf(selAt) < 0) { var best = list[list.length - 1]; if (selAt >= 0) { list.forEach(function (i) { if (Math.abs(i - selAt) < Math.abs(best - selAt)) { best = i; } }); } selAt = best; }
+    return selAt;
+  }
+  function frame() { var p = $('plot'); var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(150, Math.floor(p.clientHeight)); return { W: W, H: H, l: 2, r: 12, t: 22, b: 24 }; }
+  function gridY(svg, f, ticks, y) { /* 가로 눈금선은 그래프 아래에, 눈금 글자는 labelsY로 맨 위에 */
+    var g = sv('g', { 'class': 'grid' }, svg);
+    ticks.forEach(function (v) { var yy = Math.round(y(v)) + 0.5; sv('line', { x1: f.l, x2: f.W - f.r, y1: yy, y2: yy, 'class': v === 0 ? 'zero' : '' }, g); });
+  }
+  function labelsY(svg, f, ticks, y) {
+    var g = sv('g', { 'class': 'grid' }, svg);
+    ticks.forEach(function (v) { var tx = sv('text', { x: f.l, y: Math.round(y(v)) - 5, 'class': 'tick halo' }, g); tx.textContent = short(v); });
+  }
+  function yearLabels(svg, f, pts) { /* x축 연도: 너무 붙으면 앞쪽 해를 빼고 최근 해를 남겨요 */
+    var g = sv('g', { 'class': 'grid' }, svg), keep = [], nextX = 1e9;
+    for (var j = pts.length - 1; j >= 0; j--) { if (nextX - pts[j].x >= 36) { keep.push(pts[j]); nextX = pts[j].x; } }
+    keep.reverse().forEach(function (p) { var tx = sv('text', { x: Math.min(Math.max(p.x, f.l), f.W - f.r - 28), y: f.H - 6, 'class': 'tick xt' }, g); tx.textContent = String(p.yy); });
+  }
+  function yearTicks(svg, f, xs, dates) { /* 해가 바뀌는 첫 칸 */
+    var pts = [], lastY = null;
+    dates.forEach(function (d, i) { var y = parts(d).y; if (y === lastY) { return; } lastY = y; pts.push({ x: xs(i), yy: y }); });
+    yearLabels(svg, f, pts);
+  }
+  function svgBox(f, label) {
+    var svg = sv('svg', { viewBox: '0 0 ' + f.W + ' ' + f.H, width: f.W, height: f.H, role: 'img', 'aria-label': label });
+    var p = $('plot'); p.textContent = ''; p.appendChild(svg); return svg;
+  }
+  function linePath(idx, x, y, vals) { var d = ''; idx.forEach(function (i, k) { d += (k ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(vals[i]).toFixed(1); }); return d; }
+  function table(caption, head, rows) {
+    var t = $('tbl'); t.textContent = '';
+    t.appendChild(el('caption', '', caption));
+    var tr = el('tr'); head.forEach(function (h) { tr.appendChild(el('th', '', h)); }); t.appendChild(tr);
+    rows.forEach(function (r) { var row = el('tr'); r.forEach(function (c) { row.appendChild(el('td', '', c)); }); t.appendChild(row); });
+  }
+  function dot(svg, x, y, cls) { sv('circle', { cx: x, cy: y, r: 6, 'class': 'ring' }, svg); sv('circle', { cx: x, cy: y, r: 4, 'class': cls }, svg); }
+  function cross(svg, f, x) { sv('line', { x1: x, x2: x, y1: f.t - 6, y2: f.H - f.b, 'class': 'cross' }, svg); }
+  function yearAgo(i, vals) { /* 1년 전 기록(±45일)과 비교 */
+    var goal = trend.t[i] - 365 * 86400000, best = -1;
+    trend.t.forEach(function (t, k) { if (k < i && vals[k] !== null && Math.abs(t - goal) <= 45 * 86400000 && (best < 0 || Math.abs(t - goal) < Math.abs(trend.t[best] - goal))) { best = k; } });
+    return best;
+  }
+
+  /* 추이: 순자산(초록 선과 옅은 면) + 총합(회색 선). 둘 사이가 부모님 몫 */
+  function drawTrend() {
+    var T = trend, idx = [];
+    T.dates.forEach(function (_, i) { if (T.net[i] !== null && T.total[i] !== null) { idx.push(i); } });
+    if (!idx.length) { plotNote('그릴 기록이 없어요'); return; }
+    var i = pick(idx), f = frame();
+    var hi = Math.max.apply(null, idx.map(function (k) { return Math.max(T.total[k], T.net[k]); }));
+    var lo = Math.min(0, Math.min.apply(null, idx.map(function (k) { return T.net[k]; })));
+    var ticks = niceTicks(lo, hi, 3), t0 = T.t[idx[0]], t1 = T.t[idx[idx.length - 1]];
+    var x = function (k) { return f.l + 4 + (t1 === t0 ? 0.5 : (T.t[k] - t0) / (t1 - t0)) * (f.W - f.l - f.r - 4); };
+    var y = function (v) { return f.t + (1 - (v - ticks[0]) / (ticks[ticks.length - 1] - ticks[0])) * (f.H - f.t - f.b); };
+    var svg = svgBox(f, '총합과 순자산 추이, ' + dlong(T.dates[idx[0]]) + '부터 ' + dlong(T.dates[idx[idx.length - 1]]) + '까지');
+    gridY(svg, f, ticks, y); yearTicks(svg, f, x, T.dates);
+    var base = y(Math.max(0, ticks[0]));
+    sv('path', { d: linePath(idx, x, y, T.net) + 'L' + x(idx[idx.length - 1]).toFixed(1) + ',' + base + 'L' + x(idx[0]).toFixed(1) + ',' + base + 'Z', 'class': 'wash' }, svg);
+    sv('path', { d: linePath(idx, x, y, T.total), 'class': 'ln tot' }, svg);
+    sv('path', { d: linePath(idx, x, y, T.net), 'class': 'ln net' }, svg);
+    labelsY(svg, f, ticks, y);
+    cross(svg, f, x(i));
+    dot(svg, x(i), y(T.total[i]), 'pt tot'); dot(svg, x(i), y(T.net[i]), 'pt net');
+    var k = $('keys'); k.textContent = ''; k.appendChild(key('ln', 'net', '순자산')); k.appendChild(key('ln', 'tot', '총합 (부모님 몫 포함)'));
+    var prev = idx.indexOf(i) > 0 ? idx[idx.indexOf(i) - 1] : -1, ya = yearAgo(i, T.net);
+    var s1 = (prev >= 0 ? '지난 기록보다 ' + sshort(T.net[i] - T.net[prev]) : '첫 기록') + (ya >= 0 ? ' · 1년 전보다 ' + sshort(T.net[i] - T.net[ya]) : '');
+    setHero('순자산 · ' + dlong(T.dates[i]), fmt(T.net[i]), [s1, '총합 ' + short(T.total[i]) + ' · 부모님 몫 ' + short(T.parent[i] !== null ? T.parent[i] : T.total[i] - T.net[i])]);
+    table('총합과 순자산 추이', ['날짜', '순자산', '총합', '부모님 몫'], idx.map(function (k2) { return [dlong(T.dates[k2]), fmt(T.net[k2]), fmt(T.total[k2]), fmt(T.parent[k2])]; }));
+    return idx;
+  }
+
+  /* 월 변화: 한 달 기준 순자산 변화 막대. 늘면 위(초록), 줄면 아래(빨강), 점선은 최근 12번 평균 */
+  function drawMonth() {
+    var T = trend, idx = [];
+    T.dates.forEach(function (_, i) { if (T.month[i] !== null) { idx.push(i); } });
+    if (!idx.length) { plotNote('월 변화 기록이 없어요'); return; }
+    var i = pick(idx), f = frame(), n = idx.length;
+    var vals = idx.map(function (k) { return T.month[k]; });
+    var recent = vals.slice(-12), avg = recent.reduce(function (s, v) { return s + v; }, 0) / recent.length;
+    var ticks = niceTicks(Math.min(0, Math.min.apply(null, vals)), Math.max(0, Math.max.apply(null, vals)), 4);
+    var band = (f.W - f.l - f.r) / n, bw = Math.max(2, Math.min(24, band - 2)), rr = Math.min(4, bw / 2);
+    var xc = function (k) { return f.l + band * (idx.indexOf(k) + 0.5); };
+    var y = function (v) { return f.t + (1 - (v - ticks[0]) / (ticks[ticks.length - 1] - ticks[0])) * (f.H - f.t - f.b); };
+    var svg = svgBox(f, '한 달 기준 순자산 변화 막대 ' + n + '개');
+    gridY(svg, f, ticks, y);
+    var ypts = [], lastY = null; /* x축: 해가 바뀌는 첫 막대 아래 연도 */
+    idx.forEach(function (k) { var yy = parts(T.dates[k]).y; if (yy === lastY) { return; } lastY = yy; ypts.push({ x: xc(k) - 10, yy: yy }); });
+    yearLabels(svg, f, ypts);
+    var y0 = y(0);
+    idx.forEach(function (k) {
+      var v = T.month[k], x0 = xc(k) - bw / 2, yv = y(v), h = Math.abs(yv - y0);
+      if (h < 1) { h = 1; yv = v >= 0 ? y0 - 1 : y0 + 1; }
+      var r = Math.min(rr, h), d;
+      if (v >= 0) { d = 'M' + x0 + ',' + y0 + 'V' + (yv + r) + 'Q' + x0 + ',' + yv + ' ' + (x0 + r) + ',' + yv + 'H' + (x0 + bw - r) + 'Q' + (x0 + bw) + ',' + yv + ' ' + (x0 + bw) + ',' + (yv + r) + 'V' + y0 + 'Z'; }
+      else { d = 'M' + x0 + ',' + y0 + 'V' + (yv - r) + 'Q' + x0 + ',' + yv + ' ' + (x0 + r) + ',' + yv + 'H' + (x0 + bw - r) + 'Q' + (x0 + bw) + ',' + yv + ' ' + (x0 + bw) + ',' + (yv - r) + 'V' + y0 + 'Z'; }
+      sv('path', { d: d, 'class': 'bar ' + (v >= 0 ? 'up' : 'down') + (k === i ? ' on' : '') }, svg);
     });
+    var ya = Math.round(y(avg)) + 0.5;
+    sv('line', { x1: f.l, x2: f.W - f.r, y1: ya, y2: ya, 'class': 'ref' }, svg);
+    labelsY(svg, f, ticks, y);
+    var k2 = $('keys'); k2.textContent = ''; k2.appendChild(key('sq', 'up', '늘어난 때')); k2.appendChild(key('sq', 'down', '줄어든 때')); k2.appendChild(key('dash', '', '최근 ' + recent.length + '번 평균 ' + sshort(avg)));
+    var ym = function (k) { return (parts(T.dates[k]).y % 100) + '년 ' + parts(T.dates[k]).m + '월'; };
+    var best = idx.reduce(function (b, k) { return T.month[k] > T.month[b] ? k : b; }, idx[0]);
+    var worst = idx.reduce(function (b, k) { return T.month[k] < T.month[b] ? k : b; }, idx[0]);
+    setHero('한 달 기준 순자산 변화 · ' + dlong(T.dates[i]), signed(T.month[i]), ['가장 많이 는 때 ' + sshort(T.month[best]) + ' (' + ym(best) + ')', T.month[worst] < 0 ? '가장 많이 준 때 ' + sshort(T.month[worst]) + ' (' + ym(worst) + ')' : '']);
+    table('한 달 기준 순자산 변화', ['날짜', '변화'], idx.map(function (k) { return [dlong(T.dates[k]), signed(T.month[k])]; }));
+    return idx;
   }
-  function renderChips() {
-    var box = $('chips'); box.textContent = '';
-    charts.forEach(function (c, i) {
-      var b = el('button', 'chip', c.title); b.type = 'button'; b.setAttribute('role', 'tab');
-      b.onclick = function () { showChart(i); };
-      box.appendChild(b);
+
+  /* 구성: 분류별 금액을 쌓은 면. 아래 목록은 짚은 날의 금액과 비율 */
+  function drawMix() {
+    var T = trend, C = T.cats, idx = [];
+    if (!C.length) { plotNote('분류 칸이 없어요'); return; }
+    T.dates.forEach(function (_, i) { if (C.some(function (c) { return c.values[i] !== null; })) { idx.push(i); } });
+    if (!idx.length) { plotNote('그릴 기록이 없어요'); return; }
+    var i = pick(idx), f = frame();
+    var pos = function (v) { return v !== null && v > 0 ? v : 0; };
+    var tops = idx.map(function (k) { return C.reduce(function (s, c) { return s + pos(c.values[k]); }, 0); });
+    var ticks = niceTicks(0, Math.max.apply(null, tops), 3), t0 = T.t[idx[0]], t1 = T.t[idx[idx.length - 1]];
+    var x = function (k) { return f.l + 4 + (t1 === t0 ? 0.5 : (T.t[k] - t0) / (t1 - t0)) * (f.W - f.l - f.r - 4); };
+    var y = function (v) { return f.t + (1 - (v - ticks[0]) / (ticks[ticks.length - 1] - ticks[0])) * (f.H - f.t - f.b); };
+    var svg = svgBox(f, '분류별 자산 구성, 분류 ' + C.length + '개');
+    gridY(svg, f, ticks, y); yearTicks(svg, f, x, T.dates);
+    var below = idx.map(function () { return 0; });
+    C.forEach(function (c, ci) {
+      var top = idx.map(function (k, j) { return below[j] + pos(c.values[k]); });
+      var d = '';
+      idx.forEach(function (k, j) { d += (j ? 'L' : 'M') + x(k).toFixed(1) + ',' + y(top[j]).toFixed(1); });
+      for (var j = idx.length - 1; j >= 0; j--) { d += 'L' + x(idx[j]).toFixed(1) + ',' + y(below[j]).toFixed(1); }
+      sv('path', { d: d + 'Z', 'class': 'layer c' + ci }, svg);
+      below = top;
     });
+    labelsY(svg, f, ticks, y);
+    cross(svg, f, x(i));
+    var tot = C.reduce(function (s, c) { return s + pos(c.values[i]); }, 0);
+    var list = $('mix'); list.textContent = ''; list.hidden = false;
+    for (var ci = C.length - 1; ci >= 0; ci--) { /* 위에 쌓인 분류부터 */
+      var v = C[ci].values[i], li = el('li', v !== null && v > 0 ? '' : 'zero');
+      var m = el('i', 'mk sq c' + ci); m.setAttribute('aria-hidden', 'true'); li.appendChild(m);
+      li.appendChild(el('span', 'nm', C[ci].name));
+      li.appendChild(el('span', 'am', v === null ? '-' : fmt(v)));
+      li.appendChild(el('span', 'pc', v !== null && v > 0 && tot > 0 ? Math.round(v / tot * 100) + '%' : ''));
+      list.appendChild(li);
+    }
+    $('keys').textContent = '';
+    var big = C.reduce(function (b, c, k) { return pos(c.values[i]) > pos(C[b].values[i]) ? k : b; }, 0);
+    setHero('분류별 합 · ' + dlong(T.dates[i]), fmt(tot), [tot > 0 ? '가장 큰 몫은 ' + C[big].name + ' ' + Math.round(pos(C[big].values[i]) / tot * 100) + '%' : '']);
+    table('분류별 자산 구성', ['날짜'].concat(C.map(function (c) { return c.name; })), idx.map(function (k) { return [dlong(T.dates[k])].concat(C.map(function (c) { return fmt(c.values[k]); })); }));
+    return idx;
   }
-  function showChart(i) {
-    if (!charts || !charts.length) { return; }
-    chartAt = (i + charts.length) % charts.length;
-    Array.prototype.forEach.call($('chips').children, function (b, k) { b.setAttribute('aria-selected', k === chartAt ? 'true' : 'false'); });
-    var s = $('stage'); s.textContent = '';
-    var img = new Image(); img.alt = charts[chartAt].title; img.decoding = 'async'; img.src = charts[chartAt].img;
-    s.appendChild(img);
+  var shown = [], xsOf = null;
+  function draw() {
+    if (!trend || !chartsOpen) { return; }
+    Array.prototype.forEach.call($('seg').children, function (b) { b.setAttribute('aria-selected', b.dataset.v === view ? 'true' : 'false'); b.tabIndex = b.dataset.v === view ? 0 : -1; });
+    $('mix').hidden = view !== 'mix'; $('keys').classList.toggle('hide', view === 'mix');
+    shown = (view === 'trend' ? drawTrend() : view === 'month' ? drawMonth() : drawMix()) || [];
   }
-  (function swipe() { /* 그래프를 옆으로 밀어서 다음·이전 도표 */
-    var x0 = null, y0 = null;
-    $('stage').addEventListener('touchstart', function (e) { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });
-    $('stage').addEventListener('touchend', function (e) {
-      if (x0 === null || !e.changedTouches.length) { return; }
-      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { showChart(chartAt + (dx < 0 ? 1 : -1)); }
-    }, { passive: true });
+  /* 손가락(또는 마우스)으로 그래프를 짚으면 그날 값이 위 큰 숫자에 나와요 */
+  function nearestAt(clientX) {
+    var svg = $('plot').querySelector('svg'); if (!svg || !shown.length) { return -1; }
+    var r = svg.getBoundingClientRect(), f = frame(), px = clientX - r.left, best = shown[0], bd = Infinity;
+    shown.forEach(function (k, j) {
+      var x = view === 'month' ? f.l + (f.W - f.l - f.r) / shown.length * (j + 0.5)
+        : f.l + 4 + (trend.t[shown[shown.length - 1]] === trend.t[shown[0]] ? 0.5 : (trend.t[k] - trend.t[shown[0]]) / (trend.t[shown[shown.length - 1]] - trend.t[shown[0]])) * (f.W - f.l - f.r - 4);
+      if (Math.abs(x - px) < bd) { bd = Math.abs(x - px); best = k; }
+    });
+    return best;
+  }
+  (function scrub() {
+    var p = $('plot'), down = false;
+    var go = function (e) { var k = nearestAt(e.clientX); if (k >= 0 && k !== selAt) { selAt = k; draw(); } };
+    p.addEventListener('pointerdown', function (e) { down = true; try { p.setPointerCapture(e.pointerId); } catch (x) {} go(e); });
+    p.addEventListener('pointermove', function (e) { if (down || e.pointerType === 'mouse') { go(e); } });
+    p.addEventListener('pointerup', function () { down = false; });
+    p.addEventListener('pointercancel', function () { down = false; });
+    p.addEventListener('keydown', function (e) {
+      if (!shown.length) { return; }
+      var at = Math.max(0, shown.indexOf(selAt));
+      if (e.key === 'ArrowLeft') { at = Math.max(0, at - 1); } else if (e.key === 'ArrowRight') { at = Math.min(shown.length - 1, at + 1); }
+      else if (e.key === 'Home') { at = 0; } else if (e.key === 'End') { at = shown.length - 1; } else { return; }
+      e.preventDefault(); selAt = shown[at]; draw();
+    });
   })();
+  Array.prototype.forEach.call($('seg').children, function (b) {
+    b.onclick = function () { view = b.dataset.v; draw(); };
+    b.addEventListener('keydown', function (e) { /* 탭 사이는 좌우 화살표로 */
+      var all = Array.prototype.slice.call($('seg').children), at = all.indexOf(b);
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') { return; }
+      e.preventDefault(); var nb = all[(at + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length]; view = nb.dataset.v; draw(); nb.focus();
+    });
+  });
+  if (window.ResizeObserver) { new ResizeObserver(function () { if (chartsOpen && trend) { draw(); } }).observe($('plot')); }
   $('chartBtn').onclick = openCharts;
   $('chartClose').onclick = function () { closeCharts(false); };
   window.addEventListener('popstate', function () { if (chartsOpen) { closeCharts(true); } });
-  document.addEventListener('keydown', function (e) {
-    if (!chartsOpen) { return; }
-    if (e.key === 'Escape') { closeCharts(false); }
-    else if (e.key === 'ArrowRight') { showChart(chartAt + 1); }
-    else if (e.key === 'ArrowLeft') { showChart(chartAt - 1); }
-  });
+  document.addEventListener('keydown', function (e) { if (chartsOpen && e.key === 'Escape') { closeCharts(false); } });
 
   /* ---------- 업데이트 ---------- */
   function latest() {

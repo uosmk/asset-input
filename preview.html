@@ -14,10 +14,10 @@
 
 <link rel="icon" href="icons/favicon-48.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=12">
-<script src="config.js?v=12"></script>
-<script src="demo.js?v=12"></script>
-<script src="app.js?v=12" defer></script>
+<link rel="stylesheet" href="app.css?v=13">
+<script src="config.js?v=13"></script>
+<script src="demo.js?v=13"></script>
+<script src="app.js?v=13" defer></script>
 
 </head>
 <body>
@@ -39,7 +39,10 @@
   </section>
   <div class="rows" id="rows"><div class="loading">불러오는 중</div></div>
   <footer class="foot">
-    <div class="bal"><span class="l">순자산</span><b class="net" id="sNet">-</b><span class="chg" id="sChg"></span><span class="tot">총합 <b id="sTot">-</b></span></div>
+    <div class="bal">
+      <div class="bl"><span class="l">순자산</span><span class="tot">총합 <b id="sTot">-</b></span></div>
+      <div class="bv"><b class="net" id="sNet">-</b><span class="chg" id="sChg"></span></div>
+    </div>
     <div id="btns"><button type="button" class="save" id="save" disabled>저장</button></div>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
   </footer>
@@ -49,8 +52,17 @@
     <div class="when"><h1 id="chartsT">그래프</h1></div>
     <div class="tools"><button type="button" class="tool" id="chartClose">닫기</button></div>
   </header>
-  <div class="chips" id="chips" role="tablist" aria-label="도표 고르기"></div>
-  <div class="stage" id="stage"><div class="loading">불러오는 중</div></div>
+  <div class="seg" id="seg" role="tablist" aria-label="그래프 고르기">
+    <button type="button" role="tab" data-v="trend" aria-selected="true">추이</button>
+    <button type="button" role="tab" data-v="month" aria-selected="false" tabindex="-1">월 변화</button>
+    <button type="button" role="tab" data-v="mix" aria-selected="false" tabindex="-1">구성</button>
+  </div>
+  <div class="hero" aria-live="polite"><p class="hl" id="hL"></p><p class="hv" id="hV"></p><p class="hs" id="hS"></p></div>
+  <div class="keys" id="keys"></div>
+  <div class="plot" id="plot" tabindex="0" aria-describedby="plotHelp"></div>
+  <ul class="mix" id="mix" hidden></ul>
+  <p class="sr" id="plotHelp">그래프를 짚거나 좌우 화살표를 누르면 그날 값이 위에 나와요.</p>
+  <table class="sr" id="tbl"></table>
 </section>
 </body>
 </html>

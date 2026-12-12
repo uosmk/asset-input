@@ -4,7 +4,7 @@
   'use strict';
   var q = location.search;
   var w = /[?&]w=(\d{3})/.exec(q); /* 좁은 폰 흉내: ?w=360 이면 화면 폭을 360px로 */
-  if (w) { document.documentElement.style.width = w[1] + 'px'; document.documentElement.style.outline = '1px dashed #999'; }
+  if (w) { document.documentElement.style.width = w[1] + 'px'; document.documentElement.style.outline = '1px dashed #999'; document.addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('.sheet'), function (el) { el.style.setProperty('right', 'auto', 'important'); el.style.setProperty('width', w[1] + 'px', 'important'); }); }); }
   var b64 = function (o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_'); };
   var token = 'demo.' + b64({ exp: Math.floor(Date.now() / 1000) + 3600, email: 'demo@example.com' }) + '.sig';
   window.google = { accounts: { id: {
@@ -20,20 +20,22 @@
   var sum = function (a) { return a.reduce(function (s, v) { return s + v; }, 0); };
   var opts = [{ date: '2026-12-16', recorded: false, values: names.map(function () { return null; }), prevNet: sum(last) }];
   if (q.indexOf('many') >= 0) { opts.unshift({ date: '2026-11-16', recorded: true, values: last, prevNet: sum(last) - 900000 }); }
-  var data = { assets: assets, last: { date: '2026-11-16', values: last, total: sum(last), net: sum(last), chg: 900000 }, next: '2026-12-16', options: opts, today: '2026-12-12', checks: [], config: { app: { number: 10, date: '2026-12-12' }, warn: { ratio: 2, minDiff: 100000, zeroFrom: 100000, perAsset: {} } } };
-  function chart(kind, title) {
-    var c = document.createElement('canvas'); c.width = 600; c.height = kind === 'pie' ? 420 : 371;
-    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-    g.fillStyle = '#333'; g.font = 'bold 18px sans-serif'; g.fillText(title, 20, 32);
-    var cols = ['#0f7b6c', '#3a6ea5', '#d08a2e', '#8a5cb8', '#c0504d', '#6b8e23'];
-    if (kind === 'pie') { var a0 = 0; [30, 22, 18, 14, 10, 6].forEach(function (p, i) { g.beginPath(); g.moveTo(300, 230); g.fillStyle = cols[i]; g.arc(300, 230, 150, a0, a0 + p / 50 * Math.PI); g.fill(); a0 += p / 50 * Math.PI; }); g.fillStyle = '#fff'; g.beginPath(); g.arc(300, 230, 80, 0, 7); g.fill(); return c.toDataURL('image/png'); }
-    g.strokeStyle = '#ddd'; for (var y = 80; y <= 330; y += 50) { g.beginPath(); g.moveTo(50, y); g.lineTo(580, y); g.stroke(); }
-    for (var s = 0; s < (kind === 'bar' ? 1 : 3); s++) {
-      g.strokeStyle = g.fillStyle = cols[s]; g.lineWidth = 3; g.beginPath();
-      for (var i = 0; i < 12; i++) { var x = 60 + i * 45, v = 300 - s * 40 - i * 15 - Math.sin(i + s) * 20; if (kind === 'bar') { g.fillRect(x, Math.min(v, 250), 28, Math.abs(250 - v)); } else { if (i) { g.lineTo(x, v); } else { g.moveTo(x, v); } } }
-      if (kind !== 'bar') { g.stroke(); }
+  var data = { assets: assets, last: { date: '2026-11-16', values: last, total: sum(last), net: sum(last), chg: 900000 }, next: '2026-12-16', options: opts, today: '2026-12-12', checks: [], config: { app: { number: 11, date: '2026-12-12' }, warn: { ratio: 2, minDiff: 100000, zeroFrom: 100000, perAsset: {} } } };
+  /* 그래프용 지어낸 숫자 26줄 (실제 시트 값 아님) */
+  function fakeTrend() {
+    var d = [], tot = [], net = [], par = [], mon = [], cats = [['현금', []], ['투자', []], ['적금·청약', []], ['군 관련', []], ['연금', []], ['기타', []]];
+    var t0 = Date.UTC(2024, 9, 1), prevNet = null;
+    for (var i = 0; i < 26; i++) {
+      var day = new Date(t0 + i * 30.5 * 86400000).toISOString().slice(0, 10);
+      var early = i < 5;
+      var c = [early ? null : 1500000 + ((i * 37) % 9) * 120000, early ? null : 6000000 + i * 380000 + Math.round(Math.sin(i) * 1400000), early ? null : 12000000 + i * 900000, early ? null : 4000000 + i * 320000, null, early ? 30000000 + i * 900000 : 0];
+      var sum = c.reduce(function (s, v) { return s + (v || 0); }, 0);
+      var n = Math.round(sum * (0.32 + i * 0.004));
+      d.push(day); tot.push(sum); net.push(n); par.push(sum - n);
+      mon.push(prevNet === null ? null : Math.round((n - prevNet) / 1.0)); prevNet = n;
+      cats.forEach(function (k, j) { k[1].push(c[j]); });
     }
-    return c.toDataURL('image/png');
+    return { dates: d, total: tot, net: net, parent: par, month: mon, cats: cats.filter(function (k) { return k[1].some(function (v) { return v; }); }).map(function (k) { return { name: q.indexOf('xss') >= 0 && k[0] === '현금' ? '<img src=x onerror=alert(1)>' : k[0], values: k[1] }; }) };
   }
   var realFetch = window.fetch.bind(window);
   window.fetch = function (url, o) {
@@ -41,9 +43,10 @@
     var body = JSON.parse(o.body);
     var reply = function (x, ms) { return new Promise(function (r) { setTimeout(function () { r({ json: function () { return Promise.resolve(x); } }); }, ms || 300); }); };
     if (body.action === 'load') { return reply({ ok: true, data: data }); }
-    if (body.action === 'charts') {
-      if (q.indexOf('nocharts') >= 0) { return reply({ ok: false, error: 'sheet', message: '시트에 보여 줄 도표가 없어요.' }, 600); }
-      return reply({ ok: true, data: { charts: [{ title: '총합 · 순자산 · 부모님 몫 추이', img: chart('line', '총합 · 순자산 추이 (예시)') }, { title: '자산 구성 (분류별)', img: chart('line', '자산 구성 (예시)') }, { title: '월환산 순자산 변화', img: chart('bar', '월 변화 (예시)') }, { title: '현재 구성', img: chart('pie', '현재 구성 (예시)') }, { title: '<img src=x onerror=alert(1)>', img: 'javascript:alert(1)' }], total: 5 } }, 900);
+    if (body.action === 'trend') {
+      if (q.indexOf('oldserver') >= 0) { return reply({ ok: false, error: 'unknown_action' }, 600); }
+      if (q.indexOf('bad') >= 0) { return reply({ ok: true, data: { dates: ['2026-11-16'], total: ['1'], net: [1], parent: [1], month: [1], cats: [] } }, 600); }
+      return reply({ ok: true, data: fakeTrend() }, 700);
     }
     if (body.action === 'save') {
       var v = assets.map(function (a) { return body.entry.values[a.name]; });
