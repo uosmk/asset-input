@@ -1,5 +1,7 @@
-/* 자산 기록 앱 (화면 버전 13)
+/* 자산 기록 앱 (화면 버전 17)
    - 로그인 증명(ID 토큰)은 이 화면의 메모리에만 둬요. 저장소·쿠키에 남기지 않아요.
+   - 로그인 유지(화면 17~): 구글 로그인 뒤 6자리 비밀번호를 정하면 30일 동안 비밀번호·지문으로 열어요(lock.js).
+     비밀번호 증명도 메모리에만 두고, 잠그면(5분 동안 안 만지거나, 1분 넘게 다른 앱에 있다 오면) 지워요.
    - 시트에서 온 글자는 모두 textContent로 넣어서, 시트 글자에 코드가 섞여도 실행되지 않아요.
    - 그래프는 서버가 '차트데이터' 시트의 숫자만 보내 주고(action trend), 화면이 숫자 모양을 확인한 뒤 SVG로 직접 그려요.
      입력 화면을 연 뒤 미리 받아 둬서 그래프 버튼을 누르면 바로 열려요.
@@ -9,11 +11,16 @@
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
-  var CLIENT_VERSION = 16;
+  var CLIENT_VERSION = 17;
   var cfg = window.APP_CONFIG || {};
   var D = null, cur = null, busy = false, confirmArmed = false, earlyArmed = false, mode = 'load', edited = false, updArmed = false;
   var fillBack = null, wantDate = null;
   var idToken = null, tokenExp = 0, pending = null, gisReady = false;
+  var LK = window.LockKit || null;
+  var S = LK ? LK.read() : null;            /* 이 기기의 로그인 유지 기록(열쇠·만료·지문 등록) */
+  var proof = null, proofKind = 'pin';      /* 잠금을 푼 뒤 메모리에만 두는 증명 */
+  var setupSkip = false, lastTouch = Date.now(), hiddenAt = 0;
+  var IDLE_MS = 5 * 60000, AWAY_MS = 60000;
   var $ = function (id) { return document.getElementById(id); };
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -24,6 +31,7 @@
     bad_request: '앱을 닫았다 다시 열어 주세요.',
     unknown_action: '서버가 아직 이 기능을 몰라요. 잠시 뒤 다시 해 주세요.',
     write_off: '저장은 12월 16일에 켜요. 그 전엔 예전 입력 화면에서 저장해 주세요.',
+    session_gone: '로그인 유지가 끝났어요. 구글로 다시 로그인해 주세요. 입력한 값은 그대로 있어요.',
     server: '서버에 문제가 생겼어요. 잠시 뒤 다시 해 주세요.',
     network: '인터넷 연결을 확인하고 다시 눌러 주세요.'
   };
@@ -70,8 +78,9 @@
     if (!t) { return; }
     idToken = t; tokenExp = Number(claims(t).exp) || 0;
     $('auth').classList.add('hide');
-    var next = pending; pending = null;
-    if (next) { next(); } else { load(); }
+    var next = pending || load; pending = null;
+    if (!S && !setupSkip && LK && window.crypto && crypto.subtle) { showLock('set', next); return; } /* 처음이면 비밀번호부터 정해요 */
+    next();
   }
   function showLogin(text) {
     $('authP').textContent = text || '';
@@ -103,18 +112,23 @@
     });
     google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular', locale: 'ko', width: 260 });
     gisReady = true;
-    needLogin(null);
+    if (!S) { needLogin(null); } /* 로그인 유지 중이면 구글을 부르지 않고 잠금 화면만 */
   }
 
   /* ---------- 서버 부르기 ---------- */
-  function call(body) {
-    body.idToken = idToken;
+  /* how: 비우면 잠금을 푼 증명(없으면 구글 증명), 'google'은 구글 증명만, 'bare'는 보낸 그대로 */
+  function call(body, how) {
+    if (how !== 'bare') {
+      if (how !== 'google' && S && proof) { body.sid = S.sid; body[proofKind] = proof; } else { body.idToken = idToken; }
+    }
     return fetch(cfg.API_URL, { method: 'POST', body: JSON.stringify(body), redirect: 'follow', credentials: 'omit', cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .catch(function () { return { ok: false, error: 'network' }; });
   }
   /* 증명이 곧 끝나면 먼저 다시 받고, 서버가 증명을 거절하면 다시 로그인한 뒤 같은 일을 이어서 해요. */
+  function authReady() { return S ? !!proof : tokenFresh(); }
   function withLogin(run) {
+    if (S) { if (proof) { run(); return true; } showLock('open', run); return false; }
     if (!tokenFresh()) { idToken = null; needLogin(run, '다시 로그인해 주세요. 입력한 값은 그대로 있어요.'); return false; }
     run(); return true;
   }
@@ -130,9 +144,12 @@
     }
     if (res.error === 'no_token') {
       idToken = null;
+      if (S) { dropSession(); setupSkip = true; } /* 서버를 버전 11로 되돌린 경우: 로그인 유지 없이 구글 로그인만 써요 */
       needLogin(retry, '다시 로그인해 주세요. 입력한 값은 그대로 있어요.');
       return;
     }
+    if (res.error === 'session_gone') { dropSession(); needLogin(retry, ERR.session_gone); return; }
+    if (res.error === 'pin_wrong' || res.error === 'bio_wrong' || res.error === 'bio_off') { proof = null; showLock('open', retry); return; }
     say(failText(res), 'bad');
   }
 
@@ -386,7 +403,7 @@
   function getTrend() { /* 한 번만 받아 두고 다시 써요. 입력 화면을 연 뒤 미리 받아 둬서 그래프가 바로 열려요 */
     if (trend) { return Promise.resolve({ ok: true }); }
     if (trendWait) { return trendWait; }
-    if (!tokenFresh()) { return Promise.resolve({ ok: false, error: 'no_token' }); }
+    if (!authReady()) { return Promise.resolve({ ok: false, error: 'no_token' }); }
     trendWait = call({ action: 'trend' }).then(function (res) {
       trendWait = null;
       if (!res.ok) { return res; }
@@ -408,7 +425,7 @@
     getTrend().then(function (res) {
       if (!chartsOpen) { return; }
       if (res.ok) { draw(); return; }
-      if (res.error === 'not_allowed' || res.error === 'no_token') { closeCharts(); handleFail(res, openCharts); return; }
+      if (/^(not_allowed|no_token|session_gone|pin_wrong|bio_wrong|bio_off)$/.test(res.error)) { closeCharts(); handleFail(res, openCharts); return; }
       setHero('', '', ''); plotNote(res.error === 'unknown_action' ? '서버를 새 버전으로 올리면 그래프가 보여요.' : failText(res));
     });
   }
@@ -636,6 +653,268 @@
   window.addEventListener('popstate', function () { if (chartsOpen) { closeCharts(true); } });
   document.addEventListener('keydown', function (e) { if (chartsOpen && e.key === 'Escape') { closeCharts(false); } });
 
+  /* ---------- 잠금·로그인 유지 ---------- */
+  var lockMode = '', lockThen = null, pinBuf = '', pinFirst = '', lockBusy = false, forgotArmed = false;
+  function dshortMs(ms) { var d = new Date(ms); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+  function lockSay(t, kind) { var m = $('lockMsg'); m.className = 'lockMsg' + (kind ? ' ' + kind : ''); m.textContent = t || ''; }
+  function drawDots() {
+    var d = $('dots'); d.textContent = '';
+    for (var i = 0; i < 6; i++) { d.appendChild(el('i', i < pinBuf.length ? 'on' : '')); }
+    d.setAttribute('aria-label', pinBuf.length + '자리 눌렀어요');
+  }
+  function shake() { var d = $('dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
+  var LOCK_TEXT = {
+    set: ['비밀번호 6자리를 정해 주세요', '다음부터 30일 동안은 구글 로그인 없이 이 번호로 열어요', '나중에'],
+    set2: ['한 번 더 눌러 주세요', '방금 정한 6자리를 똑같이 눌러요', '처음부터'],
+    open: ['비밀번호를 눌러 주세요', '', '비밀번호를 잊었어요'],
+    offer: ['지문으로도 열까요?', '폰에 이 앱 전용 잠금 열쇠를 하나 만들어요. 비밀번호도 계속 쓸 수 있어요', '다음에']
+  };
+  function showLock(m, then, msg) {
+    lockMode = m; if (then !== undefined) { lockThen = then || null; }
+    pinBuf = ''; forgotArmed = false; lockBusy = false;
+    if (m === 'set') { pinFirst = ''; }
+    var tx = LOCK_TEXT[m];
+    $('lockT').textContent = tx[0];
+    $('lockP').textContent = m === 'open' && S ? '로그인 유지 ' + dshortMs(S.exp) + '까지' : tx[1];
+    $('lockAlt').textContent = tx[2];
+    $('pad').classList.toggle('hide', m === 'offer');
+    $('dots').classList.toggle('hide', m === 'offer');
+    $('lockYes').classList.toggle('hide', m !== 'offer');
+    var bioKey = $('padBio');
+    bioKey.classList.toggle('off', !(m === 'open' && S && S.bio));
+    bioKey.disabled = !(m === 'open' && S && S.bio);
+    lockSay(msg || '', msg ? 'bad' : '');
+    drawDots();
+    closeMenu();
+    $('lock').classList.remove('hide'); $('app').setAttribute('aria-hidden', 'true'); $('charts').setAttribute('aria-hidden', 'true');
+    setTimeout(function () { (m === 'offer' ? $('lockYes') : $('lockIn')).focus({ preventScroll: true }); }, 30); /* 첫 숫자에 테두리가 생기지 않게 판 전체에 */
+  }
+  function hideLock() {
+    lockMode = ''; pinBuf = '';
+    $('lock').classList.add('hide'); $('charts').removeAttribute('aria-hidden'); if (!chartsOpen) { $('app').removeAttribute('aria-hidden'); }
+    lastTouch = Date.now();
+  }
+  function finishLock() { var t = lockThen; lockThen = null; hideLock(); if (t) { t(); } }
+  function dropSession() { S = null; proof = null; if (LK) { LK.clear(); } }
+  function lockNow() { if (!S || lockMode || busy) { return; } proof = null; showLock('open', null); }
+
+  function pinDone() {
+    var pin = pinBuf;
+    if (lockMode === 'set') { pinFirst = pin; showLock('set2'); return; }
+    if (lockMode === 'set2') {
+      if (pin !== pinFirst) { showLock('set', undefined, '두 번 누른 번호가 달라요. 다시 정해 주세요'); shake(); return; }
+      lockBusy = true; lockSay('만드는 중');
+      var sid = LK.newSid();
+      LK.pinProof(pin, sid).then(function (p) {
+        return call({ action: 'session', newSid: sid, newPin: p }, 'google').then(function (res) {
+          if (!res.ok) {
+            lockBusy = false;
+            if (res.error === 'unknown_action') { setupSkip = true; lockSay('서버가 아직 로그인 유지를 몰라요. 이번엔 그냥 열어요'); setTimeout(finishLock, 1400); return; }
+            if (res.error === 'not_allowed' || res.error === 'no_token') { setupSkip = false; hideLock(); handleFail(res, lockThen); return; }
+            showLock('set', undefined, failText(res)); return;
+          }
+          S = { v: 1, sid: sid, exp: res.data.exp, bio: null };
+          if (!LK.write(S)) { dropSession(); setupSkip = true; lockSay('이 브라우저가 기록을 막아 로그인 유지를 못 켰어요'); setTimeout(finishLock, 1600); return; }
+          proof = p; proofKind = 'pin';
+          LK.bioMaybe().then(function (can) { if (can) { showLock('offer'); } else { finishLock(); } });
+        });
+      }, function () { showLock('set', undefined, '이 브라우저에서는 비밀번호를 만들 수 없어요'); });
+      return;
+    }
+    if (lockMode === 'open') {
+      lockBusy = true; lockSay('확인하는 중');
+      LK.pinProof(pin, S.sid).then(function (p) { tryProof('pin', p); }, function () { lockBusy = false; pinBuf = ''; drawDots(); lockSay('다시 눌러 주세요', 'bad'); });
+    }
+  }
+  function tryProof(kind, p) {
+    var save = proof, saveKind = proofKind;
+    proof = p; proofKind = kind;
+    call({ action: 'ping' }).then(function (res) {
+      lockBusy = false; pinBuf = ''; drawDots();
+      if (res.ok) {
+        if (res.data && typeof res.data.exp === 'number') { S.exp = res.data.exp; }
+        if (res.data && res.data.bio === false && S.bio) { S.bio = null; }
+        LK.write(S); finishLock(); return;
+      }
+      proof = save; proofKind = saveKind;
+      if (res.error === 'pin_wrong' || res.error === 'bio_wrong') {
+        proof = null; shake();
+        lockSay((kind === 'pin' ? '비밀번호가 맞지 않아요. ' : '지문 확인 값이 맞지 않아요. ') + (res.left ? res.left + '번 더 틀리면 구글로 다시 로그인해야 해요' : ''), 'bad');
+        return;
+      }
+      if (res.error === 'no_token' || res.error === 'unknown_action') { /* 로그인 유지를 모르는 예전 서버 */
+        var then0 = lockThen; lockThen = null; proof = null; dropSession(); setupSkip = true; hideLock();
+        needLogin(then0 || load, '구글로 로그인해 주세요');
+        return;
+      }
+      if (res.error === 'bio_off') { proof = null; S.bio = null; LK.write(S); showLock('open', undefined, '지문이 꺼져 있어요. 비밀번호로 열어 주세요'); return; }
+      if (res.error === 'session_gone') {
+        var then = lockThen; lockThen = null; dropSession(); hideLock();
+        needLogin(then || load, '로그인 유지가 끝났어요(30일이 지났거나 5번 틀렸어요). 구글로 다시 로그인해 주세요');
+        return;
+      }
+      proof = null;
+      lockSay(failText(res), 'bad');
+    });
+  }
+  function bioOpen(auto) {
+    if (!S || !S.bio || lockMode !== 'open' || lockBusy) { return; }
+    lockBusy = true; lockSay(auto ? '' : '지문을 확인해 주세요');
+    LK.bioGet(S.bio).then(function (p) { lockSay('확인하는 중'); tryProof('bio', p); }, function (e) {
+      lockBusy = false;
+      if (auto) { lockSay(''); return; }
+      lockSay(e && e.message === 'noprf' ? '이 폰에서 지문 값을 받지 못했어요. 비밀번호로 열어 주세요' : '지문 확인을 멈췄어요. 다시 누르거나 비밀번호로 열어요', 'bad');
+    });
+  }
+  function bioOn(after) { /* 비밀번호로 연 상태에서만 */
+    if (!S || !proof || proofKind !== 'pin') { after('비밀번호로 연 뒤에 켤 수 있어요', 'warn'); return; }
+    LK.bioCreate().then(function (r) {
+      return call({ action: 'bio', newBio: r.proof }).then(function (res) {
+        if (!res.ok) { after(failText(res), 'bad'); return; }
+        S.bio = r.bio; LK.write(S); after('이제 지문으로도 열어요');
+      });
+    }, function (e) {
+      after(e && e.message === 'noprf' ? '이 폰은 지문 잠금에 필요한 기능을 지원하지 않아요. 비밀번호로 열면 돼요' : '지문 등록을 멈췄어요', 'warn');
+    });
+  }
+  function padPress(k) {
+    lastTouch = Date.now();
+    if (lockBusy || !lockMode || lockMode === 'offer') { return; }
+    if (k === 'del') { pinBuf = pinBuf.slice(0, -1); drawDots(); return; }
+    if (!/^[0-9]$/.test(k) || pinBuf.length >= 6) { return; }
+    pinBuf += k; drawDots();
+    if (lockMsgSticky()) { lockSay(''); }
+    if (pinBuf.length === 6) { setTimeout(pinDone, 120); }
+  }
+  function lockMsgSticky() { return $('lockMsg').textContent !== '' && pinBuf.length === 1; }
+  (function buildPad() {
+    var pad = $('pad');
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'bio', '0', 'del'].forEach(function (k) {
+      var b = el('button', 'key' + (k === 'bio' || k === 'del' ? ' fn' : '')); b.type = 'button';
+      if (k === 'bio') { b.id = 'padBio'; b.setAttribute('aria-label', '지문으로 열기'); b.appendChild(fingerIcon()); b.onclick = function () { bioOpen(false); }; }
+      else if (k === 'del') { b.setAttribute('aria-label', '하나 지우기'); b.appendChild(delIcon()); b.onclick = function () { padPress('del'); }; }
+      else { b.textContent = k; b.onclick = function () { padPress(k); }; }
+      pad.appendChild(b);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lockMode || lockMode === 'offer') { return; }
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); padPress(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); padPress('del'); }
+    });
+    $('lockAlt').onclick = function () {
+      if (lockBusy) { return; }
+      if (lockMode === 'set') { setupSkip = true; finishLock(); return; }
+      if (lockMode === 'set2') { showLock('set'); return; }
+      if (lockMode === 'offer') { finishLock(); return; }
+      if (!forgotArmed) { forgotArmed = true; lockSay('이 기기의 로그인 유지를 지우고 구글로 다시 로그인해요. 맞으면 한 번 더 눌러 주세요', 'warn'); return; }
+      var then = lockThen; lockThen = null;
+      if (S) { call({ action: 'logout', sid: S.sid }, 'bare'); }
+      dropSession(); hideLock();
+      needLogin(then || load, '구글로 로그인하면 새 비밀번호를 정해요');
+    };
+    $('lockYes').onclick = function () {
+      if (lockBusy) { return; }
+      lockBusy = true; lockSay('폰의 안내대로 지문을 대 주세요');
+      bioOn(function (t, kind) { lockBusy = false; lockSay(t, kind); setTimeout(finishLock, kind ? 2200 : 900); });
+    };
+  })();
+  function fingerIcon() {
+    var s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    ['M6.5 6.4A7.6 7.6 0 0 1 19.6 11', 'M4.4 9.6a7.7 7.7 0 0 0-.2 2.6c0 2 .5 3.8 1.3 5.4', 'M8.1 19.3a12 12 0 0 1-1.7-6.9 5.6 5.6 0 0 1 11.2 0v.6', 'M10.8 20.6a14 14 0 0 1-1.9-8 3.1 3.1 0 0 1 6.2 0c0 2.6.4 4.8 1.3 6.6', 'M12 12.5c0 3 .6 5.6 1.8 7.8', 'M19.6 14.5a17 17 0 0 0 .3 3.4'].forEach(function (d) {
+      var p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); s.appendChild(p);
+    });
+    return s;
+  }
+  function delIcon() {
+    var s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    ['M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z', 'M12.5 9.5l5 5', 'M17.5 9.5l-5 5'].forEach(function (d) {
+      var p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); s.appendChild(p);
+    });
+    return s;
+  }
+  /* 자동 잠금: 5분 동안 안 만지거나, 1분 넘게 다른 앱에 있다 돌아오면 */
+  ['pointerdown', 'keydown', 'input'].forEach(function (t) { document.addEventListener(t, function () { lastTouch = Date.now(); }, true); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt > AWAY_MS) { lockNow(); }
+    hiddenAt = 0;
+    if (lockMode === 'open' && S && S.bio && !proof) { setTimeout(function () { bioOpen(true); }, 300); }
+  });
+  setInterval(function () { if (S && proof && !lockMode && Date.now() - lastTouch > IDLE_MS) { lockNow(); } }, 15000);
+
+  /* ---------- 메뉴 ---------- */
+  var menuOpen = false, outAllArmed = false, outArmed = false;
+  function menuSay(t, kind) { var m = $('menuMsg'); m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = t || ''; }
+  function fillMenu() {
+    var bits = [];
+    if (S) { bits.push('로그인 유지 ' + dshortMs(S.exp) + '까지'); bits.push(S.bio ? '지문 켜짐' : '지문 꺼짐'); }
+    else { bits.push(idToken ? '로그인 유지 안 함(앱을 열 때마다 구글 로그인)' : '로그인 안 됨'); }
+    $('menuInfo').textContent = bits.join(', ');
+    $('menuVer').textContent = versions();
+    $('mLock').classList.toggle('hide', !S);
+    $('mKeep').classList.toggle('hide', !!S || !idToken || !LK);
+    $('mBio').classList.toggle('hide', !S);
+    $('mBio').textContent = S && S.bio ? '지문으로 열기 끄기' : '지문으로 열기 켜기';
+    $('mOut').disabled = !S && !idToken;
+    $('mOutAll').disabled = !S && !idToken;
+  }
+  function openMenu() {
+    if (lockMode) { return; }
+    menuOpen = true; outAllArmed = false; outArmed = false; updArmed = false; menuSay('');
+    fillMenu();
+    $('menu').classList.remove('hide');
+    $('mClose').focus();
+  }
+  function closeMenu() { if (!menuOpen) { return; } menuOpen = false; $('menu').classList.add('hide'); }
+  function resetScreen() {
+    D = null; cur = null; mode = 'load'; edited = false; trend = null; trendWait = null;
+    closeCharts(false);
+    $('rows').textContent = ''; $('dateSel').classList.add('hide'); $('title').textContent = '자산 기록'; $('title').classList.remove('hide'); $('dday').textContent = '';
+    $('sTot').textContent = '-'; $('sNet').textContent = '-'; $('sChg').textContent = '';
+    $('chartBtn').disabled = true; footButtons(false); say('');
+  }
+  function signOutHere(text) {
+    if (S) { call({ action: 'logout', sid: S.sid }, 'bare'); }
+    dropSession(); idToken = null; tokenExp = 0; setupSkip = false;
+    try { google.accounts.id.disableAutoSelect(); } catch (x) { /* 구글 버튼이 아직 없으면 그대로 */ }
+    closeMenu(); resetScreen();
+    showLogin(text);
+  }
+  $('menuBtn').onclick = openMenu;
+  $('mClose').onclick = function () { closeMenu(); $('menuBtn').focus(); };
+  $('menu').addEventListener('click', function (e) { if (e.target === $('menu')) { closeMenu(); } });
+  document.addEventListener('keydown', function (e) { if (menuOpen && e.key === 'Escape') { closeMenu(); $('menuBtn').focus(); } });
+  $('mLock').onclick = function () { closeMenu(); lockNow(); };
+  $('mKeep').onclick = function () { closeMenu(); setupSkip = false; showLock('set', null); };
+  $('mBio').onclick = function () {
+    if (!S) { return; }
+    if (S.bio) {
+      menuSay('끄는 중');
+      withLogin(function () {
+        call({ action: 'bio', newBio: '' }).then(function (res) {
+          if (!res.ok) { menuSay(failText(res), 'bad'); return; }
+          S.bio = null; LK.write(S); fillMenu(); menuSay('지문으로 열기를 껐어요. 폰에 만든 잠금 열쇠는 폰 설정의 비밀번호 관리에서 지울 수 있어요');
+        });
+      });
+      return;
+    }
+    menuSay('폰의 안내대로 지문을 대 주세요');
+    bioOn(function (t, kind) { fillMenu(); menuSay(t, kind); });
+  };
+  $('mOut').onclick = function () {
+    if (edited && mode === 'edit' && !outArmed) { outArmed = true; menuSay('입력한 값이 지워져요. 한 번 더 누르면 로그아웃해요', 'warn'); return; }
+    signOutHere('로그아웃했어요. 다시 쓰려면 구글로 로그인해 주세요');
+  };
+  $('mOutAll').onclick = function () {
+    if (!outAllArmed) { outAllArmed = true; menuSay('이 기기를 포함해 로그인 유지 중인 기기가 모두 로그아웃돼요. 한 번 더 누르면 진행해요', 'warn'); return; }
+    outAllArmed = false; menuSay('로그아웃하는 중');
+    withLogin(function () {
+      call({ action: 'logoutAll' }).then(function (res) {
+        if (!res.ok) { menuSay(res.error === 'unknown_action' ? '서버가 아직 이 기능을 몰라요' : failText(res), 'bad'); return; }
+        signOutHere('모든 기기에서 로그아웃했어요(' + ((res.data && res.data.n) || 0) + '대). 다시 쓰려면 구글로 로그인해 주세요');
+      });
+    });
+  };
+
   /* ---------- 업데이트 ---------- */
   function latest() {
     return fetch('version.json?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
@@ -646,21 +925,22 @@
   function versions() { var s = D && D.config && D.config.app ? D.config.app.number : null; return '화면 ' + CLIENT_VERSION + (s ? ' · 서버 ' + s : ''); }
   $('updBtn').onclick = function () {
     if (busy) { return; }
-    if (edited && mode === 'edit' && !updArmed) { updArmed = true; say('입력한 값이 지워져요. 한 번 더 누르면 업데이트해요', 'warn'); return; }
+    if (edited && mode === 'edit' && !updArmed) { updArmed = true; menuSay('입력한 값이 지워져요. 한 번 더 누르면 업데이트해요', 'warn'); return; }
     updArmed = false;
-    say('새 버전을 확인하는 중');
+    menuSay('새 버전을 확인하는 중');
     latest().then(function (j) {
-      if (!j) { say('확인하지 못했어요. 인터넷 연결을 확인해 주세요', 'bad'); return; }
-      if (j.version <= CLIENT_VERSION) { $('updBtn').classList.remove('new'); say('최신 버전이에요 (' + versions() + ')'); return; }
-      say('버전 ' + j.version + ' 받는 중');
+      if (!j) { menuSay('확인하지 못했어요. 인터넷 연결을 확인해 주세요', 'bad'); return; }
+      if (j.version <= CLIENT_VERSION) { $('menuBtn').classList.remove('new'); $('updBtn').classList.remove('new'); menuSay('최신 버전이에요'); return; }
+      menuSay('버전 ' + j.version + ' 받는 중');
       var v = '?v=' + j.version;
-      Promise.all(['./', 'index.html', 'app.js' + v, 'app.css' + v, 'config.js' + v].map(function (u) {
+      Promise.all(['./', 'index.html', 'app.js' + v, 'app.css' + v, 'config.js' + v, 'lock.js' + v].map(function (u) {
         return fetch(u, { cache: 'reload', credentials: 'omit' }).catch(function () { return null; });
       })).then(function () { location.reload(); });
     });
   };
-  latest().then(function (j) { if (j && j.version > CLIENT_VERSION) { $('updBtn').classList.add('new'); $('updBtn').setAttribute('aria-label', '업데이트 (새 버전 있음)'); } });
+  latest().then(function (j) { if (j && j.version > CLIENT_VERSION) { $('menuBtn').classList.add('new'); $('menuBtn').setAttribute('aria-label', '메뉴 (새 버전 있음)'); $('updBtn').classList.add('new'); $('updBtn').textContent = '새 버전 받기'; } });
 
   if (!cfg.API_URL || !cfg.CLIENT_ID) { say('앱 설정이 비어 있어요.', 'bad'); return; }
+  if (S) { showLock('open', load); setTimeout(function () { bioOpen(true); }, 350); } /* 로그인 유지 중: 잠금 화면부터 */
   startGoogle();
 })();

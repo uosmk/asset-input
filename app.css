@@ -1,4 +1,4 @@
-/* 자산 기록 앱 화면 (화면 버전 16): 화면 한 장에 다 들어가게, 페이지는 스크롤되지 않아요.
+/* 자산 기록 앱 화면 (화면 버전 17): 화면 한 장에 다 들어가게, 페이지는 스크롤되지 않아요.
    자산 줄이 많거나 키보드가 올라오면 자산 목록 칸 안에서만 움직여요. */
 :root { --paper: #f4f6f7; --ink: #17202a; --mute: #687480; --line: #dfe4e8; --accent: #0f7b6c; --accent-soft: rgba(15, 123, 108, .10); --warn: #a65c00; --warn-soft: rgba(166, 92, 0, .10); --minus: #b93a3a; --field: #ffffff; --fieldLine: #d3dade;
   /* 그래프 색(색약 검사 통과): 늘어남·줄어듦, 총합 회색, 분류 6색 */
@@ -130,3 +130,43 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 @media (max-height: 640px) { .when h1, .pick { font-size: 19px; } .row { min-height: 48px; } .row input { height: 40px; } .save, .ghost { height: 46px; } .top { padding-bottom: 6px; } .bal { margin-bottom: 6px; } .bal .net { font-size: 27px; } .hero { min-height: 92px; padding-top: 8px; } .hv { font-size: 34px; } .mix li { height: 23px; } }
 @media (prefers-reduced-motion: no-preference) { .row { transition: background-color .2s; } }
 .pair.three { grid-template-columns: 1fr 1fr 1.25fr; }
+
+/* 잠금 화면(화면 17~): 비밀번호 6자리·지문. 그래프 화면보다 위에 덮어요. */
+.lock { position: fixed; inset: 0; z-index: 30; background: var(--paper); display: flex; justify-content: center; overflow-y: auto;
+  padding: calc(28px + env(safe-area-inset-top)) 24px calc(18px + env(safe-area-inset-bottom)); }
+.lockIn:focus { outline: none; }
+.lockIn { width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; text-align: center; margin: auto 0; }
+.lockLogo { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 6px 18px rgba(15, 80, 70, .18); }
+.lock h2 { margin: 18px 0 6px; font-size: 21px; line-height: 1.3; font-weight: 750; letter-spacing: -0.02em; word-break: keep-all; }
+.lockP { margin: 0; min-height: 20px; font-size: 14px; line-height: 1.45; color: var(--mute); word-break: keep-all; }
+.dots { display: flex; gap: 14px; margin: 26px 0 8px; }
+.dots i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--fieldLine); transition: background-color .12s, border-color .12s; }
+.dots i.on { background: var(--accent); border-color: var(--accent); }
+.dots.shake { animation: shake .36s; }
+@keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+@media (prefers-reduced-motion: reduce) { .dots.shake { animation: none; } .dots i { transition: none; } }
+.lockMsg { margin: 0; min-height: 40px; padding-top: 4px; font-size: 13px; line-height: 1.45; color: var(--mute); word-break: keep-all; }
+.lockMsg.bad { color: var(--minus); }
+.lockMsg.warn { color: var(--warn); }
+.pad { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 14px; margin-top: 4px; }
+.key { height: 64px; border: 0; border-radius: 16px; background: transparent; font-size: 27px; font-weight: 600; font-variant-numeric: tabular-nums; display: grid; place-items: center; touch-action: manipulation; }
+.key:active { background: var(--accent-soft); }
+.key svg { width: 28px; height: 28px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.key.fn[aria-label="하나 지우기"] svg { stroke: var(--mute); }
+.key.off { visibility: hidden; }
+.lockYes { margin-top: 26px; }
+.lockAlt { margin-top: 14px; border: 0; background: transparent; color: var(--mute); font-size: 14px; font-weight: 600; padding: 10px 12px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+@media (max-height: 640px) { .lockLogo { width: 48px; height: 48px; } .lock h2 { margin-top: 10px; } .dots { margin-top: 16px; } .key { height: 54px; } }
+
+/* 메뉴: 위에서 내려오는 작은 판 */
+.menu { position: fixed; inset: 0; z-index: 25; background: rgba(10, 20, 22, .38); display: flex; justify-content: center; align-items: flex-start; padding: calc(10px + env(safe-area-inset-top)) 12px 12px; }
+.menuIn { width: 100%; max-width: 436px; background: var(--paper); border-radius: 16px; padding: 16px 16px 12px; box-shadow: 0 12px 36px rgba(0, 0, 0, .22); display: flex; flex-direction: column; }
+.menuHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.menu h2 { margin: 0; font-size: 18px; font-weight: 750; }
+.menuVer { font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.menuInfo { margin: 4px 0 10px; font-size: 13px; line-height: 1.45; color: var(--mute); word-break: keep-all; }
+.mi { position: relative; text-align: left; height: 48px; border: 0; border-top: 1px solid var(--line); background: transparent; font-size: 16px; font-weight: 650; padding: 0 2px; }
+.mi:disabled { opacity: .4; cursor: default; }
+.mi.danger { color: var(--minus); }
+.mi.new::after { content: ""; position: absolute; top: 50%; right: 6px; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--warn); }
+.mclose { margin-top: 8px; height: 46px; }
