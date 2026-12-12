@@ -494,7 +494,7 @@
     var ym = function (k) { return (parts(T.dates[k]).y % 100) + '년 ' + parts(T.dates[k]).m + '월'; };
     var best = idx.reduce(function (b, k) { return T.month[k] > T.month[b] ? k : b; }, idx[0]);
     var worst = idx.reduce(function (b, k) { return T.month[k] < T.month[b] ? k : b; }, idx[0]);
-    setHero('한 달 기준 순자산 변화 · ' + dlong(T.dates[i]), signed(T.month[i]), ['가장 많이 는 때 ' + sshort(T.month[best]) + ' (' + ym(best) + ')' + (T.month[worst] < 0 ? ' · 가장 많이 준 때 ' + sshort(T.month[worst]) + ' (' + ym(worst) + ')' : '')]);
+    setHero('한 달 기준 순자산 변화 · ' + dlong(T.dates[i]), signed(T.month[i]), ['가장 많이 는 때 ' + sshort(T.month[best]) + ' (' + ym(best) + ')', T.month[worst] < 0 ? '가장 많이 준 때 ' + sshort(T.month[worst]) + ' (' + ym(worst) + ')' : '']);
     table('한 달 기준 순자산 변화', ['날짜', '변화'], idx.map(function (k) { return [dlong(T.dates[k]), signed(T.month[k])]; }));
     return idx;
   }
