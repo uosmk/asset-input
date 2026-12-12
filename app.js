@@ -1,4 +1,4 @@
-/* 자산 기록 앱 (버전 10)
+/* 자산 기록 앱 (화면 버전 11)
    - 로그인 증명(ID 토큰)은 이 화면의 메모리에만 둬요. 저장소·쿠키에 남기지 않아요.
    - 시트에서 온 글자는 모두 textContent로 넣어서, 시트 글자에 코드가 섞여도 실행되지 않아요.
    - 그래프는 서버가 시트 도표를 PNG 그림으로 보내 주고, 화면은 그림 주소 모양을 확인한 뒤에만 보여 줘요.
@@ -8,7 +8,7 @@
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
-  var CLIENT_VERSION = 10;
+  var CLIENT_VERSION = 11;
   var cfg = window.APP_CONFIG || {};
   var D = null, cur = null, busy = false, confirmArmed = false, mode = 'load', edited = false, updArmed = false;
   var idToken = null, tokenExp = 0, pending = null, gisReady = false;
@@ -285,9 +285,9 @@
   function saved(r) {
     busy = false; confirmArmed = false; mode = 'done'; edited = false;
     var ok = !(r.mismatch && r.mismatch.length);
-    $('title').textContent = ok ? dshort(r.date) + ' 기록했어요' : '일부 값이 다르게 들어갔어요';
+    $('title').textContent = ok ? '저장했어요' : '확인이 필요해요';
     $('title').classList.remove('hide'); $('dateSel').classList.add('hide');
-    $('dday').textContent = ok ? '시트 ' + r.sheetRow + '행' : '다른 칸: ' + r.mismatch.join(', '); $('dday').className = ok ? 'dday' : 'dday edit';
+    $('dday').textContent = ok ? dshort(r.date) + ', 시트 ' + r.sheetRow + '행' : '다르게 들어간 칸: ' + r.mismatch.join(', '); $('dday').className = ok ? 'dday' : 'dday edit';
     var box = $('rows'); box.textContent = '';
     D.assets.forEach(function (a, k) {
       if (!active(a, r.date)) { return; }

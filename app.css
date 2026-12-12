@@ -1,4 +1,4 @@
-/* 자산 기록 앱 화면 (버전 10): 화면 한 장에 다 들어가게, 페이지는 스크롤되지 않아요.
+/* 자산 기록 앱 화면 (화면 버전 11): 화면 한 장에 다 들어가게, 페이지는 스크롤되지 않아요.
    자산 줄이 많거나 키보드가 올라오면 자산 목록 칸 안에서만 움직여요. */
 :root { --paper: #f4f6f7; --ink: #17202a; --mute: #687480; --line: #dfe4e8; --accent: #0f7b6c; --accent-soft: rgba(15, 123, 108, .10); --warn: #a65c00; --warn-soft: rgba(166, 92, 0, .10); --minus: #b93a3a; --card: #ffffff; }
 @media (prefers-color-scheme: dark) { :root { --paper: #0f1416; --ink: #e8edef; --mute: #93a0aa; --line: #263036; --accent: #3fb6a2; --accent-soft: rgba(63, 182, 162, .14); --warn: #e0a040; --warn-soft: rgba(224, 160, 64, .14); --minus: #f07070; --card: #f4f6f7; } }
@@ -33,7 +33,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 
 /* 자산 줄: 남은 높이를 나눠 가져요 */
 .rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
-.row { flex: 1 0 auto; min-height: 50px; max-height: 76px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 10px; padding: 0 0 0 11px; border-bottom: 1px solid var(--line); position: relative; }
+.row { flex: 1 0 auto; min-height: 50px; max-height: 88px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 10px; padding: 0 0 0 11px; border-bottom: 1px solid var(--line); position: relative; }
 .row::before { content: ""; position: absolute; left: 0; top: 30%; bottom: 30%; width: 3px; border-radius: 2px; background: transparent; }
 .row.changed::before { background: var(--accent); }
 .row.flag { background: var(--warn-soft); }
@@ -71,7 +71,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .msg.warn { color: var(--warn); }
 
 /* 그래프 화면: 도표 하나를 화면에 꽉 차게 */
-.sheet { position: fixed; inset: 0; z-index: 5; background: var(--paper); padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.sheet { position: fixed; inset: 0; z-index: 5; max-width: none; background: var(--paper); padding-left: max(18px, calc(50% - 212px)); padding-right: max(18px, calc(50% - 212px)); padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; flex: none; padding-bottom: 10px; }
 .chip { border: 1px solid var(--line); background: transparent; color: var(--mute); font-size: 13px; font-weight: 650; padding: 7px 11px; border-radius: 999px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip[aria-selected="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
