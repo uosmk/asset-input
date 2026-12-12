@@ -77,9 +77,11 @@
     var fakeSecret = new Uint8Array(32).map(function (_, i) { return (i * 37 + 11) & 255; });
     window.PublicKeyCredential = { isUserVerifyingPlatformAuthenticatorAvailable: function () { return Promise.resolve(true); } };
     var fakeCred = function (withPrf) { return { rawId: new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]).buffer, getClientExtensionResults: function () { return { prf: withPrf ? { enabled: true, results: { first: fakeSecret.buffer } } : { enabled: true } }; } }; };
+    /* ?biohang: 지문 창이 뜨지 않고 끝없이 기다리는 폰 흉내. 앱이 기다림을 끝내면(signal) 그때 멈춰요 */
+    var hang = function (o) { return new Promise(function (r, j) { var sg = o && o.signal; window.__bioHang = (window.__bioHang || 0) + 1; if (sg) { sg.addEventListener('abort', function () { window.__bioAborted = (window.__bioAborted || 0) + 1; j(new DOMException('stop', 'AbortError')); }); } }); };
     var fakeBox = {
-      create: function () { return new Promise(function (r) { setTimeout(function () { r(fakeCred(false)); }, 500); }); },
-      get: function () { return q.indexOf('biocancel') >= 0 ? Promise.reject(new DOMException('x', 'NotAllowedError')) : new Promise(function (r) { setTimeout(function () { r(fakeCred(true)); }, 500); }); }
+      create: function (o) { return q.indexOf('biohang') >= 0 ? hang(o) : new Promise(function (r) { setTimeout(function () { r(fakeCred(false)); }, 500); }); },
+      get: function (o) { return q.indexOf('biohang') >= 0 ? hang(o) : q.indexOf('biocancel') >= 0 ? Promise.reject(new DOMException('x', 'NotAllowedError')) : new Promise(function (r) { setTimeout(function () { r(fakeCred(true)); }, 500); }); }
     };
     try { Object.defineProperty(navigator, 'credentials', { configurable: true, get: function () { return fakeBox; } }); } catch (e) { /* 막히면 지문 없이 */ }
   }

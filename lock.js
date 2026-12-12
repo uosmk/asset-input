@@ -58,33 +58,35 @@
     var f = x && x.prf && x.prf.results && x.prf.results.first;
     return f && f.byteLength >= 32 ? b64u(new Uint8Array(f).slice(0, 32)) : null;
   }
-  function bioGet(bio) {
-    return navigator.credentials.get({ publicKey: {
+  /* signal: 지문 창이 뜨지 않고 멈춰 있을 때 앱이 기다림을 끝낼 수 있게 */
+  function withSignal(o, signal) { if (signal) { o.signal = signal; } return o; }
+  function bioGet(bio, signal) {
+    return navigator.credentials.get(withSignal({ publicKey: {
       challenge: rand(32), timeout: 60000, userVerification: 'required',
       allowCredentials: [{ type: 'public-key', id: unb64u(bio.id) }],
       extensions: { prf: { eval: { first: unb64u(bio.salt) } } }
-    } }).then(function (c) {
+    } }, signal)).then(function (c) {
       var o = prfOut(c);
       if (!o) { throw new Error('noprf'); }
       return o;
     });
   }
   /* 지문 등록: 폰에 이 앱 전용 패스키를 하나 만들고, 지문 확인 뒤에만 나오는 비밀값을 받아요. */
-  function bioCreate() {
+  function bioCreate(signal) {
     var salt = rand(32);
-    return navigator.credentials.create({ publicKey: {
+    return navigator.credentials.create(withSignal({ publicKey: {
       rp: { name: '자산 기록' },
       user: { id: rand(16), name: '자산 기록 잠금', displayName: '자산 기록 잠금' },
       challenge: rand(32), timeout: 60000, attestation: 'none',
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'required', requireResidentKey: true },
       extensions: { prf: { eval: { first: salt } } }
-    } }).then(function (c) {
+    } }, signal)).then(function (c) {
       var x = c.getClientExtensionResults ? c.getClientExtensionResults() : {};
       if (!x.prf || x.prf.enabled === false) { throw new Error('noprf'); }
       var bio = { id: b64u(c.rawId), salt: b64u(salt) };
       var o = prfOut(c);
-      return o ? { bio: bio, proof: o } : bioGet(bio).then(function (p) { return { bio: bio, proof: p }; }); /* 만들 때 값을 안 주는 폰은 한 번 더 지문 */
+      return o ? { bio: bio, proof: o } : bioGet(bio, signal).then(function (p) { return { bio: bio, proof: p }; }); /* 만들 때 값을 안 주는 폰은 한 번 더 지문 */
     });
   }
 

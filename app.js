@@ -1,6 +1,7 @@
-/* 자산 기록 앱 (화면 버전 18)
+/* 자산 기록 앱 (화면 버전 20)
    - 로그인 증명(ID 토큰)은 이 화면의 메모리에만 둬요. 저장소·쿠키에 남기지 않아요.
    - 로그인 유지(화면 17~): 구글 로그인 뒤 6자리 비밀번호를 정하면 30일 동안 비밀번호·지문으로 열어요(lock.js).
+     지문 창이 뜨지 않고 멈추는 기기에서도 숫자·'잊었어요'를 누르면 기다림을 끝내고, 65초 뒤엔 저절로 풀려요.
      비밀번호 증명도 메모리에만 두고, 잠그면(5분 동안 안 만지거나, 1분 넘게 다른 앱에 있다 오면) 지워요.
    - 시트에서 온 글자는 모두 textContent로 넣어서, 시트 글자에 코드가 섞여도 실행되지 않아요.
    - 그래프는 서버가 '차트데이터' 시트의 숫자만 보내 주고(action trend), 화면이 숫자 모양을 확인한 뒤 SVG로 직접 그려요.
@@ -11,7 +12,7 @@
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
-  var CLIENT_VERSION = 19;
+  var CLIENT_VERSION = 20;
   var cfg = window.APP_CONFIG || {};
   var D = null, cur = null, busy = false, confirmArmed = false, earlyArmed = false, mode = 'load', edited = false, updArmed = false;
   var fillBack = null, wantDate = null;
@@ -680,6 +681,20 @@
 
   /* ---------- 잠금·로그인 유지 ---------- */
   var lockMode = '', lockThen = null, pinBuf = '', pinFirst = '', lockBusy = false, forgotArmed = false;
+  var bioWait = null; /* 지문 창을 기다리는 중: 숫자·'잊었어요'·'다음에'를 누르면 기다림을 끝내요 */
+  var BIO_WAIT_MS = 65000;
+  function bioBegin(onLate) {
+    var w = { ac: window.AbortController ? new AbortController() : null, timer: 0 };
+    w.timer = setTimeout(function () { if (bioWait === w) { bioStop(); if (onLate) { onLate(); } } }, BIO_WAIT_MS);
+    bioWait = w; return w;
+  }
+  function bioMine(w) { if (bioWait !== w) { return false; } bioWait = null; clearTimeout(w.timer); return true; }
+  function bioStop() {
+    if (!bioWait) { return false; }
+    var w = bioWait; bioWait = null; clearTimeout(w.timer);
+    if (w.ac) { try { w.ac.abort(); } catch (e) { /* 이미 끝남 */ } }
+    lockBusy = false; return true;
+  }
   function lockSay(t, kind) { var m = $('lockMsg'); m.className = 'lockMsg' + (kind ? ' ' + kind : ''); m.textContent = t || ''; }
   function drawDots() {
     var d = $('dots'); d.textContent = '';
@@ -695,7 +710,7 @@
   };
   function showLock(m, then, msg) {
     lockMode = m; if (then !== undefined) { lockThen = then || null; }
-    pinBuf = ''; forgotArmed = false; lockBusy = false;
+    bioStop(); pinBuf = ''; forgotArmed = false; lockBusy = false;
     if (m === 'set') { pinFirst = ''; }
     var tx = LOCK_TEXT[m];
     $('lockT').textContent = tx[0];
@@ -715,7 +730,7 @@
     setTimeout(function () { (m === 'offer' ? $('lockYes') : $('lockIn')).focus({ preventScroll: true }); }, 30); /* 첫 숫자에 테두리가 생기지 않게 판 전체에 */
   }
   function hideLock() {
-    lockMode = ''; pinBuf = '';
+    bioStop(); lockMode = ''; pinBuf = '';
     $('lock').classList.add('hide'); $('charts').removeAttribute('aria-hidden'); if (!chartsOpen) { $('app').removeAttribute('aria-hidden'); }
     lastTouch = Date.now();
   }
@@ -789,16 +804,18 @@
     if (!S || !S.bio || lockMode !== 'open' || lockBusy) { return; }
     lockBusy = true; lockSay(auto ? '' : '지문을 확인해 주세요'); bioHint(false);
     var t0 = Date.now();
-    LK.bioGet(S.bio).then(function (p) { lockSay('확인하는 중'); tryProof('bio', p); }, function (e) {
+    var w = bioBegin(function () { if (lockMode === 'open') { lockSay('지문 창이 뜨지 않았어요. 비밀번호로 열어 주세요', 'bad'); bioHint(true); } });
+    LK.bioGet(S.bio, w.ac ? w.ac.signal : undefined).then(function (p) { if (!bioMine(w)) { return; } lockSay('확인하는 중'); tryProof('bio', p); }, function (e) {
+      if (!bioMine(w)) { return; }
       lockBusy = false;
       /* 자동으로 띄웠는데 창이 뜨지도 않고 바로 거절되면(폰이 '먼저 눌러야 해요'로 막은 경우) 지문 버튼만 살짝 깜빡여 알려요 */
       if (auto) { lockSay(''); if (Date.now() - t0 < 1000 && lockMode === 'open') { bioHint(true); } return; }
       lockSay(e && e.message === 'noprf' ? '이 폰에서 지문 값을 받지 못했어요. 비밀번호로 열어 주세요' : '지문 확인을 멈췄어요. 다시 누르거나 비밀번호로 열어요', 'bad');
     });
   }
-  function bioOn(after) { /* 비밀번호로 연 상태에서만 */
+  function bioOn(after, signal) { /* 비밀번호로 연 상태에서만 */
     if (!S || !proof || proofKind !== 'pin') { after('비밀번호로 연 뒤에 켤 수 있어요', 'warn'); return; }
-    LK.bioCreate().then(function (r) {
+    LK.bioCreate(signal).then(function (r) {
       return call({ action: 'bio', newBio: r.proof }).then(function (res) {
         if (!res.ok) { after(failText(res), 'bad'); return; }
         S.bio = r.bio; LK.write(S); after('이제 지문으로도 열어요');
@@ -809,6 +826,7 @@
   }
   function padPress(k) {
     lastTouch = Date.now();
+    if (lockMode === 'open' && bioStop()) { lockSay(''); } /* 지문 창을 기다리던 중이면 그만두고 비밀번호로 */
     if (lockBusy || !lockMode || lockMode === 'offer') { return; }
     if (k === 'del') { pinBuf = pinBuf.slice(0, -1); drawDots(); return; }
     if (!/^[0-9]$/.test(k) || pinBuf.length >= 6) { return; }
@@ -831,6 +849,7 @@
       if (/^[0-9]$/.test(e.key)) { e.preventDefault(); padPress(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); padPress('del'); }
     });
     $('lockAlt').onclick = function () {
+      if (bioStop()) { lockSay(''); } /* 지문 창을 기다리던 중이면 그만두고 이 버튼대로 */
       if (lockBusy) { return; }
       if (lockMode === 'set') { setupSkip = true; finishLock(); return; }
       if (lockMode === 'set2') { showLock('set'); return; }
@@ -844,7 +863,8 @@
     $('lockYes').onclick = function () {
       if (lockBusy) { return; }
       lockBusy = true; lockSay('폰의 안내대로 지문을 대 주세요');
-      bioOn(function (t, kind) { lockBusy = false; lockSay(t, kind); setTimeout(finishLock, kind ? 2200 : 900); });
+      var w = bioBegin(function () { if (lockMode === 'offer') { lockSay('지문 창이 뜨지 않았어요. 다음에 해도 돼요', 'warn'); } });
+      bioOn(function (t, kind) { if (!bioMine(w)) { return; } lockBusy = false; lockSay(t, kind); setTimeout(finishLock, kind ? 2200 : 900); }, w.ac ? w.ac.signal : undefined);
     };
   })();
   function fingerIcon() {
