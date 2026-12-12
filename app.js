@@ -11,7 +11,7 @@
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
-  var CLIENT_VERSION = 18;
+  var CLIENT_VERSION = 19;
   var cfg = window.APP_CONFIG || {};
   var D = null, cur = null, busy = false, confirmArmed = false, earlyArmed = false, mode = 'load', edited = false, updArmed = false;
   var fillBack = null, wantDate = null;
@@ -30,8 +30,8 @@
     busy: '잘못된 요청이 많아 10분 동안 잠겨 있어요. 잠시 뒤 다시 열어 주세요.',
     bad_request: '앱을 닫았다 다시 열어 주세요.',
     unknown_action: '서버가 아직 이 기능을 몰라요. 잠시 뒤 다시 해 주세요.',
-    write_off: '저장은 12월 16일에 켜요. 그 전엔 예전 입력 화면에서 저장해 주세요.',
-    edit_off: '12월 16일부터 쓸 수 있어요.',
+    write_off: '저장은 아직 꺼져 있어요.',
+    edit_off: '아직 준비 중이에요.',
     session_gone: '로그인 유지가 끝났어요. 구글로 다시 로그인해 주세요. 입력한 값은 그대로 있어요.',
     server: '서버에 문제가 생겼어요. 잠시 뒤 다시 해 주세요.',
     network: '인터넷 연결을 확인하고 다시 눌러 주세요.'
@@ -707,6 +707,7 @@
     var bioKey = $('padBio');
     bioKey.classList.toggle('off', !(m === 'open' && S && S.bio));
     bioKey.disabled = !(m === 'open' && S && S.bio);
+    bioKey.classList.remove('hint');
     lockSay(msg || '', msg ? 'bad' : '');
     drawDots();
     closeMenu();
@@ -720,6 +721,9 @@
   }
   function finishLock() { var t = lockThen; lockThen = null; hideLock(); if (t) { t(); } }
   function dropSession() { S = null; proof = null; if (LK) { LK.clear(); } }
+  /* 지문을 등록한 기기: 앱을 열거나 다시 돌아오면 지문 창을 바로 띄워요 */
+  function autoBio() { setTimeout(function () { if (!document.hidden && lockMode === 'open') { bioOpen(true); } }, 350); }
+  function bioHint(on) { var k = $('padBio'); if (k) { k.classList.toggle('hint', !!on); } }
   function lockNow() { if (!S || lockMode || busy) { return; } proof = null; showLock('open', null); }
 
   function pinDone() {
@@ -783,10 +787,12 @@
   }
   function bioOpen(auto) {
     if (!S || !S.bio || lockMode !== 'open' || lockBusy) { return; }
-    lockBusy = true; lockSay(auto ? '' : '지문을 확인해 주세요');
+    lockBusy = true; lockSay(auto ? '' : '지문을 확인해 주세요'); bioHint(false);
+    var t0 = Date.now();
     LK.bioGet(S.bio).then(function (p) { lockSay('확인하는 중'); tryProof('bio', p); }, function (e) {
       lockBusy = false;
-      if (auto) { lockSay(''); return; }
+      /* 자동으로 띄웠는데 창이 뜨지도 않고 바로 거절되면(폰이 '먼저 눌러야 해요'로 막은 경우) 지문 버튼만 살짝 깜빡여 알려요 */
+      if (auto) { lockSay(''); if (Date.now() - t0 < 1000 && lockMode === 'open') { bioHint(true); } return; }
       lockSay(e && e.message === 'noprf' ? '이 폰에서 지문 값을 받지 못했어요. 비밀번호로 열어 주세요' : '지문 확인을 멈췄어요. 다시 누르거나 비밀번호로 열어요', 'bad');
     });
   }
@@ -861,7 +867,7 @@
     if (document.hidden) { hiddenAt = Date.now(); return; }
     if (hiddenAt && Date.now() - hiddenAt > AWAY_MS) { lockNow(); }
     hiddenAt = 0;
-    if (lockMode === 'open' && S && S.bio && !proof) { setTimeout(function () { bioOpen(true); }, 300); }
+    if (lockMode === 'open') { autoBio(); } /* 잠긴 채로 돌아왔으면(방금 잠겼든 전부터 잠겨 있었든) 지문 창부터 */
   });
   setInterval(function () { if (S && proof && !lockMode && Date.now() - lastTouch > IDLE_MS) { lockNow(); } }, 15000);
 
@@ -1079,7 +1085,7 @@
   function mgBtn(text, cls, onClick, off) { var b = el('button', cls, text); b.type = 'button'; b.onclick = onClick; if (off) { b.disabled = true; b.dataset.off = '1'; } return b; }
   function mgRenderList(body, btns, focus) {
     var M = mgM(), ref = D.next || D.today, off = !M.on;
-    if (off) { body.appendChild(el('p', 'mgNote', '12월 16일부터 쓸 수 있어요')); }
+    if (off) { body.appendChild(el('p', 'mgNote', '아직 준비 중이에요')); }
     var list = M.list.slice().sort(function (x, y) { return x.slot - y.slot; });
     var live = list.filter(function (a) { return !(a.end && a.end < ref); }), done = list.filter(function (a) { return a.end && a.end < ref; });
     var group = function (title, items, ended) {
@@ -1275,6 +1281,7 @@
   latest().then(function (j) { if (j && j.version > CLIENT_VERSION) { $('menuBtn').classList.add('new'); $('menuBtn').setAttribute('aria-label', '메뉴 (새 버전 있음)'); $('updBtn').classList.add('new'); $('updBtn').textContent = '새 버전 받기'; } });
 
   if (!cfg.API_URL || !cfg.CLIENT_ID) { say('앱 설정이 비어 있어요.', 'bad'); return; }
-  if (S) { showLock('open', load); setTimeout(function () { bioOpen(true); }, 350); } /* 로그인 유지 중: 잠금 화면부터 */
+  window.addEventListener('pageshow', function (e) { if (e.persisted && lockMode === 'open') { autoBio(); } }); /* 뒤로 가기 저장본에서 다시 열릴 때 */
+  if (S) { showLock('open', load); autoBio(); } /* 로그인 유지 중: 잠금 화면부터 */
   startGoogle();
 })();

@@ -159,6 +159,9 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .pk svg { width: 28px; height: 28px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .pk.fn[aria-label="하나 지우기"] svg { stroke: var(--mute); }
 .pk.off { visibility: hidden; }
+.pk.hint { animation: bioHint 1.6s ease-in-out 2; }
+@keyframes bioHint { 0%, 100% { background: transparent; } 45% { background: var(--accent-soft); } }
+@media (prefers-reduced-motion: reduce) { .pk.hint { animation: none; background: var(--accent-soft); } }
 .lockYes { margin-top: 26px; }
 .lockAlt { margin-top: 14px; border: 0; background: transparent; color: var(--mute); font-size: 14px; font-weight: 600; padding: 10px 12px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
 @media (max-height: 640px) { .lockLogo { width: 48px; height: 48px; } .lock h2 { margin-top: 10px; } .dots { margin-top: 16px; } .pk { height: 54px; } }
