@@ -384,6 +384,14 @@
     return s + Math.round(a).toLocaleString('ko-KR');
   }
   function sshort(v) { return (v > 0 ? '+' : '') + short(v); }
+  /* 반올림한 몫의 합이 100이 되도록 (가장 큰 나머지부터 1씩 더해요) */
+  function shares(vals, tot) {
+    if (!(tot > 0)) { return vals.map(function () { return 0; }); }
+    var raw = vals.map(function (v) { return v / tot * 100; }), out = raw.map(Math.floor);
+    var left = 100 - out.reduce(function (a, b) { return a + b; }, 0);
+    raw.map(function (r, k) { return { k: k, r: r - Math.floor(r) }; }).sort(function (a, b) { return b.r - a.r; }).slice(0, left).forEach(function (o) { out[o.k] += 1; });
+    return out;
+  }
   function dlong(s) { var p = parts(s); return (p.y % 100) + '년 ' + p.m + '월 ' + p.d + '일'; }
   function ms(s) { var p = parts(s); return Date.UTC(p.y, p.m - 1, p.d); }
   function niceTicks(lo, hi, want) { /* 눈금: 1·2·2.5·5 × 10ⁿ 간격, 0 포함 */
@@ -587,7 +595,8 @@
     var x = function (k) { return f.l + 4 + (t1 === t0 ? 0.5 : (T.t[k] - t0) / (t1 - t0)) * (f.W - f.l - f.r - 4); };
     var y = function (v) { return f.t + (1 - (v - sc.a) / (sc.b - sc.a)) * (f.H - f.t - f.b); };
     var bands = [];
-    var svg = svgBox(f, '분류별 자산 구성, 분류 ' + C.length + '개');
+    var shown = C.filter(function (c) { return idx.some(function (k) { return pos(c.values[k]) > 0; }); }).length;
+    var svg = svgBox(f, '분류별 자산 구성, 분류 ' + shown + '개');
     gridY(svg, f, ticks, y); yearTicks(svg, f, function (j) { return x(idx[j]); }, idx.map(function (k) { return T.dates[k]; }));
     var below = idx.map(function () { return 0; });
     C.forEach(function (c, ci) {
@@ -604,6 +613,7 @@
     bands.forEach(function (b) { sv('text', { x: f.W - f.r - 6, y: b.y, 'text-anchor': 'end', 'class': 'band halo' }, svg).textContent = b.name; });
     cross(svg, f, x(i));
     var tot = C.reduce(function (s, c) { return s + pos(c.values[i]); }, 0);
+    var pcs = shares(C.map(function (c) { return pos(c.values[i]); }), tot); /* 합이 꼭 100%가 되게 */
     var list = $('mix'); list.textContent = ''; list.hidden = false;
     for (var ci = C.length - 1; ci >= 0; ci--) { /* 위에 쌓인 분류부터 */
       var v = C[ci].values[i], li = el('li', '');
@@ -611,12 +621,12 @@
       var m = el('i', 'mk sq c' + ci); m.setAttribute('aria-hidden', 'true'); li.appendChild(m);
       li.appendChild(el('span', 'nm', C[ci].name));
       li.appendChild(el('span', 'am', v === null ? '-' : fmt(v)));
-      li.appendChild(el('span', 'pc', v !== null && v > 0 && tot > 0 ? Math.round(v / tot * 100) + '%' : ''));
+      li.appendChild(el('span', 'pc', tot > 0 ? pcs[ci] + '%' : ''));
       list.appendChild(li);
     }
     $('keys').textContent = '';
     var big = C.reduce(function (b, c, k) { return pos(c.values[i]) > pos(C[b].values[i]) ? k : b; }, 0);
-    setHero('분류별 합 · ' + dlong(T.dates[i]), fmt(tot), [tot > 0 ? '가장 큰 몫은 ' + C[big].name + ' ' + Math.round(pos(C[big].values[i]) / tot * 100) + '%' : '']);
+    setHero('분류별 합 · ' + dlong(T.dates[i]), fmt(tot), [tot > 0 ? '가장 큰 몫은 ' + C[big].name + ' ' + pcs[big] + '%' : '']);
     table('분류별 자산 구성', ['날짜'].concat(C.map(function (c) { return c.name; })), idx.map(function (k) { return [dlong(T.dates[k])].concat(C.map(function (c) { return fmt(c.values[k]); })); }));
     return idx;
   }
@@ -937,7 +947,7 @@
   function nkey(s) { return String(s === null || s === undefined ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); }
   function addDays(s, n) { var p = parts(s); return new Date(Date.UTC(p.y, p.m - 1, p.d + n)).toISOString().slice(0, 10); }
   function later(a, b) { return a > b ? a : b; }
-  function kday(s) { var p = parts(s); return p.y + '년 ' + p.m + '월 ' + p.d + '일'; }
+  function kday(s) { var p = parts(s); return (p.y % 100) + '년 ' + p.m + '월 ' + p.d + '일'; }
   function mgSay(t, kind) { var m = $('mgMsg'); m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = t || ''; }
   function mgToast(text, undo) {
     var box = $('mgToast'); box.textContent = ''; mgUndo = undo || null;
