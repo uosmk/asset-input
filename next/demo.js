@@ -42,10 +42,11 @@
     var fakeSecret = new Uint8Array(32).map(function (_, i) { return (i * 37 + 11) & 255; });
     window.PublicKeyCredential = { isUserVerifyingPlatformAuthenticatorAvailable: function () { return Promise.resolve(true); } };
     var fakeCred = function (withPrf) { return { rawId: new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]).buffer, getClientExtensionResults: function () { return { prf: withPrf ? { enabled: true, results: { first: fakeSecret.buffer } } : { enabled: true } }; } }; };
-    try {
-      navigator.credentials.create = function () { return new Promise(function (r) { setTimeout(function () { r(fakeCred(false)); }, 500); }); };
-      navigator.credentials.get = function () { return q.indexOf('biocancel') >= 0 ? Promise.reject(new DOMException('x', 'NotAllowedError')) : new Promise(function (r) { setTimeout(function () { r(fakeCred(true)); }, 500); }); };
-    } catch (e) { /* 막히면 지문 없이 */ }
+    var fakeBox = {
+      create: function () { return new Promise(function (r) { setTimeout(function () { r(fakeCred(false)); }, 500); }); },
+      get: function () { return q.indexOf('biocancel') >= 0 ? Promise.reject(new DOMException('x', 'NotAllowedError')) : new Promise(function (r) { setTimeout(function () { r(fakeCred(true)); }, 500); }); }
+    };
+    try { Object.defineProperty(navigator, 'credentials', { configurable: true, get: function () { return fakeBox; } }); } catch (e) { /* 막히면 지문 없이 */ }
   }
   var realFetch = window.fetch.bind(window);
   window.fetch = function (url, o) {

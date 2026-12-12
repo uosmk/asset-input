@@ -686,7 +686,7 @@
     drawDots();
     closeMenu();
     $('lock').classList.remove('hide'); $('app').setAttribute('aria-hidden', 'true'); $('charts').setAttribute('aria-hidden', 'true');
-    setTimeout(function () { var f = m === 'offer' ? $('lockYes') : $('pad').querySelector('button'); if (f) { f.focus({ preventScroll: true }); } }, 30);
+    setTimeout(function () { (m === 'offer' ? $('lockYes') : $('lockIn')).focus({ preventScroll: true }); }, 30); /* 첫 숫자에 테두리가 생기지 않게 판 전체에 */
   }
   function hideLock() {
     lockMode = ''; pinBuf = '';
