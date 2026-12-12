@@ -407,13 +407,15 @@
     var g = sv('g', { 'class': 'grid' }, svg);
     ticks.forEach(function (v) { var tx = sv('text', { x: f.l, y: Math.round(y(v)) - 5, 'class': 'tick halo' }, g); tx.textContent = short(v); });
   }
-  function yearTicks(svg, f, xs, dates) { /* x축: 해가 바뀌는 첫 칸에 연도 */
-    var g = sv('g', { 'class': 'grid' }, svg), lastY = null, lastX = -99;
-    dates.forEach(function (d, i) {
-      var y = parts(d).y; if (y === lastY) { return; } lastY = y;
-      var x = xs(i); if (x - lastX < 34) { return; } lastX = x;
-      var tx = sv('text', { x: Math.min(x, f.W - f.r - 14), y: f.H - 6, 'class': 'tick xt' }, g); tx.textContent = String(y);
-    });
+  function yearLabels(svg, f, pts) { /* x축 연도: 너무 붙으면 앞쪽 해를 빼고 최근 해를 남겨요 */
+    var g = sv('g', { 'class': 'grid' }, svg), keep = [], nextX = 1e9;
+    for (var j = pts.length - 1; j >= 0; j--) { if (nextX - pts[j].x >= 36) { keep.push(pts[j]); nextX = pts[j].x; } }
+    keep.forEach(function (p) { var tx = sv('text', { x: Math.min(Math.max(p.x, f.l), f.W - f.r - 28), y: f.H - 6, 'class': 'tick xt' }, g); tx.textContent = String(p.yy); });
+  }
+  function yearTicks(svg, f, xs, dates) { /* 해가 바뀌는 첫 칸 */
+    var pts = [], lastY = null;
+    dates.forEach(function (d, i) { var y = parts(d).y; if (y === lastY) { return; } lastY = y; pts.push({ x: xs(i), yy: y }); });
+    yearLabels(svg, f, pts);
   }
   function svgBox(f, label) {
     var svg = sv('svg', { viewBox: '0 0 ' + f.W + ' ' + f.H, width: f.W, height: f.H, role: 'img', 'aria-label': label });
@@ -476,8 +478,9 @@
     var y = function (v) { return f.t + (1 - (v - ticks[0]) / (ticks[ticks.length - 1] - ticks[0])) * (f.H - f.t - f.b); };
     var svg = svgBox(f, '한 달 기준 순자산 변화 막대 ' + n + '개');
     gridY(svg, f, ticks, y);
-    var g = sv('g', { 'class': 'grid' }, svg), lastY = null, lastX = -99; /* x축: 해가 바뀌는 첫 막대 아래 연도 */
-    idx.forEach(function (k) { var yy = parts(T.dates[k]).y; if (yy === lastY) { return; } lastY = yy; var xx = xc(k); if (xx - lastX < 34) { return; } lastX = xx; var tx = sv('text', { x: Math.min(Math.max(xx - 10, f.l), f.W - f.r - 28), y: f.H - 6, 'class': 'tick xt' }, g); tx.textContent = String(yy); });
+    var ypts = [], lastY = null; /* x축: 해가 바뀌는 첫 막대 아래 연도 */
+    idx.forEach(function (k) { var yy = parts(T.dates[k]).y; if (yy === lastY) { return; } lastY = yy; ypts.push({ x: xc(k) - 10, yy: yy }); });
+    yearLabels(svg, f, ypts);
     var y0 = y(0);
     idx.forEach(function (k) {
       var v = T.month[k], x0 = xc(k) - bw / 2, yv = y(v), h = Math.abs(yv - y0);
