@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/ https://script.google.com https://script.googleusercontent.com; img-src 'self' data: https://*.googleusercontent.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4f6f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1416" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="자산 기록">
+<title>자산 기록 (미리보기)</title>
+
+<link rel="icon" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css?v=10">
+<script src="config.js?v=10"></script>
+<script src="demo.js?v=10"></script>
+<script src="app.js?v=10" defer></script>
+
+</head>
+<body>
+<main class="app" id="app">
+  <header class="top">
+    <div class="when">
+      <h1 id="title">자산 기록</h1>
+      <select class="pick hide" id="dateSel" aria-label="기록 날짜"></select>
+      <span class="dday" id="dday"></span>
+    </div>
+    <div class="tools">
+      <button type="button" class="tool" id="chartBtn" disabled>그래프</button>
+      <button type="button" class="tool" id="updBtn">업데이트</button>
+    </div>
+  </header>
+  <section class="auth hide" id="auth" aria-label="로그인">
+    <p class="authMsg" id="authP"></p>
+    <div class="gbtn" id="gbtn"></div>
+  </section>
+  <div class="rows" id="rows"><div class="loading">불러오는 중</div></div>
+  <footer class="foot">
+    <div class="bal"><span class="l">순자산</span><b class="net" id="sNet">-</b><span class="chg" id="sChg"></span><span class="tot">총합 <b id="sTot">-</b></span></div>
+    <div id="btns"><button type="button" class="save" id="save" disabled>저장</button></div>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </footer>
+</main>
+<section class="sheet hide" id="charts" role="dialog" aria-modal="true" aria-labelledby="chartsT">
+  <header class="top">
+    <div class="when"><h1 id="chartsT">그래프</h1></div>
+    <div class="tools"><button type="button" class="tool" id="chartClose">닫기</button></div>
+  </header>
+  <div class="chips" id="chips" role="tablist" aria-label="도표 고르기"></div>
+  <div class="stage" id="stage"><div class="loading">불러오는 중</div></div>
+</section>
+</body>
+</html>

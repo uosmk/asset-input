@@ -1,27 +1,31 @@
-/* 자산 기록 앱 (3-2 설치형 화면)
-   - 화면과 동작은 예전 입력 화면(버전 6)과 같아요. 다른 점은 구글 로그인 증명으로 서버를 부른다는 것뿐이에요.
+/* 자산 기록 앱 (버전 10)
    - 로그인 증명(ID 토큰)은 이 화면의 메모리에만 둬요. 저장소·쿠키에 남기지 않아요.
    - 시트에서 온 글자는 모두 textContent로 넣어서, 시트 글자에 코드가 섞여도 실행되지 않아요.
-   - 로그인이 만료돼도 입력하던 값은 그대로 두고, 다시 로그인하면 누르던 일을 이어서 해요. */
+   - 그래프는 서버가 시트 도표를 PNG 그림으로 보내 주고, 화면은 그림 주소 모양을 확인한 뒤에만 보여 줘요.
+   - 업데이트: version.json의 번호가 이 파일의 CLIENT_VERSION보다 크면 새 파일을 받아 다시 열어요.
+     새 버전을 올릴 때는 CLIENT_VERSION, version.json, index.html의 ?v= 숫자를 같이 1 올려요. */
 (function () {
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
+  var CLIENT_VERSION = 10;
   var cfg = window.APP_CONFIG || {};
-  var D = null, cur = null, busy = false, confirmArmed = false, mode = 'load';
+  var D = null, cur = null, busy = false, confirmArmed = false, mode = 'load', edited = false, updArmed = false;
   var idToken = null, tokenExp = 0, pending = null, gisReady = false;
+  var charts = null, chartAt = 0, chartsBusy = false, chartsOpen = false;
   var $ = function (id) { return document.getElementById(id); };
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  var PNG = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/;
 
   var ERR = {
     no_token: '로그인이 필요해요.',
-    not_allowed: '이 계정으로는 열 수 없어요. 본인 구글 계정으로 로그인해 주세요.',
+    not_allowed: '본인 구글 계정으로 로그인해 주세요.',
     busy: '잘못된 요청이 많아 10분 동안 잠겨 있어요. 잠시 뒤 다시 열어 주세요.',
-    bad_request: '보낸 값의 모양이 맞지 않아요. 앱을 닫았다 다시 열어 주세요.',
-    unknown_action: '아직 열리지 않은 기능이에요.',
-    write_off: '이 앱의 저장은 12월 16일 시험 때 켜요. 그 전에는 예전 입력 화면에서 저장해 주세요.',
-    server: '서버에서 문제가 생겼어요. 잠시 뒤 다시 해 주세요.',
-    network: '인터넷 연결이 끊긴 것 같아요. 연결을 확인하고 다시 눌러 주세요.'
+    bad_request: '앱을 닫았다 다시 열어 주세요.',
+    unknown_action: '서버가 아직 이 기능을 몰라요. 잠시 뒤 다시 해 주세요.',
+    write_off: '저장은 12월 16일에 켜요. 그 전엔 예전 입력 화면에서 저장해 주세요.',
+    server: '서버에 문제가 생겼어요. 잠시 뒤 다시 해 주세요.',
+    network: '인터넷 연결을 확인하고 다시 눌러 주세요.'
   };
 
   function fmt(n) { return (n === null || n === undefined || isNaN(n)) ? '-' : Math.round(n).toLocaleString('ko-KR'); }
@@ -44,7 +48,7 @@
   function bigJump(v, lastV, name) {
     if (lastV === null || lastV === undefined || v === null) { return ''; }
     var R = warnRule(name);
-    if (v === 0 && lastV >= R.zeroFrom) { return '0원'; }
+    if (v === 0 && lastV >= R.zeroFrom) { return '0원이 됐어요'; }
     if (lastV <= 0 || v <= 0 || Math.abs(v - lastV) < R.minDiff) { return ''; }
     var r = v / lastV;
     if (r >= R.ratio) { return '지난번의 ' + (r >= 10 ? Math.round(r) : Math.round(r * 10) / 10) + '배'; }
@@ -70,9 +74,9 @@
     if (next) { next(); } else { load(); }
   }
   function showLogin(text) {
-    $('authP').textContent = text || '본인 계정으로 로그인하면 시트 값을 불러와요. 로그인 정보는 이 앱에 저장하지 않아요.';
+    $('authP').textContent = text || '';
     $('auth').classList.remove('hide');
-    if (mode === 'load') { $('rows').classList.add('hide'); $('title').textContent = '자산 기록'; $('note').textContent = '로그인하면 바로 불러와요'; }
+    if (mode === 'load') { $('rows').classList.add('hide'); $('title').textContent = '자산 기록'; }
   }
   /* 로그인 증명이 필요할 때: 저장된 구글 로그인이 있으면 자동으로 받고, 없으면 버튼을 보여 줘요. */
   function needLogin(then, text) {
@@ -111,9 +115,10 @@
   }
   /* 증명이 곧 끝나면 먼저 다시 받고, 서버가 증명을 거절하면 다시 로그인한 뒤 같은 일을 이어서 해요. */
   function withLogin(run) {
-    if (!tokenFresh()) { idToken = null; needLogin(run, '로그인이 끝나서 다시 확인이 필요해요. 입력한 값은 그대로 있어요.'); return false; }
+    if (!tokenFresh()) { idToken = null; needLogin(run, '다시 로그인해 주세요. 입력한 값은 그대로 있어요.'); return false; }
     run(); return true;
   }
+  function failText(res) { return res.error === 'sheet' ? String(res.message || '시트를 읽지 못했어요.') : (ERR[res.error] || '알 수 없는 문제가 생겼어요.'); }
   function handleFail(res, retry) {
     if (res.error === 'not_allowed') {
       /* 다른 계정으로 들어온 경우: 자동 로그인을 끄고 버튼만 보여 줘요(같은 계정으로 저절로 다시 시도하지 않게). */
@@ -128,16 +133,15 @@
       needLogin(retry, '다시 로그인해 주세요. 입력한 값은 그대로 있어요.');
       return;
     }
-    say(res.error === 'sheet' ? String(res.message || '시트를 읽다가 문제가 생겼어요.') : (ERR[res.error] || '알 수 없는 문제가 생겼어요.'), 'bad');
+    say(failText(res), 'bad');
   }
 
-  /* ---------- 화면 ---------- */
+  /* ---------- 입력 화면 ---------- */
   function load() {
     withLogin(function () {
       mode = 'load';
       $('rows').classList.remove('hide');
-      $('rows').textContent = ''; $('rows').appendChild(el('div', 'loading', '시트에서 지난 값을 가져오고 있어요'));
-      $('note').textContent = '불러오는 중이에요';
+      $('rows').textContent = ''; $('rows').appendChild(el('div', 'loading', '불러오는 중'));
       call({ action: 'load' }).then(function (res) {
         if (res.ok) { init(res.data); return; }
         $('rows').textContent = '';
@@ -146,121 +150,113 @@
       });
     });
   }
-  function renderMeta() {
-    var m = $('meta'); m.textContent = '';
-    if (!D) { return; }
-    var checks = D.checks || [];
-    checks.forEach(function (t) { m.appendChild(el('span', 'w', '시트 점검: ' + t)); });
-    var a = D.config && D.config.app;
-    var email = idToken ? (claims(idToken).email || '') : '';
-    m.appendChild(el('span', '', (a ? '버전 ' + a.number + ' (' + dshort(a.date) + ')' : '') + (checks.length ? '' : (a ? '. ' : '') + '시트 구성 이상 없음') + (email ? '. ' + email : '')));
-  }
   function init(data) {
-    D = data; mode = 'edit'; renderMeta();
+    D = data; mode = 'edit'; charts = null;
+    $('chartBtn').disabled = false;
     var sel = $('dateSel');
     sel.textContent = '';
-    if (!D.options || !D.options.length) { $('title').textContent = '기록할 날짜가 없어요'; $('rows').textContent = ''; $('note').textContent = '기록 시트에 다음 날짜 줄이 있는지 확인해 주세요'; $('save').disabled = true; return; }
-    D.options.forEach(function (o, i) { var op = el('option', '', dshort(o.date) + (o.recorded ? ' 고치기' : ' 새 기록')); op.value = String(i); sel.appendChild(op); });
+    if (!D.options || !D.options.length) { $('title').textContent = '기록할 날짜가 없어요'; $('rows').textContent = ''; say('기록 시트에 다음 날짜 줄이 있는지 확인해 주세요', 'warn'); return; }
+    D.options.forEach(function (o, i) { var op = el('option', '', dlabel(o.date) + (o.recorded ? ' (고치기)' : '')); op.value = String(i); sel.appendChild(op); });
     var pick = D.options.length - 1;
     D.options.forEach(function (o, i) { if (o.date === D.next) { pick = i; } });
     sel.value = String(pick);
     sel.onchange = function () { pickOption(+sel.value); };
     pickOption(pick);
   }
-  function saveButton() {
+  function footButtons(withExp) {
     var b = el('button', 'save', '저장'); b.type = 'button'; b.id = 'save'; b.disabled = true; b.onclick = onSave;
-    $('btns').textContent = ''; $('btns').appendChild(b);
+    var box = $('btns'); box.textContent = '';
+    if (!withExp) { box.appendChild(b); return; }
+    var pair = el('div', 'pair');
+    var exp = el('button', 'ghost', '예상값 채우기'); exp.type = 'button'; exp.onclick = fillExpected;
+    pair.appendChild(exp); pair.appendChild(b); box.appendChild(pair);
   }
   function pickOption(i) {
-    cur = D.options[i]; confirmArmed = false; mode = 'edit';
-    var d = cur.date;
+    cur = D.options[i]; confirmArmed = false; mode = 'edit'; edited = false;
+    var d = cur.date, many = D.options.length > 1;
     $('title').textContent = dlabel(d);
+    $('title').classList.toggle('hide', many);
+    $('dateSel').classList.toggle('hide', !many);
     var dd = $('dday');
-    if (cur.recorded) { dd.textContent = '기록한 날'; dd.className = 'dday edit'; }
+    if (cur.recorded) { dd.textContent = '저장한 날이에요'; dd.className = 'dday edit'; }
     else { var g = daysBetween(D.today, d); dd.textContent = g > 0 ? 'D-' + g : g === 0 ? '오늘' : (-g) + '일 지남'; dd.className = 'dday'; }
     var base = cur.recorded ? cur.values : (D.last ? D.last.values : []);
     var box = $('rows');
     box.textContent = '';
     var anyExp = false;
     D.assets.forEach(function (a, k) {
-      var on = active(a, d);
-      var row = el('label', 'row' + (on ? '' : ' off'));
+      if (!active(a, d)) { return; } /* 그 날짜에 없는 자산은 줄을 만들지 않아요 */
+      var row = el('label', 'row');
       var left = el('div');
       left.appendChild(el('div', 'n', a.name));
-      var h = el('div', 'h');
-      left.appendChild(h);
+      left.appendChild(el('div', 'h'));
       var inp = document.createElement('input');
       inp.type = 'text'; inp.inputMode = 'numeric'; inp.setAttribute('inputmode', 'numeric'); inp.setAttribute('pattern', '[0-9]*'); inp.setAttribute('enterkeyhint', 'next');
       inp.autocomplete = 'off'; inp.setAttribute('aria-label', a.name + ' 금액'); inp.dataset.k = String(k);
-      if (!on) { inp.disabled = true; inp.value = '이 날짜엔 없음'; h.textContent = '기간 밖'; }
-      else {
-        var lastV = D.last ? D.last.values[k] : null;
-        var start = (base[k] === null || base[k] === undefined) ? lastV : base[k];
-        setVal(inp, start);
-        inp.dataset.last = (lastV === null || lastV === undefined) ? '' : String(lastV);
-        if (a.monthly > 0 && D.last && lastV !== null && lastV !== undefined) { var m = monthsBetween(D.last.date, d); if (m > 0) { inp.dataset.exp = String(lastV + a.monthly * m); anyExp = true; } }
-        inp.addEventListener('input', function () {
-          var pos = inp.selectionStart || 0; var before = inp.value.slice(0, pos).replace(/[^0-9]/g, '').length;
-          setVal(inp, readVal(inp));
-          var p2 = 0, seen = 0; while (p2 < inp.value.length && seen < before) { if (/[0-9]/.test(inp.value[p2])) { seen++; } p2++; }
-          try { inp.setSelectionRange(p2, p2); } catch (x) {}
-          confirmArmed = false; update();
-        });
-        inp.addEventListener('focus', function () { setTimeout(function () { try { inp.select(); } catch (x) {} }, 0); });
-        inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); var all = inputs().filter(function (x) { return !x.disabled; }); var at = all.indexOf(inp); if (at >= 0 && at < all.length - 1) { all[at + 1].focus(); } else { inp.blur(); } } });
-      }
+      var lastV = D.last ? D.last.values[k] : null;
+      var start = (base[k] === null || base[k] === undefined) ? lastV : base[k];
+      setVal(inp, start);
+      inp.dataset.last = (lastV === null || lastV === undefined) ? '' : String(lastV);
+      if (!cur.recorded && a.monthly > 0 && D.last && lastV !== null && lastV !== undefined) { var m = monthsBetween(D.last.date, d); if (m > 0) { inp.dataset.exp = String(lastV + a.monthly * m); anyExp = true; } }
+      inp.addEventListener('input', function () {
+        var pos = inp.selectionStart || 0; var before = inp.value.slice(0, pos).replace(/[^0-9]/g, '').length;
+        setVal(inp, readVal(inp));
+        var p2 = 0, seen = 0; while (p2 < inp.value.length && seen < before) { if (/[0-9]/.test(inp.value[p2])) { seen++; } p2++; }
+        try { inp.setSelectionRange(p2, p2); } catch (x) {}
+        confirmArmed = false; edited = true; updArmed = false; update();
+      });
+      inp.addEventListener('focus', function () {
+        setTimeout(function () { try { inp.select(); } catch (x) {} }, 0);
+        setTimeout(function () { if (document.activeElement === inp && row.scrollIntoView) { row.scrollIntoView({ block: 'nearest' }); } }, 350); /* 키보드가 올라온 뒤 그 줄이 가려지지 않게 */
+      });
+      inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); var all = inputs(); var at = all.indexOf(inp); if (at >= 0 && at < all.length - 1) { all[at + 1].focus(); } else { inp.blur(); } } });
       row.appendChild(left); row.appendChild(inp);
       box.appendChild(row);
     });
-    var many = D.options.length > 1;
-    $('dateSel').classList.toggle('hide', !many);
-    $('note').classList.toggle('hide', many);
-    $('note').textContent = cur.recorded ? '저장한 값이에요' : (D.last ? dshort(D.last.date) + ' 값이에요. 바뀐 칸만 고치세요' : '');
-    $('fillExp').classList.toggle('hide', !anyExp);
-    saveButton();
-    say('');
+    var all = inputs();
+    if (all.length) { all[all.length - 1].setAttribute('enterkeyhint', 'done'); }
+    footButtons(anyExp);
+    say(D.checks && D.checks.length ? '시트 점검: ' + D.checks.join(' / ') : '', 'warn');
     update();
   }
+  function fillExpected() { inputs().forEach(function (inp) { if (inp.dataset.exp) { setVal(inp, Number(inp.dataset.exp)); } }); confirmArmed = false; edited = true; say(''); update(); }
   function inputs() { return Array.prototype.slice.call(document.querySelectorAll('#rows input')); }
   function scan() {
     var d = cur.date, r = { tot: 0, net: 0, missing: 0, live: 0, changed: 0, flags: [] };
     inputs().forEach(function (inp) {
-      if (inp.disabled) { return; }
       r.live++;
       var a = D.assets[+inp.dataset.k], row = inp.parentNode, h = row.querySelector('.h');
       var v = readVal(inp);
       var lastV = inp.dataset.last === '' ? null : Number(inp.dataset.last);
       row.classList.toggle('err', v === null);
       row.classList.remove('flag');
-      if (v === null) { r.missing++; h.textContent = '금액을 넣어 주세요'; h.className = 'h warn'; row.classList.remove('changed'); return; }
+      if (v === null) { r.missing++; h.textContent = '비어 있어요'; h.className = 'h warn'; row.classList.remove('changed'); return; }
       r.tot += v; r.net += selfPart(a, v, d);
       var diff = lastV === null ? null : v - lastV;
       if (diff) { r.changed++; }
       row.classList.toggle('changed', !!diff);
       var jump = bigJump(v, lastV, a.name);
       if (jump) { r.flags.push({ row: row, h: h, name: a.name, text: jump }); }
-      var txt = lastV === null ? '지난 기록 없음' : '지난 ' + fmt(lastV);
-      if (diff) { txt += '  ' + signed(diff); }
-      else if (inp.dataset.exp) { txt += ' · 예상 ' + fmt(Number(inp.dataset.exp)); }
-      h.textContent = txt; h.className = 'h ' + (diff ? cls(diff) : '');
+      h.textContent = diff ? signed(diff) : ''; /* 바뀐 칸만 차이를 보여요. 지난 값은 칸에 이미 들어 있어요 */
+      h.className = 'h ' + (diff ? cls(diff) : '');
     });
     return r;
   }
   function update() {
     if (!cur || mode !== 'edit') { return; }
     var r = scan();
-    if (confirmArmed) { r.flags.forEach(function (f) { f.row.classList.add('flag'); f.h.textContent = f.text + '\n맞는지 봐 주세요'; f.h.className = 'h warn'; }); }
+    if (confirmArmed) { r.flags.forEach(function (f) { f.row.classList.add('flag'); f.h.textContent = f.text + ', 맞나요?'; f.h.className = 'h warn'; }); }
     $('sTot').textContent = fmt(r.tot);
     $('sNet').textContent = fmt(r.net);
     var chg = (cur.prevNet === null || cur.prevNet === undefined) ? null : r.net - cur.prevNet;
-    $('sChg').textContent = chgText(chg); $('sChg').className = 'chg ' + cls(chg);
+    $('sChg').textContent = chg === null ? '' : chgText(chg); $('sChg').className = 'chg ' + cls(chg);
     var b = $('save');
     b.disabled = busy || r.missing > 0 || r.live === 0;
     b.classList.toggle('warn', confirmArmed && !busy);
-    b.textContent = busy ? '저장하는 중' : confirmArmed ? '맞아요, 저장할게요' : (cur.recorded ? dshort(cur.date) + ' 기록 고치기' : dshort(cur.date) + ' 기록 저장');
-    if (!busy && !confirmArmed && $('msg').className.indexOf('bad') < 0) { say(r.missing ? '빈 칸이 ' + r.missing + '개 있어요' : (!r.changed && !cur.recorded ? '지난번과 같은 값이에요. 그대로 저장해도 돼요' : '')); }
+    b.textContent = busy ? '저장하는 중' : confirmArmed ? '맞아요, 저장' : (cur.recorded ? dshort(cur.date) + ' 고치기' : dshort(cur.date) + ' 저장');
+    if (!busy && !confirmArmed && r.missing && $('msg').className.indexOf('bad') < 0) { say('빈 칸이 ' + r.missing + '개 있어요'); }
+    else if (!busy && !confirmArmed && !r.missing && $('msg').textContent.indexOf('빈 칸') === 0) { say(''); }
   }
-  $('fillExp').onclick = function () { inputs().forEach(function (inp) { if (!inp.disabled && inp.dataset.exp) { setVal(inp, Number(inp.dataset.exp)); } }); confirmArmed = false; say(''); update(); };
 
   function onSave() {
     if (busy || !cur) { return; }
@@ -268,15 +264,15 @@
     if (r.missing || !r.live) { update(); return; }
     if (r.flags.length && !confirmArmed) {
       confirmArmed = true; update();
-      say('크게 바뀐 칸이 있어요: ' + r.flags.map(function (f) { return f.name; }).join(', ') + '. 맞으면 한 번 더 눌러 주세요.', 'warn');
+      say('크게 바뀐 칸: ' + r.flags.map(function (f) { return f.name; }).join(', ') + '. 맞으면 한 번 더 눌러 주세요', 'warn');
       if (r.flags[0].row.scrollIntoView) { r.flags[0].row.scrollIntoView({ block: 'nearest' }); }
       return;
     }
     var vals = {};
-    inputs().forEach(function (inp) { if (!inp.disabled) { vals[D.assets[+inp.dataset.k].name] = readVal(inp); } });
+    inputs().forEach(function (inp) { vals[D.assets[+inp.dataset.k].name] = readVal(inp); });
     var entry = { date: cur.date, values: vals };
     var send = function () {
-      busy = true; confirmArmed = false; update(); say('시트에 저장하고 있어요');
+      busy = true; confirmArmed = false; update(); say('');
       inputs().forEach(function (inp) { inp.blur(); });
       call({ action: 'save', entry: entry }).then(function (res) {
         busy = false;
@@ -287,18 +283,17 @@
     withLogin(send);
   }
   function saved(r) {
-    busy = false; confirmArmed = false; mode = 'done';
+    busy = false; confirmArmed = false; mode = 'done'; edited = false;
     var ok = !(r.mismatch && r.mismatch.length);
     $('title').textContent = ok ? dshort(r.date) + ' 기록했어요' : '일부 값이 다르게 들어갔어요';
-    $('dday').textContent = ''; $('dday').className = 'dday';
-    $('dateSel').classList.add('hide'); $('fillExp').classList.add('hide'); $('note').classList.remove('hide');
-    $('note').textContent = ok ? '시트 ' + r.sheetRow + '행에서 다시 읽은 값이에요' : '다른 칸: ' + r.mismatch.join(', ');
+    $('title').classList.remove('hide'); $('dateSel').classList.add('hide');
+    $('dday').textContent = ok ? '시트 ' + r.sheetRow + '행' : '다른 칸: ' + r.mismatch.join(', '); $('dday').className = ok ? 'dday' : 'dday edit';
     var box = $('rows'); box.textContent = '';
     D.assets.forEach(function (a, k) {
-      var on = active(a, r.date);
-      var row = el('div', 'row' + (on ? '' : ' off'));
+      if (!active(a, r.date)) { return; }
+      var row = el('div', 'row');
       row.appendChild(el('div', 'n', a.name));
-      row.appendChild(el('div', 'v', on ? fmt(r.values[k]) : '-'));
+      row.appendChild(el('div', 'v', fmt(r.values[k])));
       box.appendChild(row);
     });
     $('sNet').textContent = fmt(r.net); $('sTot').textContent = fmt(r.total);
@@ -308,19 +303,116 @@
     var again = el('button', 'save', '처음으로'); again.type = 'button';
     pair.appendChild(undo); pair.appendChild(again);
     $('btns').textContent = ''; $('btns').appendChild(pair);
-    say(ok ? '잘못 넣었다면 지금 되돌릴 수 있어요' : '시트를 열어 확인해 주세요', ok ? '' : 'bad');
+    say(ok ? '지금은 되돌릴 수 있어요' : '시트를 열어 확인해 주세요', ok ? '' : 'bad');
     var ref = { respRow: r.respRow, stamp: r.stamp };
     var doUndo = function () {
       undo.disabled = true; undo.textContent = '되돌리는 중';
       call({ action: 'undo', ref: ref }).then(function (res) {
-        if (res.ok) { init(res.data); say('방금 기록을 지웠어요. 시트가 저장 전으로 돌아갔어요.'); return; }
+        if (res.ok) { init(res.data); say('방금 기록을 지웠어요'); return; }
         undo.disabled = false; undo.textContent = '다시 되돌리기';
         handleFail(res, doUndo);
       });
     };
     undo.onclick = function () { withLogin(doUndo); };
-    again.onclick = function () { mode = 'load'; $('title').textContent = '자산 기록'; say(''); saveButton(); load(); };
+    again.onclick = function () { mode = 'load'; $('title').textContent = '자산 기록'; say(''); footButtons(false); load(); };
   }
+
+  /* ---------- 그래프 ---------- */
+  function stageNote(t) { var s = $('stage'); s.textContent = ''; s.appendChild(el('p', 'note', t)); }
+  function openCharts() {
+    if (!D || chartsOpen) { return; }
+    chartsOpen = true;
+    $('charts').classList.remove('hide'); $('app').setAttribute('aria-hidden', 'true');
+    try { history.pushState({ charts: 1 }, ''); } catch (x) {} /* 폰 뒤로 가기로 닫히게 */
+    $('chartClose').focus();
+    if (charts) { showChart(chartAt); return; }
+    loadCharts();
+  }
+  function closeCharts(fromBack) {
+    if (!chartsOpen) { return; }
+    chartsOpen = false;
+    $('charts').classList.add('hide'); $('app').removeAttribute('aria-hidden');
+    if (!fromBack) { try { if (history.state && history.state.charts) { history.back(); } } catch (x) {} }
+    $('chartBtn').focus();
+  }
+  function loadCharts() {
+    if (chartsBusy) { return; }
+    $('chips').textContent = '';
+    stageNote('불러오는 중');
+    if (!tokenFresh()) { closeCharts(); withLogin(openCharts); return; }
+    chartsBusy = true;
+    call({ action: 'charts' }).then(function (res) {
+      chartsBusy = false;
+      if (res.ok && res.data && Array.isArray(res.data.charts)) {
+        var list = res.data.charts.filter(function (c) { return c && typeof c.title === 'string' && typeof c.img === 'string' && PNG.test(c.img); });
+        if (!list.length) { stageNote('보여 줄 도표가 없어요'); return; }
+        charts = list; chartAt = 0;
+        renderChips(); showChart(0);
+        return;
+      }
+      if (res.error === 'not_allowed' || res.error === 'no_token') { closeCharts(); handleFail(res, openCharts); return; }
+      stageNote(failText(res));
+    });
+  }
+  function renderChips() {
+    var box = $('chips'); box.textContent = '';
+    charts.forEach(function (c, i) {
+      var b = el('button', 'chip', c.title); b.type = 'button'; b.setAttribute('role', 'tab');
+      b.onclick = function () { showChart(i); };
+      box.appendChild(b);
+    });
+  }
+  function showChart(i) {
+    if (!charts || !charts.length) { return; }
+    chartAt = (i + charts.length) % charts.length;
+    Array.prototype.forEach.call($('chips').children, function (b, k) { b.setAttribute('aria-selected', k === chartAt ? 'true' : 'false'); });
+    var s = $('stage'); s.textContent = '';
+    var img = new Image(); img.alt = charts[chartAt].title; img.decoding = 'async'; img.src = charts[chartAt].img;
+    s.appendChild(img);
+  }
+  (function swipe() { /* 그래프를 옆으로 밀어서 다음·이전 도표 */
+    var x0 = null, y0 = null;
+    $('stage').addEventListener('touchstart', function (e) { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });
+    $('stage').addEventListener('touchend', function (e) {
+      if (x0 === null || !e.changedTouches.length) { return; }
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { showChart(chartAt + (dx < 0 ? 1 : -1)); }
+    }, { passive: true });
+  })();
+  $('chartBtn').onclick = openCharts;
+  $('chartClose').onclick = function () { closeCharts(false); };
+  window.addEventListener('popstate', function () { if (chartsOpen) { closeCharts(true); } });
+  document.addEventListener('keydown', function (e) {
+    if (!chartsOpen) { return; }
+    if (e.key === 'Escape') { closeCharts(false); }
+    else if (e.key === 'ArrowRight') { showChart(chartAt + 1); }
+    else if (e.key === 'ArrowLeft') { showChart(chartAt - 1); }
+  });
+
+  /* ---------- 업데이트 ---------- */
+  function latest() {
+    return fetch('version.json?t=' + Date.now(), { cache: 'no-store', credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { return (j && typeof j.version === 'number' && isFinite(j.version)) ? j : null; })
+      .catch(function () { return null; });
+  }
+  function versions() { var s = D && D.config && D.config.app ? D.config.app.number : null; return '화면 ' + CLIENT_VERSION + (s ? ' · 서버 ' + s : ''); }
+  $('updBtn').onclick = function () {
+    if (busy) { return; }
+    if (edited && mode === 'edit' && !updArmed) { updArmed = true; say('입력한 값이 지워져요. 한 번 더 누르면 업데이트해요', 'warn'); return; }
+    updArmed = false;
+    say('새 버전을 확인하는 중');
+    latest().then(function (j) {
+      if (!j) { say('확인하지 못했어요. 인터넷 연결을 확인해 주세요', 'bad'); return; }
+      if (j.version <= CLIENT_VERSION) { $('updBtn').classList.remove('new'); say('최신 버전이에요 (' + versions() + ')'); return; }
+      say('버전 ' + j.version + '으로 바꾸는 중');
+      var v = '?v=' + j.version;
+      Promise.all(['./', 'index.html', 'app.js' + v, 'app.css' + v, 'config.js' + v].map(function (u) {
+        return fetch(u, { cache: 'reload', credentials: 'omit' }).catch(function () { return null; });
+      })).then(function () { location.reload(); });
+    });
+  };
+  latest().then(function (j) { if (j && j.version > CLIENT_VERSION) { $('updBtn').classList.add('new'); $('updBtn').setAttribute('aria-label', '업데이트 (새 버전 있음)'); } });
 
   if (!cfg.API_URL || !cfg.CLIENT_ID) { say('앱 설정이 비어 있어요.', 'bad'); return; }
   startGoogle();
