@@ -1,4 +1,4 @@
-/* 자산 기록 앱 (화면 버전 17)
+/* 자산 기록 앱 (화면 버전 18)
    - 로그인 증명(ID 토큰)은 이 화면의 메모리에만 둬요. 저장소·쿠키에 남기지 않아요.
    - 로그인 유지(화면 17~): 구글 로그인 뒤 6자리 비밀번호를 정하면 30일 동안 비밀번호·지문으로 열어요(lock.js).
      비밀번호 증명도 메모리에만 두고, 잠그면(5분 동안 안 만지거나, 1분 넘게 다른 앱에 있다 오면) 지워요.
@@ -169,6 +169,7 @@
     if (flip) { var v = $('bV'); v.classList.remove('flip'); void v.offsetWidth; v.classList.add('flip'); }
   }
   $('bal').onclick = function () { balTot = !balTot; try { localStorage.setItem('asset.bal', balTot ? 'tot' : 'net'); } catch (x) {} drawBal(true); };
+  drawBal(false); /* 처음부터 고른 쪽 이름으로 */
 
   /* ---------- 입력 화면 ---------- */
   function load() {
