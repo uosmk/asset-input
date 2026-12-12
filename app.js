@@ -8,7 +8,7 @@
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
-  var CLIENT_VERSION = 11;
+  var CLIENT_VERSION = 12;
   var cfg = window.APP_CONFIG || {};
   var D = null, cur = null, busy = false, confirmArmed = false, mode = 'load', edited = false, updArmed = false;
   var idToken = null, tokenExp = 0, pending = null, gisReady = false;
@@ -405,7 +405,7 @@
     latest().then(function (j) {
       if (!j) { say('확인하지 못했어요. 인터넷 연결을 확인해 주세요', 'bad'); return; }
       if (j.version <= CLIENT_VERSION) { $('updBtn').classList.remove('new'); say('최신 버전이에요 (' + versions() + ')'); return; }
-      say('버전 ' + j.version + '으로 바꾸는 중');
+      say('버전 ' + j.version + ' 받는 중');
       var v = '?v=' + j.version;
       Promise.all(['./', 'index.html', 'app.js' + v, 'app.css' + v, 'config.js' + v].map(function (u) {
         return fetch(u, { cache: 'reload', credentials: 'omit' }).catch(function () { return null; });
