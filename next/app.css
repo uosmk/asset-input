@@ -90,7 +90,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .hero { flex: none; padding: 14px 0 6px; min-height: 108px; }
 .hero p { margin: 0; }
 .hl { font-size: 14px; font-weight: 650; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hv { font-size: clamp(36px, 12vw, 50px); line-height: 1.12; font-weight: 800; letter-spacing: -0.035em; white-space: nowrap; margin: 2px 0 4px !important; }
+.hv { font-size: clamp(30px, 9.5vw, 40px); line-height: 1.12; font-weight: 800; letter-spacing: -0.035em; white-space: nowrap; margin: 2px 0 4px !important; }
 .hs { font-size: 14px; line-height: 1.45; color: var(--mute); font-variant-numeric: tabular-nums; }
 .hs span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .keys { flex: none; display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 4px 0 2px; font-size: 13px; color: var(--mute); }
@@ -129,10 +129,9 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .mix .nm { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mix .am, .mix .pc { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mix .pc { color: var(--mute); font-size: 14px; }
-.mix li.zero { color: var(--mute); } .mix li.zero .mk { opacity: .4; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
-@media (max-height: 640px) { .when h1, .pick { font-size: 19px; } .row { min-height: 48px; } .row input { height: 40px; } .save, .ghost { height: 46px; } .top { padding-bottom: 6px; } .bal { margin-bottom: 6px; } .bal .net { font-size: 27px; } .hero { min-height: 92px; padding-top: 8px; } .hv { font-size: 34px; } .mix li { height: 23px; } }
+@media (max-height: 640px) { .when h1, .pick { font-size: 19px; } .row { min-height: 48px; } .row input { height: 40px; } .save, .ghost { height: 46px; } .top { padding-bottom: 6px; } .bal { margin-bottom: 6px; } .bal .net { font-size: 27px; } .hero { min-height: 92px; padding-top: 8px; } .hv { font-size: 30px; } .mix li { height: 23px; } }
 @media (prefers-reduced-motion: no-preference) { .row { transition: background-color .2s; } }
 .pair.three { grid-template-columns: 1fr 1fr 1.25fr; }
 

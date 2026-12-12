@@ -459,7 +459,7 @@
     return selAt;
   }
   var MONTH_L = 46;
-  function frame() { var p = $('plot'); var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(150, Math.floor(p.clientHeight)); return { W: W, H: H, l: 2, r: 12, t: 22, b: 24, lab: 2 }; }
+  function frame() { var p = $('plot'); var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(150, Math.floor(p.clientHeight)); return { W: W, H: H, l: MONTH_L, r: 12, t: 22, b: 24, lab: 2 }; } /* 세 그래프 모두 왼쪽에 눈금 글자 자리를 비워, 선·면이 글자를 덮지 않게 */
   function gridY(svg, f, ticks, y) { /* 가로 눈금선은 그래프 아래에, 눈금 글자는 labelsY로 맨 위에 */
     var g = sv('g', { 'class': 'grid' }, svg);
     ticks.forEach(function (v) { var yy = Math.round(y(v)) + 0.5; sv('line', { x1: f.lab, x2: f.W - f.r, y1: yy, y2: yy, 'class': v === 0 ? 'zero' : '' }, g); });
@@ -579,8 +579,7 @@
     if (!idx.length) { plotNote('그릴 기록이 없어요'); return; }
     var many = function (k) { return C.filter(function (c) { return c.values[k] !== null && c.values[k] > 0; }).length >= 2; };
     var from = -1; idx.some(function (k, j) { if (many(k)) { from = j; return true; } return false; });
-    var cut = from > 0 ? T.dates[idx[from]] : ''; /* 분류 없이 합계만 적던 앞쪽 기록은 빼요(한 색으로 보이면 헷갈려서) */
-    if (from > 0) { idx = idx.slice(from); }
+    if (from > 0) { idx = idx.slice(from); } /* 분류 없이 합계만 적던 앞쪽 기록은 빼요(한 색으로 보이면 헷갈려서) */
     var i = pick(idx), f = frame();
     var pos = function (v) { return v !== null && v > 0 ? v : 0; };
     var tops = idx.map(function (k) { return C.reduce(function (s, c) { return s + pos(c.values[k]); }, 0); });
@@ -607,7 +606,8 @@
     var tot = C.reduce(function (s, c) { return s + pos(c.values[i]); }, 0);
     var list = $('mix'); list.textContent = ''; list.hidden = false;
     for (var ci = C.length - 1; ci >= 0; ci--) { /* 위에 쌓인 분류부터 */
-      var v = C[ci].values[i], li = el('li', v !== null && v > 0 ? '' : 'zero');
+      var v = C[ci].values[i], li = el('li', '');
+      if (v === null || v <= 0) { continue; } /* 0원인 분류는 목록에서 빼요 */
       var m = el('i', 'mk sq c' + ci); m.setAttribute('aria-hidden', 'true'); li.appendChild(m);
       li.appendChild(el('span', 'nm', C[ci].name));
       li.appendChild(el('span', 'am', v === null ? '-' : fmt(v)));
@@ -616,7 +616,7 @@
     }
     $('keys').textContent = '';
     var big = C.reduce(function (b, c, k) { return pos(c.values[i]) > pos(C[b].values[i]) ? k : b; }, 0);
-    setHero('분류별 합 · ' + dlong(T.dates[i]), fmt(tot), [tot > 0 ? '가장 큰 몫은 ' + C[big].name + ' ' + Math.round(pos(C[big].values[i]) / tot * 100) + '%' : '', cut ? (parts(cut).y % 100) + '년 ' + parts(cut).m + '월부터 분류별로 적었어요' : '']);
+    setHero('분류별 합 · ' + dlong(T.dates[i]), fmt(tot), [tot > 0 ? '가장 큰 몫은 ' + C[big].name + ' ' + Math.round(pos(C[big].values[i]) / tot * 100) + '%' : '']);
     table('분류별 자산 구성', ['날짜'].concat(C.map(function (c) { return c.name; })), idx.map(function (k) { return [dlong(T.dates[k])].concat(C.map(function (c) { return fmt(c.values[k]); })); }));
     return idx;
   }
