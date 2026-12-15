@@ -200,7 +200,7 @@
     if (s.bio === false && S.bio) { S.bio = null; }
     if (LK) { LK.write(S); }
   }
-  function loading(t) { mode = 'load'; stage = ''; $('rows').textContent = ''; $('rows').appendChild(el('div', 'loading', t)); $('btns').textContent = ''; }
+  function loading(t) { mode = 'load'; stage = ''; $('rows').classList.remove('hide'); $('rows').textContent = ''; $('rows').appendChild(el('div', 'loading', t)); $('btns').textContent = ''; }
   function retryBtn() {
     var b = el('button', 'ghost wide', '다시 불러오기'); b.type = 'button'; b.onclick = load;
     $('btns').textContent = ''; $('btns').appendChild(b);
@@ -219,6 +219,7 @@
   }
   function init(data, carry) {
     D = data; mode = 'edit'; selAt = -1;
+    $('rows').classList.remove('hide'); /* 로그인 화면이 숨겨 둔 입력 칸을 다시 보여요 */
     setTrend(data);
     $('chartBtn').disabled = false;
     if (!D.options || !D.options.length) {

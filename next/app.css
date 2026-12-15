@@ -19,7 +19,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 
 /* 맨 위: 날짜와 버튼 */
 .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; flex: none; }
-.when { display: flex; flex-direction: column; min-width: 0; }
+.when { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
 .when h1 { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 750; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 날짜 버튼(화면 21~): 누르면 앱 안 날짜 판이 열려요(폰 기본 선택 창은 쓰지 않아요) */
 .dbtn { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-width: 0; margin: 0 0 0 -4px; padding: 2px 4px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; letter-spacing: inherit; text-align: left; }
