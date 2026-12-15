@@ -345,7 +345,7 @@
     else if (diff === 0) { dl.textContent = '지난번과 같아요'; dl.className = 'dl same'; }
     else { dl.textContent = '지난번보다 ' + signed(diff); dl.className = 'dl ' + cls(diff); }
     var j = bigJump(s.v, s.prev, s.a.name);
-    $('wn').textContent = j ? j + '예요. 맞는지 한 번 더 봐 주세요' : '';
+    $('wn').textContent = j && !typing ? j + '예요. 맞는지 한 번 더 봐 주세요' : ''; /* 누르는 중에는 첫 숫자마다 경고가 뜨지 않게, 다 넣고 나서(다른 단계·확인 화면) 알려요 */
     var ch = $('chips'); ch.textContent = '';
     var chip = function (t, v, aria) { var b = el('button', 'chip', t); b.type = 'button'; if (aria) { b.setAttribute('aria-label', aria); } b.onclick = function () { setV(v, true); }; ch.appendChild(b); };
     if (s.prev !== null && s.v !== s.prev) { chip('지난번 값', s.prev, '지난번 값 ' + fmt(s.prev) + '원으로'); }
@@ -462,14 +462,14 @@
       say('비어 있는 자산이 ' + r.missing + '개 있어요. 값을 넣어 주세요', 'warn'); return;
     }
     var ahead = cur.recorded ? 0 : daysBetween(D.today, cur.date);
-    if (ahead > 3 && !earlyArmed) { /* 기록일이 한참 남았으면 한 번 더 물어요 */
-      earlyArmed = true; repaint();
-      say(dshort(cur.date) + '까지 ' + ahead + '일 남았어요. 지금 값으로 저장하려면 한 번 더 눌러 주세요', 'warn'); return;
-    }
-    if (r.flags.length && !confirmArmed) {
-      confirmArmed = true; repaint();
-      say('크게 바뀐 자산: ' + r.flags.map(function (f) { return f.s.a.name; }).join(', ') + '. 맞으면 한 번 더 눌러 주세요', 'warn');
-      return;
+    /* 기록일이 한참 남았거나 크게 바뀐 자산이 있으면, 이유를 한 줄로 모아 한 번만 더 물어요(두 번 묻지 않게) */
+    var early = ahead > 3, why = [];
+    if (early) { why.push(dshort(cur.date) + '까지 ' + ahead + '일 남았어요'); }
+    if (r.flags.length) { why.push('크게 바뀐 자산: ' + r.flags.map(function (f) { return f.s.a.name; }).join(', ')); }
+    if (why.length && !confirmArmed && !earlyArmed) {
+      if (r.flags.length) { confirmArmed = true; } else { earlyArmed = true; }
+      repaint();
+      say(why.join('. ') + '. 맞으면 한 번 더 눌러 주세요', 'warn'); return;
     }
     var vals = {};
     steps.forEach(function (s) { vals[s.a.name] = s.v; });
@@ -550,7 +550,7 @@
     var idx = []; T.dates.forEach(function (_, i) { if (T.net[i] !== null) { idx.push(i); } });
     idx = idx.slice(-12);
     if (idx.length < 2) { box.appendChild(el('span', 'note', '기록이 더 쌓이면 흐름이 보여요')); return; }
-    var W = Math.max(220, Math.floor(box.clientWidth || 320)), H = Math.max(80, Math.floor(box.clientHeight || 96)), pl = 4, pr = 4, pt = 26, pb = 8;
+    var W = Math.max(220, Math.floor(box.clientWidth || 320)), H = Math.max(80, Math.floor(box.clientHeight || 96)), pl = 4, pr = 8, pt = 34, pb = 8;
     var vals = idx.map(function (k) { return T.net[k]; }), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals); if (hi === lo) { hi = lo + 1; }
     var x = function (j) { return pl + (W - pl - pr) * (idx.length === 1 ? 0.5 : j / (idx.length - 1)); };
     var y = function (v) { return pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb); };
