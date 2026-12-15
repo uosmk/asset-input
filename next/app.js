@@ -578,7 +578,7 @@
     D.options.forEach(function (o, i) {
       var g = daysBetween(D.today, o.date);
       var b = el('button', 'mi dopt'); b.type = 'button';
-      b.appendChild(el('span', 'dn1', dlabel(o.date)));
+      var n1 = el('span', 'dn1', dlabel(o.date)); if (cur && o.date === cur.date) { n1.appendChild(el('span', 'dnow', ' · 지금')); } b.appendChild(n1);
       b.appendChild(el('span', 'tag' + (o.recorded ? ' done' : ''), o.recorded ? '저장함' : g > 0 ? 'D-' + g : g === 0 ? '오늘' : (-g) + '일 지남'));
       if (cur && o.date === cur.date) { b.setAttribute('aria-current', 'date'); b.classList.add('on'); }
       b.onclick = function () { pickDate(i); };
@@ -1008,6 +1008,7 @@
   document.addEventListener('keydown', function (e) { if (chartsOpen && e.key === 'Escape') { closeCharts(false); } });
 
   /* ---------- 잠금·로그인 유지 ---------- */
+  var lockBack = null; /* 잠금 판을 닫은 뒤 포커스를 돌려줄 버튼 */
   var lockMode = '', lockThen = null, pinBuf = '', pinFirst = '', lockBusy = false, forgotArmed = false;
   var bioWait = null; /* 지문 창을 기다리는 중: 숫자·'잊었어요'·'다음에'를 누르면 기다림을 끝내요 */
   var BIO_WAIT_MS = 65000;
@@ -1062,6 +1063,8 @@
     bioStop(); lockMode = ''; pinBuf = '';
     $('lock').classList.add('hide'); $('charts').removeAttribute('aria-hidden'); if (!chartsOpen) { $('app').removeAttribute('aria-hidden'); }
     lastTouch = Date.now();
+    var ae = document.activeElement; /* 잠금 판을 닫으면 손가락(포커스)이 갈 곳을 잃지 않게: 메뉴에서 왔으면 메뉴 버튼, 아니면 날짜 */
+    if (!ae || ae === document.body || $('lock').contains(ae)) { var to = lockBack || $('dateBtn'); lockBack = null; if (to && to.offsetParent !== null) { try { to.focus(); } catch (x) {} } } else { lockBack = null; }
   }
   function opening(m) { return m === 'open' || m === 'off'; } /* 'off'는 잠금을 끄기 전 본인 확인: 여는 것과 똑같이 확인해요 */
   function finishLock() { var t = lockThen; lockThen = null; hideLock(); if (t) { t(); } }
@@ -1268,15 +1271,15 @@
   $('menu').addEventListener('click', function (e) { if (e.target === $('menu')) { closeMenu(); } });
   document.addEventListener('keydown', function (e) { if (menuOpen && e.key === 'Escape') { closeMenu(); $('menuBtn').focus(); } });
   $('mAssets').onclick = function () { closeMenu(); openMg(); };
-  $('mLock').onclick = function () { closeMenu(); lockNow(); };
-  $('mKeep').onclick = function () { closeMenu(); setupSkip = false; showLock('set', null); };
+  $('mLock').onclick = function () { closeMenu(); lockBack = $('menuBtn'); lockNow(); };
+  $('mKeep').onclick = function () { closeMenu(); lockBack = $('menuBtn'); setupSkip = false; showLock('set', null); };
   /* 잠금 끄기: 지금 비밀번호나 지문으로 한 번 더 확인한 뒤에만 꺼요(폰 화면 잠금을 끌 때와 같은 방식).
      끄면 서버에 있는 이 기기의 로그인 유지를 지우고, 이 기기에 '잠금 끔'만 기억해요. 다음부터는 구글 로그인으로 열려요. */
   var offSaved = { proof: null, kind: 'pin' };
   $('mOff').onclick = function () {
     if (!S) { return; }
     if (busy) { menuSay('저장하는 중이에요. 끝난 뒤에 다시 눌러 주세요', 'warn'); return; }
-    offSaved = { proof: proof, kind: proofKind }; proof = null;
+    offSaved = { proof: proof, kind: proofKind }; proof = null; lockBack = $('menuBtn');
     showLock('off', lockOffDone);
     if (S.bio) { autoBio(); }
   };

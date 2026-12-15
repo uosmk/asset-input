@@ -5,6 +5,9 @@
   var q = location.search;
   var w = /[?&]w=(\d{3})/.exec(q); /* 좁은 폰 흉내: ?w=360 이면 화면 폭을 360px로 */
   if (w) { document.documentElement.style.width = w[1] + 'px'; document.documentElement.style.outline = '1px dashed #999'; document.addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('.sheet'), function (el) { el.style.setProperty('right', 'auto', 'important'); el.style.setProperty('width', w[1] + 'px', 'important'); }); }); }
+  if (/[?&]dark/.test(q)) { /* 어두운 화면 흉내: ?dark 이면 어두운 화면 색을 그대로 씌워요 (미리보기 전용) */
+    document.addEventListener('DOMContentLoaded', function () { [].forEach.call(document.styleSheets, function (sh) { var rs; try { rs = sh.cssRules; } catch (x) { return; } [].slice.call(rs).forEach(function (r) { if (r.media && /prefers-color-scheme:\s*dark/.test(r.media.mediaText)) { [].slice.call(r.cssRules).forEach(function (x) { sh.insertRule(x.cssText, sh.cssRules.length); }); } }); }); });
+  }
   var b64 = function (o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_'); };
   var token = 'demo.' + b64({ exp: Math.floor(Date.now() / 1000) + 3600, email: 'demo@example.com' }) + '.sig';
   window.google = { accounts: { id: {

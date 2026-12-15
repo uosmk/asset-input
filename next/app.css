@@ -334,7 +334,7 @@ input.fi[type="date"] { appearance: none; -webkit-appearance: none; font-variant
 .dlist { display: flex; flex-direction: column; max-height: 60vh; overflow-y: auto; }
 .mi.dopt { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 52px; }
 .dopt .dn1 { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.dopt[aria-current="date"] .dn1::after { content: " · 지금"; color: var(--mute); font-weight: 600; font-size: 13px; }
+.dopt .dnow { color: var(--mute); font-weight: 600; font-size: 13px; }
 .tag.done { color: var(--mute); background: transparent; box-shadow: inset 0 0 0 1px var(--fieldLine); }
 
 @media (max-height: 700px) { .kp { grid-auto-rows: minmax(36px, 46px); gap: 5px 10px; } .big b { font-size: clamp(28px, 9vw, 36px); } .spk { height: 88px; } }
