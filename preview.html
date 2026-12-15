@@ -12,22 +12,21 @@
 <meta name="apple-mobile-web-app-title" content="자산 기록">
 <title>자산 기록 (미리보기)</title>
 
-<link rel="icon" href="icons/favicon-48.png?v=20">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=20">
-<link rel="stylesheet" href="fonts/pretendard.css?v=20">
-<link rel="stylesheet" href="app.css?v=20">
-<script src="config.js?v=20"></script>
-<script src="demo.js?v=20"></script>
-<script src="lock.js?v=20" defer></script>
-<script src="app.js?v=20" defer></script>
+<link rel="icon" href="icons/favicon-48-v21.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-v21.png">
+<link rel="stylesheet" href="fonts/pretendard.css?v=21">
+<link rel="stylesheet" href="app.css?v=21">
+<script src="config.js?v=21"></script>
+<script src="demo.js?v=21"></script>
+<script src="lock.js?v=21" defer></script>
+<script src="app.js?v=21" defer></script>
 
 </head>
 <body>
 <main class="app" id="app">
   <header class="top">
     <div class="when">
-      <h1 id="title">자산 기록</h1>
-      <select class="pick hide" id="dateSel" aria-label="기록 날짜"></select>
+      <h1><button type="button" class="dbtn" id="dateBtn" disabled><span id="title">자산 기록</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.2 8 10l4-3.8"/></svg></button></h1>
       <span class="dday" id="dday"></span>
     </div>
     <div class="tools">
@@ -45,7 +44,7 @@
       <span class="bl"><span class="l"><span id="bL">순자산</span><svg class="swap" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v10M1.8 10.3 4 12.5l2.2-2.2M12 13.5v-10M9.8 5.7 12 3.5l2.2 2.2"/></svg></span><span class="tot"><span id="bOL">총합</span> <b id="bO">-</b></span></span>
       <span class="bv"><b class="net" id="bV">-</b><span class="chg" id="bC"></span></span>
     </button>
-    <div id="btns"><button type="button" class="save" id="save" disabled>저장</button></div>
+    <div id="btns"></div>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
   </footer>
 </main>
@@ -83,7 +82,8 @@
     <div class="menuHead"><h2 id="menuT">메뉴</h2></div>
     <button type="button" class="mi" id="mAssets">종목 더하기·빼기</button>
     <button type="button" class="mi" id="mLock">지금 잠그기</button>
-    <button type="button" class="mi" id="mKeep">로그인 유지 켜기</button>
+    <button type="button" class="mi" id="mOff">잠금 끄기</button>
+    <button type="button" class="mi" id="mKeep">잠금 켜기</button>
     <button type="button" class="mi" id="mBio">지문으로 열기 켜기</button>
     <button type="button" class="mi" id="updBtn">업데이트 확인</button>
     <button type="button" class="mi" id="mOut">이 기기에서 로그아웃</button>
@@ -92,9 +92,17 @@
     <button type="button" class="ghost mclose" id="mClose">닫기</button>
   </div>
 </section>
+<section class="menu hide" id="dates" role="dialog" aria-modal="true" aria-labelledby="datesT">
+  <div class="menuIn">
+    <div class="menuHead"><h2 id="datesT">기록할 날짜</h2></div>
+    <div class="dlist" id="dateList"></div>
+    <p class="msg" id="datesMsg" role="status" aria-live="polite"></p>
+    <button type="button" class="ghost mclose" id="datesClose">닫기</button>
+  </div>
+</section>
 <section class="lock hide" id="lock" role="dialog" aria-modal="true" aria-labelledby="lockT">
   <div class="lockIn" id="lockIn" tabindex="-1">
-    <img class="lockLogo" src="icons/icon-192.png?v=20" alt="" width="64" height="64">
+    <img class="lockLogo" src="icons/icon-192-v21.png" alt="" width="64" height="64">
     <h2 id="lockT">비밀번호를 눌러 주세요</h2>
     <p class="lockP" id="lockP"></p>
     <div class="dots" id="dots" role="img"></div>
