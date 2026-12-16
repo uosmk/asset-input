@@ -16,7 +16,7 @@
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
-  var CLIENT_VERSION = 24;
+  var CLIENT_VERSION = 25;
   var cfg = window.APP_CONFIG || {};
   var D = null, cur = null, busy = false, confirmArmed = false, earlyArmed = false, mode = 'load', edited = false, updArmed = false;
   var fillBack = null, wantDate = null;
@@ -127,7 +127,7 @@
   /* 20 인터넷 없을 때 입력: 저장이 인터넷 문제로 안 되면 '폰에 맡기기'. 앱 잠금이 켜져 있고 풀린 때만 맡겨요.
      - 금액은 이 폰 안(IndexedDB)에 AES-GCM 256으로 암호를 걸어 둬요. 암호 키는 밖으로 꺼낼 수 없는 키라 이 앱 안에서만 풀려요.
      - 몇 개 맡겼는지(숫자만)는 기기 저장에 남겨 메뉴·시작할 때 써요. 금액·날짜는 거기에 안 남겨요.
-     - 지우는 때: 로그아웃·잠금 끄기(dropSession), 14일 넘게 안 열었을 때, 메뉴 '이 폰에서 지우기', 다 올렸을 때. */
+     - 지우는 때: 로그아웃(dropSession)·잠금 끄기(lockOffDone), 14일 넘게 안 열었을 때, 메뉴 '이 폰에서 지우기', 다 올렸을 때. */
   var Q = (function () {
     var NAME = (window.__pvIsolated ? 'pv22:' : '') + 'asset-q', MAX = 5;
     function ok() { try { return !!(window.indexedDB && window.crypto && window.crypto.subtle && window.TextEncoder && window.TextDecoder); } catch (x) { return false; } }
@@ -193,7 +193,7 @@
     }
     return {
       ok: ok, count: count, wipe: wipe,
-      can: function () { return ok() && !!S && !!proof; },
+      can: function () { return ok() && !!S && !!proof && !lockOffRead(); }, /* 잠금을 꺼 둔 폰에는 맡기지 않아요 */
       add: function (entry) {
         return edit(function (list) {
           list = list.filter(function (e) { return e.date !== entry.date; }); /* 같은 날짜는 새 값으로 바꿔요 */
@@ -2560,7 +2560,7 @@
       if (!ok()) { return Promise.resolve(); }
       return new Promise(function (res) { try { var r = indexedDB.deleteDatabase(NAME); r.onsuccess = r.onerror = r.onblocked = function () { res(); }; } catch (x) { res(); } });
     }
-    function can() { return ok() && !!S && !!proof; }
+    function can() { return ok() && !!S && !!proof && !lockOffRead(); }
     function put(data) {
       if (!can() || !data || !Array.isArray(data.options)) { return Promise.resolve(false); }
       var keep = {}; Object.keys(data).forEach(function (k) { if (k !== 'manage') { keep[k] = data[k]; } }); /* 종목 관리 칸은 서버 값으로만 */
@@ -2702,7 +2702,7 @@
   }
   function opening(m) { return m === 'open' || m === 'off' || m === 'on'; } /* 'off'는 잠금을 끄기 전 본인 확인: 여는 것과 똑같이 확인해요 */
   function finishLock() { var t = lockThen; lockThen = null; hideLock(); if (t) { t(); } }
-  function dropSession() { S = null; proof = null; if (lockOffRead()) { setupSkip = true; } if (LK) { LK.clear(); } Q.wipe(); CACHE.wipe(); } /* 잠금을 끄거나 로그아웃하면 맡긴 기록도 지워요 */
+  function dropSession() { S = null; proof = null; if (lockOffRead()) { setupSkip = true; } if (LK) { LK.clear(); } Q.wipe(); CACHE.wipe(); } /* 로그아웃하면 맡긴 기록도 지워요(잠금 끄기는 lockOffDone에서) */
   /* 지문을 등록한 기기: 앱을 열거나 다시 돌아오면 지문 창을 바로 띄워요 */
   /* 24: 기다리지 않고 바로 띄워요. 폰 브라우저는 앱이 앞에 나와 있어야(포커스) 지문 창을 허락해서, 아직이면 나오는 순간에 띄워요 */
   var bioSoon = 0, bioTry = 0;
@@ -2968,7 +2968,7 @@
     setupSkip = false; showLock('set', null);
   };
   /* 잠금 끄기: 지금 비밀번호나 지문으로 한 번 더 확인한 뒤에만 꺼요(폰 화면 잠금을 끌 때와 같은 방식).
-     끄면 서버에 있는 이 기기의 로그인 유지를 지우고, 이 기기에 '잠금 끔'만 기억해요. 다음부터는 구글 로그인으로 열려요. */
+     끄면 로그인 유지는 그대로 두고(무작위 열쇠를 이 폰에 둠), 맡긴 기록·지난번 값은 지워요. 다음부터는 잠금 없이 열려요. */
   var offSaved = { proof: null, kind: 'pin' };
   $('mOff').onclick = function () {
     if (!S) { return; }
@@ -2983,7 +2983,7 @@
     var done = function (key) {
       S.key = key; S.kk = 'bio'; S.bio = null; delete S.np;
       if (!LK.write(S)) { delete S.key; delete S.kk; say('이 브라우저가 기록을 막아 잠금을 끄지 못했어요', 'bad'); return; }
-      useKey(); lockOffWrite(true); askPersist(); say('잠금을 껐어요. 로그인은 그대로예요');
+      useKey(); lockOffWrite(true); askPersist(); Q.wipe(); CACHE.wipe(); say('잠금을 껐어요. 로그인은 그대로예요'); /* 맡긴 기록·지난번 값은 잠금이 켜진 폰에만 둬요 */
     };
     if (proofKind === 'bio') { done(proof); return; } /* 지문으로 확인했으면 서버가 이미 아는 지문 열쇠를 그대로 */
     var key = LK.newSid();

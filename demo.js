@@ -220,7 +220,7 @@
       var t = sumAll(o), n = netAll(o);
       if (q.indexOf('oldserver') >= 0) { return reply({ ok: true, data: { date: o.date, sheetRow: 40, values: v, total: t, net: n, chg: n - netOf(last), mismatch: [], respRow: 40, stamp: Date.now() } }); }
       var chg = o.prevNet === null ? null : n - o.prevNet;
-      if (!over && o.date === data.next) { /* 다음 날짜가 한 달 뒤로 */ var nx = { date: '2027-01-16', recorded: false, old: false, fixed: false, values: names.map(function () { return null; }), pvals: [null, null] }; data.options.push(nx); data.next = nx.date; data.last = { date: o.date, values: v, total: t, net: n, chg: chg }; }
+      if (!over && o.date === data.next) { /* 다음 날짜가 한 달 뒤로 */ var nx = { date: '2027-01-01', recorded: false, old: false, fixed: false, values: names.map(function () { return null; }), pvals: [null, null] }; data.options.push(nx); data.next = nx.date; data.last = { date: o.date, values: v, total: t, net: n, chg: chg }; }
       linkPrev();
       return reply({ ok: true, data: { date: o.date, sheetRow: 40, values: v, pvals: pv, total: t, net: n, chg: chg, mismatch: [], respRow: 40, stamp: Date.now(), overwrote: over, fixed: o.fixed, old: !!o.old, read: read(null).data } }, 700);
     }
