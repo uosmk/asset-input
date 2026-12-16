@@ -3,6 +3,7 @@
    아래 줄은 브라우저가 실제로 불러온 글꼴 조각 수와 받은 크기를 그대로 보여 줘요(추측이 아니라 잰 값). */
 (function () {
   'use strict';
+  try { performance.setResourceTimingBufferSize(1000); } catch (e) {} /* 받은 파일 수를 빠짐없이 세려고(기본 250개에서 잘리지 않게) */
   var KEY = 'asset.fontPv';
   var FONTS = [
     { id: 'pre', name: '프리텐다드', note: '지금 앱', fam: 'Pretendard Variable', dir: 'fonts/pretendard/', css: '' },

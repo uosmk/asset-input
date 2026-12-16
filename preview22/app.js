@@ -1944,6 +1944,7 @@
     popUnder = chartsOpen ? $('charts') : $('app');
     $('popT').textContent = title; $('popBody').textContent = ''; $('popBtns').textContent = ''; popSay('');
     $('popClose').hidden = kind === 'rest'; /* 22.8.16: 확인 창은 '다시 볼게요'가 닫기라 머리 닫기는 숨겨요(버튼 수 줄이기) */
+    $('pop').setAttribute('data-k', kind); /* 22.9.2: 순서 창은 알림 한 줄 자리를 미리 잡아 버튼이 안 움직여요 */
     build($('popBody'), $('popBtns'));
     $('pop').classList.remove('hide'); popUnder.setAttribute('aria-hidden', 'true');
     setTimeout(function () { if (!popKind) { return; } var f = $('pop').querySelector('input') || $('popClose'); if (f) { try { f.focus(); } catch (x) {} } }, 30);
@@ -1968,9 +1969,9 @@
     var r = Object.create(null); ordGet().forEach(function (n, i) { if (r[n] === undefined) { r[n] = i; } });
     return list.map(function (x, i) { var k = r[nameOf(x)]; return { x: x, r: k === undefined ? 1e6 + i : k }; }).sort(function (a, b) { return a.r - b.r; }).map(function (p) { return p.x; });
   }
-  function reorder() { /* 이미 넣기 시작했으면 보던 자산을 그대로, 아직 아무것도 안 넣었으면 새 순서의 첫 자산부터(22.8 점검) */
+  function reorder() { /* 22.9.2: 정한 순서가 없으면(시트 순서로) 시트 순서로 되돌려요. 이미 넣기 시작했으면 보던 자산을 그대로, 아직 아무것도 안 넣었으면 새 순서의 첫 자산부터(22.8 점검) */
     if (!steps.length || mode !== 'edit') { return; }
-    var s0 = steps[at], fresh = !steps.some(function (x) { return x.touched; }); steps = ordSort(steps, function (s) { return s.a.name; }); at = fresh ? 0 : Math.max(0, steps.indexOf(s0));
+    var s0 = steps[at], fresh = !steps.some(function (x) { return x.touched; }); steps = ordSort(steps.slice().sort(function (p, q) { return p.k - q.k; }), function (s) { return s.a.name; }); at = fresh ? 0 : Math.max(0, steps.indexOf(s0));
     if (stage === 'step') { showStep(at); } else if (stage === 'review') { showReview(); }
   }
   function openOrder(back) {

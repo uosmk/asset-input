@@ -87,6 +87,8 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .ghost:disabled { opacity: .5; }
 .msg { margin: var(--s1) 0 0; text-align: center; font-size: 13px; line-height: 1.4; color: var(--mute); word-break: keep-all; }
 .msg:empty { display: none; }
+#pop[data-k="order"] .msg { min-height: calc(13px * 1.4); }
+#pop[data-k="order"] .msg:empty { display: block; }
 .msg.bad { color: var(--minus); }
 .msg.warn { color: var(--warn); }
 
