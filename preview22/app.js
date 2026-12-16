@@ -71,7 +71,7 @@
   function selfPart(a, v, d) { var r = (a.ratioDate && d >= a.ratioDate) ? a.ratio2 : a.ratio; if (v < 0) { return v * r; } return Math.max(0, v - a.excl) * r; }
   function readVal(el) { var t = el.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '').slice(0, 13); return t === '' ? null : Number(t); }
   function setVal(el, n) { el.value = (n === null || n === undefined) ? '' : Math.round(n).toLocaleString('ko-KR'); }
-  function say(t, kind) { $('msg').className = 'msg' + (kind ? ' ' + kind : ''); $('msg').textContent = t || ''; }
+  function say(t, kind) { var m = $('msg'), was = m.textContent; m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = t || ''; if (stage === 'step' && !was !== !t) { fitScreen(); } } /* 22.9.3: 알림 한 줄이 생기거나 사라지면 숫자판이 가려지지 않게 다시 맞춰요 */
   function firstOf(a, b, c) { return (a !== undefined && a !== null) ? a : (b !== undefined && b !== null) ? b : c; }
   function el(tag, className, text) { var e = document.createElement(tag); if (className) { e.className = className; } if (text !== undefined) { e.textContent = text; } return e; }
   /* ---------- 작은 도구 (화면 22.4~) ----------
@@ -456,7 +456,7 @@
   function saveLabel(short) {
     if (busy) { return '저장하는 중'; }
     if (confirmArmed) { return '맞아요, 저장'; }
-    if (earlyArmed) { return '그래도 지금 저장'; }
+    if (earlyArmed) { return '그래도 저장'; } /* 22.9.3: 360 폭에서 두 줄로 꺾여서 짧게 */
     if (offArmed) { return '폰에 맡기기'; }
     if (short) { return '지금 저장'; }
     return cur.recorded ? dshort(cur.date) + ' 덮어쓰기' : dshort(cur.date) + ' 저장';
@@ -789,7 +789,7 @@
     if (why.length && !confirmArmed && !earlyArmed) {
       if (r.flags.length) { confirmArmed = true; } else { earlyArmed = true; }
       repaint();
-      say(why.join(' · '), 'warn'); return; /* 무엇을 누를지는 버튼 글자('그래도 지금 저장')가 알려 줘요 */
+      say(why.join(' · '), 'warn'); return; /* 무엇을 누를지는 버튼 글자('그래도 저장')가 알려 줘요 */
     }
     var vals = {};
     steps.forEach(function (s) { vals[s.a.name] = s.v; });
