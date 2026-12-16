@@ -659,7 +659,7 @@
       call({ action: 'save', entry: entry }).then(function (res) {
         busy = false;
         if (res.ok) { offArmed = false; saved(res.data); buzz(15); return; }
-        if (res.error === 'network' && Q.can()) { offArmed = true; repaint(); buzz([20, 60, 20]); say('인터넷이 안 돼요. 다시 누르면 이 폰에 맡겨 두고, 나중에 올릴지 물어봐요', 'warn'); return; }
+        if (res.error === 'network' && Q.can()) { offArmed = true; repaint(); buzz([20, 60, 20]); say('인터넷이 안 돼요. 맡겨 두면 나중에 물어보고 올려요', 'warn'); return; }
         buzz([20, 60, 20]); repaint(); handleFail(res, send);
       });
     };
@@ -674,7 +674,7 @@
     busy = true; repaint();
     Q.add(e).then(function (n) {
       busy = false; offArmed = false; edited = false; repaint(); buzz(12);
-      say('폰에 맡겨 뒀어요(' + n + '개). 인터넷이 다시 되면 올릴지 먼저 물어봐요');
+      say('폰에 맡겨 뒀어요(' + n + '개). 인터넷이 되면 올릴지 물어봐요');
     }, function (err) {
       busy = false; repaint();
       say(err && err.message === 'full' ? '맡긴 기록이 5개라 더 맡길 수 없어요. 인터넷이 되면 먼저 올려 주세요' : '이 폰에 맡기지 못했어요. 이 브라우저가 기기 저장을 막았을 수 있어요', 'bad');
@@ -1449,7 +1449,7 @@
     list.appendChild(cap);
     (rows || []).slice(0, 3).forEach(function (r, j) {
       var li = el('li', ''), m = el('i', 'mk sq ' + (r.d > 0 ? 'up' : 'down')); m.setAttribute('aria-hidden', 'true'); li.appendChild(m);
-      li.appendChild(el('span', 'nm', r.name)); li.appendChild(el('span', 'am ' + (r.d > 0 ? 'up' : 'down'), signed(r.d))); li.appendChild(el('span', 'pc', ''));
+      li.appendChild(el('span', 'nm', r.name)); li.appendChild(el('span', 'am ' + (r.d > 0 ? 'up' : 'down'), signed(r.d))); li.classList.add('np'); /* 비율 칸이 없으니 금액을 오른쪽 끝에 붙여요 */
       if (li.style) { li.style.setProperty('--i', String(j)); }
       list.appendChild(li);
     });
