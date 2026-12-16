@@ -563,7 +563,7 @@
     if (!w || big.className.indexOf('empty') >= 0) { b.style.removeProperty('--fs'); return; }
     var u = big.lastChild, uw = u && u.offsetWidth ? u.offsetWidth + 8 : 26;
     var t = b.textContent || '', dg = (t.match(/[0-9]/g) || []).length, em = dg * 0.6 + (t.length - dg) * 0.32 + 0.1;
-    var hmax = (window.innerHeight || 800) <= 600 ? 32 : (window.innerHeight || 800) <= 700 ? 38 : 46; /* 22.8.8 사용자 '입력 글자 좀만 줄이자': 56→46 */
+    var hmax = document.documentElement.classList.contains('fit3') || (window.innerHeight || 800) <= 600 ? 32 : (window.innerHeight || 800) <= 700 ? 38 : 46; /* 22.8.8 사용자 '입력 글자 좀만 줄이자': 56→46 */
     var fs = Math.max(24, Math.min(hmax, Math.floor((w - uw - 4) / Math.max(em, 3))));
     b.style.setProperty('--fs', fs + 'px');
     for (var k = 0; k < 8 && b.scrollWidth > b.clientWidth + 1 && fs > 24; k++) { fs -= 2; b.style.setProperty('--fs', fs + 'px'); } /* 어림이 빗나가면 실제 폭을 보고 줄여요 */
@@ -2258,11 +2258,15 @@
   /* B2 글자를 크게 쓰는 폰: 입력 화면이 넘치면 여백부터, 그래도 넘치면 한글 읽기 줄을 줄여요 */
   function fitScreen() {
     var h = document.documentElement, w = $('rows').querySelector('.stp');
-    h.classList.remove('fit1', 'fit2');
+    h.classList.remove('fit1', 'fit2', 'fit3');
     if (!w || stage !== 'step') { return; }
-    var over = function () { return w.scrollHeight > w.clientHeight + 1; };
+    fitBig(); /* 숫자 크기를 fit3 없이 다시 재고 시작해요 */
+    var c = w.querySelector('.card');
+    /* 22.8.8: 칸이 두 줄이 되면 카드가 눌려 이름과 숫자가 겹쳤어요. 묶음이 넘치는지와 카드 안이 넘치는지를 함께 봐요 */
+    var over = function () { return w.scrollHeight > w.clientHeight + 1 || (!!c && c.scrollHeight > c.clientHeight + 1); };
     if (!over()) { return; } h.classList.add('fit1');
     if (!over()) { return; } h.classList.add('fit2');
+    if (!over()) { return; } h.classList.add('fit3'); fitBig();
   }
   window.addEventListener('resize', function () { if (stage === 'step') { fitScreen(); } });
 
