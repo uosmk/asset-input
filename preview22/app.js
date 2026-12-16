@@ -469,7 +469,7 @@
     big.className = 'big' + (s.v === null ? ' empty' : '') + (typing ? ' typing' : '');
     big.setAttribute('aria-label', s.a.name + ' ' + (s.v === null ? (s.opt ? '비워 둠' : '비어 있어요') : fmt(s.v) + '원'));
     var dl = $('dl'), diff = (s.v === null || s.prev === null) ? null : s.v - s.prev;
-    if (s.op) { dl.textContent = '지난번 ' + fmt(s.base) + ' ' + (s.op === '+' ? '+' : '−') + ' ' + (s.ov === null ? '얼마?' : fmt(s.ov)) + (s.under ? ' (0보다 작아질 수 없어요)' : ''); dl.className = 'dl' + (s.under ? ' warn' : ''); }
+    if (s.op) { dl.textContent = (s.base === s.prev ? '' : fmt(s.base) + ' ') + (s.op === '+' ? '+' : '−') + ' ' + (s.ov === null ? '얼마?' : fmt(s.ov)) + (s.under ? ' (0보다 작아질 수 없어요)' : ''); dl.className = 'dl' + (s.under ? ' warn' : ''); }
     else if (s.hi !== null) { dl.textContent = fmt(s.hi) + '만' + (s.low ? ' + ' + fmt(Number(s.low)) : ' 단위로 넣는 중'); dl.className = 'dl'; }
     else if (s.v === null && s.opt) { dl.textContent = '원래 비어 있던 칸이라 비워 둬도 돼요'; dl.className = 'dl'; }
     else if (s.v === null) { dl.textContent = '값을 넣어 주세요'; dl.className = 'dl warn'; }
@@ -644,12 +644,12 @@
     var ahead = settled ? 0 : daysBetween(D.today, cur.date);
     /* 기록일이 한참 남았거나 크게 바뀐 자산이 있으면, 이유를 한 줄로 모아 한 번만 더 물어요(두 번 묻지 않게) */
     var early = ahead > 3, why = [];
-    if (early) { why.push(dshort(cur.date) + '까지 ' + ahead + '일 남았어요' + (D.instant ? ', 저장하면 바로 반영돼요' : '')); }
+    if (early) { why.push(dshort(cur.date) + '까지 ' + ahead + '일 남았어요'); }
     if (r.flags.length) { why.push('크게 바뀐 자산: ' + r.flags.map(function (f) { return f.s.a.name; }).join(', ')); }
     if (why.length && !confirmArmed && !earlyArmed) {
       if (r.flags.length) { confirmArmed = true; } else { earlyArmed = true; }
       repaint();
-      say(why.join('. ') + '. 맞으면 한 번 더 눌러 주세요', 'warn'); return;
+      say(why.join(' · '), 'warn'); return; /* 무엇을 누를지는 버튼 글자('그래도 지금 저장')가 알려 줘요 */
     }
     var vals = {};
     steps.forEach(function (s) { vals[s.a.name] = s.v; });
