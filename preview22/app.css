@@ -390,3 +390,103 @@ input.fi[type="date"] { appearance: none; -webkit-appearance: none; font-variant
 }
 @media (prefers-reduced-motion: reduce) { .big.typing b::after { animation: none; } }
 @keyframes stepIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 화면 22.4: 말풍선·기간·목표·자산별 구성·월 변화 풀이·작은 흐름·빠진 기록·맡긴 기록·그림 저장 ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* 짚은 곳 말풍선(그래프 안 SVG) */
+.tipB { fill: var(--ink); }
+.tipL { fill: var(--paper); fill-opacity: .72; font-size: 12px; font-weight: 600; }
+.tipV { fill: var(--paper); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tip { transition: opacity .35s ease-out; }
+.tip.out { opacity: 0; }
+/* 목표선 */
+.goal { stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 2 4; stroke-linecap: round; }
+.goalT { fill: var(--warn); font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
+/* 기간 고르기 */
+.rng { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--line); }
+.rng button { height: 30px; min-width: 38px; padding: 0 7px; border: 0; border-radius: 7px; background: transparent; color: var(--mute); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rng button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); }
+/* 범례 줄의 작은 버튼(목표 정하기, 분류별/자산별) */
+.kb { height: 26px; padding: 0 10px; border: 1px solid var(--fieldLine); border-radius: 13px; background: transparent; color: var(--ink); font-size: 12px; font-weight: 700; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.kb[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--onAccent); }
+.goalK { color: var(--warn); border-color: currentColor; margin-left: auto; }
+.mixBy { display: inline-flex; gap: 4px; }
+/* 월 변화 풀이: 목록 첫 줄은 설명 */
+.mix li.cap { display: block; height: auto; padding: 2px 0 4px; font-size: 12px; font-weight: 650; color: var(--mute); }
+.mix li.cap.more { padding-top: 4px; }
+.mix .am.up { color: var(--up); } .mix .am.down { color: var(--minus); }
+/* 그림 저장 알림(그래프 화면 아래에 잠깐) */
+.cmsg { position: absolute; left: max(18px, calc(50% - 212px)); right: max(18px, calc(50% - 212px)); bottom: calc(12px + env(safe-area-inset-bottom)); margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--ink); color: var(--paper); font-size: 13px; line-height: 1.45; font-weight: 650; word-break: keep-all; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .25s, transform .35s var(--spring); }
+.cmsg.on { opacity: 1; transform: none; }
+.cmsg.warn { background: var(--warn); color: var(--onWarn); }
+.cmsg.bad { background: var(--minus); color: #fff; }
+.tool.warn { background: var(--warn); color: var(--onWarn); }
+/* 목표 창 */
+.glab { font-size: 14px; font-weight: 700; color: var(--mute); margin-bottom: 6px; }
+.gin { height: 48px; padding: 0 12px; border: 1px solid var(--fieldLine); border-radius: 10px; background: var(--field); color: var(--ink); font: inherit; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gin:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ghint { min-height: 19px; margin: 6px 0 0; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.pair.gb { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 8px; }
+.ghost.danger { color: var(--minus); }
+/* 입력: 자산 이름 옆 작은 흐름선, 더하기·나머지 칩 */
+.an { display: flex; align-items: center; gap: 8px; }
+.anN { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spk { flex: none; overflow: visible; }
+.spkL { fill: none; stroke: var(--mute); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.spkD { fill: var(--accent); }
+.chip.rest { border-color: var(--accent); color: var(--accent); }
+.chip.op { font-variant-numeric: tabular-nums; }
+/* 저장 뒤: 1년 전 비교 */
+.goH { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.goH .goT { min-width: 0; }
+.goY { flex: none; font-size: 13px; font-weight: 750; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.goY.up { color: var(--up); } .goY.down { color: var(--minus); }
+/* 빠진 기록: 날짜 옆 작은 점, 날짜판 칸 */
+.dbtn.miss::after { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+#charts { touch-action: pan-y; }
+.dc.miss { box-shadow: inset 0 0 0 1.5px var(--warn); }
+.tag.miss { color: var(--warn); background: var(--warn-soft); }
+.dc.on .tag.miss { color: var(--onAccent); }
+/* 맡겨 둔 기록 창 */
+.qP { margin: 0 0 8px; font-size: 15px; font-weight: 650; line-height: 1.45; word-break: keep-all; }
+.qL { list-style: none; margin: 0; padding: 0; max-height: 46vh; max-height: 46dvh; overflow-y: auto; }
+.qI { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: baseline; padding: 9px 2px; border-top: 1px solid var(--line); }
+.qD { font-size: 15px; font-weight: 750; white-space: nowrap; }
+.qS { font-size: 13px; color: var(--mute); text-align: right; word-break: keep-all; }
+.qS.bad { color: var(--warn); font-weight: 650; }
+.qR { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.qR .ghost { height: 40px; font-size: 14px; }
+#qBtns { margin-top: 8px; }
+/* 어두운 화면 다듬기: 탭 밑판·창 테두리·숫자판 대비 */
+@media (prefers-color-scheme: dark) {
+  .seg::before, .rng button[aria-pressed="true"] { background: #2b2e33; box-shadow: 0 0 0 .5px rgba(255, 255, 255, .06); }
+  .menuIn { box-shadow: 0 0 0 1px var(--line), 0 16px 40px rgba(0, 0, 0, .6); }
+  .goB { box-shadow: none; }
+  .kp .pk { background: rgba(233, 235, 238, .075); }
+  .gs0 { stop-opacity: .2; }
+  .layer { fill-opacity: .9; }
+  .tipL { fill-opacity: .66; }
+  .halo { stroke: var(--paper); }
+}
+/* 글씨 크게(폰 글씨 크기·화면 확대로 화면이 좁고 낮아져도 한 화면에) */
+@media (max-width: 350px) {
+  #chartsT { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rng button { min-width: 32px; padding: 0 5px; }
+  .tool { padding: 0 9px; }
+  .goB { padding: 9px 8px; } .goL { font-size: 14px; }
+  .kp { gap: 5px 8px; }
+  .chips.sc .chip { padding: 0 11px; }
+  .goY { font-size: 12px; }
+}
+@media (max-height: 660px) {
+  .hero { min-height: 0; padding: 8px 0 2px; }
+  .hs span + span { display: none; }
+  .mix li { height: 22px; font-size: 14px; }
+  .plot { min-height: 140px; }
+}
+@media (max-height: 560px) {
+  .goB { height: 64px; } .goB .pg { display: none; }
+  .an { font-size: 16px; }
+  .big b { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { .tip, .cmsg { transition: none; } }

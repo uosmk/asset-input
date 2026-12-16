@@ -15,12 +15,12 @@
 <link rel="icon" href="../icons/favicon-48-v21.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon-v21.png">
 <link rel="stylesheet" href="../fonts/pretendard.css?v=22">
-<link rel="stylesheet" href="app.css?v=22.2">
-<script src="pvinit.js?v=22"></script>
+<link rel="stylesheet" href="app.css?v=22.4">
+<script src="pvinit.js?v=22.4"></script>
 <script src="config.js?v=22"></script>
-<script src="demo.js?v=22"></script>
+<script src="demo.js?v=22.4"></script>
 <script src="lock.js?v=22" defer></script>
-<script src="app.js?v=22.3" defer></script>
+<script src="app.js?v=22.4" defer></script>
 
 </head>
 <body>
@@ -52,7 +52,11 @@
 <section class="sheet hide" id="charts" role="dialog" aria-modal="true" aria-labelledby="chartsT">
   <header class="top">
     <div class="when"><h1 id="chartsT">그래프</h1></div>
-    <div class="tools"><button type="button" class="tool" id="chartClose">닫기</button></div>
+    <div class="tools">
+      <div class="rng" id="rng" role="group" aria-label="보는 기간"><button type="button" data-r="1" aria-pressed="false">1년</button><button type="button" data-r="3" aria-pressed="false">3년</button><button type="button" data-r="all" aria-pressed="true">전체</button></div>
+      <button type="button" class="tool" id="picBtn">그림 저장</button>
+      <button type="button" class="tool" id="chartClose">닫기</button>
+    </div>
   </header>
   <div class="seg" id="seg" role="tablist" aria-label="그래프 고르기">
     <button type="button" role="tab" data-v="trend" aria-selected="true">추이</button>
@@ -65,6 +69,26 @@
   <ul class="mix" id="mix" hidden></ul>
   <p class="sr" id="plotHelp">그래프를 짚거나 좌우 화살표를 누르면 그날 값이 위에 나와요.</p>
   <table class="sr" id="tbl"></table>
+  <p class="cmsg" id="chartMsg" role="status" aria-live="polite"></p>
+</section>
+<section class="menu hide" id="goalBox" role="dialog" aria-modal="true" aria-labelledby="goalT">
+  <div class="menuIn">
+    <div class="menuHead"><h2 id="goalT">목표 순자산</h2></div>
+    <label class="glab" for="goalIn">목표 금액 (만 원)</label>
+    <input class="gin" id="goalIn" type="text" inputmode="numeric" autocomplete="off" maxlength="12" aria-describedby="goalHint">
+    <p class="ghint" id="goalHint"></p>
+    <p class="msg" id="goalMsg" role="status" aria-live="polite"></p>
+    <div class="pair gb"><button type="button" class="ghost" id="goalNo">닫기</button><button type="button" class="ghost danger" id="goalClr">목표 지우기</button><button type="button" class="save" id="goalOk">정하기</button></div>
+  </div>
+</section>
+<section class="menu hide" id="qBox" role="dialog" aria-modal="true" aria-labelledby="qT">
+  <div class="menuIn">
+    <div class="menuHead"><h2 id="qT">맡겨 둔 기록</h2></div>
+    <p class="qP" id="qP"></p>
+    <ul class="qL" id="qL"></ul>
+    <p class="msg" id="qMsg" role="status" aria-live="polite"></p>
+    <div id="qBtns"></div>
+  </div>
 </section>
 <section class="sheet mg hide" id="mg" role="dialog" aria-modal="true" aria-labelledby="mgT">
   <header class="top">
@@ -86,7 +110,9 @@
     <button type="button" class="mi" id="mOff">잠금 끄기</button>
     <button type="button" class="mi" id="mKeep">잠금 켜기</button>
     <button type="button" class="mi" id="mBio">지문으로 열기 켜기</button>
+    <button type="button" class="mi" id="mBuzz">진동 끄기</button>
     <button type="button" class="mi" id="updBtn">업데이트 확인</button>
+    <button type="button" class="mi danger hide" id="mWipe">이 폰에서 지우기</button>
     <button type="button" class="mi" id="mOut">이 기기에서 로그아웃</button>
     <button type="button" class="mi danger" id="mOutAll">모든 기기에서 로그아웃</button>
     <p class="msg" id="menuMsg" role="status" aria-live="polite"></p>
@@ -104,7 +130,7 @@
 </section>
 <section class="lock hide" id="lock" role="dialog" aria-modal="true" aria-labelledby="lockT">
   <div class="lockIn" id="lockIn" tabindex="-1">
-    <img class="lockLogo" src="../icons/icon-192-v21.png" alt="" width="64" height="64">
+    <img class="lockLogo" src="icons/icon-192-v21.png" alt="" width="64" height="64">
     <h2 id="lockT">비밀번호를 눌러 주세요</h2>
     <p class="lockP" id="lockP"></p>
     <div class="dots" id="dots" role="img"></div>

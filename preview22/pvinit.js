@@ -19,5 +19,7 @@
   var ok = true;
   try { Object.defineProperty(window, 'localStorage', { value: box, configurable: true }); ok = window.localStorage === box; } catch (e) { ok = false; }
   window.__pvIsolated = ok;
-  if (ok) { box.setItem('asset.lockOff', '1'); } /* 미리보기에서만 비밀번호 화면을 건너뛰어요(따로 칸이라 실제 앱 잠금은 그대로) */
+  /* 미리보기에서만 비밀번호 화면을 건너뛰어요(따로 칸이라 실제 앱 잠금은 그대로).
+     ?offline·?lock이면 잠금을 켠 채로 보여 줘요(폰에 맡기기는 잠금이 켜져 있을 때만 돼요) */
+  if (ok) { if (/[?&](offline|lock)(&|=|$)/.test(location.search)) { box.removeItem('asset.lockOff'); } else { box.setItem('asset.lockOff', '1'); } }
 })();
