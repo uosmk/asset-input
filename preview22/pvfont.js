@@ -14,14 +14,20 @@
   function get() { try { var v = store.getItem(KEY); return FONTS.some(function (f) { return f.id === v; }) ? v : 'pre'; } catch (e) { return 'pre'; } }
   function set(v) { try { store.setItem(KEY, v); } catch (e) { /* 저장 못 하면 이번만 */ } }
   function byId(id) { return FONTS.filter(function (f) { return f.id === id; })[0] || FONTS[0]; }
+  var loaded = {}; /* 글꼴 css를 다 받은 뒤에 재야 해서, 받기 끝을 기다릴 수 있게 둬요 */
   function sheet(f) {
-    if (!f.css || document.getElementById('fx-' + f.id)) { return; }
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = f.css + '?v=1'; l.id = 'fx-' + f.id;
-    document.head.appendChild(l);
+    if (!f.css) { return Promise.resolve(); }
+    if (loaded[f.id]) { return loaded[f.id]; }
+    loaded[f.id] = new Promise(function (res) {
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = f.css + '?v=1'; l.id = 'fx-' + f.id;
+      l.addEventListener('load', res); l.addEventListener('error', res); document.head.appendChild(l);
+    });
+    return loaded[f.id];
   }
   function apply(id) {
-    var f = byId(id); sheet(f);
+    var f = byId(id), p = sheet(f);
     if (f.id === 'pre') { document.documentElement.removeAttribute('data-font'); } else { document.documentElement.setAttribute('data-font', f.id); }
+    return p;
   }
   apply(get());
 
@@ -63,15 +69,21 @@
       b.appendChild(t); b.appendChild(n);
       var c = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); c.setAttribute('viewBox', '0 0 16 16'); c.setAttribute('class', 'fxC'); c.setAttribute('aria-hidden', 'true');
       var p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', 'M3.5 8.5l3 3 6-7'); c.appendChild(p); b.appendChild(c);
-      b.addEventListener('click', function () { set(f.id); apply(f.id); mark(); st.textContent = '불러오는 중'; later(); });
+      b.addEventListener('click', function () { set(f.id); st.textContent = '불러오는 중'; st.className = 'mgi'; mark(); later(apply(f.id)); });
       g.appendChild(b);
     });
     g.appendChild(st);
     inner.insertBefore(g, first);
     function mark() { Array.prototype.forEach.call(g.querySelectorAll('.fxI'), function (b) { var on = b.dataset.f === get(); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.classList.toggle('on', on); }); }
-    function later() {
-      var done = function () { setTimeout(function () { status(st); window.dispatchEvent(new Event('resize')); }, 120); };
-      if (document.fonts && document.fonts.ready) { setTimeout(function () { document.fonts.ready.then(done, done); }, 60); } else { setTimeout(done, 900); }
+    var seq = 0;
+    function later(p) { /* css 받기 → 글꼴 받기가 끝난 뒤 재고, 1.5초 뒤 한 번 더 재요(늦게 오는 조각까지) */
+      var my = ++seq, look = function () { if (my === seq) { status(st); } };
+      Promise.resolve(p || sheet(byId(get()))).then(function () {
+        setTimeout(function () {
+          var r = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+          r.then(function () { look(); window.dispatchEvent(new Event('resize')); setTimeout(look, 1500); }, look);
+        }, 80);
+      });
     }
     mark(); later();
     document.getElementById('menuBtn').addEventListener('click', function () { later(); });
