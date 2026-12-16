@@ -15,12 +15,12 @@
 <link rel="icon" href="../icons/favicon-48-v21.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon-v21.png">
 <link rel="stylesheet" href="../fonts/pretendard.css?v=22">
-<link rel="stylesheet" href="app.css?v=22.7">
+<link rel="stylesheet" href="app.css?v=22.7.2">
 <script src="pvinit.js?v=22.4"></script>
 <script src="config.js?v=22"></script>
 <script src="demo.js?v=22.4"></script>
 <script src="lock.js?v=22" defer></script>
-<script src="app.js?v=22.7" defer></script>
+<script src="app.js?v=22.7.2" defer></script>
 
 </head>
 <body>
@@ -51,9 +51,8 @@
 </main>
 <section class="sheet hide" id="charts" role="dialog" aria-modal="true" aria-labelledby="chartsT">
   <header class="top">
-    <div class="when"><h1 id="chartsT">그래프</h1></div>
+    <div class="when"><h1 class="sr" id="chartsT">그래프</h1><div class="rng" id="rng" role="group" aria-label="보는 기간"><button type="button" data-r="1" aria-pressed="false">1년</button><button type="button" data-r="3" aria-pressed="false">3년</button><button type="button" data-r="all" aria-pressed="true">전체</button></div></div>
     <div class="tools">
-      <div class="rng" id="rng" role="group" aria-label="보는 기간"><button type="button" data-r="1" aria-pressed="false">1년</button><button type="button" data-r="3" aria-pressed="false">3년</button><button type="button" data-r="all" aria-pressed="true">전체</button></div>
       <button type="button" class="tool" id="picBtn">그림 저장</button>
       <button type="button" class="tool" id="chartClose">닫기</button>
     </div>

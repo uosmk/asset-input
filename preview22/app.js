@@ -2180,7 +2180,7 @@
         var sh = shareNow(assetOf(a.name)); if (sh !== 1) { bits.push(pctText(sh)); }
         if (a.end) { bits.push(ended ? kday(a.end) + ' 끝남' : kday(a.end) + '까지'); }
         var sub = el('div', 'mgSub'); /* 조각마다 한 덩어리로: 줄이 바뀌어도 날짜가 둘로 갈라지지 않게 */
-        bits.forEach(function (b, bi) { sub.appendChild(el('span', '', (bi ? ' · ' : '') + b)); });
+        bits.forEach(function (b, bi) { if (bi) sub.appendChild(document.createTextNode(' · ')); sub.appendChild(el('span', '', b)); });
         txt.appendChild(sub);
         li.appendChild(txt);
         if (isNew) {
