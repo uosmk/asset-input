@@ -21,7 +21,7 @@
   var monthly = [0, 0, 0, 300000, 0, 0, 700000];
   var ratios = [1, 1, 0.5, 1, 1, 0, 1]; /* 순자산↔총합이 달라 보이게: 공제회 반반, 청약 부모님 것 */
   var netOf = function (v) { return v.reduce(function (s, x, i) { return s + (x || 0) * ratios[i]; }, 0); };
-  var assets = names.map(function (n, i) { return { name: n, ratio: ratios[i], excl: 0, ratioDate: '', ratio2: 0, start: '2025-01-16', end: q.indexOf('ended') >= 0 && i === 4 ? '2026-11-30' : '', monthly: monthly[i] }; });
+  var assets = names.map(function (n, i) { return { name: n, ratio: ratios[i], excl: 0, ratioDate: '', ratio2: 0, start: '2025-01-16', end: i === 4 ? (q.indexOf('ended') >= 0 ? '2026-11-30' : '2027-01-05') : '', monthly: monthly[i] }; });
   var has = function (o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); };
   var sum = function (a) { return a.reduce(function (s, v) { return s + v; }, 0); };
   /* 서버 17 흉내: 앱 줄 전에 끝난 자산(past)과, 지난 기록 날짜를 모두(2024~2026) 보내요. ?oldserver면 예전처럼 12/16 하나만 */
@@ -72,7 +72,7 @@
   function read(sess) {
     var r = clone();
     if (q.indexOf('oldserver') < 0) {
-      r.trend = fakeTrend(); r.trendErr = ''; r.pending = pendingNow(); r.config.app.number = 17; r.goal = goalGet();
+      r.trend = fakeTrend(); r.trendErr = ''; r.pending = pendingNow(); r.config.app.number = 18; r.goal = goalGet(); r.memos = memosGet(); r.targets = targetsGet();
       /* 시트처럼: 확정된 줄(날짜 전 저장도 '앱 저장'이면 확정)은 그래프 숫자에 바로 들어가요 */
       data.options.forEach(function (o) { var T = r.trend, e = T.dates[T.dates.length - 1]; if (o.recorded && o.fixed && o.date > e) { var t = sumAll(o), n = netAll(o); T.dates.push(o.date); T.total.push(t); T.net.push(n); T.parent.push(t - n); T.month.push(n - T.net[T.net.length - 2]); T.cats.forEach(function (c) { c.values.push(null); }); } });
     }
@@ -125,6 +125,10 @@
   }
   /* 목표 흉내(서버 17 'goal'): 이 브라우저의 따로 칸에만. 처음엔 5,000만 원으로 보여 줘요 */
   function goalGet() { var g = localStorage.getItem('demo.goal'); if (g === null) { return 50000000; } if (g === 'none') { return null; } var n = Number(g); return isFinite(n) ? n : null; }
+  /* 메모·목표 비율 흉내(서버 18): 이 브라우저 따로 칸에만. 처음엔 메모 하나, 목표 비율 네 개를 보여 줘요 */
+  function memosGet() { try { var m = JSON.parse(localStorage.getItem('demo.memos') || 'null'); if (m && typeof m === 'object') { return m; } } catch (e) {} return { '2026-11-16': '성과급 들어옴' }; }
+  function memosPut(m) { localStorage.setItem('demo.memos', JSON.stringify(m)); }
+  function targetsGet() { try { var t = JSON.parse(localStorage.getItem('demo.targets') || 'null'); if (t && typeof t === 'object') { return t; } } catch (e) {} return { '현금': 20, '투자': 30, '적금·청약': 40, '군 관련': 10 }; }
   /* 지문 흉내(?bio): 진짜 지문 대신 같은 비밀값을 돌려주는 가짜 패스키 */
   if (q.indexOf('bio') >= 0) {
     var fakeSecret = new Uint8Array(32).map(function (_, i) { return (i * 37 + 11) & 255; });
@@ -152,6 +156,7 @@
     if (q.indexOf('oldserver') >= 0 && /^(session|ping|bio|logout|logoutAll|hello)$/.test(body.action)) { return reply({ ok: false, error: q.indexOf('oldserver') >= 0 && body.action === 'hello' ? 'no_token' : 'unknown_action' }); }
     if (body.action === 'hello') { window.__hello = (window.__hello || 0) + 1; return reply({ ok: true }, 100); }
     window.__calls = (window.__calls || []).concat([body.action]);
+    if (q.indexOf('nonet') >= 0 && /^(load|trend|save|price|ping)$/.test(body.action)) { return reply({ ok: false, error: 'network' }, 600); } /* ?nonet: 인터넷이 아예 안 될 때(폰에 둔 지난번 값 보기) */
     if (body.action === 'logout') { delete srv[body.sid]; keep(); return reply({ ok: true }); }
     if (body.sid !== undefined) {
       var rec = srv[body.sid], kind = body.pin !== undefined ? 'pin' : 'bio';
@@ -189,6 +194,16 @@
       localStorage.setItem('demo.goal', gv === null ? 'none' : String(gv));
       return reply({ ok: true, data: { goal: gv } }, 500);
     }
+    if (body.action === 'price') { /* A8 업비트 시세 흉내 */
+      if (q.indexOf('pricefail') >= 0) { return reply({ ok: false, error: 'price' }, 400); }
+      return reply({ ok: true, data: { price: 142000000, at: Date.now(), src: 'upbit' } }, 400);
+    }
+    if (body.action === 'log') { window.__logs = (window.__logs || []).concat([body.log]); return reply({ ok: true }, 100); }
+    if (body.action === 'targets') {
+      var tg = body.targets, sum0 = 0, okT = tg && typeof tg === 'object' && !Array.isArray(tg) && Object.keys(tg).length <= 12 && Object.keys(tg).every(function (k) { var v = tg[k]; sum0 += v; return k.length > 0 && k.length <= 30 && typeof v === 'number' && Math.floor(v) === v && v > 0 && v <= 100; });
+      if (!okT || sum0 > 100) { return reply({ ok: false, error: 'bad_request' }); }
+      localStorage.setItem('demo.targets', JSON.stringify(tg)); return reply({ ok: true, data: { targets: tg } }, 500);
+    }
     if (body.action === 'save' && offNow) { return new Promise(function (r, j) { setTimeout(function () { j(new TypeError('Failed to fetch')); }, 900); }); }
     if (body.action === 'save') {
       var o = data.options.filter(function (x) { return x.date === body.entry.date; })[0];
@@ -197,7 +212,9 @@
       var pick = function (a, old) { if (!has(body.entry.values, a.name)) { return old; } var x = body.entry.values[a.name]; return x === null ? old : x; };
       var v = assets.map(function (a, i) { return pick(a, o.values[i]); });
       var pv = o.pvals ? past.map(function (a, i) { return pick(a, o.pvals[i]); }) : undefined;
-      undoBox = { date: o.date, recorded: o.recorded, fixed: o.fixed, values: o.values.slice(), pvals: o.pvals ? o.pvals.slice() : undefined };
+      var ms0 = memosGet(), mPrev = has(ms0, o.date) ? ms0[o.date] : '';
+      undoBox = { date: o.date, recorded: o.recorded, fixed: o.fixed, values: o.values.slice(), pvals: o.pvals ? o.pvals.slice() : undefined, memo: typeof body.entry.memo === 'string' ? mPrev : undefined };
+      if (typeof body.entry.memo === 'string') { var mt = body.entry.memo.slice(0, 40); if (mt) { ms0[o.date] = mt; } else { delete ms0[o.date]; } memosPut(ms0); }
       var over = o.recorded; o.recorded = true; o.values = v.slice(); if (pv) { o.pvals = pv.slice(); }
       if (o.fixed === false) { o.fixed = data.instant || o.date <= data.today; }
       var t = sumAll(o), n = netAll(o);
@@ -208,6 +225,7 @@
       return reply({ ok: true, data: { date: o.date, sheetRow: 40, values: v, pvals: pv, total: t, net: n, chg: chg, mismatch: [], respRow: 40, stamp: Date.now(), overwrote: over, fixed: o.fixed, old: !!o.old, read: read(null).data } }, 700);
     }
     if (body.action === 'undo') {
+      if (undoBox && typeof undoBox.memo === 'string') { var mu = memosGet(); if (undoBox.memo) { mu[undoBox.date] = undoBox.memo; } else { delete mu[undoBox.date]; } memosPut(mu); }
       if (undoBox) { var u = data.options.filter(function (x) { return x.date === undoBox.date; })[0]; if (u) { u.recorded = undoBox.recorded; u.fixed = undoBox.fixed; u.values = undoBox.values; if (undoBox.pvals) { u.pvals = undoBox.pvals; } if (!u.recorded && data.next !== u.date) { data.options = data.options.filter(function (x) { return x.date <= u.date; }); data.next = u.date; } } undoBox = null; if (q.indexOf('oldserver') < 0) { linkPrev(); } }
       return reply(read(null));
     }

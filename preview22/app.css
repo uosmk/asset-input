@@ -519,3 +519,110 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .card .wn { grid-area: wn; }
 }
 .card > .an, .card > .pv, .card > .big { flex-shrink: 0; } /* 자리가 모자라도 이름·지난번·숫자는 눌리지 않게 */
+
+/* ---------- 화면 22.8: 넣는 금액을 또렷하게 ----------
+   카드는 판 하나(안 여백 16): 이름·지난번 → 큰 금액(폭에 맞춰 크기) → 한글 읽기·바뀐 만큼 → 주의 한 줄 */
+.card { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "an pv" "big big" "kr dl" "wn wn"; align-content: center; align-items: baseline; row-gap: var(--s1); column-gap: var(--s2);
+  flex: 0 1 auto; margin: auto 0; padding: var(--s2); border-radius: 16px; background: var(--field); box-shadow: inset 0 0 0 1px var(--line); min-height: 0; }
+.card .an { grid-area: an; font-size: 17px; } .card .pv { grid-area: pv; min-height: 0; text-align: right; }
+.card .big { grid-area: big; margin-top: 0; }
+.card .kr { grid-area: kr; min-width: 0; font-size: 14px; line-height: 1.45; font-weight: 650; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .dl { grid-area: dl; min-height: 0; text-align: right; }
+.card .wn { grid-area: wn; }
+.card .big b { font-size: var(--fs, clamp(34px, 12vw, 48px)); line-height: 1.1; letter-spacing: -0.04em; }
+.card .big .u { font-size: 18px; }
+.card .big.empty b { font-size: clamp(26px, 8vw, 30px); }
+@media (max-height: 700px) { .card { row-gap: 0; } }
+/* A4 만기 가까움: 붉은 점 하나 + 옅은 글자 */
+.soon { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--minus); }
+.soonT { flex: none; font-size: 12px; font-weight: 700; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* 넣는 동안 아래 합계는 한 단계 작게 */
+.bal.sm .net { font-size: 24px; }
+.bal.sm .chg { font-size: 14px; }
+@media (max-height: 640px) { .bal.sm .net { font-size: 22px; } }
+
+/* ---------- 화면 22.8: 서로 이어진 새 기능 ---------- */
+/* B1 지난번 값 미리 보기: 서버 값이 올 때까지 옅게, 누를 수 없게 */
+#app.stale #rows, #app.stale #btns { opacity: .45; filter: grayscale(1); pointer-events: none; transition: opacity .3s; }
+/* A4·B4 확인 줄: 만기 점, 저장해 둔 값에서 바꾼 줄 */
+.rr .n .soon { display: inline-block; margin-right: var(--s1); vertical-align: 2px; }
+.rr.mod .s { color: var(--mute); font-variant-numeric: tabular-nums; }
+/* A3 메모 줄 */
+.rr.memo { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "n v"; }
+.rr.memo .n { color: var(--mute); font-size: 14px; }
+.rr.memo .v { font-size: 15px; font-weight: 650; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rr.memo .v.ph { color: var(--mute); font-weight: 600; }
+/* A7 저장 뒤: 넣은 돈 · 시세·이자 · 메모 한 줄 */
+.dsp { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s2); margin: var(--s2) 0 0; font-size: 13px; line-height: 1.45; font-weight: 700; color: var(--mute); font-variant-numeric: tabular-nums; }
+.dsp .spM.up { color: var(--up); } .dsp .spM.down { color: var(--minus); }
+.dsp .spT { flex: 1 1 100%; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsp .yrK { flex: none; margin-left: auto; }
+/* 그래프 아래 그날 풀이 */
+.mix li.cap.dt { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); padding: 0; min-height: var(--tap); }
+.mix li.cap.dt .dtT { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mix li.cap.dt .kb { flex: none; }
+.mix .mk.memo { width: 8px; height: 8px; border-radius: 0; background: var(--mute); transform: rotate(45deg); }
+.mix li.memo .nm { font-weight: 600; color: var(--mute); }
+/* A9 목표 비율 */
+.mix.tgt li:not(.cap) { grid-template-columns: 10px minmax(0, 1fr) auto 3.2em 4.6em; }
+.mix .tg { text-align: right; font-size: 12px; font-weight: 650; color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mix li.off { margin: 0 calc(-1 * var(--s1)); padding: 0 var(--s1); border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--minus); }
+.mix li.off .tg { color: var(--minus); font-weight: 750; }
+/* 추이: 최고·최저 고리, 짚은 값 표, 평균 이름, 메모 표시 */
+.hl { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+.hlT { fill: var(--mute); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ytagB { fill: var(--ink); }
+.ytag { fill: var(--paper); font-size: 11px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.refT { fill: var(--mute); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mtick { fill: var(--mute); }
+@media (prefers-reduced-motion: no-preference) { .enter .hl, .enter .hlT, .enter .refT, .enter .mtick { animation: fadeIn .4s ease-out .75s both; } }
+/* 같이 쓰는 작은 창 */
+.popB { display: flex; flex-direction: column; min-height: 0; }
+.popP { margin: 0 0 var(--s2); font-size: 13px; line-height: 1.45; font-weight: 600; color: var(--mute); word-break: keep-all; }
+#popBtns { margin-top: var(--s3); }
+#popBtns .pair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s1); }
+.ghint.bad { color: var(--minus); font-weight: 700; }
+/* A2 입력 순서 */
+.ord { list-style: none; margin: 0; padding: 0; }
+.orow { display: grid; grid-template-columns: minmax(0, 1fr) var(--tap) var(--tap); align-items: center; gap: var(--s1); min-height: 56px; border-top: 1px solid var(--line); }
+.orow:last-child { border-bottom: 1px solid var(--line); }
+.onm { font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ob { width: var(--tap); height: var(--tap); padding: 0; display: grid; place-items: center; }
+.ob:disabled { opacity: .25; }
+.oi { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* A6 올해 돌아보기 */
+.yrV { margin: 0; font-size: 32px; line-height: 1.15; font-weight: 750; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.yrV.up { color: var(--up); } .yrV.down { color: var(--minus); }
+.yrS { margin: var(--s1) 0 var(--s2); font-size: 13px; font-weight: 650; color: var(--mute); font-variant-numeric: tabular-nums; }
+.yrL { list-style: none; margin: 0; padding: 0; }
+.yrL li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); min-height: 40px; padding: var(--s1) 0; border-top: 1px solid var(--line); font-size: 15px; }
+.yrL .k { flex: none; color: var(--mute); font-weight: 650; }
+.yrL .v { min-width: 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; word-break: keep-all; }
+.yrL .v.up { color: var(--up); } .yrL .v.down { color: var(--minus); }
+/* A9 목표 비율 창 */
+.tgL { list-style: none; margin: 0; padding: 0; }
+.tgL li { display: grid; grid-template-columns: minmax(0, 1fr) auto 72px 1em; align-items: center; gap: var(--s1); min-height: 56px; border-top: 1px solid var(--line); }
+.tnm { font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tnow, .tu { font-size: 13px; font-weight: 650; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tin { width: 72px; height: var(--tap); padding: 0 var(--s1); border: 1px solid var(--fieldLine); border-radius: 10px; background: var(--field); color: var(--ink); font: inherit; font-size: 18px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.tin:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* A8 비트코인 수량 */
+.chip.qm[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--onAccent); }
+.dl.qty { color: var(--mute); }
+/* B7 메뉴 '이 폰' 아래 작은 숫자 */
+.mgi { margin: var(--s1) 0 0; font-size: 12px; line-height: 1.45; font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; }
+/* B2 글자를 크게 쓰는 폰: 넘치면 여백부터(fit1), 그래도 넘치면 한글 읽기 줄을 빼요(fit2) */
+html.fit1 .kp { grid-auto-rows: var(--tap); }
+html.fit1 .chips.sc { margin-top: var(--s1); }
+html.fit1 .card { padding: var(--s1) var(--s2); row-gap: 0; }
+html.fit2 .card .kr { display: none; }
+html.fit2 .card .an { font-size: 15px; }
+/* B5 어두운 화면: 카드·점·표 대비 */
+@media (prefers-color-scheme: dark) {
+  .card { background: #1a1c1f; box-shadow: inset 0 0 0 1px #2c2f34; }
+  .soon { box-shadow: 0 0 0 2px rgba(240, 112, 112, .18); }
+  .ytagB { fill: #e9ebee; } .ytag { fill: #121315; }
+  .hl { fill: var(--paper); stroke: var(--ink); }
+  .mix li.off { box-shadow: inset 0 0 0 1.5px var(--minus); }
+  #app.stale #rows, #app.stale #btns { opacity: .38; }
+}

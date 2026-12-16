@@ -14,13 +14,13 @@
 
 <link rel="icon" href="../icons/favicon-48-v21.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon-v21.png">
-<link rel="stylesheet" href="../fonts/pretendard.css?v=22">
-<link rel="stylesheet" href="app.css?v=22.7.6">
-<script src="pvinit.js?v=22.4"></script>
-<script src="config.js?v=22"></script>
-<script src="demo.js?v=22.4"></script>
-<script src="lock.js?v=22" defer></script>
-<script src="app.js?v=22.7.6" defer></script>
+<link rel="stylesheet" href="../fonts/pretendard.css?v=22.8.0">
+<link rel="stylesheet" href="app.css?v=22.8.0">
+<script src="pvinit.js?v=22.8.0"></script>
+<script src="config.js?v=22.8.0"></script>
+<script src="demo.js?v=22.8.0"></script>
+<script src="lock.js?v=22.8.0" defer></script>
+<script src="app.js?v=22.8.0" defer></script>
 
 </head>
 <body>
@@ -89,6 +89,14 @@
     <div id="qBtns"></div>
   </div>
 </section>
+<section class="menu hide" id="pop" role="dialog" aria-modal="true" aria-labelledby="popT">
+  <div class="menuIn">
+    <div class="menuHead"><h2 id="popT"></h2><button type="button" class="tool" id="popClose">닫기</button></div>
+    <div class="popB" id="popBody"></div>
+    <p class="msg" id="popMsg" role="status" aria-live="polite"></p>
+    <div id="popBtns"></div>
+  </div>
+</section>
 <section class="sheet mg hide" id="mg" role="dialog" aria-modal="true" aria-labelledby="mgT">
   <header class="top">
     <div class="when"><h1 id="mgT">종목 관리</h1></div>
@@ -106,6 +114,8 @@
     <div class="menuHead"><h2 id="menuT">메뉴</h2><button type="button" class="tool" id="mClose">닫기</button></div>
     <div class="mgrp" role="group" aria-labelledby="mhA"><p class="mgh" id="mhA">기록</p>
       <button type="button" class="mi" id="mAssets"><span class="mt">종목 더하기·빼기</span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+      <button type="button" class="mi" id="mOrder"><span class="mt">입력 순서</span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+      <button type="button" class="mi" id="mYear"><span class="mt">올해 돌아보기</span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
     </div>
     <div class="mgrp" role="group" aria-labelledby="mhL"><p class="mgh" id="mhL">잠금</p>
       <button type="button" class="mi" id="mLock"><span class="mt">지금 잠그기</span></button>
@@ -117,6 +127,7 @@
       <button type="button" class="mi" id="mBuzz" role="switch" aria-checked="true"><span class="mt">진동</span><span class="sw" aria-hidden="true"></span></button>
       <button type="button" class="mi" id="updBtn">업데이트 확인</button>
       <button type="button" class="mi danger hide" id="mWipe">이 폰에서 지우기</button>
+      <p class="mgi hide" id="mPerf"></p>
     </div>
     <div class="mgrp" role="group" aria-labelledby="mhO"><p class="mgh" id="mhO">계정</p>
       <button type="button" class="mi" id="mOut">이 기기에서 로그아웃</button>
