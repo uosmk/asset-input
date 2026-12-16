@@ -1513,7 +1513,9 @@
     var prev = all.indexOf(i) > 0 ? all[all.indexOf(i) - 1] : -1, ya = yearAgo(i, T.net); /* 기간 밖의 앞 기록과도 비교해요 */
     var s1 = (prev >= 0 ? '지난 기록보다 ' + sshort(T.net[i] - T.net[prev]) : '첫 기록') + (ya >= 0 ? ' · 1년 전보다 ' + sshort(T.net[i] - T.net[ya]) : '');
     var p0 = idx[0], pd = T.net[i] - T.net[p0], pp = T.net[p0] > 0 ? pd / T.net[p0] * 100 : null; /* 보는 기간 처음부터 짚은 날까지 */
-    var s2 = (i !== p0 ? '이 기간 ' + sshort(pd) + (pp !== null ? ' (' + (pp >= 0 ? '+' : '−') + Math.abs(Math.round(pp * 10) / 10) + '%)' : '') + ' · ' : '') + '총합 ' + short(T.total[i]) + ' · 부모님 몫 ' + short(T.parent[i] !== null ? T.parent[i] : T.total[i] - T.net[i]);
+    /* 출발값이 아주 작으면 %가 1,499%처럼 뜻 없이 커져서, 300% 넘으면 금액만. 총합은 선 끝 이름에 이미 있으면 빼서 한 줄에 들게(22.8 점검) */
+    var ppT = pp !== null && Math.abs(pp) <= 300 ? ' (' + (pp >= 0 ? '+' : '−') + (Math.abs(pp) < 10 ? Math.abs(Math.round(pp * 10) / 10) : Math.abs(Math.round(pp))) + '%)' : '';
+    var s2 = (i !== p0 ? '이 기간 ' + sshort(pd) + ppT + ' · ' : '') + (yn - yt >= 18 && i === last ? '' : '총합 ' + short(T.total[i]) + ' · ') + '부모님 몫 ' + short(T.parent[i] !== null ? T.parent[i] : T.total[i] - T.net[i]);
     setHero('순자산 · ' + dlong(T.dates[i]) + estTag(i), fmt(T.net[i]), [s1, s2]);
     dayDetail(T, i); /* 그래프를 열면 가장 최근(또는 짚은) 날의 풀이가 아래에 바로 */
     table('총합과 순자산 추이', ['날짜', '순자산', '총합', '부모님 몫'], idx.map(function (k2) { return [dlong(T.dates[k2]) + estTag(k2), fmt(T.net[k2]), fmt(T.total[k2]), fmt(T.parent[k2])]; }));
