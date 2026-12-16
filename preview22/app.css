@@ -721,11 +721,12 @@ html.fit2 .card .an .aic, html.fit3 .card .an .aic { width: 30px; height: 30px; 
 .edI:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* 아래 풀이는 화면에 남는 만큼만. 넘치면 목록 안에서만 움직여요(화면 전체는 그대로) */
 #charts .mix { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
-.mix li.bx { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(72px, 36%) 4.4em; gap: var(--s1); align-items: center; height: 32px; font-size: 14px; }
+.mix li.bx { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(64px, 32%) 4.2em; gap: var(--s1); align-items: center; height: 32px; font-size: 14px; }
 .mix li.bx > .mk { justify-self: center; }
 .mix li.bx .aic { width: 28px; height: 28px; }
 .mix li.bx .am { font-size: 13px; font-weight: 700; }
 .mix li.bx.sp .nm { font-weight: 600; color: var(--mute); }
+@media (max-width: 370px) { .mix li.bx { grid-template-columns: 28px minmax(0, 1fr) minmax(56px, 26%) 4.2em; } } /* 22.9.2: 좁은 폰에서도 시트 이름이 잘리지 않게 막대를 줄여요 */
 .btr { position: relative; height: 10px; }
 .btr::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--fieldLine); }
 .bb { position: absolute; top: 0; bottom: 0; width: calc(var(--w, 0) * 1%); border-radius: 3px; }
