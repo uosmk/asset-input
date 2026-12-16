@@ -29,5 +29,31 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "기록하기",
+      "short_name": "기록하기",
+      "url": "./?go=input",
+      "icons": [
+        {
+          "src": "icons/icon-192-v21.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "그래프",
+      "short_name": "그래프",
+      "url": "./?go=charts",
+      "icons": [
+        {
+          "src": "icons/icon-192-v21.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

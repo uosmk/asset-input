@@ -14,12 +14,12 @@
 
 <link rel="icon" href="icons/favicon-48-v21.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v21.png">
-<link rel="stylesheet" href="fonts/pretendard.css?v=21">
-<link rel="stylesheet" href="app.css?v=21">
-<script src="config.js?v=21"></script>
-<script src="demo.js?v=21"></script>
-<script src="lock.js?v=21" defer></script>
-<script src="app.js?v=21" defer></script>
+<link rel="stylesheet" href="fonts/pretendard.css?v=22.9.4cbb">
+<link rel="stylesheet" href="app.css?v=22.9.4cbb">
+<script src="config.js?v=22.9.4cbb"></script>
+<script src="demo.js?v=22.9.4cbb"></script>
+<script src="lock.js?v=22.9.4cbb" defer></script>
+<script src="app.js?v=22.9.4cbb" defer></script>
 
 </head>
 <body>
@@ -50,20 +50,51 @@
 </main>
 <section class="sheet hide" id="charts" role="dialog" aria-modal="true" aria-labelledby="chartsT">
   <header class="top">
-    <div class="when"><h1 id="chartsT">그래프</h1></div>
-    <div class="tools"><button type="button" class="tool" id="chartClose">닫기</button></div>
+    <div class="when"><h1 class="sr" id="chartsT">그래프</h1><div class="rng" id="rng" role="group" aria-label="보는 기간"><button type="button" data-r="1" aria-pressed="false">1년</button><button type="button" data-r="3" aria-pressed="false">3년</button><button type="button" data-r="all" aria-pressed="true">전체</button></div></div>
+    <div class="tools">
+      <button type="button" class="tool" id="picBtn">그림 저장</button>
+      <button type="button" class="tool" id="chartClose">닫기</button>
+    </div>
   </header>
   <div class="seg" id="seg" role="tablist" aria-label="그래프 고르기">
     <button type="button" role="tab" data-v="trend" aria-selected="true">추이</button>
     <button type="button" role="tab" data-v="month" aria-selected="false" tabindex="-1">월 변화</button>
     <button type="button" role="tab" data-v="mix" aria-selected="false" tabindex="-1">구성</button>
   </div>
-  <div class="hero" aria-live="polite"><p class="hl" id="hL"></p><p class="hv" id="hV"></p><p class="hs" id="hS"></p></div>
+  <div class="hero" id="heroBox" aria-live="polite"><p class="hl" id="hL"></p><p class="hv" id="hV"></p><p class="hs" id="hS"></p></div>
   <div class="keys" id="keys"></div>
   <div class="plot" id="plot" tabindex="0" aria-describedby="plotHelp"></div>
   <ul class="mix" id="mix" hidden></ul>
   <p class="sr" id="plotHelp">그래프를 짚거나 좌우 화살표를 누르면 그날 값이 위에 나와요.</p>
   <table class="sr" id="tbl"></table>
+  <p class="cmsg" id="chartMsg" role="status" aria-live="polite"></p>
+</section>
+<section class="menu hide" id="goalBox" role="dialog" aria-modal="true" aria-labelledby="goalT">
+  <div class="menuIn">
+    <div class="menuHead"><h2 id="goalT">목표 순자산</h2></div>
+    <label class="glab" for="goalIn">목표 금액 (만 원)</label>
+    <input class="gin" id="goalIn" type="text" inputmode="numeric" autocomplete="off" maxlength="12" aria-describedby="goalHint">
+    <p class="ghint" id="goalHint"></p>
+    <p class="msg" id="goalMsg" role="status" aria-live="polite"></p>
+    <div class="pair gb"><button type="button" class="ghost" id="goalNo">닫기</button><button type="button" class="ghost danger" id="goalClr">목표 지우기</button><button type="button" class="save" id="goalOk">정하기</button></div>
+  </div>
+</section>
+<section class="menu hide" id="qBox" role="dialog" aria-modal="true" aria-labelledby="qT">
+  <div class="menuIn">
+    <div class="menuHead"><h2 id="qT">맡겨 둔 기록</h2></div>
+    <p class="qP" id="qP"></p>
+    <ul class="qL" id="qL"></ul>
+    <p class="msg" id="qMsg" role="status" aria-live="polite"></p>
+    <div id="qBtns"></div>
+  </div>
+</section>
+<section class="menu hide" id="pop" role="dialog" aria-modal="true" aria-labelledby="popT">
+  <div class="menuIn">
+    <div class="menuHead"><h2 id="popT"></h2><button type="button" class="tool" id="popClose">닫기</button></div>
+    <div class="popB" id="popBody"></div>
+    <p class="msg" id="popMsg" role="status" aria-live="polite"></p>
+    <div id="popBtns"></div>
+  </div>
 </section>
 <section class="sheet mg hide" id="mg" role="dialog" aria-modal="true" aria-labelledby="mgT">
   <header class="top">
@@ -79,23 +110,36 @@
 </section>
 <section class="menu hide" id="menu" role="dialog" aria-modal="true" aria-labelledby="menuT">
   <div class="menuIn">
-    <div class="menuHead"><h2 id="menuT">메뉴</h2></div>
-    <button type="button" class="mi" id="mAssets">종목 더하기·빼기</button>
-    <button type="button" class="mi" id="mLock">지금 잠그기</button>
-    <button type="button" class="mi" id="mOff">잠금 끄기</button>
-    <button type="button" class="mi" id="mKeep">잠금 켜기</button>
-    <button type="button" class="mi" id="mBio">지문으로 열기 켜기</button>
-    <button type="button" class="mi" id="updBtn">업데이트 확인</button>
-    <button type="button" class="mi" id="mOut">이 기기에서 로그아웃</button>
-    <button type="button" class="mi danger" id="mOutAll">모든 기기에서 로그아웃</button>
+    <div class="menuHead"><h2 id="menuT">메뉴</h2><button type="button" class="tool" id="mClose">닫기</button></div>
+    <div class="mgrp" role="group" aria-labelledby="mhA"><p class="mgh" id="mhA">기록</p>
+      <button type="button" class="mi" id="mAssets"><span class="mt">종목 더하기·빼기</span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+      <button type="button" class="mi" id="mOrder"><span class="mt">입력 순서·아이콘</span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+      <button type="button" class="mi" id="mYear"><span class="mt">올해 돌아보기</span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+    </div>
+    <div class="mgrp" role="group" aria-labelledby="mhL"><p class="mgh" id="mhL">잠금</p>
+      <button type="button" class="mi" id="mLock"><span class="mt">지금 잠그기</span></button>
+      <button type="button" class="mi on" id="mOff" role="switch" aria-checked="true"><span class="mt">앱 잠금</span><span class="sw" aria-hidden="true"></span></button>
+      <button type="button" class="mi" id="mKeep" role="switch" aria-checked="false"><span class="mt">앱 잠금</span><span class="sw" aria-hidden="true"></span></button>
+      <button type="button" class="mi" id="mBio" role="switch" aria-checked="false"><span class="mt">지문으로 열기</span><span class="sw" aria-hidden="true"></span></button>
+    </div>
+    <div class="mgrp" role="group" aria-labelledby="mhP"><p class="mgh" id="mhP">이 폰</p>
+      <button type="button" class="mi" id="mBuzz" role="switch" aria-checked="true"><span class="mt">진동</span><span class="sw" aria-hidden="true"></span></button>
+      <button type="button" class="mi" id="updBtn">업데이트 확인</button>
+      <button type="button" class="mi danger hide" id="mWipe">이 폰에서 지우기</button>
+      <p class="mgi hide" id="mPerf"></p>
+    </div>
+    <div class="mgrp" role="group" aria-labelledby="mhO"><p class="mgh" id="mhO">계정</p>
+      <button type="button" class="mi" id="mOut">이 기기에서 로그아웃</button>
+      <button type="button" class="mi danger" id="mOutAll">모든 기기에서 로그아웃</button>
+    </div>
     <p class="msg" id="menuMsg" role="status" aria-live="polite"></p>
-    <button type="button" class="ghost mclose" id="mClose">닫기</button>
   </div>
 </section>
 <section class="menu hide" id="dates" role="dialog" aria-modal="true" aria-labelledby="datesT">
   <div class="menuIn">
     <div class="menuHead"><h2 id="datesT">기록할 날짜</h2></div>
-    <div class="dlist" id="dateList"></div>
+    <div class="seg yrs" id="dateYears" role="tablist" aria-label="해 고르기"></div>
+    <div class="dgrid" id="dateList" role="group"></div>
     <p class="msg" id="datesMsg" role="status" aria-live="polite"></p>
     <button type="button" class="ghost mclose" id="datesClose">닫기</button>
   </div>
