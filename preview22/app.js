@@ -1902,9 +1902,9 @@
     var r = Object.create(null); ordGet().forEach(function (n, i) { if (r[n] === undefined) { r[n] = i; } });
     return list.map(function (x, i) { var k = r[nameOf(x)]; return { x: x, r: k === undefined ? 1e6 + i : k }; }).sort(function (a, b) { return a.r - b.r; }).map(function (p) { return p.x; });
   }
-  function reorder() { /* 보던 자산은 그대로 보면서 순서만 바꿔요 */
+  function reorder() { /* 이미 넣기 시작했으면 보던 자산을 그대로, 아직 아무것도 안 넣었으면 새 순서의 첫 자산부터(22.8 점검) */
     if (!steps.length || mode !== 'edit') { return; }
-    var s0 = steps[at]; steps = ordSort(steps, function (s) { return s.a.name; }); at = Math.max(0, steps.indexOf(s0));
+    var s0 = steps[at], fresh = !steps.some(function (x) { return x.touched; }); steps = ordSort(steps, function (s) { return s.a.name; }); at = fresh ? 0 : Math.max(0, steps.indexOf(s0));
     if (stage === 'step') { showStep(at); } else if (stage === 'review') { showReview(); }
   }
   function openOrder() {
@@ -1951,8 +1951,7 @@
       inp.addEventListener('input', paint); paint();
       var ok = function () { cur.memoNew = memoClean(inp.value); edited = true; confirmArmed = false; earlyArmed = false; buzz(8); popClose(true); showReview(); try { $('memoRow').focus(); } catch (x) {} };
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ok(); } });
-      var row = el('div', 'pair gb');
-      row.appendChild(popBtn('닫기', 'ghost', function () { popClose(); }));
+      var row = el('div', 'pair gb'); /* 닫기는 머리에 하나만(22.8 점검: 닫기 두 개) */
       if (memoNow()) { row.appendChild(popBtn('지우기', 'ghost danger', function () { inp.value = ''; ok(); })); }
       row.appendChild(popBtn('정하기', 'save', ok));
       btns.appendChild(row);
@@ -2027,7 +2026,7 @@
     if (ob && oe) {
       var bv = valsOf(ob), ev = valsOf(oe);
       allA().forEach(function (a, k) { var x = num(ev[k]), z = num(bv[k]); if (x === null && z === null) { return; } var d = (x || 0) - (z || 0); if (d > 0) { r.gain.push({ name: a.name, d: d }); } });
-      r.gain.sort(function (u, v) { return v.d - u.d; }); r.gain = r.gain.slice(0, 3);
+      r.gain.sort(function (u, v) { return v.d - u.d; }); r.gain = r.gain.slice(0, 2); /* 폰 한 줄에 들게 두 개까지 */
     }
     var gl = goalNow(); r.goal = gl === null ? null : gl - r.net;
     return r;
@@ -2040,20 +2039,19 @@
         if (!r) { body.appendChild(el('p', 'popP', '확정된 기록이 두 번 넘게 쌓이면 보여 드려요.')); }
         else {
           var hv = el('p', 'yrV ' + cls(r.chg), (r.chg === 0 ? '±0' : signed(r.chg)) + '원'); body.appendChild(hv);
-          body.appendChild(el('p', 'yrS', '순자산 ' + dshort(r.from) + ' → ' + (parts(r.to).y !== parts(r.from).y ? dlong(r.to) : dshort(r.to)) + (r.pct !== null ? ' · ' + (r.pct >= 0 ? '+' : '−') + Math.abs(Math.round(r.pct * 10) / 10) + '%' : '')));
+          body.appendChild(el('p', 'yrS', '순자산 ' + (parts(r.to).y !== parts(r.from).y ? dlong(r.from) + ' → ' + dlong(r.to) : dshort(r.from) + ' → ' + dshort(r.to)) + (r.pct !== null ? ' · ' + (r.pct >= 0 ? '+' : '−') + Math.abs(Math.round(r.pct * 10) / 10) + '%' : '')));
           var dl = el('ul', 'yrL');
           var add = function (k, v, c) { var li = el('li', ''); li.appendChild(el('span', 'k', k)); li.appendChild(el('span', 'v' + (c ? ' ' + c : ''), v)); dl.appendChild(li); };
           if (r.sp) { add('넣은 돈', sshort(r.dep), cls(r.dep)); add('시세·이자', r.mkt === 0 ? '0' : sshort(r.mkt), cls(r.mkt)); }
           if (r.avg !== null) { add('한 달 평균', sshort(r.avg), cls(r.avg)); }
-          if (r.best >= 0) { add('가장 많이 는 달', parts(trend.dates[r.best]).m + '월 ' + sshort(trend.month[r.best]), cls(trend.month[r.best])); }
-          if (r.gain.length) { add('많이 는 자산', r.gain.map(function (g) { return g.name + ' ' + sshort(g.d); }).join(', '), ''); }
+          if (r.best >= 0 && trend.month[r.best] > 0) { add('가장 많이 늘어난 달', parts(trend.dates[r.best]).m + '월 ' + sshort(trend.month[r.best]), cls(trend.month[r.best])); }
+          if (r.gain.length) { add('많이 늘어난 자산', r.gain.map(function (g) { return g.name + ' ' + sshort(g.d); }).join(', '), ''); }
           if (r.goal !== null) { add('목표까지', r.goal <= 0 ? '넘었어요' : short(r.goal) + ' 남음', ''); }
           body.appendChild(dl);
           if (r.sp) { body.appendChild(el('p', 'ghint', '넣은 돈은 자산마다 정한 매달 넣는 금액으로 셈한 값이에요.')); }
         }
         var row = el('div', 'pair');
-        row.appendChild(popBtn('그래프 보기', 'ghost', function () { popClose(true); if (!chartsOpen) { openCharts('trend'); } else { goView('trend', false); } }));
-        row.appendChild(popBtn('닫기', 'save', function () { popClose(); }));
+        row.appendChild(popBtn('그래프 보기', 'save', function () { popClose(true); if (!chartsOpen) { openCharts('trend'); } else { goView('trend', false); } }));
         btns.appendChild(row);
       });
     };
@@ -2100,7 +2098,6 @@
         if (!withLogin(run)) { tgBusy = false; popSay(''); }
       };
       var row = el('div', 'pair gb');
-      row.appendChild(popBtn('닫기', 'ghost', function () { popClose(); }));
       if (Object.keys(cur0).length) { row.appendChild(popBtn('모두 지우기', 'ghost danger', function () { send({}); })); }
       row.appendChild(popBtn('정하기', 'save', function () { var r = read(); if (r.bad) { popSay('0~100 사이로, 합이 100%를 넘지 않게 적어 주세요', 'bad'); return; } send(r.o); }));
       btns.appendChild(row);
