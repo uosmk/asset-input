@@ -1,9 +1,9 @@
 /* 자산 기록 앱 화면 (화면 버전 21, 색: 먹색): 화면 한 장에 다 들어가게, 페이지는 스크롤되지 않아요.
    자산 줄이 많거나 키보드가 올라오면 자산 목록 칸 안에서만 움직여요. */
-:root { --s1: 8px; --s2: 16px; --s3: 24px; --tap: 48px; --paper: #f5f5f6; --ink: #1b1d21; --mute: #6b7077; --line: #e2e3e6; --accent: #24272c; --accent-soft: rgba(36, 39, 44, .07); --onAccent: #ffffff; --onWarn: #ffffff; --warn: #a65c00; --warn-soft: rgba(166, 92, 0, .10); --minus: #b93a3a; --field: #ffffff; --fieldLine: #d6d8dc;
+:root { --s1: 8px; --s2: 16px; --s3: 24px; --tap: 48px; --paper: #f5f5f6; --ink: #1b1d21; --mute: #6b7077; --line: #e2e3e6; --accent: #24272c; --accent-soft: rgba(36, 39, 44, .07); --onAccent: #ffffff; --onWarn: #ffffff; --warn: #a65c00; --warn-soft: rgba(166, 92, 0, .10); --minus: #b93a3a; --plus: #1b7a4b; --field: #ffffff; --fieldLine: #d6d8dc;
   /* 그래프 색(먹색 콘셉트, 색약·대비 검사 통과 12-12): 늘어남=먹색, 줄어듦=빨강, 총합=회색, 분류는 차분한 8색 */
   --up: #24272c; --down: #c4373a; --gray: #8a8f97; --c0: #3d6fae; --c1: #c27a1f; --c2: #9b5ba3; --c3: #2e9479; --c4: #c75842; --c5: #5f6fc0; --c6: #9a8a2a; --c7: #c45a8e; }
-@media (prefers-color-scheme: dark) { :root { --paper: #121315; --ink: #eceef0; --mute: #9b9fa6; --line: #2a2c30; --accent: #e9ebee; --accent-soft: rgba(233, 235, 238, .10); --onAccent: #16181b; --onWarn: #1c1306; --warn: #e0a040; --warn-soft: rgba(224, 160, 64, .14); --minus: #f07070; --field: #1b1d20; --fieldLine: #33363b;
+@media (prefers-color-scheme: dark) { :root { --paper: #121315; --ink: #eceef0; --mute: #9b9fa6; --line: #2a2c30; --accent: #e9ebee; --accent-soft: rgba(233, 235, 238, .10); --onAccent: #16181b; --onWarn: #1c1306; --warn: #e0a040; --warn-soft: rgba(224, 160, 64, .14); --minus: #f07070; --plus: #52c08a; --field: #1b1d20; --fieldLine: #33363b;
   --up: #e9ebee; --down: #ef6767; --gray: #73777e; --c0: #5f8fd6; --c1: #c98632; --c2: #b07cc0; --c3: #2fa384; --c4: #dc6e57; --c5: #8088e0; --c6: #a99838; --c7: #d4699f; } }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Pretendard Variable", Pretendard, -apple-system, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; -webkit-font-smoothing: antialiased; }
@@ -54,7 +54,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .row .n { font-size: 17px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row .h { font-size: 13px; line-height: 1.35; color: var(--mute); margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .row .h:empty { display: none; }
-.row .h.up { color: var(--up); }
+.row .h.up { color: var(--plus); }
 .row .h.down { color: var(--minus); }
 .row .h.warn { color: var(--warn); font-weight: 650; }
 .row input { width: 100%; min-width: 0; height: var(--tap); font: inherit; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; text-align: right; padding: 0 var(--s2); border: 1px solid var(--fieldLine); border-radius: 10px; background: var(--field); color: var(--ink); font-variant-numeric: tabular-nums; }
@@ -76,7 +76,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .bv { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: var(--s1); }
 .bal .net { font-size: 32px; line-height: 1.15; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
 .bal .chg { font-size: 15px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.bal .chg.up { color: var(--up); }
+.bal .chg { color: var(--mute); } .bal .chg.up { color: var(--plus); }
 .bal .chg.down { color: var(--minus); }
 .save { width: 100%; height: 52px; border: 0; border-radius: 12px; background: var(--accent); color: var(--onAccent); font-size: 17px; font-weight: 750; }
 .save.warn { background: var(--warn); color: var(--onWarn); }
@@ -306,14 +306,9 @@ input.fi[type="date"] { appearance: none; -webkit-appearance: none; font-variant
 .stp { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding-top: 0; }
 .prog { flex: none; display: flex; align-items: center; gap: var(--s1); margin-top: calc(-1 * var(--s2)); } /* 막대는 얇아도 누르는 높이 48: 위 16은 머리 여백과 겹쳐 둬요 */
 .sg { flex: 1 1 0; min-width: 0; height: var(--tap); padding: 0; border: 0; background: transparent; position: relative; }
-.sg::before { content: ""; position: absolute; left: 0; right: 0; top: 22px; height: 4px; border-radius: 2px; background: var(--line); transition: background-color .2s, top .2s, height .2s; }
-.sg.same::before { background: var(--gray); opacity: .55; }
-.sg.chg::before { background: var(--accent); }
-.sg.flag::before { background: var(--warn); }
-.sg.empty::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--fieldLine); }
-.sg.skip::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
-.sg.on::before { top: 20px; height: 8px; border-radius: 4px; }
-.sg.on.same::before { opacity: 1; }
+/* 22.10 사용자 '굵기와 색 진함이 다르다': 굵기는 모두 4, 색은 두 가지만(지나온 곳·지금 = 진하게, 남은 곳 = 옅게). 바뀐 자산·빈 자산 표시는 확인 화면이 맡아요 */
+.sg::before { content: ""; position: absolute; left: 0; right: 0; top: 22px; height: 4px; border-radius: 2px; background: var(--fieldLine); transition: background-color .3s; }
+.sg.past::before, .sg.on::before { background: var(--accent); }
 .card { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding: 0; }
 .an { font-size: 19px; line-height: 1.3; font-weight: 750; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pv { min-height: 19px; font-size: 13px; line-height: 1.45; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -325,7 +320,7 @@ input.fi[type="date"] { appearance: none; -webkit-appearance: none; font-variant
 .big.typing b::after { content: ""; display: inline-block; width: 2px; height: .9em; margin-left: 0; vertical-align: -0.08em; background: var(--accent); border-radius: 1px; animation: caret 1s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
 .dl { min-height: 20px; margin-top: 0; font-size: 14px; line-height: 1.45; font-weight: 650; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dl.up { color: var(--up); } .dl.down { color: var(--minus); } .dl.warn { color: var(--warn); }
+.dl.up { color: var(--plus); } .dl.down { color: var(--minus); } .dl.warn { color: var(--warn); }
 .wn { min-height: 0; font-size: 13px; line-height: 1.45; font-weight: 650; color: var(--warn); word-break: keep-all; }
 .wn:empty { display: none; }
 /* 22.8.8 사용자 '가려지는 버튼': 옆으로 밀려 안 보이던 칸을 줄바꿈으로 모두 보이게. 숫자판은 아래에 붙어 있어 줄이 늘어도 움직이지 않아요 */
@@ -357,7 +352,7 @@ input.fi[type="date"] { appearance: none; -webkit-appearance: none; font-variant
 .rr.empty .v { color: var(--warn); font-size: 15px; }
 .rr .s { grid-area: s; font-size: 12px; color: var(--warn); font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rr .c { grid-area: c; font-size: 13px; font-weight: 650; color: var(--mute); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.rr .c.up { color: var(--up); } .rr .c.down { color: var(--minus); }
+.rr .c.up { color: var(--plus); } .rr .c.down { color: var(--minus); }
 .rr:active { background: var(--accent-soft); }
 
 /* 저장한 뒤 */
@@ -532,9 +527,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .card .big .u { font-size: 18px; }
 .card .big.empty b { font-size: clamp(26px, 8vw, 30px); }
 @media (max-height: 700px) { .card { row-gap: 0; } }
-/* 비트코인 수량 넣기: '0.1 BTC × 시세' 줄이 길어 이름·한글 읽기를 누르지 않게 한 줄을 다 써요(큰 숫자가 이미 금액을 보여 줘요) */
-.card.qm { grid-template-areas: "an pv" "big big" "dl dl" "wn wn"; }
-.card.qm .kr { display: none; } .card.qm .dl { text-align: left; }
 /* A4 만기 가까움: 붉은 점 하나 + 옅은 글자 */
 .soon { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--minus); }
 .soonT { flex: none; font-size: 12px; font-weight: 700; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -659,7 +651,6 @@ html.fit4 .rows:has(.stp) { overflow-y: auto; } /* 마지막 대비: 그래도 �
 .card button.pv { display: block; margin: -14px -8px; padding: 14px 8px; border: 0; background: transparent; font: inherit; font-size: 13px; color: var(--mute); text-align: right; border-radius: 10px; cursor: pointer; }
 .card button.pv:disabled { cursor: default; opacity: 1; }
 .card button.pv.back { color: var(--accent); text-decoration: underline; text-decoration-color: var(--fieldLine); text-underline-offset: 3px; } /* 바꿨을 때만 눌러서 되돌릴 수 있다는 표시 */
-.prog .sg::before { transition: background-color .3s, top .35s var(--spring), height .35s var(--spring), border-radius .35s; }
 @media (prefers-reduced-motion: no-preference) {
   .chips.sc .chip::before { transition: background-color .25s, border-color .25s, transform .5s var(--spring); }
   .chips.sc .chip[aria-pressed="true"]::before { animation: pillOn .45s var(--spring); }
@@ -753,3 +744,73 @@ html.fit2 .card .an .aic, html.fit3 .card .an .aic { width: 30px; height: 30px; 
   .orow.settle { transition: transform .26s cubic-bezier(.2, .9, .25, 1), box-shadow .26s; }
 }
 @media (prefers-color-scheme: dark) { .orow.drag { box-shadow: 0 10px 28px rgba(0, 0, 0, .6), 0 0 0 1px var(--line); } }
+
+/* ---------- 22.10 입력 화면 정돈 ---------- */
+/* 맨 위: 날짜 + 최근 기록·그래프·메뉴. 글자 끝이 오른쪽 시작선(16)에 맞게 마지막 칸의 안 여백만큼 밖으로 */
+.top .tool { padding: 0 var(--s1); min-width: var(--tap); }
+#app .tools { margin-right: calc(-1 * var(--s1)); }
+@media (max-width: 374px) { #app .when h1 { font-size: 19px; } }
+/* 카드: 남는 자리를 카드가 채워 큰 숫자가 한가운데. 이름과 '지난번'은 같은 높이 */
+.stp > .card { flex: 1 0 auto; max-height: 220px; grid-template-rows: auto 1fr auto auto; align-content: stretch; }
+.stp > .card .big { align-self: center; }
+.card .an, .card .pv { align-self: center; }
+.card .an .aic { margin-left: -4px; }
+@media (max-height: 700px) { .card .an .aic { width: 28px; height: 28px; margin: 0 0 0 -2px; } }
+/* 칸: + − 는 늘 왼쪽 같은 자리, '나머지 그대로'는 늘 오른쪽 끝 */
+.chips.sc .chip.op:first-child { margin-left: -4px; }
+.chips.sc .chip.rest { margin-left: auto; } .chips.sc .chip.rest::before { border-color: var(--fieldLine); }
+.chips.sc .chip:disabled { opacity: .35; cursor: default; }
+/* 숫자판: 만·지우기도 같은 판으로 */
+.kp .pk.fn { background: var(--accent-soft); background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.kp .pk.fn:disabled { opacity: 1; color: var(--mute); }
+.kp .pk svg { stroke: var(--ink); }
+/* 아래: 순자산과 버튼 사이를 한 단계 띄워요 */
+html:not(.fit1) .foot .bal.sm { margin-bottom: var(--s2); }
+html:not(.fit1) .foot:has(.bal.sm) { padding-top: var(--s2); }
+.bal.sm .chg { font-size: 15px; }
+
+/* ---------- 22.10 최근 기록 창 ---------- */
+.lrNav { display: grid; grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); align-items: center; gap: var(--s1); }
+.lrNav .ghost:disabled { opacity: .25; }
+.ghost.fwd svg { transform: scaleX(-1); } .ghost.ico.fwd:active:not(:disabled) svg { transform: scaleX(-1) translateX(-2px); }
+.lrWhen { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.lrWhen b { font-size: 16px; line-height: 1.3; font-weight: 700; white-space: nowrap; }
+.lrWhen span { font-size: 13px; line-height: 1.4; font-weight: 600; color: var(--mute); font-variant-numeric: tabular-nums; }
+.lrSum { margin-top: var(--s2); }
+.lrL { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s1); font-size: 14px; font-weight: 650; color: var(--mute); }
+.lrT { font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; } .lrT b { font-size: 14px; font-weight: 650; color: var(--ink); }
+.lrV { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: var(--s1); font-variant-numeric: tabular-nums; }
+.lrV b { font-size: 32px; line-height: 1.2; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
+.lrV .chg { font-size: 15px; font-weight: 700; color: var(--mute); white-space: nowrap; }
+.lrV .chg.up, .lrD.up { color: var(--plus); } .lrV .chg.down, .lrD.down { color: var(--minus); }
+.lrList { list-style: none; margin: var(--s2) 0 0; padding: 0; }
+.lrList li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--s1); min-height: 44px; border-top: 1px solid var(--line); }
+.lrList .aic { width: 28px; height: 28px; }
+.lrN { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lrD { font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lrList b { min-width: 88px; text-align: right; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lrM { margin: var(--s1) 0 0; font-size: 14px; line-height: 1.45; color: var(--mute); word-break: keep-all; overflow-wrap: anywhere; }
+@media (max-height: 700px) { .lrList li { min-height: 40px; } .lrSum, .lrList { margin-top: var(--s1); } .lrV b { font-size: 27px; } }
+/* 22.10 낮은 화면(700 이하): 이름·숫자·한글 읽기가 겹치지 않게 다른 여백을 한 단계씩 줄여 카드에 자리를 줘요 */
+@media (max-height: 700px) { html:not(.fit1) .foot .bal.sm { margin-bottom: var(--s1); } .stp > .chips.sc { margin-top: var(--s1); } .stp > .card { max-height: 168px; } }
+@media (max-width: 340px) { #app .when h1 { font-size: 16px; } #app .dbtn { gap: 0; } #app .top .tool { font-size: 13px; padding: 0 4px; } }
+
+/* ---------- 22.11 순자산·총합 접기 ---------- */
+.balW { position: relative; }
+.foldB { position: absolute; z-index: 1; top: -14px; right: calc(-1 * var(--s2)); width: var(--tap); height: var(--tap); padding: 0; border: 0; background: transparent; color: var(--mute); display: flex; align-items: center; justify-content: center; gap: var(--s1); font-size: 13px; font-weight: 650; }
+.foldB svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.balW .tot { margin-right: var(--s3); }
+.balW.fold .bal { display: none !important; }
+.balW.fold .foldB { position: relative; top: 0; right: 0; width: 100%; height: 20px; margin-bottom: var(--s2); justify-content: space-between; }
+.balW.fold .foldB::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; bottom: -14px; }
+.balW.fold .foldB svg { transform: scaleY(-1); }
+.foot:has(.balW.fold) { padding-top: var(--s2); }
+html.fit3 body:has(.stp) .bv { padding-right: var(--s3); }
+@media (prefers-reduced-motion: no-preference) { .foldB svg { transition: transform .35s var(--spring); } }
+
+/* ---------- 23 수량 넣기 ---------- */
+.card.qm .kr { overflow: visible; color: var(--ink); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+html.fit2 .card.qm .kr { display: block; } /* 원으로 바꾼 값은 작은 폰에서도 빼지 않아요 */
+.big.ph b { color: var(--fieldLine); }
+.card button.pv.px { color: var(--mute); text-decoration: underline; text-decoration-color: var(--fieldLine); text-underline-offset: 3px; font-variant-numeric: tabular-nums; }
+.card.qm .an { min-width: 0; }
