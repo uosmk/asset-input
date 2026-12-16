@@ -583,6 +583,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .popB { display: flex; flex-direction: column; min-height: 0; }
 .popP { margin: 0 0 var(--s2); font-size: 13px; line-height: 1.45; font-weight: 600; color: var(--mute); word-break: keep-all; }
 #popBtns { margin-top: var(--s3); }
+/* 22.8.16 나머지 그대로 확인 */
+.rsL { list-style: none; margin: 0; padding: 0; max-height: 52vh; max-height: 52dvh; overflow-y: auto; overscroll-behavior: contain; }
+.rsI { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s2); align-items: baseline; padding: var(--s1) 0; border-top: 1px solid var(--line); }
+.rsI:last-child { border-bottom: 1px solid var(--line); }
+.rsN { font-size: 15px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rsV { font-size: 15px; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rsV.none { color: var(--mute); font-weight: 600; }
+.rsI.now .rsN::after { content: ' · 지금'; color: var(--mute); font-weight: 600; font-size: 13px; }
+@media (prefers-reduced-motion: no-preference) { #pop:not(.hide) .rsI { animation: fadeIn .32s ease-out both; } }
 #popBtns .pair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s1); }
 .ghint.bad { color: var(--minus); font-weight: 700; }
 /* A2 입력 순서 */
@@ -663,6 +672,39 @@ html.fit4 .rows:has(.stp) { overflow-y: auto; } /* 마지막 대비: 그래도 �
   .rng button:active { transform: scale(.94); transition: transform .09s ease-out; }
 }
 @keyframes pillOn { 0% { transform: scale(.86); } 100% { transform: scale(1); } }
+/* 22.8.16 자산 아이콘: 동그란 연한 바탕 + 직접 그린 그림. 그림 속 눈·바퀴는 화면 색과 상관없이 먹색 */
+.aic { --c: #f2c230; --t: #fdf5d6; flex: 0 0 auto; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--t); vertical-align: middle; }
+.aic svg { width: 78%; height: 78%; overflow: visible; }
+.aic .c { fill: var(--c); } .aic .cr { stroke: var(--c); stroke-width: 1.4; stroke-linejoin: round; }
+.aic .w { fill: #fff; } .aic .k { fill: #2b2d33; } .aic .g { fill: #f5c33b; } .aic .l { fill: #5cb85c; }
+.aic .ks, .aic .ws, .aic .ls { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.aic .ks { stroke: #2b2d33; } .aic .ws { stroke: #fff; stroke-width: 1.6; } .aic .ls { stroke: #5cb85c; stroke-width: 1.7; }
+.ai-btc { --c: #f7931a; --t: #fff0db; } .ai-pig { --c: #f49ab8; --t: #fde9f0; } .ai-bank { --c: #7f8ea3; --t: #edf0f4; } .ai-book { --c: #3fb2a8; --t: #dff4f2; }
+.ai-house { --c: #9a86e8; --t: #efecfc; } .ai-shield { --c: #5b8fc2; --t: #e3eef8; } .ai-sprout { --c: #e0a27a; --t: #e8f5e4; } .ai-chart { --c: #4f9de0; --t: #e2f0fb; }
+.ai-dollar { --c: #3baa74; --t: #dff2e8; } .ai-wallet { --c: #b0855c; --t: #f5ece3; } .ai-gold { --c: #e5b42e; --t: #fcf3d4; } .ai-umbrella { --c: #c28ad6; --t: #f5eaf9; }
+.ai-car { --c: #e9875f; --t: #fcebe3; } .ai-heart { --c: #f07c8c; --t: #fde7ea; } .ai-star { --c: #f2c230; --t: #fdf5d6; }
+@media (prefers-color-scheme: dark) { .aic { background: rgba(255, 255, 255, .08); } }
+.card .an .aic { width: 28px; height: 28px; }
+html.fit2 .card .an .aic, html.fit3 .card .an .aic { width: 24px; height: 24px; }
+.rr .n .aic { width: 22px; height: 22px; margin-right: var(--s1); vertical-align: -5px; }
+.rsN .aic { width: 22px; height: 22px; margin-right: var(--s1); vertical-align: -5px; }
+.mgName .aic { width: 26px; height: 26px; }
+.orow { grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap) var(--tap); }
+.oic { width: var(--tap); height: var(--tap); padding: 0; display: grid; place-items: center; background: transparent; border: 0; }
+.oic .aic { width: 32px; height: 32px; }
+.icoG { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s1); }
+.icoB { height: 56px; padding: 0; border: 0; border-radius: 16px; background: transparent; display: grid; place-items: center; position: relative; }
+.icoB .aic { width: 40px; height: 40px; }
+.icoB.on::after { content: ""; position: absolute; inset: 2px; border-radius: 16px; box-shadow: inset 0 0 0 2px var(--accent); pointer-events: none; }
+@media (max-height: 640px) { .icoB { height: var(--tap); } .icoB .aic { width: 36px; height: 36px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .icoB .aic, .oic .aic { transition: transform .45s var(--spring); }
+  .icoB:active .aic, .oic:active .aic { transform: scale(.86); transition: transform .08s ease-out; }
+  .icoB.pop .aic { animation: icoPop .55s var(--spring) both; }
+  .icoB.on::after { animation: pillOn .4s var(--spring) both; }
+  .card .an .aic { animation: icoPop .6s var(--spring) both; }
+}
+@keyframes icoPop { 0% { transform: scale(.6) rotate(-12deg); } 100% { transform: scale(1) rotate(0); } }
 /* B5 어두운 화면: 카드·점·표 대비 */
 @media (prefers-color-scheme: dark) {
   .card { background: #1a1c1f; box-shadow: inset 0 0 0 1px #2c2f34; }
