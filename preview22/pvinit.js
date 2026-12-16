@@ -23,3 +23,5 @@
      ?offline·?lock이면 잠금을 켠 채로 보여 줘요(폰에 맡기기는 잠금이 켜져 있을 때만 돼요) */
   if (ok) { if (/[?&](offline|lock)(&|=|$)/.test(location.search)) { box.removeItem('asset.lockOff'); } else { box.setItem('asset.lockOff', '1'); } }
 })();
+/* 화면 28: 미리보기에선 불러오기를 실제 서버처럼 느리게(demo.js가 읽어요). 주소에 ?fast를 붙이면 빠르게 */
+window.__pvSlow = true;

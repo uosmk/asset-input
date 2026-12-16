@@ -147,6 +147,8 @@
   var offNow = false;
   if (q.indexOf('offline') >= 0) { try { offNow = !sessionStorage.getItem('pv.off'); sessionStorage.setItem('pv.off', '1'); } catch (e) { offNow = true; } }
   var realFetch = window.fetch.bind(window);
+  /* 화면 28: 불러오기 걸리는 시간. 미리보기(preview22)는 실제 서버처럼 느리게(2.5초, 실제 시간은 재지 못한 짐작), ?fast면 빠르게, ?slow면 늘 느리게 */
+  var LOAD_MS = q.indexOf('fast') >= 0 ? 600 : (q.indexOf('slow') >= 0 || window.__pvSlow === true) ? 2500 : 600;
   window.fetch = function (url, o) {
     if (String(url).indexOf('script.google.com') < 0) { return realFetch(url, o); }
     var body = JSON.parse(o.body);
@@ -173,12 +175,12 @@
       if (body.action === 'bio') { if (body.newBio !== '' && kind !== 'pin') { return reply({ ok: false, error: 'not_allowed' }); } rec.bio = body.newBio || ''; keep(); return reply({ ok: true }); }
       if (body.action === 'logoutAll') { var n = Object.keys(srv).length; srv = {}; keep(); return reply({ ok: true, data: { n: n } }); }
       if (body.action === 'session') { return reply({ ok: false, error: 'not_allowed' }); }
-      if (body.action === 'load') { return reply(read({ exp: rec.exp, bio: !!rec.bio }), q.indexOf('slow') >= 0 ? 2500 : 600); }
+      if (body.action === 'load') { return reply(read({ exp: rec.exp, bio: !!rec.bio }), LOAD_MS); }
     } else if (body.action === 'session') {
       srv[body.newSid] = { pin: body.newPin, bio: '', f: 0, exp: Date.now() + 30 * 86400000 }; keep();
       return reply({ ok: true, data: { exp: srv[body.newSid].exp, days: 30 } }, 500);
     } else if (body.action === 'logoutAll') { var m = Object.keys(srv).length; srv = {}; keep(); return reply({ ok: true, data: { n: m } }); }
-    if (body.action === 'load') { return reply(read(null), q.indexOf('slow') >= 0 ? 2500 : 600); }
+    if (body.action === 'load') { return reply(read(null), LOAD_MS); }
     if (/^asset(Add|Cancel|End)$/.test(body.action)) {
       if (!data.manage.on) { return reply({ ok: false, error: 'edit_off' }); }
       if (q.indexOf('drop') >= 0) { return reply({ ok: false, error: 'network' }, 900); }

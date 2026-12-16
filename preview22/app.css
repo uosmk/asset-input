@@ -805,3 +805,6 @@ html.fit2 .card.qm .kr { display: block; } /* 원으로 바꾼 값은 작은 폰
 #app .top .tool.ico.new::after { top: 10px; right: 8px; }
 #app .tools { margin-right: -12px; align-self: flex-start; margin-top: -12px; } /* 아이콘 가운데를 날짜 줄(h1) 가운데에 맞춰요 */
 @media (max-width: 340px) { #app .top .tool.ico { padding: 0; } }
+
+/* 28 새 값으로 조용히 다시 그릴 때: 등장 움직임을 다시 틀지 않아요 */
+.app.quiet *, .app.quiet *::before, .app.quiet *::after { animation: none !important; }
