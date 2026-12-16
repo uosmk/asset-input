@@ -1692,9 +1692,10 @@
   /* 그래프 아래 풀이 목록(그날·넣은 돈·메모·자산)은 그리면서 채워져 그림 칸 높이를 바꿔요.
      잰 높이와 달라졌으면 그 자리에서 한 번 더 그려, 그림이 목록 위로 넘치지 않게(22.8 화면 점검에서 찾음) */
   function draw() {
-    drawPass();
+    var free = function () { var m = $('mix'); if (m.style) { m.style.removeProperty('min-height'); } };
+    drawPass(); free();
     if (!trend || !chartsOpen) { return; }
-    if ($('plot').clientWidth + 'x' + $('plot').clientHeight !== drawnAt) { animNext = entering; drawPass(); }
+    if ($('plot').clientWidth + 'x' + $('plot').clientHeight !== drawnAt) { animNext = entering; drawPass(); free(); } /* 처음 열 때(목록이 비어 있던 때)·목록 줄 수가 바뀐 때 */
   }
   function drawPass() {
     if (!trend || !chartsOpen) { return; }
@@ -1704,7 +1705,8 @@
     if (entering) { tipOn = false; }
     curA = view === 'mix' && mixBy === 'asset'; shownT = trend;
     if (jumpAt && !curA) { var jk = trend.dates.indexOf(jumpAt); if (jk >= 0) { selAt = jk; } jumpAt = ''; } /* B3: 방금 저장한 날을 짚고 열어요 */
-    $('mix').hidden = false; $('mix').textContent = ''; $('mix').classList.remove('tgt'); $('keys').classList.remove('hide'); /* 추이에서도 아래에 그날 풀이 */
+    var mx = $('mix'), mh = mx.hidden ? 0 : mx.offsetHeight; if (mh && mx.style) { mx.style.setProperty('min-height', mh + 'px'); } /* 비우는 동안에도 목록 높이를 붙잡아, 그림 칸을 목록이 있는 높이로 재요 */
+    mx.hidden = false; mx.textContent = ''; mx.classList.remove('tgt'); $('keys').classList.remove('hide'); /* 추이에서도 아래에 그날 풀이 */
     Array.prototype.forEach.call($('rng').children, function (b) { b.setAttribute('aria-pressed', b.dataset.r === range ? 'true' : 'false'); });
     shown = (view === 'trend' ? drawTrend() : view === 'month' ? drawMonth() : drawMix()) || [];
     entering = false;
