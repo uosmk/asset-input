@@ -476,7 +476,7 @@
         }
         if (shown && D && D.__cache && res.error === 'network') { /* 인터넷이 안 될 때: 지난번 값으로 넣고 폰에 맡겨요(올릴 때 시트와 비교) */
           staleOn(false); var d0 = new Date(D.__cache + 9 * 3600000);
-          say('인터넷이 안 돼서 ' + (d0.getUTCMonth() + 1) + '월 ' + d0.getUTCDate() + '일에 받은 값으로 보여요. 저장하면 폰에 맡겨요', 'warn'); return;
+          say('인터넷이 안 돼서 ' + (d0.getUTCMonth() + 1) + '월 ' + d0.getUTCDate() + '일에 받은 값으로 보여요. ' + (Q.can() ? '저장하면 폰에 맡겨요' : '저장은 인터넷이 되면 할 수 있어요'), 'warn'); return;
         }
         if (shown && D && D.__cache && mode === 'edit' && edited && cur) { keepCarry = { date: cur.date, map: touchedMap(), at: Date.now() }; }
         staleOn(false); if (shown) { closeCharts(false); closeDates(); popClose(true); D = null; mode = 'load'; stage = ''; steps = []; cur = null; $('chartBtn').disabled = true; $('homeBtn').disabled = true; }
@@ -2665,8 +2665,9 @@
     s.qty = t; qtyApply(s); paintStep();
   }
 
-  /* B1 마지막 값 미리 보여 주기: 잠금이 켜진 기기에서만, 폰 안에서 암호화(맡긴 기록과 같은 방식, 꺼낼 수 없는 열쇠).
-     잠금을 푼 뒤에만 옅게 보여 주고, 서버 값이 오면 바꿔요. 30일 지난 것은 버려요. 로그아웃·잠금 끄기·이 폰 지우기에 같이 지워요 */
+  /* B1 마지막 값 미리 보여 주기: 폰 안에서 암호화(맡긴 기록과 같은 방식, 꺼낼 수 없는 열쇠).
+     잠금이 켜진 폰은 잠금을 푼 뒤에만, 잠금을 끈 폰은 열자마자 보여 주고(화면 28, 사용자 '둘다해'), 서버 값이 오면 바꿔요.
+     30일 지난 것은 버려요. 로그아웃·이 폰 지우기에 같이 지워요(맡긴 기록 Q는 지금처럼 잠금이 켜진 폰에만) */
   var CACHE = (function () {
     var NAME = (window.__pvIsolated ? 'pv22:' : '') + 'asset-c', KEEP = 30 * 86400000;
     function ok() { return Q.ok(); }
@@ -2692,7 +2693,7 @@
       if (!ok()) { return Promise.resolve(); }
       return new Promise(function (res) { try { var r = indexedDB.deleteDatabase(NAME); r.onsuccess = r.onerror = r.onblocked = function () { res(); }; } catch (x) { res(); } });
     }
-    function can() { return ok() && !!S && !!proof && !lockOffRead(); }
+    function can() { return ok() && !!S && !!proof; } /* 화면 28(사용자 '둘다해'): 잠금을 끈 폰도 지난번 값을 암호화해 둬요 */
     function put(data) {
       if (!can() || !data || !Array.isArray(data.options)) { return Promise.resolve(false); }
       var keep = {}; Object.keys(data).forEach(function (k) { if (k !== 'manage') { keep[k] = data[k]; } }); /* 종목 관리 칸은 서버 값으로만 */
@@ -3101,7 +3102,7 @@
     setupSkip = false; showLock('set', null);
   };
   /* 잠금 끄기: 지금 비밀번호나 지문으로 한 번 더 확인한 뒤에만 꺼요(폰 화면 잠금을 끌 때와 같은 방식).
-     끄면 로그인 유지는 그대로 두고(무작위 열쇠를 이 폰에 둠), 맡긴 기록·지난번 값은 지워요. 다음부터는 잠금 없이 열려요. */
+     끄면 로그인 유지는 그대로 두고(무작위 열쇠를 이 폰에 둠), 맡긴 기록은 지워요(지난번 값은 화면 28부터 그대로). 다음부터는 잠금 없이 열려요. */
   var offSaved = { proof: null, kind: 'pin' };
   $('mOff').onclick = function () {
     if (!S) { return; }
@@ -3116,7 +3117,7 @@
     var done = function (key) {
       S.key = key; S.kk = 'bio'; S.bio = null; delete S.np;
       if (!LK.write(S)) { delete S.key; delete S.kk; say('이 브라우저가 기록을 막아 잠금을 끄지 못했어요', 'bad'); return; }
-      useKey(); lockOffWrite(true); askPersist(); Q.wipe(); CACHE.wipe(); say('잠금을 껐어요. 로그인은 그대로예요'); /* 맡긴 기록·지난번 값은 잠금이 켜진 폰에만 둬요 */
+      useKey(); lockOffWrite(true); askPersist(); Q.wipe(); say('잠금을 껐어요. 로그인은 그대로예요'); /* 맡긴 기록은 잠금이 켜진 폰에만 둬요. 지난번 값(암호화)은 화면 28부터 그대로 */
     };
     if (proofKind === 'bio') { done(proof); return; } /* 지문으로 확인했으면 서버가 이미 아는 지문 열쇠를 그대로 */
     var key = LK.newSid();
