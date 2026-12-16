@@ -170,7 +170,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .pk { height: 64px; border: 0; border-radius: 16px; background: transparent; font-size: 27px; font-weight: 600; font-variant-numeric: tabular-nums; display: grid; place-items: center; touch-action: manipulation; }
 .pk:active { background: var(--accent-soft); }
 .pk svg { width: 28px; height: 28px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.pk.fn[aria-label="하나 지우기"] svg { stroke: var(--mute); }
+.pk.fn[aria-label^="하나 지우기"] svg { stroke: var(--mute); }
 .pk.off { visibility: hidden; }
 .pk.hint { animation: bioHint 1.6s ease-in-out 2; }
 @keyframes bioHint { 0%, 100% { background: transparent; } 45% { background: var(--accent-soft); } }
@@ -629,6 +629,38 @@ html.fit3 body:has(.stp) .bl { flex: none; } html.fit3 body:has(.stp) .bl .tot {
 html.fit3 body:has(.stp) .bv { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow: hidden; }
 html.fit3 .card:has(.wn:not(:empty)) .dl { display: none; } /* 경고 줄이 있으면 차이 줄은 쉬어요(차이는 아래 순자산 줄에도 있어요) */
 html.fit4 .rows:has(.stp) { overflow-y: auto; } /* 마지막 대비: 그래도 넘치면 숫자판을 가리지 않고 밀어 올려 볼 수 있게 */
+
+/* ---------- 22.8.13 사용자 '버튼이 너무 커서 화면을 차지 / 버튼 수 줄이기 / 고를 때도 부드럽게' ----------
+   누르는 자리는 48 그대로 두고(간격 규칙), 보이는 크기만 줄여요. 칸은 위아래 4씩 여백으로 넘겨 48을 지켜요. */
+.chips.sc { min-height: 40px; }
+.chips.sc .chip { position: relative; z-index: 0; height: var(--tap); margin: -4px 0; padding: 0 14px; border: 0; background: transparent; font-size: 14px; }
+.chips.sc .chip::before { content: ""; position: absolute; z-index: -1; inset: 4px 0; border: 1px solid var(--fieldLine); border-radius: 20px; background: transparent; transition: background-color .25s, border-color .25s; }
+.chips.sc .chip[aria-pressed="true"] { background: transparent; color: var(--onAccent); }
+.chips.sc .chip[aria-pressed="true"]::before { background: var(--accent); border-color: var(--accent); }
+.chips.sc .chip.op { min-width: var(--tap); padding: 0; font-size: 20px; font-weight: 600; } /* + − 는 기호만, 동그란 48 */
+.chips.sc .chip.op::before { border-radius: 50%; inset: 4px; }
+.chips.sc .chip.rest { border: 0; } .chips.sc .chip.rest::before { border-color: var(--accent); }
+.kp { grid-auto-rows: var(--tap); } /* 숫자판 한 칸 48로 고정(전엔 화면이 크면 56까지) */
+.kp .pk { font-size: 22px; }
+.pair.three.nav { grid-template-columns: var(--tap) 1fr 1.4fr; } /* '이전'은 작은 화살표 칸 */
+.nav .ghost, .nav .save { height: var(--tap); }
+.ghost.ico { display: grid; place-items: center; padding: 0; border-color: transparent; }
+.ghost.ico svg { width: 24px; height: 24px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.top .tool { background: transparent; padding: 0 12px; font-size: 14px; } /* 그래프·메뉴는 글자만(누르는 자리 48) */
+.top .tool:active { background: var(--accent-soft); }
+.card button.pv { display: block; margin: -14px -8px; padding: 14px 8px; border: 0; background: transparent; font: inherit; font-size: 13px; color: var(--mute); text-align: right; border-radius: 10px; cursor: pointer; }
+.card button.pv:disabled { cursor: default; opacity: 1; }
+.card button.pv.back { color: var(--accent); text-decoration: underline; text-decoration-color: var(--fieldLine); text-underline-offset: 3px; } /* 바꿨을 때만 눌러서 되돌릴 수 있다는 표시 */
+.prog .sg::before { transition: background-color .3s, top .35s var(--spring), height .35s var(--spring), border-radius .35s; }
+@media (prefers-reduced-motion: no-preference) {
+  .chips.sc .chip::before { transition: background-color .25s, border-color .25s, transform .5s var(--spring); }
+  .chips.sc .chip[aria-pressed="true"]::before { animation: pillOn .45s var(--spring); }
+  .card button.pv { transition: color .25s, transform .5s var(--spring); } .card button.pv.back:active { transform: scale(.96); transition: transform .09s ease-out; }
+  .ghost.ico:active:not(:disabled) svg { transform: translateX(-2px); } .ghost.ico svg { transition: transform .4s var(--spring); }
+  .rng button, .seg button { transition: color .25s, background-color .25s, transform .5s var(--spring); }
+  .rng button:active { transform: scale(.94); transition: transform .09s ease-out; }
+}
+@keyframes pillOn { 0% { transform: scale(.86); } 100% { transform: scale(1); } }
 /* B5 어두운 화면: 카드·점·표 대비 */
 @media (prefers-color-scheme: dark) {
   .card { background: #1a1c1f; box-shadow: inset 0 0 0 1px #2c2f34; }

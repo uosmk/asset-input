@@ -468,7 +468,8 @@
     an.appendChild(el('span', 'anN', s.a.name));
     if (sd >= 0) { var st = el('span', 'soonT', sd === 0 ? '오늘 만기' : '만기 D-' + sd); st.setAttribute('aria-label', sd === 0 ? '오늘 끝나요' : sd + '일 뒤 끝나요'); an.appendChild(st); }
     card.appendChild(an);
-    var pv = el('div', 'pv'); pv.id = 'pv';
+    var pv = el(s.prev === null ? 'div' : 'button', 'pv'); pv.id = 'pv'; /* 22.8.13 사용자 '버튼 수 줄이기': '지난번 값' 칩 대신 이 줄을 누르면 지난번 값으로 */
+    if (s.prev !== null) { pv.type = 'button'; pv.onclick = function () { var x = steps[at]; if (x.prev !== null && x.v !== x.prev) { setV(x.prev, true); buzz(6); } }; }
     /* 지난번 날짜는 모든 자산이 같아서 빼고, 이 자산만 다른 날짜일 때만 붙여요 */
     pv.textContent = s.prev === null ? (cur.recorded ? '' : '지난 기록 없음') : '지난번 ' + fmt(s.prev) + (s.prevDate && prevOf(cur) && s.prevDate !== prevOf(cur).date ? ' · ' + dshort(s.prevDate) : '');
     card.appendChild(pv);
@@ -484,7 +485,7 @@
     box.appendChild(wrap);
     var btns = $('btns'); btns.textContent = '';
     var row = el('div', 'pair three nav');
-    row.appendChild(navBtn('이전', 'ghost', 'prevBtn', goPrev));
+    var pb = navBtn('', 'ghost ico', 'prevBtn', goPrev); pb.setAttribute('aria-label', '이전 자산'); pb.appendChild(chevIcon()); row.appendChild(pb); /* 22.8.13: '이전'은 작은 화살표로 */
     row.appendChild(navBtn('지금 저장', 'ghost', 'nowBtn', onSave));
     row.appendChild(navBtn(at === steps.length - 1 ? '확인' : '다음', 'save', 'nextBtn', goNext));
     btns.appendChild(row);
@@ -533,17 +534,16 @@
     if (rest && (!s.op || (s.ov !== null && !s.under))) { var rb = el('button', 'chip rest', '나머지 그대로'); rb.type = 'button'; rb.setAttribute('aria-label', '남은 자산 ' + rest + '개는 지난번 값 그대로 두고 확인으로'); rb.onclick = restSame; ch.appendChild(rb); }
     if (s.prev !== null) { /* 지난번 값에 더하기·빼기: 누른 뒤 숫자판으로 더할(뺄) 금액을 넣어요 */
       ['+', '-'].forEach(function (o) {
-        var b = el('button', 'chip op', o === '+' ? '+ 더하기' : '− 빼기'); b.type = 'button';
+        var b = el('button', 'chip op', o === '+' ? '+' : '−'); b.type = 'button'; /* 22.8.13: 칸 한 줄에 들어가게 기호만(읽기 이름은 그대로) */
         b.setAttribute('aria-pressed', s.op === o ? 'true' : 'false'); b.setAttribute('aria-label', '지난번 값 ' + fmt(s.prev) + '원에서 ' + (o === '+' ? '더하기' : '빼기'));
         b.onclick = function () { if (s.op === o) { opEnd(s); paintStep(); return; } opStart(s, o); };
         ch.appendChild(b);
       });
     }
-    if (s.prev !== null && s.v !== s.prev) { chip('지난번 값', s.prev, '지난번 값 ' + fmt(s.prev) + '원으로'); }
+    var pv = $('pv'); if (pv && s.prev !== null) { var back = s.v !== s.prev; pv.classList.toggle('back', back); pv.disabled = !back; pv.setAttribute('aria-label', back ? '지난번 값 ' + fmt(s.prev) + '원으로 되돌리기' : '지난번 값 ' + fmt(s.prev) + '원, 지금과 같아요'); }
     if (s.saved !== null && s.v !== s.saved) { chip('저장한 값', s.saved, '저장해 둔 값 ' + fmt(s.saved) + '원으로'); }
     if (s.sheet !== null && s.v !== s.sheet) { chip('시트 값', s.sheet, '시트에 적어 둔 값 ' + fmt(s.sheet) + '원으로'); }
     if (s.exp !== null && s.v !== s.exp) { chip('예상 ' + short(s.exp), s.exp, '매달 넣는 돈으로 계산한 예상 ' + fmt(s.exp) + '원으로'); }
-    if (s.v !== null) { chip('지우기', null, '이 값 지우기'); }
     paintKeys(s);
     var man = $('kpMan'); if (man) { man.disabled = s.op ? !(s.ohi === null && s.ov !== null && s.ov > 0 && s.ov < 1e9) : !(typing && s.hi === null && s.v !== null && s.v > 0 && s.v < 1e9); }
     paintBal(r);
@@ -606,9 +606,18 @@
       setV(s.hi, false); return; /* '만'을 누르기 전으로 */
     }
     if (s.v === null) { return; }
+    if (!typing) { setV(null, false); typing = false; paintStep(); return; } /* 22.8.13: 불러온 값(아직 안 누름)에서 지우기는 통째로. 숫자를 누르면 어차피 새로 써요 */
     var t = String(s.v).slice(0, -1);
     setV(t === '' ? null : Number(t), false);
     typing = true; paintStep();
+  }
+  /* 22.8.13 길게 눌러 모두 지우기: 0.5초 누르고 있으면 이 값을 비워요(눌렀다 떼면 하나만) */
+  function holdClear(b) {
+    var tm = null, fired = false;
+    var stop = function () { if (tm) { clearTimeout(tm); tm = null; } };
+    b.addEventListener('pointerdown', function () { fired = false; stop(); tm = setTimeout(function () { tm = null; if (stage !== 'step' || busy) { return; } var s = steps[at]; if (s.qm || s.op || s.v === null) { return; } fired = true; setV(null, false); typing = false; paintStep(); buzz(12); }, 500); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { b.addEventListener(t, stop); });
+    b.addEventListener('click', function (e) { if (fired) { fired = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   }
   /* 10 더하기 입력: [+ 더하기]를 누르고 숫자를 넣으면 지난번 값 + 그 금액이 돼요(만도 써요). 다시 누르거나 다른 칩을 누르면 끝나요 */
   function opStart(s, o) { qtyEnd(s); s.op = o; s.base = s.prev; s.ov = null; s.ohi = null; s.olow = ''; s.under = false; typing = false; s.v = s.base; s.touched = true; edited = true; confirmArmed = false; earlyArmed = false; buzz(6); paintStep(); }
@@ -644,7 +653,7 @@
     ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'man', '0', 'del'].forEach(function (k) {
       var b = el('button', 'pk' + (k === 'man' || k === 'del' ? ' fn' : '')); b.type = 'button';
       if (k === 'man') { b.id = 'kpMan'; b.textContent = '만'; b.classList.add('man'); b.setAttribute('aria-label', '앞 숫자에 만 곱하기'); b.onclick = kpMan; }
-      else if (k === 'del') { b.setAttribute('aria-label', '하나 지우기'); b.appendChild(delIcon()); b.onclick = kpDel; }
+      else if (k === 'del') { b.id = 'kpDel'; b.setAttribute('aria-label', '하나 지우기, 길게 누르면 모두 지우기'); b.appendChild(delIcon()); b.onclick = kpDel; holdClear(b); } /* 22.8.13: '지우기' 칩 대신 길게 누르기 */
       else { b.textContent = k; b.onclick = function () { kpDigit(k); }; }
       KP.appendChild(b);
     });
@@ -2476,6 +2485,10 @@
       var p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); s.appendChild(p);
     });
     return s;
+  }
+  function chevIcon() {
+    var s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    var p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', 'M14.5 5.5 8 12l6.5 6.5'); s.appendChild(p); return s;
   }
   function delIcon() {
     var s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
