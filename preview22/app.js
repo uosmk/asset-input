@@ -596,7 +596,7 @@
     if (cur.old) { wrap.appendChild(el('p', 'rvNote over', '지난 기록이에요. 저장하면 이 날짜 값을 바꾸고, 대시보드·그래프에도 바로 반영돼요.')); }
     else if (cur.recorded) { wrap.appendChild(el('p', 'rvNote over', '이미 저장한 날이에요. 저장하면 이 날짜 값을 지금 값으로 덮어써요.')); }
     else if (r.missing) { wrap.appendChild(el('p', 'rvNote over', '비어 있는 자산이 ' + r.missing + '개 있어요. 줄을 눌러 채워 주세요.')); }
-    else { wrap.appendChild(el('p', 'rvNote', '바뀐 자산 ' + r.changed + '개 · 그대로 ' + (steps.length - r.changed) + '개')); }
+    /* 평소엔 안내 상자 없이: 바뀐 줄은 왼쪽 막대와 변화 금액이 알려 줘요(화면 22.7) */
     steps.forEach(function (s, j) {
       var f = bigJump(s.v, s.prev, s.a.name), diff = (s.v === null || s.prev === null) ? null : s.v - s.prev;
       var b = el('button', 'rr' + (s.v === null ? (s.opt ? ' skip' : ' empty') : f ? ' flag' : diff ? ' chg' : ''));
@@ -604,7 +604,7 @@
       b.appendChild(el('span', 'n', s.a.name));
       b.appendChild(el('span', 'v', s.v === null ? (s.opt ? '비워 둠' : '비어 있어요') : fmt(s.v)));
       b.appendChild(el('span', 's', s.v === null ? (s.opt ? '' : '눌러서 넣기') : f ? f + ', 맞나요?' : ''));
-      b.appendChild(el('span', 'c ' + (diff ? cls(diff) : ''), diff === null ? '' : diff === 0 ? '그대로' : signed(diff)));
+      b.appendChild(el('span', 'c ' + (diff ? cls(diff) : ''), diff === null || diff === 0 ? '' : signed(diff)));
       b.setAttribute('aria-label', s.a.name + ' ' + (s.v === null ? (s.opt ? '비워 둠' : '비어 있음') : fmt(s.v) + '원') + (diff ? ', 지난번보다 ' + signed(diff) : '') + (f ? ', ' + f : '') + '. 누르면 고쳐요');
       wrap.appendChild(b);
     });
