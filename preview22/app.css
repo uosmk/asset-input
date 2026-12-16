@@ -803,5 +803,5 @@ html.fit2 .card.qm .kr { display: block; } /* 원으로 바꾼 값은 작은 폰
 #app .top .tool.ico:active:not(:disabled), #app .top .tool.ico[aria-current="page"] { background: var(--accent-soft); }
 #app .top .tool.ico:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 #app .top .tool.ico.new::after { top: 10px; right: 8px; }
-#app .tools { margin-right: -12px; }
+#app .tools { margin-right: -12px; align-self: flex-start; margin-top: -12px; } /* 아이콘 가운데를 날짜 줄(h1) 가운데에 맞춰요 */
 @media (max-width: 340px) { #app .top .tool.ico { padding: 0; } }
