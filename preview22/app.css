@@ -621,10 +621,14 @@ html.fit1 .card { padding: var(--s1) var(--s2); row-gap: 0; }
 html.fit2 .card .kr { display: none; }
 html.fit2 .card .an { font-size: 15px; }
 /* 22.8.8 fit3: 그래도 넘치면(작은 폰 + 칸 두 줄) 아래 순자산 줄을 한 줄 높이로 줄이고 숫자 최대를 32로 */
-html.fit3 .foot { padding-top: var(--s1); }
-html.fit3 .bal .net { font-size: 22px; line-height: 1.2; }
-html.fit3 .bal .chg { font-size: 13px; }
-html.fit3 .bv { margin-top: 0; }
+html.fit3 body:has(.stp) .foot { padding-top: var(--s1); }
+html.fit3 body:has(.stp) .bal .net { font-size: 22px; line-height: 1.2; }
+html.fit3 body:has(.stp) .bal .chg { font-size: 13px; }
+html.fit3 body:has(.stp) .bal { display: flex; align-items: baseline; column-gap: var(--s1); } /* '순자산 ⇅ 숫자 변화'를 한 줄로(총합은 눌러 바꾸면 보여요) */
+html.fit3 body:has(.stp) .bl { flex: none; } html.fit3 body:has(.stp) .bl .tot { display: none; }
+html.fit3 body:has(.stp) .bv { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow: hidden; }
+html.fit3 .card:has(.wn:not(:empty)) .dl { display: none; } /* 경고 줄이 있으면 차이 줄은 쉬어요(차이는 아래 순자산 줄에도 있어요) */
+html.fit4 .rows:has(.stp) { overflow-y: auto; } /* 마지막 대비: 그래도 넘치면 숫자판을 가리지 않고 밀어 올려 볼 수 있게 */
 /* B5 어두운 화면: 카드·점·표 대비 */
 @media (prefers-color-scheme: dark) {
   .card { background: #1a1c1f; box-shadow: inset 0 0 0 1px #2c2f34; }

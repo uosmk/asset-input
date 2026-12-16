@@ -2258,7 +2258,7 @@
   /* B2 글자를 크게 쓰는 폰: 입력 화면이 넘치면 여백부터, 그래도 넘치면 한글 읽기 줄을 줄여요 */
   function fitScreen() {
     var h = document.documentElement, w = $('rows').querySelector('.stp');
-    h.classList.remove('fit1', 'fit2', 'fit3');
+    h.classList.remove('fit1', 'fit2', 'fit3', 'fit4');
     if (!w || stage !== 'step') { return; }
     fitBig(); /* 숫자 크기를 fit3 없이 다시 재고 시작해요 */
     var c = w.querySelector('.card');
@@ -2267,6 +2267,7 @@
     if (!over()) { return; } h.classList.add('fit1');
     if (!over()) { return; } h.classList.add('fit2');
     if (!over()) { return; } h.classList.add('fit3'); fitBig();
+    if (!over()) { return; } h.classList.add('fit4');
   }
   window.addEventListener('resize', function () { if (stage === 'step') { fitScreen(); } });
 
