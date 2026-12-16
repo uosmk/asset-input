@@ -492,7 +492,8 @@
     syncGuard();
     fitScreen();
   }
-  function paintStep() {
+  function paintStep() { paintStep0(); fitScreen(); } /* 22.8.8: 칸이 줄바꿈되면 높이가 바뀌어서 그릴 때마다 한 화면에 맞는지 다시 봐요 */
+  function paintStep0() {
     if (stage !== 'step') { return; }
     var s = steps[at], r = totals();
     Array.prototype.forEach.call($('prog').querySelectorAll('.sg'), function (b, j) {
@@ -562,10 +563,10 @@
     if (!w || big.className.indexOf('empty') >= 0) { b.style.removeProperty('--fs'); return; }
     var u = big.lastChild, uw = u && u.offsetWidth ? u.offsetWidth + 8 : 26;
     var t = b.textContent || '', dg = (t.match(/[0-9]/g) || []).length, em = dg * 0.6 + (t.length - dg) * 0.32 + 0.1;
-    var hmax = (window.innerHeight || 800) <= 600 ? 36 : (window.innerHeight || 800) <= 700 ? 44 : 56;
-    var fs = Math.max(26, Math.min(hmax, Math.floor((w - uw - 4) / Math.max(em, 3))));
+    var hmax = (window.innerHeight || 800) <= 600 ? 32 : (window.innerHeight || 800) <= 700 ? 38 : 46; /* 22.8.8 사용자 '입력 글자 좀만 줄이자': 56→46 */
+    var fs = Math.max(24, Math.min(hmax, Math.floor((w - uw - 4) / Math.max(em, 3))));
     b.style.setProperty('--fs', fs + 'px');
-    for (var k = 0; k < 8 && b.scrollWidth > b.clientWidth + 1 && fs > 26; k++) { fs -= 2; b.style.setProperty('--fs', fs + 'px'); } /* 어림이 빗나가면 실제 폭을 보고 줄여요 */
+    for (var k = 0; k < 8 && b.scrollWidth > b.clientWidth + 1 && fs > 24; k++) { fs -= 2; b.style.setProperty('--fs', fs + 'px'); } /* 어림이 빗나가면 실제 폭을 보고 줄여요 */
   }
   window.addEventListener('resize', function () { if (stage === 'step') { fitBig(); } });
   function setV(v, fromChip) {
@@ -1484,9 +1485,11 @@
       [[kmax, '최고', -9], [kmin, '최저', 17]].forEach(function (m, j) {
         if (j && kmin === kmax) { return; }
         var mx0 = x(m[0]), my0 = y(T.net[m[0]]);
+        if (Math.abs(mx0 - x(i)) < 24) { return; } /* 짚은 점 바로 옆 고리는 겹쳐 보여서 빼요(22.8.8) */
         sv('circle', { cx: mx0.toFixed(1), cy: my0.toFixed(1), r: 3.5, 'class': 'hl' }, svg);
-        if (Math.abs(mx0 - x(i)) > 40 && m[0] !== idx[idx.length - 1]) {
-          var tx0 = Math.min(Math.max(mx0, f.l + 26), f.W - f.r - 26), ty0 = Math.min(Math.max(14, my0 + m[2]), f.H - f.b - 4);
+        if (Math.abs(mx0 - x(i)) > 40 && m[0] !== idx[idx.length - 1] && m[0] !== idx[0]) { /* 기간 첫 점·끝 점은 이름을 빼요: 선 시작에 붙어 선을 가려요 */
+          var below = my0 + m[2], room = f.H - f.b - 4;
+          var tx0 = Math.min(Math.max(mx0, f.l + 26), f.W - f.r - 26), ty0 = m[2] > 0 && below > room ? my0 - 9 : Math.min(Math.max(14, below), room); /* 아래 자리가 없으면 점 위로 */
           sv('text', { x: tx0.toFixed(1), y: ty0.toFixed(1), 'text-anchor': 'middle', 'class': 'hlT halo' }, svg).textContent = m[1] + ' ' + short(T.net[m[0]]);
         }
       });
@@ -1496,10 +1499,12 @@
       sv('path', { d: 'M' + x(k).toFixed(1) + ',' + (f.H - f.b - 1) + 'l3,-4l-3,-4l-3,4Z', 'class': 'mtick' }, svg);
     });
     cross(svg, f, x(i));
-    var yv = y(T.net[i]); /* 짚은 값을 왼쪽 눈금 자리에 표로(눈금 글자 위를 덮어요) */
+    var yv = y(T.net[i]), last0 = idx[idx.length - 1], endLab = y(T.net[last0]) - 10 - Math.max(14, y(T.total[last0]) - 10) >= 18; /* 짚은 값을 왼쪽 눈금 자리에 표로(눈금 글자 위를 덮어요) */
+    if (!(i === last0 && endLab)) { /* 끝 점을 짚었을 땐 선 끝 이름에 같은 값이 있어 두 번 적지 않아요(22.8.8) */
     sv('rect', { x: 1, y: (yv - 9).toFixed(1), width: f.l - 4, height: 18, rx: 4, 'class': 'ytagB' }, svg);
     var yt0 = sv('text', { x: f.l - 6, y: (yv + 4).toFixed(1), 'text-anchor': 'end', 'class': 'ytag' }, svg); yt0.textContent = short(T.net[i]);
     try { if (yt0.getComputedTextLength && yt0.getComputedTextLength() > f.l - 10) { yt0.setAttribute('textLength', String(f.l - 10)); yt0.setAttribute('lengthAdjust', 'spacingAndGlyphs'); } } catch (x0) {} /* '3,359만'처럼 긴 값이 표 밖(화면 왼쪽)으로 잘리지 않게 표 안에 맞춰요 */
+    }
     dot(svg, x(i), y(T.total[i]), T.est[i] ? 'pt tot est' : 'pt tot'); dot(svg, x(i), y(T.net[i]), T.est[i] ? 'pt est' : 'pt net');
     drawTip(svg, f, x(i), Math.min(y(T.total[i]), y(T.net[i])), dlong(T.dates[i]) + estTag(i), '순자산 ' + short(T.net[i]));
     var last = idx[idx.length - 1], xe = x(last), yt = Math.max(14, y(T.total[last]) - 10), yn = y(T.net[last]) - 10;
@@ -1555,7 +1560,16 @@
     var ya = Math.round(y(avg)) + 0.5;
     sv('line', { x1: f.l, x2: f.W - f.r, y1: ya, y2: ya, 'class': 'ref' }, svg);
     labelsY(svg, f, ticks, y);
-    sv('text', { x: f.W - f.r - 2, y: ya < f.t + 14 ? ya + 13 : ya - 5, 'text-anchor': 'end', 'class': 'refT halo' }, svg).textContent = '평균 ' + sshort(avg);
+    (function () { /* 평균 글자는 막대와 덜 겹치는 자리로: 오른쪽 위 → 왼쪽 위 → 오른쪽 아래 → 왼쪽 아래(22.8.8) */
+      var lw = 84, spots = [[1, -1], [0, -1], [1, 1], [0, 1]].map(function (c) {
+        var x1 = c[0] ? f.W - f.r - lw : f.l + 4, tyy = c[1] < 0 ? ya - 5 : ya + 13;
+        if (tyy < f.t + 10 || tyy > f.H - f.b - 2) { return { c: c, x1: x1, y: tyy, hit: 1e9 }; }
+        var hit = 0; idx.forEach(function (k) { var cx = xc(k); if (cx + bw / 2 < x1 || cx - bw / 2 > x1 + lw) { return; } var a = Math.min(y0, y(T.month[k])), b = Math.max(y0, y(T.month[k])); if (b >= tyy - 12 && a <= tyy + 2) { hit++; } });
+        return { c: c, x1: x1, y: tyy, hit: hit };
+      });
+      var bst = spots.reduce(function (b, q) { return q.hit < b.hit ? q : b; }, spots[0]);
+      sv('text', { x: bst.c[0] ? f.W - f.r - 2 : f.l + 6, y: bst.y, 'text-anchor': bst.c[0] ? 'end' : 'start', 'class': 'refT halo' }, svg).textContent = '평균 ' + sshort(avg);
+    })();
     var sv0 = T.month[i], tx = Math.min(Math.max(xc(i), f.l + 22), f.W - f.r - 22); /* 고른 막대 위(아래)에 그 값 */
     if (!tipOn) { sv('text', { x: tx, y: sv0 >= 0 ? Math.max(14, y(sv0) - 7) : Math.min(f.H - f.b - 4, y(sv0) + 17), 'text-anchor': 'middle', 'class': 'vtag halo' }, svg).textContent = sv0 === 0 ? '±0' : sshort(sv0); }
     drawTip(svg, f, xc(i), Math.min(y(sv0), y0), dlong(T.dates[i]) + estTag(i), sv0 === 0 ? '변화 없음' : sshort(sv0));
