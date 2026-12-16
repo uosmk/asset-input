@@ -683,7 +683,6 @@ html.fit4 .rows:has(.stp) { overflow-y: auto; } /* 마지막 대비: 그래도 �
 .ai-house { --c: #9a86e8; --t: #efecfc; } .ai-shield { --c: #5b8fc2; --t: #e3eef8; } .ai-sprout { --c: #e0a27a; --t: #e8f5e4; } .ai-chart { --c: #4f9de0; --t: #e2f0fb; }
 .ai-dollar { --c: #3baa74; --t: #dff2e8; } .ai-wallet { --c: #b0855c; --t: #f5ece3; } .ai-gold { --c: #e5b42e; --t: #fcf3d4; } .ai-umbrella { --c: #c28ad6; --t: #f5eaf9; }
 .ai-car { --c: #e9875f; --t: #fcebe3; } .ai-heart { --c: #f07c8c; --t: #fde7ea; } .ai-star { --c: #f2c230; --t: #fdf5d6; }
-@media (prefers-color-scheme: dark) { .aic { background: rgba(255, 255, 255, .08); } }
 .card .an .aic { width: 28px; height: 28px; }
 html.fit2 .card .an .aic, html.fit3 .card .an .aic { width: 24px; height: 24px; }
 .rr .n .aic { width: 24px; height: 24px; margin-right: var(--s1); vertical-align: -5px; }

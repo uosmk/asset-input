@@ -650,10 +650,10 @@
   function restPlan() {
     return steps.map(function (x, j) {
       if (j < at) { return null; }
-      if (j === at) { return { n: x.a.name, v: x.v, k: 'now' }; }
-      if (x.touched) { return { n: x.a.name, v: x.v, k: 'set' }; }
+      if (j === at) { return { n: x.a.name, v: x.v, k: 'now', opt: x.opt }; }
+      if (x.touched) { return { n: x.a.name, v: x.v, k: 'set', opt: x.opt }; }
       var v = x.v !== null ? x.v : (x.prev !== null && !x.opt ? x.prev : null);
-      return { n: x.a.name, v: v, k: v === null ? 'empty' : 'same' };
+      return { n: x.a.name, v: v, k: v === null ? 'empty' : 'same', opt: x.opt };
     }).filter(function (r) { return r; });
   }
   function restAsk() {
@@ -664,7 +664,7 @@
       plan.forEach(function (r) {
         var li = el('li', 'rsI' + (r.k === 'now' ? ' now' : ''));
         var rn = el('span', 'rsN', ''); rn.appendChild(aIco(r.n)); rn.appendChild(document.createTextNode(r.n)); li.appendChild(rn);
-        li.appendChild(el('span', 'rsV' + (r.v === null ? ' none' : ''), r.v === null ? '비워 둠' : fmt(r.v) + '원'));
+        li.appendChild(el('span', 'rsV' + (r.v === null ? ' none' : ''), r.v === null ? (r.opt ? '비워 둠' : '비어 있어요') : fmt(r.v) + '원'));
         ul.appendChild(li);
       });
       body.appendChild(ul);
@@ -2017,10 +2017,10 @@
   };
   var AIC_ORDER = ['btc', 'pig', 'bank', 'book', 'chart', 'sprout', 'shield', 'house', 'dollar', 'gold', 'wallet', 'umbrella', 'car', 'heart', 'star'];
   /* 이름으로 고르기: 앞 규칙이 먼저예요('도약계좌'는 새싹, '통장(+외화)'는 통장) */
-  var AIC_GUESS = [[/비트|btc|코인|이더|eth|가상\s*자산|암호\s*화폐|crypto/i, 'btc'], [/적금|저금|저축/, 'pig'], [/예금|정기|은행|파킹|cma/i, 'bank'],
+  var AIC_GUESS = [[/비트|btc|코인|이더|eth|가상\s*자산|암호\s*화폐|crypto/i, 'btc'], [/적금|저금|^저축/, 'pig'], [/예금|정기|은행|뱅크|bank|파킹|cma/i, 'bank'],
     [/청약|주택|아파트|부동산|전세|월세|보증금|집/, 'house'], [/공제|군인|교원/, 'shield'], [/도약|청년|isa|irp|연금|노후|퇴직/i, 'sprout'],
     [/주식|etf|펀드|증권|투자|나스닥|s&p|코스피|미국/i, 'chart'], [/통장|계좌|입출금|월급|생활비/, 'book'], [/외화|달러|usd|엔화|유로|환전/i, 'dollar'],
-    [/금$|^금|골드|gold|은$|실버/i, 'gold'], [/현금|지갑|비상금|용돈/, 'wallet'], [/보험/, 'umbrella'], [/차$|자동차|카\b|car/i, 'car'], [/부모|가족|엄마|아빠|선물/, 'heart']];
+    [/현금|지갑|비상금|용돈/, 'wallet'], [/^금($|[\s(·]|현물|통장|투자)|금괴|금현물|골드|gold|실버/i, 'gold'], [/보험/, 'umbrella'], [/자동차|차량|^차$/, 'car'], [/부모|가족|엄마|아빠|선물/, 'heart']];
   function icoGuess(n) { n = String(n || ''); for (var i = 0; i < AIC_GUESS.length; i++) { if (AIC_GUESS[i][0].test(n)) { return AIC_GUESS[i][1]; } } return 'star'; }
   function icoMap() { try { var o = JSON.parse(pref(ICO_KEY, '{}')); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (x) { return {}; } }
   function icoPicked(n) { var m = icoMap(); return has(m, n) && typeof m[n] === 'string' && has(AIC, m[n]) ? m[n] : ''; }
