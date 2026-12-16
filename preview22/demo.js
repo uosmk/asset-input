@@ -46,6 +46,7 @@
   if (q.indexOf('oldserver') >= 0) { opts.forEach(function (o) { delete o.pvals; delete o.old; delete o.fixed; }); }
   var data = { assets: assets, past: q.indexOf('oldserver') < 0 ? past : undefined, instant: q.indexOf('noinstant') < 0, last: { date: '2026-11-16', values: last, total: sum(last), net: netOf(last), chg: 900000 }, next: '2026-12-16', options: opts, today: '2026-12-12', checks: [], config: { app: { number: 13, date: '2026-12-12' }, assetEdit: q.indexOf('off') < 0, warn: { ratio: 2, minDiff: 100000, zeroFrom: 100000, perAsset: {} } } };
   if (q.indexOf('oldserver') >= 0) { data.options[0].values = names.map(function () { return null; }); }
+  if (q.indexOf('norec') >= 0) { data.options = data.options.filter(function (o) { return !o.recorded; }); data.last = null; } /* ?norec: 기록이 하나도 없을 때(홈화면 없이 입력부터) */
   /* 종목 관리 흉내(서버 버전 13처럼). ?off: 아직 꺼 둔 상태, ?addfail: 시트 쪽에서 거절 */
   var cats = ['현금', '투자', '적금·청약', '군 관련', '연금', '기타'];
   var catOf = ['현금', '투자', '군 관련', '적금·청약', '현금', '적금·청약', '적금·청약'];
