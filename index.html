@@ -14,11 +14,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-48-v21.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v21.png">
-<link rel="stylesheet" href="fonts/pretendard.css?v=24">
-<link rel="stylesheet" href="app.css?v=24">
-<script src="config.js?v=24"></script>
-<script src="lock.js?v=24" defer></script>
-<script src="app.js?v=24" defer></script>
+<link rel="stylesheet" href="fonts/pretendard.css?v=27">
+<link rel="stylesheet" href="app.css?v=27">
+<script src="config.js?v=27"></script>
+<script src="lock.js?v=27" defer></script>
+<script src="app.js?v=27" defer></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
 <body>
@@ -29,9 +29,9 @@
       <span class="dday" id="dday"></span>
     </div>
     <div class="tools">
-      <button type="button" class="tool" id="lastBtn" aria-haspopup="dialog" disabled>최근 기록</button>
-      <button type="button" class="tool" id="chartBtn" disabled>그래프</button>
-      <button type="button" class="tool" id="menuBtn" aria-haspopup="dialog">메뉴</button>
+      <button type="button" class="tool ico" id="homeBtn" aria-label="홈화면" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10.4 12 4l8 6.4V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></button>
+      <button type="button" class="tool ico" id="chartBtn" aria-label="그래프" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v15a1 1 0 0 0 1 1h15"/><path d="M8 15l3.5-4 3 2.5L19 8"/></svg></button>
+      <button type="button" class="tool ico" id="menuBtn" aria-label="메뉴" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </header>
   <section class="auth hide" id="auth" aria-label="로그인">
@@ -44,7 +44,7 @@
       <span class="bl"><span class="l"><span id="bL">순자산</span><svg class="swap" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v10M1.8 10.3 4 12.5l2.2-2.2M12 13.5v-10M9.8 5.7 12 3.5l2.2 2.2"/></svg></span><span class="tot"><span id="bOL">총합</span> <b id="bO">-</b></span></span>
       <span class="bv"><b class="net" id="bV">-</b><span class="chg" id="bC"></span></span>
     </button>
-    <button type="button" class="foldB" id="foldBtn" aria-controls="bal"><span id="foldT"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.2 8 10l4-3.8"/></svg></button></div>
+    <button type="button" class="foldB" id="foldBtn" aria-controls="bal" aria-expanded="false" aria-label="순자산과 총합 펼치기"><span id="foldT"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.2 8 10l4-3.8"/></svg></button></div>
     <div id="btns"></div>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
   </footer>
