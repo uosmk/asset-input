@@ -510,3 +510,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { .tip, .cmsg { transition: none; } }
 /* 낮은 화면(760 이하): 메뉴·확인 줄을 48로 줄여 한 화면에. .rr 정의보다 뒤에 있어야 이겨요 */
 @media (max-height: 760px) { .mi { min-height: var(--tap); } .mgrp + .mgrp { margin-top: var(--s2); } .rr { min-height: var(--tap); } }
+/* 낮은 화면(700 이하): 아래 안내 한 줄이 생겨도 자산 이름이 눌려 사라지지 않게,
+   이름 옆에 지난번, 큰 숫자 옆에 바뀐 만큼을 두어 두 줄로 줄여요 */
+@media (max-height: 700px) {
+  .card { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "an pv" "big dl" "wn wn"; align-content: center; align-items: baseline; column-gap: var(--s2); }
+  .card .an { grid-area: an; } .card .pv { grid-area: pv; min-height: 0; text-align: right; }
+  .card .big { grid-area: big; } .card .dl { grid-area: dl; min-height: 0; text-align: right; }
+  .card .wn { grid-area: wn; }
+}
+.card > .an, .card > .pv, .card > .big { flex-shrink: 0; } /* 자리가 모자라도 이름·지난번·숫자는 눌리지 않게 */
