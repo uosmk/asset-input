@@ -4,7 +4,7 @@
    - 화면 21: 한 자산씩 넣는 입력(이전·지금 저장·다음), 앱 안 날짜 고르기, 같은 날짜 다시 저장은 덮어쓰기,
      저장하면 그래프도 바로 새 값으로(아직 날짜가 안 된 저장은 '예정'), 잠금 끄기, 열 때 서버를 한 번만 불러요.
    - 로그인 증명(ID 토큰)은 이 화면의 메모리에만 둬요. 저장소·쿠키에 남기지 않아요.
-   - 로그인 유지(화면 17~): 구글 로그인 뒤 6자리 비밀번호를 정하면 30일 동안 비밀번호·지문으로 열어요(lock.js).
+   - 로그인 유지(화면 17~): 구글 로그인 뒤 6자리 비밀번호를 정하면 90일 동안 비밀번호·지문으로 열어요(lock.js). 쓸 때마다 서버가 다시 90일로 늘려요(서버 18~).
      지문 창이 뜨지 않고 멈추는 기기에서도 숫자·'잊었어요'를 누르면 기다림을 끝내고, 65초 뒤엔 저절로 풀려요.
      비밀번호 증명도 메모리에만 두고, 잠그면(5분 동안 안 만지거나, 1분 넘게 다른 앱에 있다 오면) 지워요.
    - 시트에서 온 글자는 모두 textContent로 넣어서, 시트 글자에 코드가 섞여도 실행되지 않아요.
@@ -16,7 +16,7 @@
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
-  var CLIENT_VERSION = 26;
+  var CLIENT_VERSION = 27;
   var cfg = window.APP_CONFIG || {};
   var D = null, cur = null, busy = false, confirmArmed = false, earlyArmed = false, mode = 'load', edited = false, updArmed = false;
   var fillBack = null, wantDate = null;
@@ -2807,7 +2807,7 @@
       if (res.error === 'bio_off') { proof = null; S.bio = null; LK.write(S); showLock(lockMode === 'off' || lockMode === 'on' ? lockMode : 'open', undefined, '지문이 꺼져 있어요. 비밀번호를 눌러 주세요'); return; }
       if (res.error === 'session_gone') {
         var then = lockThen; lockThen = null; dropSession(); hideLock();
-        needLogin(then || load, '로그인 유지가 끝났어요(30일이 지났거나 5번 틀렸어요). 구글로 다시 로그인해 주세요');
+        needLogin(then || load, '로그인 유지가 끝났어요(오래 쓰지 않았거나 5번 틀렸어요). 구글로 다시 로그인해 주세요');
         return;
       }
       proof = null;
@@ -3385,7 +3385,7 @@
     menuSay('새 버전을 확인하는 중');
     latest().then(function (j) {
       if (!j) { menuSay('확인하지 못했어요. 인터넷 연결을 확인해 주세요', 'bad'); return; }
-      if (j.version <= CLIENT_VERSION) { $('menuBtn').classList.remove('new'); $('updBtn').classList.remove('new'); menuSay('최신 버전이에요 (' + versions() + ')'); return; }
+      if (j.version <= CLIENT_VERSION) { $('menuBtn').classList.remove('new'); $('menuBtn').setAttribute('aria-label', '메뉴'); $('updBtn').classList.remove('new'); menuSay('최신 버전이에요 (' + versions() + ')'); return; }
       menuSay('버전 ' + j.version + ' 받는 중');
       var v = '?v=' + j.version;
       Promise.all(['./', 'index.html', 'app.js' + v, 'app.css' + v, 'config.js' + v, 'lock.js' + v, 'fonts/pretendard.css' + v].map(function (u) {
