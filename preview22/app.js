@@ -1498,7 +1498,8 @@
     cross(svg, f, x(i));
     var yv = y(T.net[i]); /* 짚은 값을 왼쪽 눈금 자리에 표로(눈금 글자 위를 덮어요) */
     sv('rect', { x: 1, y: (yv - 9).toFixed(1), width: f.l - 4, height: 18, rx: 4, 'class': 'ytagB' }, svg);
-    sv('text', { x: f.l - 6, y: (yv + 4).toFixed(1), 'text-anchor': 'end', 'class': 'ytag' }, svg).textContent = short(T.net[i]);
+    var yt0 = sv('text', { x: f.l - 6, y: (yv + 4).toFixed(1), 'text-anchor': 'end', 'class': 'ytag' }, svg); yt0.textContent = short(T.net[i]);
+    try { if (yt0.getComputedTextLength && yt0.getComputedTextLength() > f.l - 10) { yt0.setAttribute('textLength', String(f.l - 10)); yt0.setAttribute('lengthAdjust', 'spacingAndGlyphs'); } } catch (x0) {} /* '3,359만'처럼 긴 값이 표 밖(화면 왼쪽)으로 잘리지 않게 표 안에 맞춰요 */
     dot(svg, x(i), y(T.total[i]), T.est[i] ? 'pt tot est' : 'pt tot'); dot(svg, x(i), y(T.net[i]), T.est[i] ? 'pt est' : 'pt net');
     drawTip(svg, f, x(i), Math.min(y(T.total[i]), y(T.net[i])), dlong(T.dates[i]) + estTag(i), '순자산 ' + short(T.net[i]));
     var last = idx[idx.length - 1], xe = x(last), yt = Math.max(14, y(T.total[last]) - 10), yn = y(T.net[last]) - 10;
@@ -1688,7 +1689,14 @@
     return idx;
   }
   var shown = [], drawnAt = '';
+  /* 그래프 아래 풀이 목록(그날·넣은 돈·메모·자산)은 그리면서 채워져 그림 칸 높이를 바꿔요.
+     잰 높이와 달라졌으면 그 자리에서 한 번 더 그려, 그림이 목록 위로 넘치지 않게(22.8 화면 점검에서 찾음) */
   function draw() {
+    drawPass();
+    if (!trend || !chartsOpen) { return; }
+    if ($('plot').clientWidth + 'x' + $('plot').clientHeight !== drawnAt) { animNext = entering; drawPass(); }
+  }
+  function drawPass() {
     if (!trend || !chartsOpen) { return; }
     entering = animNext; animNext = false; drawnAt = $('plot').clientWidth + 'x' + $('plot').clientHeight;
     var segI = ['trend', 'month', 'mix'].indexOf(view); if ($('seg').style) { $('seg').style.setProperty('--si', String(Math.max(0, segI))); }
@@ -1976,7 +1984,7 @@
     (assetDiffs(date) || []).slice(0, Math.max(0, 4 - rows.length)).forEach(function (r) { rows.push(['as', r.name, signed(r.d), r.d]); });
     if (!rows.length) { list.appendChild(el('li', 'cap more', optAt(date) ? '바로 앞 기록과 같아요' : '이 날짜는 자산별 기록이 없어요')); }
     rows.forEach(function (r, j) {
-      var li = el('li', 'np ' + r[0]), m = el('i', 'mk ' + (r[0] === 'memo' ? 'memo' : 'sq ' + (r[3] > 0 ? 'up' : r[3] < 0 ? 'down' : 'flat'))); m.setAttribute('aria-hidden', 'true'); li.appendChild(m);
+      var li = el('li', 'np ' + r[0]), m = el('i', 'mk ' + (r[0] === 'memo' ? 'memo' : 'sq ' + (r[0] === 'sp' ? 'flat' : r[3] > 0 ? 'up' : r[3] < 0 ? 'down' : 'flat'))); /* 넣은 돈 줄의 표시는 색 없이(시세 색이 '넣은 돈' 옆에 붙어 헷갈리지 않게) */ m.setAttribute('aria-hidden', 'true'); li.appendChild(m);
       li.appendChild(el('span', 'nm', r[1]));
       if (r[2]) { li.appendChild(el('span', 'am ' + (r[3] > 0 ? 'up' : r[3] < 0 ? 'down' : ''), r[2])); }
       if (r[0] === 'memo') { li.setAttribute('aria-label', '메모: ' + r[1]); }
