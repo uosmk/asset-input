@@ -674,7 +674,7 @@ html.fit4 .rows:has(.stp) { overflow-y: auto; } /* 마지막 대비: 그래도 �
 @keyframes pillOn { 0% { transform: scale(.86); } 100% { transform: scale(1); } }
 /* 22.8.16 자산 아이콘: 동그란 연한 바탕 + 직접 그린 그림. 그림 속 눈·바퀴는 화면 색과 상관없이 먹색 */
 .aic { --c: #f2c230; --t: #fdf5d6; flex: 0 0 auto; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--t); vertical-align: middle; }
-.aic svg { width: 78%; height: 78%; overflow: visible; }
+.aic svg { width: 82%; height: 82%; overflow: visible; }
 .aic .c { fill: var(--c); } .aic .cr { stroke: var(--c); stroke-width: 1.4; stroke-linejoin: round; }
 .aic .w { fill: #fff; } .aic .k { fill: #2b2d33; } .aic .g { fill: #f5c33b; } .aic .l { fill: #5cb85c; }
 .aic .ks, .aic .ws, .aic .ls { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -686,8 +686,8 @@ html.fit4 .rows:has(.stp) { overflow-y: auto; } /* 마지막 대비: 그래도 �
 @media (prefers-color-scheme: dark) { .aic { background: rgba(255, 255, 255, .08); } }
 .card .an .aic { width: 28px; height: 28px; }
 html.fit2 .card .an .aic, html.fit3 .card .an .aic { width: 24px; height: 24px; }
-.rr .n .aic { width: 22px; height: 22px; margin-right: var(--s1); vertical-align: -5px; }
-.rsN .aic { width: 22px; height: 22px; margin-right: var(--s1); vertical-align: -5px; }
+.rr .n .aic { width: 24px; height: 24px; margin-right: var(--s1); vertical-align: -5px; }
+.rsN .aic { width: 24px; height: 24px; margin-right: var(--s1); vertical-align: -5px; }
 .mgName .aic { width: 26px; height: 26px; }
 .orow { grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap) var(--tap); }
 .oic { width: var(--tap); height: var(--tap); padding: 0; display: grid; place-items: center; background: transparent; border: 0; }
@@ -695,13 +695,12 @@ html.fit2 .card .an .aic, html.fit3 .card .an .aic { width: 24px; height: 24px; 
 .icoG { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s1); }
 .icoB { height: 56px; padding: 0; border: 0; border-radius: 16px; background: transparent; display: grid; place-items: center; position: relative; }
 .icoB .aic { width: 40px; height: 40px; }
-.icoB.on::after { content: ""; position: absolute; inset: 2px; border-radius: 16px; box-shadow: inset 0 0 0 2px var(--accent); pointer-events: none; }
+.icoB.on .aic { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent); }
 @media (max-height: 640px) { .icoB { height: var(--tap); } .icoB .aic { width: 36px; height: 36px; } }
 @media (prefers-reduced-motion: no-preference) {
   .icoB .aic, .oic .aic { transition: transform .45s var(--spring); }
   .icoB:active .aic, .oic:active .aic { transform: scale(.86); transition: transform .08s ease-out; }
   .icoB.pop .aic { animation: icoPop .55s var(--spring) both; }
-  .icoB.on::after { animation: pillOn .4s var(--spring) both; }
   .card .an .aic { animation: icoPop .6s var(--spring) both; }
 }
 @keyframes icoPop { 0% { transform: scale(.6) rotate(-12deg); } 100% { transform: scale(1) rotate(0); } }

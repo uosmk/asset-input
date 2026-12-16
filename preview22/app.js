@@ -1930,6 +1930,7 @@
     popKind = kind; popBack = document.activeElement || null;
     popUnder = chartsOpen ? $('charts') : $('app');
     $('popT').textContent = title; $('popBody').textContent = ''; $('popBtns').textContent = ''; popSay('');
+    $('popClose').hidden = kind === 'rest'; /* 22.8.16: 확인 창은 '다시 볼게요'가 닫기라 머리 닫기는 숨겨요(버튼 수 줄이기) */
     build($('popBody'), $('popBtns'));
     $('pop').classList.remove('hide'); popUnder.setAttribute('aria-hidden', 'true');
     setTimeout(function () { if (!popKind) { return; } var f = $('pop').querySelector('input') || $('popClose'); if (f) { try { f.focus(); } catch (x) {} } }, 30);
@@ -1964,7 +1965,7 @@
     var base = function () { return D.assets.filter(function (a) { return a.end === '' || a.end >= D.today; }).map(function (a) { return a.name; }); };
     var names = ordSort(base(), function (n) { return n; });
     popOpen('order', '입력 순서·아이콘', function (body, btns) {
-      body.appendChild(el('p', 'popP', '차례와 아이콘을 바꿔요. 이 폰에만 기억해요.'));
+      body.appendChild(el('p', 'popP', '아이콘을 누르면 그림을, 화살표로 차례를 바꿔요. 이 폰에만 기억해요.'));
       var ol = el('ol', 'ord'); ol.id = 'ordList'; body.appendChild(ol);
       var paint = function (focusName, dir) {
         ol.textContent = '';
