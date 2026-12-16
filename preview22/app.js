@@ -192,6 +192,8 @@
     prefSet('asset.seen', String(now));
   })();
   function warnRule(name) { var w = (D && D.config && D.config.warn) || {}; var p = (w.perAsset && Object.prototype.hasOwnProperty.call(w.perAsset, name) && w.perAsset[name]) || {}; return { ratio: firstOf(p.ratio, w.ratio, 2), minDiff: firstOf(p.minDiff, w.minDiff, 100000), zeroFrom: firstOf(p.zeroFrom, w.zeroFrom, 100000) }; }
+  /* '0원이 됐어요'처럼 이미 끝난 말에 '예요'를 또 붙이지 않게 (화면 21부터 있던 '됐어요예요' 고침) */
+  function jumpSay(j, tail, joint) { return /요$/.test(j) ? j + '. ' + tail : j + (joint || '예요. ') + tail; }
   function bigJump(v, lastV, name) {
     if (lastV === null || lastV === undefined || v === null) { return ''; }
     var R = warnRule(name);
@@ -460,7 +462,7 @@
     });
     prog.appendChild(el('span', 'pc sr', (at + 1) + '/' + steps.length)); /* 몇 번째인지는 막대가 보여 줘서 글자는 화면 읽기용으로만 */
     wrap.appendChild(prog);
-    var card = el('div', 'card');
+    var card = el('div', 'card'); card.id = 'card';
     var an = el('div', 'an'), sd = soonDays(s.a);
     if (sd >= 0) { var dot = el('span', 'soon'); dot.setAttribute('aria-hidden', 'true'); an.appendChild(dot); } /* A4: 만기·끝나는 날 30일 전부터 붉은 점 */
     an.appendChild(el('span', 'anN', s.a.name));
@@ -515,7 +517,8 @@
     else if (diff === 0) { dl.textContent = ''; dl.className = 'dl same'; } /* 같으면 위 '지난번' 숫자와 똑같아서 말하지 않아요 */
     else { dl.textContent = signed(diff); dl.className = 'dl ' + cls(diff); }
     var j = bigJump(s.v, s.prev, s.a.name);
-    $('wn').textContent = j && !typing && !s.op ? j + '예요. 맞는지 한 번 더 봐 주세요' : ''; /* 누르는 중에는 첫 숫자마다 경고가 뜨지 않게, 다 넣고 나서(다른 단계·확인 화면) 알려요 */
+    $('wn').textContent = j && !typing && !s.op && !s.qm ? jumpSay(j, '맞는지 한 번 더 봐 주세요') : ''; /* 수량을 누르는 중(0.까지)에도 뜨지 않게 */
+    $('card').classList.toggle('qm', !!s.qm); /* 수량 줄이 길어 이름을 누르지 않게 한 줄 전체를 써요. 경고는 누르는 중이 아니라 다 넣고 나서 알려요 */
     var ch = $('chips'); ch.textContent = '';
     var chip = function (t, v, aria) { var b = el('button', 'chip', t); b.type = 'button'; if (aria) { b.setAttribute('aria-label', aria); } b.onclick = function () { setV(v, true); }; ch.appendChild(b); return b; };
     if (isBtc(s.a)) { /* A8: 비트코인은 수량으로도 넣어요 */
@@ -677,7 +680,7 @@
       if (sd >= 0) { var dt = el('span', 'soon'); dt.setAttribute('aria-hidden', 'true'); nm.appendChild(dt); } /* A4: 입력 화면과 같은 점 */
       nm.appendChild(document.createTextNode(s.a.name)); b.appendChild(nm);
       b.appendChild(el('span', 'v', s.v === null ? (s.opt ? '비워 둠' : '비어 있어요') : fmt(s.v)));
-      b.appendChild(el('span', 's', s.v === null ? (s.opt ? '' : '눌러서 넣기') : f ? f + ', 맞나요?' : mod ? '이전 ' + (s.saved === null ? '빈칸' : fmt(s.saved)) : ''));
+      b.appendChild(el('span', 's', s.v === null ? (s.opt ? '' : '눌러서 넣기') : f ? jumpSay(f, '맞나요?', ', ') : mod ? '이전 ' + (s.saved === null ? '빈칸' : fmt(s.saved)) : ''));
       b.appendChild(el('span', 'c ' + (diff ? cls(diff) : ''), diff === null || diff === 0 ? '' : signed(diff)));
       b.setAttribute('aria-label', s.a.name + (sd >= 0 ? (sd === 0 ? ', 오늘 끝나요' : ', ' + sd + '일 뒤 끝나요') : '') + ' ' + (s.v === null ? (s.opt ? '비워 둠' : '비어 있음') : fmt(s.v) + '원') + (mod ? ', 이전 ' + (s.saved === null ? '빈칸' : fmt(s.saved) + '원') + '에서 바꿈' : diff ? ', 지난번보다 ' + signed(diff) : '') + (f ? ', ' + f : '') + '. 누르면 고쳐요');
       wrap.appendChild(b);

@@ -533,6 +533,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .card .big .u { font-size: 18px; }
 .card .big.empty b { font-size: clamp(26px, 8vw, 30px); }
 @media (max-height: 700px) { .card { row-gap: 0; } }
+/* 비트코인 수량 넣기: '0.1 BTC × 시세' 줄이 길어 이름·한글 읽기를 누르지 않게 한 줄을 다 써요(큰 숫자가 이미 금액을 보여 줘요) */
+.card.qm { grid-template-areas: "an pv" "big big" "dl dl" "wn wn"; }
+.card.qm .kr { display: none; } .card.qm .dl { text-align: left; }
 /* A4 만기 가까움: 붉은 점 하나 + 옅은 글자 */
 .soon { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--minus); }
 .soonT { flex: none; font-size: 12px; font-weight: 700; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
