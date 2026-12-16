@@ -1,0 +1,7 @@
+/* 22.9 미리보기 전용: 메뉴 맨 위 '글꼴 고르기' 칸의 모양. 실제 앱에는 없어요. */
+.fxI .fxN { flex: none; font-size: 13px; font-weight: 600; color: var(--mute); }
+.fxI .fxC { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .2s; }
+.fxI.on .fxC { opacity: 1; }
+.fxI.on .mt { color: var(--accent); }
+#fxSt.bad { color: var(--warn); }
+@media (max-width: 360px) { .fxI .fxN { display: none; } }

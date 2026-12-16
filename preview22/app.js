@@ -385,6 +385,21 @@
   var goWant = (function () { try { var m = /[?&]go=(charts|input)\b/.exec(location.search); if (!m) { return ''; } var u = location.pathname + location.search.replace(/([?&])go=(charts|input)&?/, '$1').replace(/[?&]$/, '') + location.hash; history.replaceState(history.state, '', u); return m[1]; } catch (x) { return ''; } })();
   /* 서버 17: 앱 줄 전에 끝난 자산(past)도 지난 기록을 고칠 때 단계로 나와요. 값은 values 뒤에 pvals로 이어 붙여요 */
   function allA() { return D.assets.concat(Array.isArray(D.past) ? D.past : []); }
+  /* 22.9(사용자 "이름 임의로 바꾸지 말고, 시트에 있는 이름 그대로"): 화면에 보이는 이름은 시트 11행에 적힌 그대로(label).
+     끝난 자산은 시트가 붙인 ' (종료)'까지 보여요. 맞춰 보기·저장에는 지금처럼 name을 써요. 예전 서버(label 없음)면 name */
+  /* 긴 이름은 '…'로 자르지 않고 글씨를 조금씩 줄여 한 줄에 다 보이게(12px까지). 그래도 넘치면 그때만 '…' */
+  function fitNames(root) {
+    Array.prototype.forEach.call(root.querySelectorAll('.anN, .rr .n'), function (n) {
+      if (!n.style) { return; }
+      n.style.removeProperty('font-size');
+      var fs = parseFloat(getComputedStyle(n).fontSize) || 0, k = 0;
+      while (fs > 12 && n.scrollWidth > n.clientWidth + 1 && k++ < 12) { fs -= 1; n.style.setProperty('font-size', fs + 'px'); }
+    });
+  }
+  function nmOf(n) {
+    var a = D ? allA().filter(function (x) { return x.name === n; })[0] : null;
+    return a && typeof a.label === 'string' && a.label.trim() !== '' ? a.label : n;
+  }
   function valsOf(o) { return o && Array.isArray(o.values) ? o.values.concat(Array.isArray(o.pvals) ? o.pvals : []) : []; }
   /* 지난번 값: 서버 16은 날짜마다 바로 앞 기록(prev)을 보내요. 예전 서버면 마지막 기록으로 */
   function prevOf(o) {
@@ -465,7 +480,7 @@
     var card = el('div', 'card'); card.id = 'card';
     var an = el('div', 'an'), sd = soonDays(s.a);
     if (sd >= 0) { var dot = el('span', 'soon'); dot.setAttribute('aria-hidden', 'true'); an.appendChild(dot); } /* A4: 만기·끝나는 날 30일 전부터 붉은 점 */
-    an.appendChild(aIco(s.a.name)); an.appendChild(el('span', 'anN', s.a.name)); /* 22.8.16 자산 아이콘 */
+    an.appendChild(aIco(s.a.name)); an.appendChild(el('span', 'anN', nmOf(s.a.name))); /* 22.8.16 자산 아이콘 */
     if (sd >= 0) { var st = el('span', 'soonT', sd === 0 ? '오늘 만기' : '만기 D-' + sd); st.setAttribute('aria-label', sd === 0 ? '오늘 끝나요' : sd + '일 뒤 끝나요'); an.appendChild(st); }
     card.appendChild(an);
     var pv = el(s.prev === null ? 'div' : 'button', 'pv'); pv.id = 'pv'; /* 22.8.13 사용자 '버튼 수 줄이기': '지난번 값' 칩 대신 이 줄을 누르면 지난번 값으로 */
@@ -482,7 +497,7 @@
     wrap.appendChild(card);
     var ch = el('div', 'chips sc'); ch.id = 'chips'; wrap.appendChild(ch);
     wrap.appendChild(kpad());
-    box.appendChild(wrap);
+    box.appendChild(wrap); fitNames(box);
     var btns = $('btns'); btns.textContent = '';
     var row = el('div', 'pair three nav');
     row.appendChild(icoBack(goPrev, '이전 자산')); /* 22.8.13: '이전'은 작은 화살표로 */
@@ -717,7 +732,7 @@
       b.type = 'button'; b.onclick = function () { goTo(j); };
       var nm = el('span', 'n', ''), sd = soonDays(s.a); nm.appendChild(aIco(s.a.name));
       if (sd >= 0) { var dt = el('span', 'soon'); dt.setAttribute('aria-hidden', 'true'); nm.appendChild(dt); } /* A4: 입력 화면과 같은 점 */
-      nm.appendChild(document.createTextNode(s.a.name)); b.appendChild(nm);
+      nm.appendChild(document.createTextNode(nmOf(s.a.name))); b.appendChild(nm);
       b.appendChild(el('span', 'v', s.v === null ? (s.opt ? '비워 둠' : '비어 있어요') : fmt(s.v)));
       b.appendChild(el('span', 's', s.v === null ? (s.opt ? '' : '눌러서 넣기') : f ? jumpSay(f, '맞나요?', ', ') : mod ? '이전 ' + (s.saved === null ? '빈칸' : fmt(s.saved)) : ''));
       b.appendChild(el('span', 'c ' + (diff ? cls(diff) : ''), diff === null || diff === 0 ? '' : signed(diff)));
@@ -729,7 +744,7 @@
     mb.appendChild(el('span', 'n', '메모')); mb.appendChild(el('span', 'v' + (mt ? '' : ' ph'), mt || '한 줄 남기기'));
     mb.setAttribute('aria-label', mt ? '메모 ' + mt + '. 누르면 고쳐요' : '메모 없음. 누르면 한 줄 남겨요');
     wrap.appendChild(mb);
-    box.appendChild(wrap);
+    box.appendChild(wrap); fitNames(box);
     var btns = $('btns'); btns.textContent = '';
     var row = el('div', 'pair nav');
     row.appendChild(icoBack(goPrev, '마지막 자산으로')); /* 22.8.13: 이전은 작은 화살표 */
@@ -943,7 +958,7 @@
     ordSort(allA().map(function (a, k) { return { a: a, k: k }; }), function (x) { return x.a.name; }).forEach(function (x) {
       var a = x.a, k = x.k;
       if (!active(a, date) || rv[k] === null || rv[k] === undefined) { return; }
-      var row = el('div', 'row'), dn = el('div', 'n', ''); dn.appendChild(aIco(a.name)); dn.appendChild(document.createTextNode(a.name)); row.appendChild(dn); row.appendChild(el('div', 'v', fmt(rv[k]))); list.appendChild(row);
+      var row = el('div', 'row'), dn = el('div', 'n', ''); dn.appendChild(aIco(a.name)); dn.appendChild(document.createTextNode(nmOf(a.name))); row.appendChild(dn); row.appendChild(el('div', 'v', fmt(rv[k]))); list.appendChild(row);
     });
     wrap.appendChild(list);
     wantAt = date; /* B3: 그래프를 열면 방금 저장한 날을 짚어요 */
@@ -984,63 +999,44 @@
     if (f) { init(D); return; }
     load();
   }
-  /* 저장 뒤 '그래프로 바로가기': 세 칸(추이·월 변화·구성). 누르면 그 그래프가 바로 열려요. 칸 아래 작은 글은 방금 값 기준 */
-  var GO = [['trend', '추이'], ['month', '월 변화'], ['mix', '구성']];
-  function pictogram(v) { /* 칸마다 그래프 모양을 닮은 작은 그림(장식) */
+  /* 저장 뒤 '그래프로 바로가기' 한 개(22.9, 사용자 "3가지로 하지 말고 바로가기 하나"). 누르면 추이 그래프가 열려요.
+     그래프 안에서 위 탭으로 월 변화·구성으로 넘어가요. 버튼 안 작은 줄은 방금 값 기준 순자산과 1년 전 비교 */
+  function pictogram() { /* 그래프 모양을 닮은 작은 그림(장식) */
     var g = sv('svg', { viewBox: '0 0 30 18', width: 30, height: 18, 'class': 'pg', 'aria-hidden': 'true', focusable: 'false' });
-    if (v === 'trend') { sv('path', { d: 'M1.5,14.5C6,14 8,9.5 12.5,10S19,5 23,5.5 27,3 28.5,2.5', 'class': 'pgL' }, g); sv('circle', { cx: 28.5, cy: 2.5, r: 2.2, 'class': 'pgD' }, g); }
-    else if (v === 'month') { [[1, 9, 7], [8.5, 4, 12], [16, 11, 5], [23.5, 2, 14]].forEach(function (b, j) { sv('rect', { x: b[0], y: j === 2 ? 11 : b[1], width: 5.5, height: j === 2 ? 5 : 16 - b[1], rx: 1.6, 'class': j === 2 ? 'pgDn' : 'pgUp' }, g); }); }
-    else { sv('path', { d: 'M1,17V12C8,11 15,12.5 29,9V17Z', 'class': 'c0' }, g); sv('path', { d: 'M1,11V7C8,6 15,7.5 29,4V8C15,11.5 8,10 1,11Z', 'class': 'c1' }, g); sv('path', { d: 'M1,6V3C8,2 15,3 29,0.5V3C15,6.5 8,5 1,6Z', 'class': 'c2' }, g); }
+    sv('path', { d: 'M1.5,14.5C6,14 8,9.5 12.5,10S19,5 23,5.5 27,3 28.5,2.5', 'class': 'pgL' }, g); sv('circle', { cx: 28.5, cy: 2.5, r: 2.2, 'class': 'pgD' }, g);
     return g;
   }
   function goCard() {
-    var sec = el('section', 'go'); sec.id = 'go'; sec.setAttribute('aria-labelledby', 'goT');
-    var hd = el('div', 'goH'), h = el('h2', 'goT', '그래프로 바로가기'); h.id = 'goT'; hd.appendChild(h);
-    var yr = el('span', 'goY'); yr.id = 'goY'; hd.appendChild(yr); sec.appendChild(hd);
-    var grid = el('div', 'goG');
-    GO.forEach(function (t, j) {
-      var b = el('button', 'goB'); b.type = 'button'; b.id = 'go_' + t[0];
-      b.style.setProperty('--i', String(j));
-      b.appendChild(pictogram(t[0]));
-      var ch = sv('svg', { viewBox: '0 0 16 16', width: 14, height: 14, 'class': 'goC', 'aria-hidden': 'true', focusable: 'false' }); sv('path', { d: 'M6 3.5l4.5 4.5L6 12.5' }, ch); b.appendChild(ch);
-      b.appendChild(el('span', 'goL', t[1]));
-      b.appendChild(el('span', 'goV', ''));
-      b.onclick = function () { openCharts(t[0]); };
-      grid.appendChild(b);
-    });
-    sec.appendChild(grid);
+    var sec = el('section', 'go'); sec.id = 'go';
+    var b = el('button', 'goB'); b.type = 'button'; b.id = 'go_trend';
+    b.appendChild(pictogram());
+    var tx = el('span', 'goTx');
+    tx.appendChild(el('span', 'goL', '그래프로 바로가기'));
+    var ln = el('span', 'goLn'), v = el('span', 'goV', ''), y = el('span', 'goY', ''); y.id = 'goY';
+    ln.appendChild(v); ln.appendChild(y); tx.appendChild(ln); b.appendChild(tx);
+    var ch = sv('svg', { viewBox: '0 0 16 16', width: 16, height: 16, 'class': 'goC', 'aria-hidden': 'true', focusable: 'false' }); sv('path', { d: 'M6 3.5l4.5 4.5L6 12.5' }, ch); b.appendChild(ch);
+    b.onclick = function () { openCharts('trend'); };
+    sec.appendChild(b);
     return sec;
   }
-  function goFacts() { /* 칸 아래 한 줄: 순자산, 이번 한 달 기준 변화, 가장 큰 분류 */
-    var T = trend, out = { trend: '', month: '', mix: '' };
-    if (!T) { var w = trendWait ? '받는 중' : ''; return { trend: w, month: w, mix: w }; }
+  function goFacts() { /* 버튼 안 한 줄: 순자산, 1년 전과 비교 */
+    var T = trend, out = { net: '' };
+    if (!T) { out.net = trendWait ? '받는 중' : ''; return out; }
     var last = -1; T.dates.forEach(function (_, i) { if (T.net[i] !== null) { last = i; } });
     if (last >= 0) {
-      out.trend = short(T.net[last]) + (T.est[last] ? ' 예정' : '');
+      out.net = short(T.net[last]) + (T.est[last] ? ' 예정' : '');
       var ya = yearAgo(last, T.net); /* 13: 1년 전(±45일) 기록과 순자산 비교 */
       if (ya >= 0) { var dy = T.net[last] - T.net[ya]; out.year = { d: dy, text: dy === 0 ? '1년 전과 같아요' : '1년 전보다 ' + sshort(dy) }; }
-    }
-    var lm = -1; T.dates.forEach(function (_, i) { if (T.month[i] !== null) { lm = i; } });
-    if (lm >= 0) { out.month = (T.month[lm] === 0 ? '한 달 변화 없음' : '한 달 ' + sshort(T.month[lm])) + (T.est[lm] ? ' 예정' : ''); }
-    var C = T.cats || [], lc = -1; T.dates.forEach(function (_, i) { if (C.some(function (c) { return c.values[i] !== null; })) { lc = i; } });
-    if (lc >= 0) {
-      var pos = function (v) { return v !== null && v > 0 ? v : 0; }, tot = C.reduce(function (s2, c) { return s2 + pos(c.values[lc]); }, 0);
-      var big = C.reduce(function (b, c, k) { return pos(c.values[lc]) > pos(C[b].values[lc]) ? k : b; }, 0);
-      if (tot > 0) { out.mix = C[big].name + ' ' + shares(C.map(function (c) { return pos(c.values[lc]); }), tot)[big] + '%'; }
     }
     return out;
   }
   function paintGo() {
-    if (!$('go')) { return; }
-    var f = goFacts();
-    GO.forEach(function (t) {
-      var b = $('go_' + t[0]); if (!b) { return; }
-      var v = b.querySelector('.goV'), txt = t[0] === 'trend' && f.trend && f.trend !== '받는 중' ? '순자산 ' + f.trend : f[t[0]];
-      /* 칸 제목(추이·월 변화)이 이미 말해 주니 칸 안에선 '순자산'·'한 달'을 빼서 폭 112에 잘리지 않게. 읽어 주는 말은 그대로 */
-      if (v) { v.textContent = txt ? txt.replace(/^(순자산|한 달) /, '') : ' '; }
-      b.setAttribute('aria-label', t[1] + ' 그래프 열기' + (txt ? ', ' + txt : ''));
-    });
-    var y = $('goY'); if (y) { y.textContent = f.year ? f.year.text : ''; y.className = 'goY' + (f.year ? ' ' + cls(f.year.d) : ''); }
+    var b = $('go_trend'); if (!b) { return; }
+    var f = goFacts(), v = b.querySelector('.goV'), y = $('goY');
+    var net = f.net && f.net !== '받는 중' ? '순자산 ' + f.net : f.net;
+    if (v) { v.textContent = net || ' '; }
+    if (y) { y.textContent = f.year ? f.year.text : ''; y.className = 'goY' + (f.year ? ' ' + cls(f.year.d) : ''); }
+    b.setAttribute('aria-label', '그래프 열기' + (net ? ', ' + net : '') + (f.year ? ', ' + f.year.text : ''));
   }
 
   /* ---------- 날짜 고르기 (화면 22~): 위에 해 탭, 아래 3칸 날짜판. 저장한 날짜를 누르면 그 기록을 고쳐요 ---------- */
@@ -1203,7 +1199,7 @@
     if (!d.dates.every(function (x) { return typeof x === 'string' && YMD.test(x); })) { return null; }
     var nums = function (a) { return Array.isArray(a) && a.length === n && a.every(function (x) { return x === null || (typeof x === 'number' && isFinite(x)); }); };
     if (!nums(d.total) || !nums(d.net) || !nums(d.parent) || !nums(d.month)) { return null; }
-    var cats = Array.isArray(d.cats) ? d.cats.filter(function (c) { return c && typeof c.name === 'string' && c.name.length <= 40 && nums(c.values); }).slice(0, 12) : [];
+    var cats = Array.isArray(d.cats) ? d.cats.filter(function (c) { return c && typeof c.name === 'string' && c.name.length <= 80 && nums(c.values); }).slice(0, 12) : [];
     if (cats.length > 8) { /* 색은 8개까지만: 9번째부터는 '그 밖'으로 합쳐요 */
       var rest = { name: '그 밖', values: d.dates.map(function (_, i) { return cats.slice(7).reduce(function (s, c) { return s + (c.values[i] || 0); }, 0); }) };
       cats = cats.slice(0, 7).concat([rest]);
@@ -1218,7 +1214,7 @@
     return list.filter(function (p) { return p && typeof p.date === 'string' && YMD.test(p.date) && num(p.total) !== null && num(p.net) !== null; }).slice(-3).map(function (p) {
       var cats = {};
       if (p.cats && typeof p.cats === 'object' && !Array.isArray(p.cats)) {
-        Object.keys(p.cats).slice(0, 40).forEach(function (n) { if (n.length <= 40 && num(p.cats[n]) !== null) { cats[n] = p.cats[n]; } });
+        Object.keys(p.cats).slice(0, 40).forEach(function (n) { if (n.length <= 80 && num(p.cats[n]) !== null) { cats[n] = p.cats[n]; } });
       }
       return { date: p.date, total: p.total, net: p.net, parent: num(p.parent) !== null ? p.parent : p.total - p.net, month: num(p.month), cats: cats };
     });
@@ -1434,7 +1430,7 @@
   function goalKey(T) {
     var gl = goalNow(), b = el('button', 'kb goalK');
     b.type = 'button';
-    b.textContent = gl === null ? '목표 정하기' : '목표 ' + short(gl) + ' · ' + goalEta(T);
+    b.textContent = gl === null ? '목표 정하기' : '목표 ' + short(gl); /* 22.9: 달성 예상은 목표 창 안내와 읽어 주는 말에 */
     b.setAttribute('aria-label', gl === null ? '목표 금액 정하기' : '목표 ' + fmt(gl) + '원, ' + goalEta(T) + '. 목표 바꾸기');
     b.onclick = openGoal;
     return b;
@@ -1461,7 +1457,10 @@
     if (!/^\d{1,9}$/.test(t)) { return null; }
     var v = +t; return v >= 1 ? v * 10000 : null;
   }
-  function goalHint() { var v = goalVal(); $('goalHint').textContent = v === null ? '만 원 단위로 적어요. 3억이면 30000' : '= ' + fmt(v) + '원'; }
+  function goalHint() { /* 지금 목표 그대로면 달성 예상도 함께(22.9: 그래프 위 목표 글에서 옮김) */
+    var v = goalVal(), eta = v !== null && v === goalNow() ? goalEta(trend) : '';
+    $('goalHint').textContent = v === null ? '만 원 단위로 적어요. 3억이면 30000' : '= ' + fmt(v) + '원' + (eta ? ' · ' + eta : '');
+  }
   function goalSend(v) {
     if (goalBusy) { return; }
     goalBusy = true; goalSay(v === null ? '지우는 중' : '정하는 중');
@@ -1554,12 +1553,9 @@
     if (idx.some(function (q) { return T.est[q]; })) { k.appendChild(key('dash', '', '예정 (그날이 되면 확정)')); }
     k.appendChild(goalKey(T));
     var prev = all.indexOf(i) > 0 ? all[all.indexOf(i) - 1] : -1, ya = yearAgo(i, T.net); /* 기간 밖의 앞 기록과도 비교해요 */
-    var s1 = (prev >= 0 ? '지난 기록보다 ' + sshort(T.net[i] - T.net[prev]) : '첫 기록') + (ya >= 0 ? ' · 1년 전보다 ' + sshort(T.net[i] - T.net[ya]) : '');
-    var p0 = idx[0], pd = T.net[i] - T.net[p0], pp = T.net[p0] > 0 ? pd / T.net[p0] * 100 : null; /* 보는 기간 처음부터 짚은 날까지 */
-    /* 출발값이 아주 작으면 %가 1,499%처럼 뜻 없이 커져서, 300% 넘으면 금액만. 총합은 선 끝 이름에 이미 있으면 빼서 한 줄에 들게(22.8 점검) */
-    var ppT = pp !== null && Math.abs(pp) <= 300 ? ' (' + (pp >= 0 ? '+' : '−') + (Math.abs(pp) < 10 ? Math.abs(Math.round(pp * 10) / 10) : Math.abs(Math.round(pp))) + '%)' : '';
-    var s2 = (i !== p0 ? '이 기간 ' + sshort(pd) + ppT + ' · ' : '') + (yn - yt >= 18 && i === last ? '' : '총합 ' + short(T.total[i]) + ' · ') + '부모님 몫 ' + short(T.parent[i] !== null ? T.parent[i] : T.total[i] - T.net[i]);
-    setHero('순자산 · ' + dlong(T.dates[i]) + estTag(i), fmt(T.net[i]), [s1, s2]);
+    /* 22.9: 큰 숫자 아래는 한 줄만(지난번·1년 전). 총합·부모님 몫·기간 변화는 선 끝 이름과 짚기 말풍선·읽어 주는 표에 있어요 */
+    var s1 = (prev >= 0 ? '지난번 ' + sshort(T.net[i] - T.net[prev]) : '첫 기록') + (ya >= 0 ? ' · 1년 전 ' + sshort(T.net[i] - T.net[ya]) : '');
+    setHero('순자산 · ' + dlong(T.dates[i]) + estTag(i), fmt(T.net[i]), s1);
     dayDetail(T, i); /* 그래프를 열면 가장 최근(또는 짚은) 날의 풀이가 아래에 바로 */
     table('총합과 순자산 추이', ['날짜', '순자산', '총합', '부모님 몫'], idx.map(function (k2) { return [dlong(T.dates[k2]) + estTag(k2), fmt(T.net[k2]), fmt(T.total[k2]), fmt(T.parent[k2])]; }));
     return idx;
@@ -1611,13 +1607,9 @@
     var sv0 = T.month[i], tx = Math.min(Math.max(xc(i), f.l + 22), f.W - f.r - 22); /* 고른 막대 위(아래)에 그 값 */
     if (!tipOn) { sv('text', { x: tx, y: sv0 >= 0 ? Math.max(14, y(sv0) - 7) : Math.min(f.H - f.b - 4, y(sv0) + 17), 'text-anchor': 'middle', 'class': 'vtag halo' }, svg).textContent = sv0 === 0 ? '±0' : sshort(sv0); }
     drawTip(svg, f, xc(i), Math.min(y(sv0), y0), dlong(T.dates[i]) + estTag(i), sv0 === 0 ? '변화 없음' : sshort(sv0));
-    var k2 = $('keys'); k2.textContent = ''; k2.appendChild(key('sq', 'up', '늘어난 때')); k2.appendChild(key('sq', 'down', '줄어든 때')); k2.appendChild(key('dash', '', '최근 ' + recent.length + '번 평균 ' + sshort(avg)));
-    var ym = function (k) { return (parts(T.dates[k]).y % 100) + '년 ' + parts(T.dates[k]).m + '월'; };
-    var fixI = idx.filter(function (k) { return !T.est[k]; }); if (!fixI.length) { fixI = idx; }
-    var best = fixI.reduce(function (b, k) { return T.month[k] > T.month[b] ? k : b; }, fixI[0]);
-    var worst = fixI.reduce(function (b, k) { return T.month[k] < T.month[b] ? k : b; }, fixI[0]);
-    if (T.est.some(Boolean)) { k2.appendChild(key('sq', 'est', '예정')); }
-    setHero('한 달 기준 순자산 변화 · ' + dlong(T.dates[i]) + estTag(i), signed(T.month[i]), ['가장 많이 늘어난 때 ' + sshort(T.month[best]) + ' (' + ym(best) + ')', T.month[worst] < 0 ? '가장 많이 줄어든 때 ' + sshort(T.month[worst]) + ' (' + ym(worst) + ')' : '']);
+    var k2 = $('keys'); k2.textContent = ''; /* 22.9: 늘어난 때·줄어든 때 범례는 빼요(0 위·아래로 갈라져 보여요). 평균은 그래프 안 점선 이름에 */
+    if (idx.some(function (q) { return T.est[q]; })) { k2.appendChild(key('sq', 'est', '예정')); }
+    setHero('한 달 변화 · ' + dlong(T.dates[i]) + estTag(i), signed(T.month[i]), '');
     table('한 달 기준 순자산 변화', ['날짜', '변화'], idx.map(function (k) { return [dlong(T.dates[k]) + estTag(k), signed(T.month[k])]; }));
     monthWhy(T.dates[i]);
     return idx;
@@ -1637,24 +1629,16 @@
   }
   function monthWhy(date) {
     var list = $('mix'), rows = assetDiffs(date); list.textContent = ''; list.hidden = false; list.classList.toggle('enter', entering);
-    var cap = el('li', 'cap dt'), oi = rows === null ? -1 : optIndex(date);
-    cap.appendChild(el('span', 'dtT', rows === null ? '이 날짜는 자산별 기록이 없어요' : !rows.length ? '바로 앞 기록과 같아요' : '많이 바뀐 자산 (총액)'));
-    if (oi >= 0) { var eb = el('button', 'kb ed', '이날 고치기'); eb.type = 'button'; eb.id = 'edBtn'; eb.setAttribute('aria-label', dlong(date) + ' 기록 고치기'); eb.onclick = function () { editFromChart(oi); }; cap.appendChild(eb); }
-    list.appendChild(cap);
-    (rows || []).slice(0, 3).forEach(function (r, j) {
-      var li = el('li', ''), m = el('i', 'mk sq ' + (r.d > 0 ? 'up' : 'down')); m.setAttribute('aria-hidden', 'true'); li.appendChild(m);
-      li.appendChild(el('span', 'nm', r.name)); li.appendChild(el('span', 'am ' + (r.d > 0 ? 'up' : 'down'), signed(r.d))); li.classList.add('np'); /* 비율 칸이 없으니 금액을 오른쪽 끝에 붙여요 */
-      if (li.style) { li.style.setProperty('--i', String(j)); }
-      list.appendChild(li);
-    });
-    if (rows && rows.length > 3) { list.appendChild(el('li', 'cap more', '그 밖에 ' + (rows.length - 3) + '개 자산도 바뀌었어요')); }
+    edButton(date);
+    if (rows === null || !rows.length) { list.appendChild(el('li', 'cap more', rows === null ? '이 날짜는 자산별 기록이 없어요' : '바로 앞 기록과 같아요')); return; }
+    barRows(list, rows.slice(0, 5).map(function (r) { return { k: 'as', name: r.name, d: r.d }; }));
   }
   /* 자산별 구성(화면 22.4): 기록 날짜마다 자산 금액을 쌓아요. 8개가 넘으면 8번째부터 '그 밖'으로 합쳐요(색이 겹치지 않게) */
   function assetTrend() {
     var A = allA(), ops = (D && Array.isArray(D.options) ? D.options : []).filter(function (o) { return o.recorded; });
     if (!ops.length || !A.length) { return null; }
     var keep = A.length > 8 ? 7 : A.length, T = { dates: [], t: [], est: [], cats: [] };
-    A.slice(0, keep).forEach(function (a) { T.cats.push({ name: a.name, values: [] }); });
+    A.slice(0, keep).forEach(function (a) { T.cats.push({ name: nmOf(a.name), values: [] }); });
     if (A.length > keep) { T.cats.push({ name: '그 밖', values: [] }); }
     ops.forEach(function (o) {
       var v = valsOf(o); T.dates.push(o.date); T.t.push(ms(o.date)); T.est.push(o.fixed === false);
@@ -1736,9 +1720,8 @@
       if (li.style) { li.style.setProperty('--i', String(li0++)); }
       list.appendChild(li);
     }
-    var big = C.reduce(function (b, c, k) { return pos(c.values[i]) > pos(C[b].values[i]) ? k : b; }, 0);
     drawTip(svg, f, x(i), y(tot), dlong(T.dates[i]) + et(i), (byA ? '자산 합 ' : '분류 합 ') + short(tot));
-    setHero((byA ? '자산별 합 · ' : '분류별 합 · ') + dlong(T.dates[i]) + et(i), fmt(tot), [tot > 0 ? '가장 큰 몫은 ' + C[big].name + ' ' + pcs[big] + '%' : '', offN ? '목표와 5%p 넘게 다른 분류 ' + offN + '개' : '']);
+    setHero((byA ? '자산별 합 · ' : '분류별 합 · ') + dlong(T.dates[i]) + et(i), fmt(tot), offN ? '목표와 5%p 넘게 다른 분류 ' + offN + '개' : ''); /* 22.9: 가장 큰 몫은 아래 목록 첫 줄이 보여 줘요 */
     table(byA ? '자산별 구성' : '분류별 자산 구성', ['날짜'].concat(C.map(function (c) { return c.name; })), idx.map(function (k) { return [dlong(T.dates[k]) + et(k)].concat(C.map(function (c) { return fmt(c.values[k]); })); }));
     return idx;
   }
@@ -1760,6 +1743,7 @@
     curA = view === 'mix' && mixBy === 'asset'; shownT = trend;
     if (jumpAt && !curA) { var jk = trend.dates.indexOf(jumpAt); if (jk >= 0) { selAt = jk; } jumpAt = ''; } /* B3: 방금 저장한 날을 짚고 열어요 */
     var mx = $('mix'), mh = mx.hidden ? 0 : mx.offsetHeight; if (mh && mx.style) { mx.style.setProperty('min-height', mh + 'px'); } /* 비우는 동안에도 목록 높이를 붙잡아, 그림 칸을 목록이 있는 높이로 재요 */
+    var eo = $('edBtn'), eh = $('heroBox'); if (eo) { var ep = eo.parentNode || eh; if (ep) { ep.removeChild(eo); } } /* 이날 고치기 단추는 추이·월 변화가 다시 붙여요 */
     mx.hidden = false; mx.textContent = ''; mx.classList.remove('tgt'); $('keys').classList.remove('hide'); /* 추이에서도 아래에 그날 풀이 */
     Array.prototype.forEach.call($('rng').children, function (b) { b.setAttribute('aria-pressed', b.dataset.r === range ? 'true' : 'false'); });
     shown = (view === 'trend' ? drawTrend() : view === 'month' ? drawMonth() : drawMix()) || [];
@@ -1789,10 +1773,39 @@
       if (k >= 0 && (k !== selGet() || !was)) { if (k !== selGet() && e.pointerType !== 'mouse') { buzz(4); } selSet(k); draw(); }
     };
     var later = function (ms) { clearTimeout(fadeT); fadeT = setTimeout(tipFade, ms); }; /* 손을 떼면 말풍선이 살짝 머물다 사라져요 */
-    p.addEventListener('pointerdown', function (e) { down = true; try { p.setPointerCapture(e.pointerId); } catch (x) {} go(e); });
-    p.addEventListener('pointermove', function (e) { if (down || e.pointerType === 'mouse') { go(e); } });
-    p.addEventListener('pointerup', function (e) { down = false; later(e.pointerType === 'mouse' ? 2500 : 1400); });
-    p.addEventListener('pointercancel', function () { down = false; later(600); });
+    /* 22.9(사용자 "터치로 너무 쉽게 그래프가 움직여"): 손가락이 닿자마자 움직이지 않아요.
+       살짝 누르고 떼면(탭) 그 점을 고르고, 짚은 채 0.15초 머물거나 옆으로 10px 넘게 끌 때부터 따라가요.
+       위아래로 먼저 움직이면 짚기가 아니라고 보고 아무것도 바꾸지 않아요. 마우스는 올리기만 해도 따라가요 */
+    var st = null, holdT = 0, HOLD = 150, SLOP = 10;
+    var arm = function () { if (st && !st.on) { st.on = true; go(st.last); } };
+    p.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse') { down = true; go(e); return; }
+      if (!e.isPrimary) { return; }
+      st = { x: e.clientX, y: e.clientY, t: Date.now(), on: false, dead: false, last: { clientX: e.clientX, pointerType: e.pointerType } };
+      try { p.setPointerCapture(e.pointerId); } catch (x) {}
+      clearTimeout(holdT); holdT = setTimeout(arm, HOLD);
+    });
+    p.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'mouse') { go(e); return; }
+      if (!st || st.dead) { return; }
+      st.last = { clientX: e.clientX, pointerType: e.pointerType };
+      var dx = Math.abs(e.clientX - st.x), dy = Math.abs(e.clientY - st.y);
+      if (!st.on) {
+        if (dy > SLOP && dy > dx) { st.dead = true; clearTimeout(holdT); return; } /* 위아래 움직임: 짚기 아님 */
+        if (dx > SLOP) { clearTimeout(holdT); arm(); }
+        return;
+      }
+      go(e);
+    });
+    var stop = function (e, cancel) {
+      clearTimeout(holdT);
+      if (e.pointerType === 'mouse') { down = false; later(2500); return; }
+      var s0 = st; st = null; if (!s0) { return; }
+      if (!cancel && !s0.on && !s0.dead && Math.abs(e.clientX - s0.x) <= SLOP && Math.abs(e.clientY - s0.y) <= SLOP) { go(e); } /* 탭: 그 점 고르기 */
+      if (s0.on || !cancel) { later(1400); }
+    };
+    p.addEventListener('pointerup', function (e) { stop(e, false); });
+    p.addEventListener('pointercancel', function (e) { stop(e, true); });
     p.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { later(400); } });
     p.addEventListener('blur', function () { later(200); });
     p.addEventListener('keydown', function (e) {
@@ -1814,18 +1827,18 @@
   Array.prototype.forEach.call($('rng').children, function (b) { /* 기간: 1년·3년·전체 */
     b.onclick = function () { if (range === b.dataset.r) { return; } range = b.dataset.r; prefSet('asset.range', range); animNext = true; tipOn = false; buzz(8); draw(); };
   });
-  (function swipe() { /* 옆으로 밀면 탭이 바뀌어요. 그래프 안은 천천히 끌면 짚기, 빠르게 휙 밀면 탭 바꾸기 */
+  (function swipe() { /* 그래프 밖(큰 숫자·아래 막대)을 옆으로 크게 밀면 탭이 바뀌어요.
+    22.9: 그래프 안에서는 밀어도 탭이 바뀌지 않아요(짚다가 잘못 넘어가지 않게). 밖에서도 96px 넘게, 거의 수평으로, 0.5초 안에 밀어야 해요 */
     var c = $('charts'), st = null;
     c.addEventListener('pointerdown', function (e) {
       st = null;
       if (e.pointerType === 'mouse' || !e.isPrimary) { return; }
-      var inPlot = false;
-      for (var n = e.target; n && n !== c; n = n.parentNode) { if (n.id === 'seg' || n.id === 'rng' || n.tagName === 'BUTTON') { return; } if (n.id === 'plot') { inPlot = true; } }
-      st = { x: e.clientX, y: e.clientY, t: Date.now(), plot: inPlot };
+      for (var n = e.target; n && n !== c; n = n.parentNode) { if (n.id === 'seg' || n.id === 'rng' || n.id === 'plot' || n.tagName === 'BUTTON') { return; } }
+      st = { x: e.clientX, y: e.clientY, t: Date.now() };
     });
     var end = function (e) {
-      if (!st) { return; } var dx = e.clientX - st.x, dy = e.clientY - st.y, dt = Date.now() - st.t, pl = st.plot; st = null;
-      if (pl ? (Math.abs(dx) < 90 || Math.abs(dy) > 40 || dt > 280) : (Math.abs(dx) < 60 || Math.abs(dy) > 45 || dt > 600)) { return; }
+      if (!st) { return; } var dx = e.clientX - st.x, dy = e.clientY - st.y, dt = Date.now() - st.t; st = null;
+      if (Math.abs(dx) < 96 || Math.abs(dy) > Math.abs(dx) * 0.4 || dt > 500) { return; }
       var at = VIEWS.indexOf(view), to = at + (dx < 0 ? 1 : -1);
       if (to < 0 || to >= VIEWS.length) { return; } /* 끝에서는 돌지 않아요 */
       goView(VIEWS[to], false);
@@ -1860,7 +1873,7 @@
     var ink = getComputedStyle($('hV')).color, mute = getComputedStyle($('hL')).color, bg = getComputedStyle($('charts')).backgroundColor; if (!bg || /rgba(.*,s*0)/.test(bg)) { bg = '#ffffff'; }
     var items = $('mix').hidden ? [] : [].slice.call($('mix').children).slice(0, 9);
     var P = 20, HERO = 92, LI = 24, FOOT = 34, sc = 2, CW = W + P * 2, CH = P + HERO + H + 10 + items.length * LI + FOOT;
-    var FF = 'Pretendard, system-ui, sans-serif';
+    var FF = (getComputedStyle(document.body).fontFamily || '') || '"Pretendard Variable", system-ui, sans-serif'; // 화면에 쓰는 글꼴 그대로
     return new Promise(function (res, rej) {
       var img = new Image();
       img.onload = function () {
@@ -1949,7 +1962,7 @@
 
   /* A2 입력 순서: 이 기기에만 기억해요(이름 목록). 모르는 이름(새 자산)은 원래 순서대로 뒤에 */
   var ORD_KEY = 'asset.order';
-  function ordGet() { try { var a = JSON.parse(pref(ORD_KEY, '[]')); return Array.isArray(a) ? a.filter(function (n) { return typeof n === 'string' && n.length <= 60; }).slice(0, 60) : []; } catch (x) { return []; } }
+  function ordGet() { try { var a = JSON.parse(pref(ORD_KEY, '[]')); return Array.isArray(a) ? a.filter(function (n) { return typeof n === 'string' && n.length <= 80; }).slice(0, 60) : []; } catch (x) { return []; } }
   function ordSet(a) { prefSet(ORD_KEY, a && a.length ? JSON.stringify(a.slice(0, 60)) : null); }
   function ordSort(list, nameOf) {
     var r = Object.create(null); ordGet().forEach(function (n, i) { if (r[n] === undefined) { r[n] = i; } });
@@ -1965,35 +1978,102 @@
     var base = function () { return D.assets.filter(function (a) { return a.end === '' || a.end >= D.today; }).map(function (a) { return a.name; }); };
     var names = ordSort(base(), function (n) { return n; });
     popOpen('order', '입력 순서·아이콘', function (body, btns) {
-      body.appendChild(el('p', 'popP', '아이콘을 누르면 그림을, 화살표로 차례를 바꿔요. 이 폰에만 기억해요.'));
+      body.appendChild(el('p', 'popP', '아이콘을 누르면 그림을, 오른쪽 손잡이를 끌면 차례를 바꿔요. 이 폰에만 기억해요.'));
       var ol = el('ol', 'ord'); ol.id = 'ordList'; body.appendChild(ol);
-      var paint = function (focusName, dir) {
+      var paint = function (focusName) {
         ol.textContent = '';
         names.forEach(function (n, j) {
           var li = el('li', 'orow');
-          var ib = popBtn('', 'ghost oic', function () { openIcon(n); }); ib.setAttribute('aria-label', n + ' 아이콘 바꾸기, 지금 ' + AIC[icoOf(n)][0]); ib.appendChild(aIco(n)); li.appendChild(ib); /* 22.8.16 */
-          li.appendChild(el('span', 'onm', n));
-          var up = popBtn('', 'ghost ob', function () { move(j, -1); }), dn = popBtn('', 'ghost ob', function () { move(j, 1); });
-          up.appendChild(arrowIcon(true)); dn.appendChild(arrowIcon(false));
-          up.disabled = j === 0; dn.disabled = j === names.length - 1;
-          up.setAttribute('aria-label', n + ' 위로'); dn.setAttribute('aria-label', n + ' 아래로');
-          li.appendChild(up); li.appendChild(dn); ol.appendChild(li);
-          if (n === focusName) { var t = dir < 0 ? (up.disabled ? dn : up) : (dn.disabled ? up : dn); setTimeout(function () { try { t.focus(); } catch (x) {} }, 0); }
+          var ib = popBtn('', 'ghost oic', function () { openIcon(n); }); ib.setAttribute('aria-label', nmOf(n) + ' 아이콘 바꾸기, 지금 ' + AIC[icoOf(n)][0]); ib.appendChild(aIco(n)); li.appendChild(ib); /* 22.8.16 */
+          li.appendChild(el('span', 'onm', nmOf(n)));
+          var gp = el('button', 'og'); gp.type = 'button'; gp.appendChild(gripIcon());
+          gp.setAttribute('aria-label', nmOf(n) + ', ' + (j + 1) + '번째. 끌거나 위아래 화살표로 옮겨요');
+          gp.addEventListener('keydown', function (e) {
+            if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') { return; }
+            e.preventDefault(); move(j, e.key === 'ArrowUp' ? -1 : 1);
+          });
+          gp.addEventListener('pointerdown', function (e) { dragStart(e, j, li, gp); });
+          gp.addEventListener('click', function (e) { e.preventDefault(); }); /* 손잡이는 누르기만으로는 아무 일도 안 해요 */
+          li.appendChild(gp); ol.appendChild(li);
+          if (n === focusName) { setTimeout(function () { try { gp.focus(); } catch (x) {} }, 0); }
         });
       };
-      var move = function (j, d) {
-        var t = j + d; if (t < 0 || t >= names.length) { return; }
-        var n = names[j]; names[j] = names[t]; names[t] = n; ordSet(names); buzz(6); paint(n, d); reorder(); popSay(n + ' ' + (t + 1) + '번째');
+      var commit = function (from, to) {
+        if (to === from) { paint(''); return; }
+        var n = names.splice(from, 1)[0]; names.splice(to, 0, n);
+        ordSet(names); paint(n); reorder(); popSay(n + ' ' + (to + 1) + '번째');
       };
-      paint('', 0);
+      var move = function (j, d) { /* 키보드: 한 칸씩 */
+        var t = j + d; if (t < 0 || t >= names.length) { return; }
+        buzz(6); commit(j, t);
+      };
+      /* 22.9 끌어서 옮기기(사용자 "드래그해서 옮길 수 있게, 움직이는 애니메이션이 매우 부드럽게"):
+         끄는 줄은 손가락을 그대로 따라오고, 나머지 줄은 빈자리를 만들며 부드럽게 비켜요. 놓으면 제자리로 스르륵 들어간 뒤 저장해요.
+         창 위·아래 끝에 가까이 끌면 목록이 저절로 따라 움직여요. 움직임 줄이기 설정이면 비키는 움직임 없이 바로 바뀌어요 */
+      var dg = null;
+      var scroller = function () { for (var n = ol.parentNode; n && n !== document.body; n = n.parentNode) { if (n.classList && n.classList.contains('menuIn')) { return n; } } return null; };
+      var dragStart = function (e, j, li, gp) {
+        if (dg || (e.pointerType === 'mouse' && e.button !== 0) || !e.isPrimary) { return; }
+        e.preventDefault();
+        var rows = Array.prototype.slice.call(ol.children), sc = scroller();
+        var h = rows.length > 1 ? rows[1].offsetTop - rows[0].offsetTop : li.offsetHeight;
+        dg = { from: j, to: j, li: li, rows: rows, h: h, y0: e.clientY, s0: sc ? sc.scrollTop : 0, sc: sc, y: e.clientY, id: e.pointerId, gp: gp, raf: 0 };
+        try { gp.setPointerCapture(e.pointerId); } catch (x) {}
+        li.classList.add('drag'); ol.classList.add('dragging'); buzz(8);
+        gp.addEventListener('pointermove', dragMove); gp.addEventListener('pointerup', dragEnd); gp.addEventListener('pointercancel', dragCancel);
+        dg.raf = requestAnimationFrame(edge);
+      };
+      var place = function () {
+        var d = dg, dy = d.y - d.y0 + (d.sc ? d.sc.scrollTop - d.s0 : 0), n = d.rows.length;
+        dy = Math.max(-d.from * d.h, Math.min((n - 1 - d.from) * d.h, dy));
+        if (d.li.style) { d.li.style.setProperty('transform', 'translateY(' + dy.toFixed(1) + 'px)'); }
+        var to = Math.max(0, Math.min(n - 1, d.from + Math.round(dy / d.h)));
+        if (to !== d.to) { d.to = to; buzz(4); }
+        d.rows.forEach(function (r, k) {
+          if (k === d.from || !r.style) { return; }
+          var sh = d.from < k && k <= to ? -d.h : to <= k && k < d.from ? d.h : 0;
+          r.style.setProperty('transform', sh ? 'translateY(' + sh + 'px)' : 'none');
+        });
+      };
+      var dragMove = function (e) { if (!dg || e.pointerId !== dg.id) { return; } dg.y = e.clientY; place(); };
+      var edge = function () { /* 창 끝 가까이: 목록이 저절로 따라 움직여요 */
+        if (!dg) { return; }
+        if (dg.sc) {
+          var r = dg.sc.getBoundingClientRect(), zone = 48, v = 0;
+          if (dg.y < r.top + zone) { v = -Math.ceil((r.top + zone - dg.y) / 6); } else if (dg.y > r.bottom - zone) { v = Math.ceil((dg.y - r.bottom + zone) / 6); }
+          if (v) { var was = dg.sc.scrollTop; dg.sc.scrollTop = was + v; if (dg.sc.scrollTop !== was) { place(); } }
+        }
+        dg.raf = requestAnimationFrame(edge);
+      };
+      var cleanup = function () {
+        var d = dg; dg = null; cancelAnimationFrame(d.raf);
+        d.gp.removeEventListener('pointermove', dragMove); d.gp.removeEventListener('pointerup', dragEnd); d.gp.removeEventListener('pointercancel', dragCancel);
+        return d;
+      };
+      var dragEnd = function (e) {
+        if (!dg || e.pointerId !== dg.id) { return; }
+        dg.y = e.clientY; place();
+        var d = cleanup(), quiet = calm();
+        d.li.classList.remove('drag'); d.li.classList.add('settle');
+        if (d.li.style) { d.li.style.setProperty('transform', 'translateY(' + ((d.to - d.from) * d.h) + 'px)'); }
+        if (d.to !== d.from) { buzz(10); }
+        setTimeout(function () { ol.classList.remove('dragging'); commit(d.from, d.to); }, quiet ? 0 : 260);
+      };
+      var dragCancel = function () {
+        if (!dg) { return; }
+        var d = cleanup(); d.li.classList.remove('drag'); d.li.classList.add('settle');
+        d.rows.forEach(function (r) { if (r.style) { r.style.setProperty('transform', 'none'); } });
+        setTimeout(function () { ol.classList.remove('dragging'); paint(''); }, calm() ? 0 : 260);
+      };
+      paint('');
       if (back) { setTimeout(function () { if (popKind !== 'order') { return; } var k = names.indexOf(back), t = k >= 0 ? ol.children[k] && ol.children[k].firstChild : null; if (t) { try { t.focus(); } catch (x) {} } }, 40); }
       var row = el('div', 'pair');
-      row.appendChild(popBtn('시트 순서로', 'ghost', function () { ordSet(null); names = base(); paint('', 0); reorder(); popSay('시트 순서로 돌려놨어요'); }));
+      row.appendChild(popBtn('시트 순서로', 'ghost', function () { ordSet(null); names = base(); paint(''); reorder(); popSay('시트 순서로 돌려놨어요'); }));
       row.appendChild(popBtn('다 했어요', 'save', function () { popClose(); }));
       btns.appendChild(row);
     });
   }
-  function arrowIcon(up) { var g = sv('svg', { viewBox: '0 0 16 16', width: 18, height: 18, 'aria-hidden': 'true', focusable: 'false', 'class': 'oi' }); sv('path', { d: up ? 'M3.5 10 8 5.5l4.5 4.5' : 'M3.5 6 8 10.5 12.5 6' }, g); return g; }
+  function gripIcon() { var g = sv('svg', { viewBox: '0 0 20 20', width: 20, height: 20, 'aria-hidden': 'true', focusable: 'false', 'class': 'oi' }); sv('path', { d: 'M4 6.5h12M4 10h12M4 13.5h12' }, g); return g; }
 
   /* 22.8.16 자산 아이콘(사용자 "이름 옆에 어울리는 아이콘, 귀엽게"): 앱 안에서 직접 그린 그림만(밖 그림·글꼴 없음).
      처음엔 이름으로 골라 두고, '입력 순서·아이콘'에서 바꾸면 이 폰에만 기억해요(시트는 그대로) */
@@ -2099,30 +2179,49 @@
 
   /* 그래프 '이날 자세히': 추이를 열면 가장 최근 점의 풀이가 바로 나와요. 점을 짚으면 그날로 바뀌어요 */
   var edArmed = false;
-  function dayDetail(T, i) {
-    var list = $('mix'), date = T.dates[i]; list.textContent = ''; list.hidden = false; list.classList.toggle('enter', entering);
-    var cap = el('li', 'cap dt'), oi = optAt(date) ? optIndex(date) : -1;
-    cap.appendChild(el('span', 'dtT', dlong(date) + estTag(i, T)));
-    if (oi >= 0) { var eb = el('button', 'kb ed', '이날 고치기'); eb.type = 'button'; eb.id = 'edBtn'; eb.setAttribute('aria-label', dlong(date) + ' 기록 고치기'); eb.onclick = function () { editFromChart(oi); }; cap.appendChild(eb); }
-    list.appendChild(cap);
-    var rows = [], p = prevFix(T, i), chg = p >= 0 ? T.net[i] - T.net[p] : null, sp = split(date, chg), memo = memoOf(date);
-    if (sp) { rows.push(['sp', '넣은 돈 ' + (sp.dep ? sshort(sp.dep) : '0'), '시세·이자 ' + (sp.mkt ? sshort(sp.mkt) : '0'), sp.mkt]); }
-    if (memo) { rows.push(['memo', memo, '', 0]); }
-    (assetDiffs(date) || []).slice(0, Math.max(0, 4 - rows.length)).forEach(function (r) { rows.push(['as', r.name, signed(r.d), r.d]); });
-    if (!rows.length) { list.appendChild(el('li', 'cap more', optAt(date) ? '바로 앞 기록과 같아요' : '이 날짜는 자산별 기록이 없어요')); }
+  /* 그래프 아래 풀이(22.9, 사용자 "그래프에 글이 너무 많아. 도표와 그래프가 위주"): 글 목록 대신 가운데에서 좌우로 뻗는 막대.
+     늘면 오른쪽(먹색), 줄면 왼쪽(빨강). 막대 길이는 이 목록 안에서 가장 큰 변화에 맞춰요. 날짜는 위 큰 숫자 줄에 있어 다시 적지 않아요 */
+  function barRows(list, rows) {
+    var mx = rows.reduce(function (m, r) { return Math.max(m, Math.abs(r.d || 0)); }, 0);
     rows.forEach(function (r, j) {
-      var li = el('li', 'np ' + r[0]), m = el('i', 'mk ' + (r[0] === 'memo' ? 'memo' : 'sq ' + (r[0] === 'sp' ? 'flat' : r[3] > 0 ? 'up' : r[3] < 0 ? 'down' : 'flat'))); /* 넣은 돈 줄의 표시는 색 없이(시세 색이 '넣은 돈' 옆에 붙어 헷갈리지 않게) */ m.setAttribute('aria-hidden', 'true'); li.appendChild(m);
-      li.appendChild(el('span', 'nm', r[1]));
-      if (r[2]) { li.appendChild(el('span', 'am ' + (r[3] > 0 ? 'up' : r[3] < 0 ? 'down' : ''), r[2])); }
-      if (r[0] === 'memo') { li.setAttribute('aria-label', '메모: ' + r[1]); }
+      var li = el('li', 'bx ' + r.k);
+      if (r.k === 'as') { li.appendChild(aIco(r.name)); } else { var m = el('i', 'mk sq flat'); m.setAttribute('aria-hidden', 'true'); li.appendChild(m); }
+      li.appendChild(el('span', 'nm', r.k === 'as' ? nmOf(r.name) : r.name));
+      var tr = el('span', 'btr'), bar = el('i', 'bb ' + (r.d > 0 ? 'up' : r.d < 0 ? 'down' : 'flat'));
+      bar.setAttribute('aria-hidden', 'true');
+      var w = mx > 0 ? Math.max(r.d ? 4 : 0, Math.round(Math.abs(r.d) / mx * 1000) / 10) : 0; /* 반쪽 폭 대비 % */
+      if (bar.style) { bar.style.setProperty('--w', String(w / 2)); }
+      tr.appendChild(bar); li.appendChild(tr);
+      li.appendChild(el('span', 'am ' + (r.d > 0 ? 'up' : r.d < 0 ? 'down' : ''), r.d ? sshort(r.d) : '0'));
+      li.setAttribute('aria-label', (r.k === 'as' ? nmOf(r.name) : r.name) + ' ' + (r.d ? signed(r.d) + '원' : '변화 없음'));
       if (li.style) { li.style.setProperty('--i', String(j)); }
       list.appendChild(li);
     });
   }
+  function edButton(date) { /* 이날 고치기: 위 큰 숫자 줄 오른쪽의 연필 단추(누르는 곳 48) */
+    var old = $('edBtn'), hb = $('heroBox'); if (old) { var op = old.parentNode || hb; if (op) { op.removeChild(old); } }
+    var oi = optAt(date) ? optIndex(date) : -1; if (oi < 0) { return; }
+    var eb = el('button', 'edI'); eb.type = 'button'; eb.id = 'edBtn'; eb.setAttribute('aria-label', dlong(date) + ' 기록 고치기');
+    var g = sv('svg', { viewBox: '0 0 24 24', width: 20, height: 20, 'aria-hidden': 'true', focusable: 'false' });
+    sv('path', { d: 'M4 20h4L18.5 9.5a2.1 2.1 0 0 0-4-4L4 16z', 'class': 'pen' }, g); sv('path', { d: 'M13.5 6.5l4 4', 'class': 'pen' }, g);
+    if (edArmed) { eb.classList.add('armed'); }
+    eb.appendChild(g); eb.onclick = function () { editFromChart(oi); };
+    var hero = $('heroBox'); if (hero) { hero.appendChild(eb); }
+  }
+  function dayDetail(T, i) {
+    var list = $('mix'), date = T.dates[i]; list.textContent = ''; list.hidden = false; list.classList.toggle('enter', entering);
+    edButton(date);
+    var rows = [], p = prevFix(T, i), chg = p >= 0 ? T.net[i] - T.net[p] : null, sp = split(date, chg), memo = memoOf(date);
+    if (sp) { rows.push({ k: 'sp', name: '넣은 돈', d: sp.dep || 0 }); rows.push({ k: 'sp', name: '시세·이자', d: sp.mkt || 0 }); }
+    (assetDiffs(date) || []).slice(0, 3).forEach(function (r) { rows.push({ k: 'as', name: r.name, d: r.d }); });
+    if (!rows.length && !memo) { list.appendChild(el('li', 'cap more', optAt(date) ? '바로 앞 기록과 같아요' : '이 날짜는 자산별 기록이 없어요')); return; }
+    barRows(list, rows);
+    if (memo) { var li = el('li', 'np memo'), m = el('i', 'mk memo'); m.setAttribute('aria-hidden', 'true'); li.appendChild(m); li.appendChild(el('span', 'nm', memo)); li.setAttribute('aria-label', '메모: ' + memo); list.appendChild(li); }
+  }
   function editFromChart(oi) {
     if (busy || !D || !D.options[oi]) { return; }
     var same = cur && D.options[oi] === cur && mode === 'edit';
-    if (edited && mode === 'edit' && !same && !edArmed) { edArmed = true; chartSay('입력하던 값이 지워져요. 한 번 더 누르면 열어요', 'warn'); var b = $('edBtn'); if (b) { b.textContent = '그래도 열기'; } return; }
+    if (edited && mode === 'edit' && !same && !edArmed) { edArmed = true; chartSay('입력하던 값이 지워져요. 한 번 더 누르면 열어요', 'warn'); var b = $('edBtn'); if (b) { b.classList.add('armed'); b.setAttribute('aria-label', '입력하던 값을 지우고 그래도 열기'); } return; }
     edArmed = false; closeCharts(false);
     setTimeout(function () { /* 그래프 닫기(뒤로 가기)가 끝난 뒤에 열어요 */
       if (same) { showReview(); } else { lastSave = null; wantReview = true; openDate(oi); }
@@ -2169,7 +2268,7 @@
           if (r.sp) { add('넣은 돈', sshort(r.dep), cls(r.dep)); add('시세·이자', r.mkt === 0 ? '0' : sshort(r.mkt), cls(r.mkt)); }
           if (r.avg !== null) { add('한 달 평균', sshort(r.avg), cls(r.avg)); }
           if (r.best >= 0 && trend.month[r.best] > 0) { add('가장 많이 늘어난 달', parts(trend.dates[r.best]).m + '월 ' + sshort(trend.month[r.best]), cls(trend.month[r.best])); }
-          if (r.gain.length) { add('많이 늘어난 자산', r.gain.map(function (g) { return g.name + ' ' + sshort(g.d); }).join(', '), ''); }
+          if (r.gain.length) { add('많이 늘어난 자산', r.gain.map(function (g) { return nmOf(g.name) + ' ' + sshort(g.d); }).join(', '), ''); }
           if (r.goal !== null) { add('목표까지', r.goal <= 0 ? '넘었어요' : short(r.goal) + ' 남음', ''); }
           body.appendChild(dl);
           if (r.sp) { body.appendChild(el('p', 'ghint', '넣은 돈은 자산마다 정한 매달 넣는 금액으로 셈한 값이에요.')); }
@@ -2188,7 +2287,7 @@
   var tgBusy = false;
   function openTargets(names, nowPc) {
     if (!D) { return; }
-    names = names.filter(function (n) { return typeof n === 'string' && n.length > 0 && n.length <= 30; }).slice(0, 12);
+    names = names.filter(function (n) { return typeof n === 'string' && n.length > 0 && n.length <= 80; }).slice(0, 12); /* 22.9: 분류 이름을 자르지 않아요(서버 17도 80자까지) */
     var cur0 = targetsNow();
     popOpen('targets', '분류별 목표 비율', function (body, btns) {
       body.appendChild(el('p', 'popP', '합이 100%를 넘지 않게. 비워 두면 목표 없음.'));

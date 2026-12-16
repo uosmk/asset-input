@@ -21,12 +21,12 @@
   var monthly = [0, 0, 0, 300000, 0, 0, 700000];
   var ratios = [1, 1, 0.5, 1, 1, 0, 1]; /* 순자산↔총합이 달라 보이게: 공제회 반반, 청약 부모님 것 */
   var netOf = function (v) { return v.reduce(function (s, x, i) { return s + (x || 0) * ratios[i]; }, 0); };
-  var assets = names.map(function (n, i) { return { name: n, ratio: ratios[i], excl: 0, ratioDate: '', ratio2: 0, start: '2025-01-16', end: i === 4 ? (q.indexOf('ended') >= 0 ? '2026-11-30' : '2027-01-05') : '', monthly: monthly[i] }; });
+  var assets = names.map(function (n, i) { return { name: n, label: n, ratio: ratios[i], excl: 0, ratioDate: '', ratio2: 0, start: '2025-01-16', end: i === 4 ? (q.indexOf('ended') >= 0 ? '2026-11-30' : '2027-01-05') : '', monthly: monthly[i] }; });
   var has = function (o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); };
   var sum = function (a) { return a.reduce(function (s, v) { return s + v; }, 0); };
   /* 서버 17 흉내: 앱 줄 전에 끝난 자산(past)과, 지난 기록 날짜를 모두(2024~2026) 보내요. ?oldserver면 예전처럼 12/16 하나만 */
-  var past = [{ name: '미기록(본인) (종료)', ratio: 1, excl: 0, ratioDate: '', ratio2: 0, start: '2024-10-01', end: '2025-01-01', monthly: 0 },
-    { name: '미기록(부모님) (종료)', ratio: 0, excl: 0, ratioDate: '', ratio2: 0, start: '2024-10-01', end: '2025-01-01', monthly: 0 }];
+  var past = [{ name: '미기록(본인)', label: '미기록(본인) (종료)', ratio: 1, excl: 0, ratioDate: '', ratio2: 0, start: '2024-10-01', end: '2025-01-01', monthly: 0 },
+    { name: '미기록(부모님)', label: '미기록(부모님) (종료)', ratio: 0, excl: 0, ratioDate: '', ratio2: 0, start: '2024-10-01', end: '2025-01-01', monthly: 0 }];
   var pr = [1, 0];
   var netAll = function (o) { return netOf(o.values) + (o.pvals || []).reduce(function (s, x, i) { return s + (x || 0) * pr[i]; }, 0); };
   var sumAll = function (o) { return o.values.concat(o.pvals || []).reduce(function (s, x) { return s + (x || 0); }, 0); };
