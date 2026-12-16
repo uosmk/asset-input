@@ -383,9 +383,9 @@
     });
     setTitle(dlabel(d), true); /* 화면 22: 날짜가 하나뿐이어도 날짜판을 열 수 있어요(어떤 날짜가 있는지 보이게) */
     var dd = $('dday');
-    if (cur.old) { var yy = parts(d).y; dd.textContent = (yy !== parts(D.today).y ? yy + '년' : '지난 기록') + ' · 고치면 바로 반영돼요'; dd.className = 'dday edit'; }
-    else if (cur.recorded) { dd.textContent = '저장한 날 · 다시 저장하면 덮어써요'; dd.className = 'dday edit'; }
-    else { var g = daysBetween(D.today, d); dd.textContent = g > 0 ? 'D-' + g : g === 0 ? '오늘' : (-g) + '일 지남'; dd.className = 'dday'; }
+    if (cur.old) { var yy = parts(d).y; dd.textContent = (yy !== parts(D.today).y ? yy + '년 기록 고치기' : '지난 기록 고치기'); dd.className = 'dday edit'; }
+    else if (cur.recorded) { dd.textContent = '저장한 날 · 덮어써요'; dd.className = 'dday edit'; }
+    else { var g = daysBetween(D.today, d); dd.textContent = g > 0 ? 'D-' + g : g === 0 ? '' : (-g) + '일 지났어요'; dd.className = g < 0 ? 'dday late' : 'dday'; } /* 오늘이면 날짜만, 지났을 때만 붉게 */
     say(D.checks && D.checks.length ? '시트 점검: ' + D.checks.join(' / ') : '', 'warn');
     if (!steps.length) { stage = ''; $('rows').textContent = ''; $('rows').appendChild(el('div', 'loading', '이 날짜에 넣을 자산이 없어요')); $('btns').textContent = ''; syncGuard(); return; }
     if (wantReview) { wantReview = false; showReview(); return; }
@@ -428,14 +428,14 @@
       b.onclick = function () { goTo(j); };
       prog.appendChild(b);
     });
-    prog.appendChild(el('span', 'pc', (at + 1) + '/' + steps.length));
+    prog.appendChild(el('span', 'pc sr', (at + 1) + '/' + steps.length)); /* 몇 번째인지는 막대가 보여 줘서 글자는 화면 읽기용으로만 */
     wrap.appendChild(prog);
     var card = el('div', 'card');
     var an = el('div', 'an'); an.appendChild(el('span', 'anN', s.a.name));
-    var sp = assetSpark(s); if (sp) { an.appendChild(sp); }
     card.appendChild(an);
     var pv = el('div', 'pv'); pv.id = 'pv';
-    pv.textContent = s.prev === null ? (cur.recorded ? '' : '지난 기록 없음') : '지난번 ' + dshort(s.prevDate) + ' · ' + fmt(s.prev);
+    /* 지난번 날짜는 모든 자산이 같아서 빼고, 이 자산만 다른 날짜일 때만 붙여요 */
+    pv.textContent = s.prev === null ? (cur.recorded ? '' : '지난 기록 없음') : '지난번 ' + fmt(s.prev) + (s.prevDate && prevOf(cur) && s.prevDate !== prevOf(cur).date ? ' · ' + dshort(s.prevDate) : '');
     card.appendChild(pv);
     var big = el('div', 'big'); big.id = 'big'; big.setAttribute('aria-live', 'polite');
     big.appendChild(el('b', '', '')); big.appendChild(el('span', 'u', '원'));
@@ -474,8 +474,8 @@
     else if (s.v === null && s.opt) { dl.textContent = '원래 비어 있던 칸이라 비워 둬도 돼요'; dl.className = 'dl'; }
     else if (s.v === null) { dl.textContent = '값을 넣어 주세요'; dl.className = 'dl warn'; }
     else if (diff === null) { dl.textContent = ''; dl.className = 'dl'; }
-    else if (diff === 0) { dl.textContent = '지난번과 같아요'; dl.className = 'dl same'; }
-    else { dl.textContent = '지난번보다 ' + signed(diff); dl.className = 'dl ' + cls(diff); }
+    else if (diff === 0) { dl.textContent = ''; dl.className = 'dl same'; } /* 같으면 위 '지난번' 숫자와 똑같아서 말하지 않아요 */
+    else { dl.textContent = signed(diff); dl.className = 'dl ' + cls(diff); }
     var j = bigJump(s.v, s.prev, s.a.name);
     $('wn').textContent = j && !typing && !s.op ? j + '예요. 맞는지 한 번 더 봐 주세요' : ''; /* 누르는 중에는 첫 숫자마다 경고가 뜨지 않게, 다 넣고 나서(다른 단계·확인 화면) 알려요 */
     var ch = $('chips'); ch.textContent = '';
@@ -565,19 +565,6 @@
     if (busy || stage !== 'step') { return; }
     steps.forEach(function (x, j) { if (j > at && !x.touched && x.v === null && x.prev !== null && !x.opt) { x.v = x.prev; } });
     opEnd(steps[at]); buzz(8); showReview();
-  }
-  /* 12 자산별 작은 흐름: 이 날짜까지 저장된 그 자산 값 최근 12개(장식, 읽기용 숫자는 위 '지난번'에) */
-  function assetSpark(s) {
-    var pts = [];
-    D.options.forEach(function (o) { if (!o.recorded || o.date >= cur.date) { return; } var v = num(valsOf(o)[s.k]); if (v !== null) { pts.push(v); } });
-    pts = pts.slice(-12);
-    if (pts.length < 3) { return null; }
-    var W = 54, H = 18, lo = Math.min.apply(null, pts), hi = Math.max.apply(null, pts), n = pts.length;
-    var X = function (j) { return 2 + j * (W - 4) / (n - 1); }, Y = function (v) { return hi === lo ? H / 2 : 2 + (1 - (v - lo) / (hi - lo)) * (H - 4); };
-    var g = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'class': 'spk', 'aria-hidden': 'true', focusable: 'false' });
-    sv('path', { d: smooth(pts.map(function (v, j) { return [X(j), Y(v)]; })), 'class': 'spkL' }, g);
-    sv('circle', { cx: X(n - 1).toFixed(1), cy: Y(pts[n - 1]).toFixed(1), r: 2.2, 'class': 'spkD' }, g);
-    return g;
   }
   var KP = null;
   function kpad() {
@@ -1939,15 +1926,21 @@
     $('mOff').classList.toggle('hide', !S);
     $('mKeep').classList.toggle('hide', !!S || !idToken || !LK);
     $('mBio').classList.toggle('hide', !S);
-    $('mBio').textContent = S && S.bio ? '지문으로 열기 끄기' : '지문으로 열기 켜기';
+    swSet('mBio', !!(S && S.bio));
     $('mOut').disabled = !S && !idToken;
     $('mOutAll').disabled = !S && !idToken;
     $('mAssets').disabled = !D || mode === 'load';
     $('mBuzz').classList.toggle('hide', !canBuzz()); /* 진동이 없는 기기(아이폰 등)에서는 안 보여요 */
-    $('mBuzz').textContent = pref('asset.buzz', 'on') === 'on' ? '진동 끄기' : '진동 켜기';
+    swSet('mBuzz', pref('asset.buzz', 'on') === 'on');
     var qn = Q.count(); $('mWipe').classList.toggle('hide', !qn);
-    $('mWipe').textContent = wipeArmed ? '한 번 더 누르면 지워요' : '이 폰에서 지우기 (맡긴 기록 ' + qn + '개)';
+    $('mWipe').textContent = wipeArmed ? '한 번 더 누르면 지워요' : '맡긴 기록 ' + qn + '개 지우기';
+    /* 묶음 안 항목이 모두 숨으면 묶음 이름도 숨겨요 */
+    Array.prototype.forEach.call($('menu').querySelectorAll('.mgrp'), function (g) {
+      var any = Array.prototype.some.call(g.querySelectorAll('.mi'), function (b) { return !b.classList.contains('hide'); });
+      g.classList.toggle('hide', !any);
+    });
   }
+  function swSet(id, on) { var b = $(id); b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }
   var wipeArmed = false;
   function openMenu() {
     if (lockMode) { return; }

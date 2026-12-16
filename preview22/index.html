@@ -15,12 +15,12 @@
 <link rel="icon" href="../icons/favicon-48-v21.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon-v21.png">
 <link rel="stylesheet" href="../fonts/pretendard.css?v=22">
-<link rel="stylesheet" href="app.css?v=22.6">
+<link rel="stylesheet" href="app.css?v=22.7">
 <script src="pvinit.js?v=22.4"></script>
 <script src="config.js?v=22"></script>
 <script src="demo.js?v=22.4"></script>
 <script src="lock.js?v=22" defer></script>
-<script src="app.js?v=22.6" defer></script>
+<script src="app.js?v=22.7" defer></script>
 
 </head>
 <body>
@@ -104,19 +104,26 @@
 </section>
 <section class="menu hide" id="menu" role="dialog" aria-modal="true" aria-labelledby="menuT">
   <div class="menuIn">
-    <div class="menuHead"><h2 id="menuT">메뉴</h2></div>
-    <button type="button" class="mi" id="mAssets">종목 더하기·빼기</button>
-    <button type="button" class="mi" id="mLock">지금 잠그기</button>
-    <button type="button" class="mi" id="mOff">잠금 끄기</button>
-    <button type="button" class="mi" id="mKeep">잠금 켜기</button>
-    <button type="button" class="mi" id="mBio">지문으로 열기 켜기</button>
-    <button type="button" class="mi" id="mBuzz">진동 끄기</button>
-    <button type="button" class="mi" id="updBtn">업데이트 확인</button>
-    <button type="button" class="mi danger hide" id="mWipe">이 폰에서 지우기</button>
-    <button type="button" class="mi" id="mOut">이 기기에서 로그아웃</button>
-    <button type="button" class="mi danger" id="mOutAll">모든 기기에서 로그아웃</button>
+    <div class="menuHead"><h2 id="menuT">메뉴</h2><button type="button" class="tool" id="mClose">닫기</button></div>
+    <div class="mgrp" role="group" aria-labelledby="mhA"><p class="mgh" id="mhA">기록</p>
+      <button type="button" class="mi" id="mAssets"><span class="mt">종목 더하기·빼기</span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+    </div>
+    <div class="mgrp" role="group" aria-labelledby="mhL"><p class="mgh" id="mhL">잠금</p>
+      <button type="button" class="mi" id="mLock"><span class="mt">지금 잠그기</span></button>
+      <button type="button" class="mi on" id="mOff" role="switch" aria-checked="true"><span class="mt">앱 잠금</span><span class="sw" aria-hidden="true"></span></button>
+      <button type="button" class="mi" id="mKeep" role="switch" aria-checked="false"><span class="mt">앱 잠금</span><span class="sw" aria-hidden="true"></span></button>
+      <button type="button" class="mi" id="mBio" role="switch" aria-checked="false"><span class="mt">지문으로 열기</span><span class="sw" aria-hidden="true"></span></button>
+    </div>
+    <div class="mgrp" role="group" aria-labelledby="mhP"><p class="mgh" id="mhP">이 폰</p>
+      <button type="button" class="mi" id="mBuzz" role="switch" aria-checked="true"><span class="mt">진동</span><span class="sw" aria-hidden="true"></span></button>
+      <button type="button" class="mi" id="updBtn">업데이트 확인</button>
+      <button type="button" class="mi danger hide" id="mWipe">이 폰에서 지우기</button>
+    </div>
+    <div class="mgrp" role="group" aria-labelledby="mhO"><p class="mgh" id="mhO">계정</p>
+      <button type="button" class="mi" id="mOut">이 기기에서 로그아웃</button>
+      <button type="button" class="mi danger" id="mOutAll">모든 기기에서 로그아웃</button>
+    </div>
     <p class="msg" id="menuMsg" role="status" aria-live="polite"></p>
-    <button type="button" class="ghost mclose" id="mClose">닫기</button>
   </div>
 </section>
 <section class="menu hide" id="dates" role="dialog" aria-modal="true" aria-labelledby="datesT">
