@@ -1549,8 +1549,8 @@
     if (yn - yt >= 18) { /* 선 끝에 이름을 붙여요. 너무 붙으면 아래 범례로 */
       sv('text', { x: xe, y: yt, 'text-anchor': 'end', 'class': 'end sub halo' }, svg).textContent = '총합 ' + short(T.total[last]);
       sv('text', { x: xe, y: yn, 'text-anchor': 'end', 'class': 'end halo' }, svg).textContent = '순자산 ' + short(T.net[last]);
-    } else { k.appendChild(key('ln', 'net', '순자산')); k.appendChild(key('ln', 'tot', '총합 (부모님 몫 포함)')); }
-    if (idx.some(function (q) { return T.est[q]; })) { k.appendChild(key('dash', '', '예정 (그날이 되면 확정)')); }
+    } else { k.appendChild(key('ln', 'net', '순자산')); var kt = key('ln', 'tot', '총합'); kt.setAttribute('aria-label', '총합, 부모님 몫 포함'); k.appendChild(kt); } /* 22.9: 범례 글은 한 단어 */
+    if (idx.some(function (q) { return T.est[q]; })) { var ke = key('dash', '', '예정'); ke.setAttribute('aria-label', '예정, 그날이 되면 확정'); k.appendChild(ke); }
     k.appendChild(goalKey(T));
     var prev = all.indexOf(i) > 0 ? all[all.indexOf(i) - 1] : -1, ya = yearAgo(i, T.net); /* 기간 밖의 앞 기록과도 비교해요 */
     /* 22.9: 큰 숫자 아래는 한 줄만(지난번·1년 전). 총합·부모님 몫·기간 변화는 선 끝 이름과 짚기 말풍선·읽어 주는 표에 있어요 */
