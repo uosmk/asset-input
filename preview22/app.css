@@ -621,7 +621,7 @@ html.fit1 .card { padding: var(--s1) var(--s2); row-gap: 0; }
 html.fit2 .card .kr { display: none; }
 html.fit2 .card .an { font-size: 15px; }
 /* 22.8.8 fit3: 그래도 넘치면(작은 폰 + 칸 두 줄) 아래 순자산 줄을 한 줄 높이로 줄이고 숫자 최대를 32로 */
-html.fit3 body:has(.stp) .foot { padding-top: var(--s1); }
+html.fit3 body:has(.stp) .foot { padding: var(--s1) 0 calc(var(--s1) + env(safe-area-inset-bottom)); }
 html.fit3 body:has(.stp) .bal .net { font-size: 22px; line-height: 1.2; }
 html.fit3 body:has(.stp) .bal .chg { font-size: 13px; }
 html.fit3 body:has(.stp) .bal { display: flex; align-items: baseline; column-gap: var(--s1); } /* '순자산 ⇅ 숫자 변화'를 한 줄로(총합은 눌러 바꾸면 보여요) */
