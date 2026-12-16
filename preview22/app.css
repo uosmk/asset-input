@@ -368,7 +368,7 @@ input.fi[type="date"] { appearance: none; -webkit-appearance: none; font-variant
 .goB .pg { position: absolute; top: var(--s2); left: var(--s2); overflow: visible; }
 .goB .goC { position: absolute; top: var(--s2); right: var(--s2); fill: none; stroke: var(--mute); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .goL { font-size: 15px; line-height: 1.3; font-weight: 750; white-space: nowrap; }
-.goV { max-width: 100%; min-height: 17px; font-size: 13px; line-height: 1.3; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.goV { max-width: 100%; min-height: 17px; font-size: 13px; line-height: 1.3; letter-spacing: -0.02em; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .pgL { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; } .pgD { fill: var(--accent); }
 .pgUp { fill: var(--up); } .pgDn { fill: var(--down); }
 .goB:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

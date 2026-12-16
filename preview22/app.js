@@ -997,7 +997,8 @@
     GO.forEach(function (t) {
       var b = $('go_' + t[0]); if (!b) { return; }
       var v = b.querySelector('.goV'), txt = t[0] === 'trend' && f.trend && f.trend !== '받는 중' ? '순자산 ' + f.trend : f[t[0]];
-      if (v) { v.textContent = txt || ' '; }
+      /* 칸 제목(추이·월 변화)이 이미 말해 주니 칸 안에선 '순자산'·'한 달'을 빼서 폭 112에 잘리지 않게. 읽어 주는 말은 그대로 */
+      if (v) { v.textContent = txt ? txt.replace(/^(순자산|한 달) /, '') : ' '; }
       b.setAttribute('aria-label', t[1] + ' 그래프 열기' + (txt ? ', ' + txt : ''));
     });
     var y = $('goY'); if (y) { y.textContent = f.year ? f.year.text : ''; y.className = 'goY' + (f.year ? ' ' + cls(f.year.d) : ''); }
