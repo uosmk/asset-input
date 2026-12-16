@@ -1950,7 +1950,7 @@
       var paint = function () { var t = memoClean(inp.value); hint.textContent = t.length + '/40 · 예: 보너스 들어옴, 적금 만기'; };
       inp.addEventListener('input', paint); paint();
       var ok = function () { cur.memoNew = memoClean(inp.value); edited = true; confirmArmed = false; earlyArmed = false; buzz(8); popClose(true); showReview(); try { $('memoRow').focus(); } catch (x) {} };
-      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ok(); } });
+      inp.addEventListener('keydown', function (e) { if (e.key !== 'Enter') { return; } e.preventDefault(); if (e.isComposing) { /* 한글 조합 중 Enter: 마지막 글자가 들어간 뒤에 정해요 */ var once = function () { inp.removeEventListener('compositionend', once); setTimeout(ok, 0); }; inp.addEventListener('compositionend', once); return; } ok(); });
       var row = el('div', 'pair gb'); /* 닫기는 머리에 하나만(22.8 점검: 닫기 두 개) */
       if (memoNow()) { row.appendChild(popBtn('지우기', 'ghost danger', function () { inp.value = ''; ok(); })); }
       row.appendChild(popBtn('정하기', 'save', ok));
@@ -2059,7 +2059,7 @@
     getTrend().then(function () { go(); });
   }
 
-  /* A9 분류별 목표 비율: 서버에 하나만. 구성 목록에서 5%p 넘게 벗어나면 붉은 테두리 */
+  /* A9 분류별 목표 비율: 서버에 하나만. 구성 목록에서 5%p 넘게 벗어나면 목표 글자를 진하게 */
   function targetsNow() { var t = D && D.targets && typeof D.targets === 'object' && !Array.isArray(D.targets) ? D.targets : {}; var o = Object.create(null); Object.keys(t).forEach(function (k) { var n = t[k]; if (typeof n === 'number' && isFinite(n) && n > 0 && n <= 100) { o[k] = Math.round(n); } }); return o; }
   var tgBusy = false;
   function openTargets(names, nowPc) {

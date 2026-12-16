@@ -3,8 +3,6 @@
 (function () {
   'use strict';
   var q = location.search;
-  /* ?dbg: 미리보기 점검용. 그래프 칸들의 위·아래 위치를 창 제목에 적어요(값·개인정보 없음) */
-  if (q.indexOf('dbg') >= 0) { setInterval(function () { var r = function (id) { var e = document.getElementById(id); if (!e) { return id + ':-'; } var b = e.getBoundingClientRect(); return id + ':' + Math.round(b.top) + '-' + Math.round(b.bottom); }; var sv = document.querySelector('#plot svg'), sb = sv ? sv.getBoundingClientRect() : null; document.title = ['charts', 'keys', 'plot', 'mix'].map(r).join(' ') + ' svg:' + (sb ? Math.round(sb.top) + '-' + Math.round(sb.bottom) + ' h' + sv.getAttribute('height') : '-') + ' vh' + innerHeight + ' sh' + document.getElementById('charts').scrollHeight; }, 700); }
   var w = /[?&]w=(\d{3})/.exec(q); /* 좁은 폰 흉내: ?w=360 이면 화면 폭을 360px로 */
   if (w) { document.documentElement.style.width = w[1] + 'px'; document.documentElement.style.outline = '1px dashed #999'; document.addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('.sheet'), function (el) { el.style.setProperty('right', 'auto', 'important'); el.style.setProperty('width', w[1] + 'px', 'important'); }); }); }
   if (/[?&]dark/.test(q)) { /* 어두운 화면 흉내: ?dark 이면 어두운 화면 색을 그대로 씌워요 (미리보기 전용) */
