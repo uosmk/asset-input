@@ -232,5 +232,3 @@
     return reply({ ok: false, error: 'unknown_action' });
   };
 })();
-/* TEMP-DBG 22.8.10 (지울 것) */
-if (/[?&]dbg/.test(location.search)) { setInterval(function () { var s = document.querySelector('.stp'), r = document.getElementById('rows'), c = document.getElementById('card'), k = document.querySelector('.kp'); if (!s) { return; } document.title = [document.documentElement.className, 's', s.scrollHeight, s.clientHeight, 'r', r.scrollHeight, r.clientHeight, 'c', c && c.scrollHeight, c && c.clientHeight, 'k', k && k.offsetHeight, k && k.getBoundingClientRect().bottom | 0, 'ih', innerHeight].join(' '); }, 500); }

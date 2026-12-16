@@ -686,6 +686,7 @@ html.fit4 .rows:has(.stp) { overflow-y: auto; } /* 마지막 대비: 그래도 �
 .card .an .aic { width: 28px; height: 28px; }
 html.fit2 .card .an .aic, html.fit3 .card .an .aic { width: 24px; height: 24px; }
 .rr .n .aic { width: 24px; height: 24px; margin-right: var(--s1); vertical-align: -5px; }
+.dnl .row .n .aic { width: 24px; height: 24px; margin-right: var(--s1); vertical-align: -5px; }
 .rsN .aic { width: 24px; height: 24px; margin-right: var(--s1); vertical-align: -5px; }
 .mgName .aic { width: 26px; height: 26px; }
 .orow { grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap) var(--tap); }

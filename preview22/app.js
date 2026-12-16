@@ -943,7 +943,7 @@
     ordSort(allA().map(function (a, k) { return { a: a, k: k }; }), function (x) { return x.a.name; }).forEach(function (x) {
       var a = x.a, k = x.k;
       if (!active(a, date) || rv[k] === null || rv[k] === undefined) { return; }
-      var row = el('div', 'row'); row.appendChild(el('div', 'n', a.name)); row.appendChild(el('div', 'v', fmt(rv[k]))); list.appendChild(row);
+      var row = el('div', 'row'), dn = el('div', 'n', ''); dn.appendChild(aIco(a.name)); dn.appendChild(document.createTextNode(a.name)); row.appendChild(dn); row.appendChild(el('div', 'v', fmt(rv[k]))); list.appendChild(row);
     });
     wrap.appendChild(list);
     wantAt = date; /* B3: 그래프를 열면 방금 저장한 날을 짚어요 */
