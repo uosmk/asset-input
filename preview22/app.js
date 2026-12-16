@@ -481,7 +481,7 @@
     var ch = $('chips'); ch.textContent = '';
     var chip = function (t, v, aria) { var b = el('button', 'chip', t); b.type = 'button'; if (aria) { b.setAttribute('aria-label', aria); } b.onclick = function () { setV(v, true); }; ch.appendChild(b); return b; };
     var rest = restLeft();
-    if (rest && !s.op) { var rb = el('button', 'chip rest', '나머지 그대로'); rb.type = 'button'; rb.setAttribute('aria-label', '남은 자산 ' + rest + '개는 지난번 값 그대로 두고 확인으로'); rb.onclick = restSame; ch.appendChild(rb); }
+    if (rest && (!s.op || (s.ov !== null && !s.under))) { var rb = el('button', 'chip rest', '나머지 그대로'); rb.type = 'button'; rb.setAttribute('aria-label', '남은 자산 ' + rest + '개는 지난번 값 그대로 두고 확인으로'); rb.onclick = restSame; ch.appendChild(rb); }
     if (s.prev !== null) { /* 지난번 값에 더하기·빼기: 누른 뒤 숫자판으로 더할(뺄) 금액을 넣어요 */
       ['+', '-'].forEach(function (o) {
         var b = el('button', 'chip op', o === '+' ? '+ 더하기' : '− 빼기'); b.type = 'button';
@@ -720,6 +720,19 @@
     setTimeout(function () { var b = $('qBtns').querySelector('.save') || $('qBtns').firstChild; if (b) { b.focus(); } }, 30);
   }
   function closeQ() { if (!qOpen) { return; } qOpen = false; $('qBox').classList.add('hide'); $('app').removeAttribute('aria-hidden'); $('dateBtn').focus(); }
+  /* 맡긴 기록에 무엇이 들었는지 한 줄로: 바로 앞 기록과 다른 자산(최대 2개)과 나머지 개수. 올리기 전에 알아볼 수 있게 */
+  function qWhat(e) {
+    var o = D && D.options ? D.options.filter(function (x) { return x.date === e.date; })[0] : null, p = o ? prevOf(o) : null;
+    if (!p) { return ''; }
+    var pv = valsOf(p), ch = [], same = 0;
+    allA().forEach(function (a, k) {
+      if (!has(e.values, a.name) || e.values[a.name] === null) { return; }
+      var b = num(pv[k]);
+      if (b !== null && e.values[a.name] !== b) { ch.push(a.name + ' ' + signed(e.values[a.name] - b)); } else { same++; }
+    });
+    if (!ch.length) { return '지난번과 같은 값'; }
+    return ch.slice(0, 2).join(', ') + (ch.length > 2 ? ' 외 ' + (ch.length - 2) + '개' : '') + (same ? ' · 그대로 ' + same + '개' : '');
+  }
   function qPaint() {
     var conf = qList.filter(function (e) { return qState[e.date] && qState[e.date].bad; }).length;
     $('qP').textContent = conf ? '덮어쓰지 않은 기록이 ' + conf + '개 있어요. 어떻게 할지 골라 주세요.' : '맡겨 둔 기록 ' + qList.length + '개를 올릴까요?';
@@ -728,7 +741,7 @@
       var li = el('li', 'qI'), st = qState[e.date] || {};
       var n = Object.keys(e.values).filter(function (k) { return e.values[k] !== null; }).length;
       li.appendChild(el('span', 'qD', dlabel(e.date)));
-      li.appendChild(el('span', 'qS' + (st.bad ? ' bad' : ''), st.text || ('자산 ' + n + '개 · ' + (e.recorded ? '덮어쓰기' : '새로 저장'))));
+      li.appendChild(el('span', 'qS' + (st.bad ? ' bad' : ''), st.text || (qWhat(e) || ('자산 ' + n + '개')) + ' · ' + (e.recorded ? '덮어쓰기' : '새로 저장')));
       if (st.bad) {
         var row = el('div', 'qR');
         var again = el('button', 'ghost', '앱에서 다시 넣기'); again.type = 'button'; again.onclick = function () { qRedo(e); };
