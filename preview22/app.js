@@ -591,7 +591,7 @@
     var last = -1; T.dates.forEach(function (_, i) { if (T.net[i] !== null) { last = i; } });
     if (last >= 0) { out.trend = short(T.net[last]) + (T.est[last] ? ' 예정' : ''); }
     var lm = -1; T.dates.forEach(function (_, i) { if (T.month[i] !== null) { lm = i; } });
-    if (lm >= 0) { out.month = sshort(T.month[lm]) + (T.est[lm] ? ' 예정' : ''); }
+    if (lm >= 0) { out.month = (T.month[lm] === 0 ? '한 달 변화 없음' : '한 달 ' + sshort(T.month[lm])) + (T.est[lm] ? ' 예정' : ''); }
     var C = T.cats || [], lc = -1; T.dates.forEach(function (_, i) { if (C.some(function (c) { return c.values[i] !== null; })) { lc = i; } });
     if (lc >= 0) {
       var pos = function (v) { return v !== null && v > 0 ? v : 0; }, tot = C.reduce(function (s2, c) { return s2 + pos(c.values[lc]); }, 0);
@@ -1001,7 +1001,7 @@
     sv('line', { x1: f.l, x2: f.W - f.r, y1: ya, y2: ya, 'class': 'ref' }, svg);
     labelsY(svg, f, ticks, y);
     var sv0 = T.month[i], tx = Math.min(Math.max(xc(i), f.l + 22), f.W - f.r - 22); /* 고른 막대 위(아래)에 그 값 */
-    sv('text', { x: tx, y: sv0 >= 0 ? Math.max(14, y(sv0) - 7) : Math.min(f.H - f.b - 4, y(sv0) + 17), 'text-anchor': 'middle', 'class': 'vtag halo' }, svg).textContent = sshort(sv0);
+    sv('text', { x: tx, y: sv0 >= 0 ? Math.max(14, y(sv0) - 7) : Math.min(f.H - f.b - 4, y(sv0) + 17), 'text-anchor': 'middle', 'class': 'vtag halo' }, svg).textContent = sv0 === 0 ? '±0' : sshort(sv0);
     var k2 = $('keys'); k2.textContent = ''; k2.appendChild(key('sq', 'up', '늘어난 때')); k2.appendChild(key('sq', 'down', '줄어든 때')); k2.appendChild(key('dash', '', '최근 ' + recent.length + '번 평균 ' + sshort(avg)));
     var ym = function (k) { return (parts(T.dates[k]).y % 100) + '년 ' + parts(T.dates[k]).m + '월'; };
     var fixI = idx.filter(function (k) { return !T.est[k]; }); if (!fixI.length) { fixI = idx; }
