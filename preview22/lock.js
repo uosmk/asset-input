@@ -63,7 +63,8 @@
   function bioGet(bio, signal) {
     return navigator.credentials.get(withSignal({ publicKey: {
       challenge: rand(32), timeout: 60000, userVerification: 'required',
-      allowCredentials: [{ type: 'public-key', id: unb64u(bio.id) }],
+      allowCredentials: [{ type: 'public-key', id: unb64u(bio.id), transports: ['internal'] }], /* 이 폰에 있는 열쇠만: 다른 기기를 찾는 단계를 건너뛰어요 */
+      hints: ['client-device'],
       extensions: { prf: { eval: { first: unb64u(bio.salt) } } }
     } }, signal)).then(function (c) {
       var o = prfOut(c);

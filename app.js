@@ -16,7 +16,7 @@
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
-  var CLIENT_VERSION = 23;
+  var CLIENT_VERSION = 24;
   var cfg = window.APP_CONFIG || {};
   var D = null, cur = null, busy = false, confirmArmed = false, earlyArmed = false, mode = 'load', edited = false, updArmed = false;
   var fillBack = null, wantDate = null;
@@ -311,7 +311,8 @@
     if (res.error === 'session_gone') { dropSession(); needLogin(retry, ERR.session_gone); return; }
     if (res.error === 'pin_wrong' || res.error === 'bio_wrong' || res.error === 'bio_off') {
       if (freeS()) { dropSession(); needLogin(retry, ERR.session_gone); return; } /* 이 폰의 열쇠를 서버가 더는 몰라요: 비밀번호를 묻지 않고 구글로 */
-      proof = null; showLock('open', retry); return;
+      proof = null; if (S && S.bio && res.error !== 'pin_wrong') { S.bio = null; LK.write(S); showLock('open', retry, '지문을 다시 켜야 해요. 비밀번호를 눌러 주세요'); return; } /* 24: 맞지 않는 지문 열쇠로 되풀이하지 않게 */
+      showLock('open', retry); return;
     }
     say(failText(res), 'bad');
   }
@@ -2703,7 +2704,14 @@
   function finishLock() { var t = lockThen; lockThen = null; hideLock(); if (t) { t(); } }
   function dropSession() { S = null; proof = null; if (lockOffRead()) { setupSkip = true; } if (LK) { LK.clear(); } Q.wipe(); CACHE.wipe(); } /* 잠금을 끄거나 로그아웃하면 맡긴 기록도 지워요 */
   /* 지문을 등록한 기기: 앱을 열거나 다시 돌아오면 지문 창을 바로 띄워요 */
-  function autoBio() { setTimeout(function () { if (!document.hidden && opening(lockMode)) { bioOpen(true); } }, 350); }
+  /* 24: 기다리지 않고 바로 띄워요. 폰 브라우저는 앱이 앞에 나와 있어야(포커스) 지문 창을 허락해서, 아직이면 나오는 순간에 띄워요 */
+  var bioSoon = 0, bioTry = 0;
+  function autoBio() {
+    bioTry = 0; clearTimeout(bioSoon);
+    var go = function () { clearTimeout(bioSoon); window.removeEventListener('focus', go); if (!document.hidden && opening(lockMode)) { bioOpen(true); } };
+    if (!document.hasFocus || document.hasFocus()) { go(); return; }
+    window.addEventListener('focus', go); bioSoon = setTimeout(go, 600);
+  }
   function bioHint(on) { var k = $('padBio'); if (k) { k.classList.toggle('hint', !!on); } }
   function lockNow() { if (!S || freeS() || lockMode || busy) { return; } proof = null; showLock('open', null); }
 
@@ -2773,16 +2781,32 @@
       lockSay(failText(res), 'bad');
     });
   }
+  /* 24 지문은 폰이 이미 본인을 확인했으니 바로 열어요. 서버 확인은 뒤에서 하고, 그동안은 폰에 암호화해 둔 지난번 값을 옅게(누를 수 없게) 보여 줘요.
+     서버가 거절하면 곧바로 다시 잠가요. 비밀번호는 전처럼 서버가 맞는지 확인한 뒤에만 열려요 */
+  function bioFast(p) {
+    var t = lockThen; lockThen = null; proof = p; proofKind = 'bio'; pinBuf = ''; lockBusy = false; hideLock();
+    if (t === load || !D || mode === 'load') { (t || load)(); return; }
+    if (t) { t(); return; } /* 하려던 일(저장 등)이 서버에 물어요 */
+    call({ action: 'ping' }).then(function (res) {
+      if (res.ok) { if (S && res.data && typeof res.data.exp === 'number') { S.exp = res.data.exp; LK.write(S); } return; }
+      if (AUTH_ERR.test(res.error)) { handleFail(res, null); }
+    });
+  }
   function bioOpen(auto) {
     if (!S || !S.bio || !opening(lockMode) || lockBusy) { return; }
     lockBusy = true; lockSay(auto ? '' : '지문을 확인해 주세요'); bioHint(false);
     var t0 = Date.now();
     var w = bioBegin(function () { if (opening(lockMode)) { lockSay('지문 창이 뜨지 않았어요. 비밀번호를 눌러 주세요', 'bad'); bioHint(true); } });
-    LK.bioGet(S.bio, w.ac ? w.ac.signal : undefined).then(function (p) { if (!bioMine(w)) { return; } lockSay('확인하는 중'); tryProof('bio', p); }, function (e) {
+    LK.bioGet(S.bio, w.ac ? w.ac.signal : undefined).then(function (p) { if (!bioMine(w)) { return; } if (lockMode === 'open') { bioFast(p); return; } lockSay('확인하는 중'); tryProof('bio', p); }, function (e) {
       if (!bioMine(w)) { return; }
       lockBusy = false;
       /* 자동으로 띄웠는데 창이 뜨지도 않고 바로 거절되면(폰이 '먼저 눌러야 해요'로 막은 경우) 지문 버튼만 살짝 깜빡여 알려요 */
-      if (auto) { lockSay(''); if (Date.now() - t0 < 1000 && opening(lockMode)) { bioHint(true); } return; }
+      if (auto) {
+        lockSay(''); if (Date.now() - t0 >= 1000 || !opening(lockMode)) { return; }
+        bioHint(true);
+        if (!bioTry++) { bioSoon = setTimeout(function () { if (!document.hidden && opening(lockMode) && !pinBuf && !lockBusy) { bioOpen(true); } }, 300); } /* 너무 일찍이라 거절됐을 수 있어서 한 번만 더 */
+        return;
+      }
       lockSay(e && e.message === 'noprf' ? '이 폰에서 지문 값을 받지 못했어요. 비밀번호로 열어 주세요' : '지문 확인을 멈췄어요. 다시 누르거나 비밀번호로 열어요', 'bad');
     });
   }
