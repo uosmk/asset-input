@@ -1,0 +1,202 @@
+/* 미리보기 전용 (preview.html에서만 불러요). 진짜 서버·구글을 부르지 않고 꾸민 값으로 화면만 보여 줘요.
+   자산 이름과 금액은 모두 지어낸 예시예요. 실제 앱(index.html)은 이 파일을 불러오지 않아요. */
+(function () {
+  'use strict';
+  var q = location.search;
+  var w = /[?&]w=(\d{3})/.exec(q); /* 좁은 폰 흉내: ?w=360 이면 화면 폭을 360px로 */
+  if (w) { document.documentElement.style.width = w[1] + 'px'; document.documentElement.style.outline = '1px dashed #999'; document.addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('.sheet'), function (el) { el.style.setProperty('right', 'auto', 'important'); el.style.setProperty('width', w[1] + 'px', 'important'); }); }); }
+  if (/[?&]dark/.test(q)) { /* 어두운 화면 흉내: ?dark 이면 어두운 화면 색을 그대로 씌워요 (미리보기 전용) */
+    document.addEventListener('DOMContentLoaded', function () { [].forEach.call(document.styleSheets, function (sh) { var rs; try { rs = sh.cssRules; } catch (x) { return; } [].slice.call(rs).forEach(function (r) { if (r.media && /prefers-color-scheme:\s*dark/.test(r.media.mediaText)) { [].slice.call(r.cssRules).forEach(function (x) { sh.insertRule(x.cssText, sh.cssRules.length); }); } }); }); });
+  }
+  var b64 = function (o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_'); };
+  var token = 'demo.' + b64({ exp: Math.floor(Date.now() / 1000) + 3600, email: 'demo@example.com' }) + '.sig';
+  window.google = { accounts: { id: {
+    initialize: function (o) { this.cb = o.callback; },
+    renderButton: function () {},
+    prompt: function () { var cb = this.cb; if (q.indexOf('login') < 0) { setTimeout(function () { cb({ credential: token }); }, 50); } },
+    disableAutoSelect: function () {}
+  } } };
+  var names = ['통장(+외화)', '비트코인', '공제회', '적금(8/15~)', '예금', '청약', '도약계좌'];
+  var last = [3120000, 15420000, 8800000, 2400000, 950000, 4600000, 7300000];
+  var monthly = [0, 0, 0, 300000, 0, 0, 700000];
+  var ratios = [1, 1, 0.5, 1, 1, 0, 1]; /* 순자산↔총합이 달라 보이게: 공제회 반반, 청약 부모님 것 */
+  var netOf = function (v) { return v.reduce(function (s, x, i) { return s + (x || 0) * ratios[i]; }, 0); };
+  var assets = names.map(function (n, i) { return { name: n, ratio: ratios[i], excl: 0, ratioDate: '', ratio2: 0, start: '2025-01-16', end: q.indexOf('ended') >= 0 && i === 4 ? '2026-11-30' : '', monthly: monthly[i] }; });
+  var has = function (o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); };
+  var sum = function (a) { return a.reduce(function (s, v) { return s + v; }, 0); };
+  /* 서버 17 흉내: 앱 줄 전에 끝난 자산(past)과, 지난 기록 날짜를 모두(2024~2026) 보내요. ?oldserver면 예전처럼 12/16 하나만 */
+  var past = [{ name: '미기록(본인) (종료)', ratio: 1, excl: 0, ratioDate: '', ratio2: 0, start: '2024-10-01', end: '2025-01-01', monthly: 0 },
+    { name: '미기록(부모님) (종료)', ratio: 0, excl: 0, ratioDate: '', ratio2: 0, start: '2024-10-01', end: '2025-01-01', monthly: 0 }];
+  var pr = [1, 0];
+  var netAll = function (o) { return netOf(o.values) + (o.pvals || []).reduce(function (s, x, i) { return s + (x || 0) * pr[i]; }, 0); };
+  var sumAll = function (o) { return o.values.concat(o.pvals || []).reduce(function (s, x) { return s + (x || 0); }, 0); };
+  var opts = [];
+  if (q.indexOf('oldserver') < 0) {
+    var dd = ['2024-10-01', '2024-10-15', '2024-11-01', '2024-11-23', '2024-12-14', '2025-01-01', '2025-02-17', '2025-05-16'];
+    for (var mm = 6; mm <= 23; mm++) { var yy = 2025 + Math.floor((mm - 1) / 12), m1 = ((mm - 1) % 12) + 1; dd.push(yy + '-' + (m1 < 10 ? '0' : '') + m1 + '-16'); }
+    dd.forEach(function (d, j) {
+      var back = dd.length - 1 - j; /* 11/16에서 몇 번 앞인지 */
+      var v = d < '2025-02-17' ? names.map(function () { return null; }) : last.map(function (x, i) { return Math.max(0, x - back * (monthly[i] || 150000) - (i === 1 ? back * 40000 : 0)); });
+      var pv = d < '2025-02-17' ? [2100000 + j * 20000, j === 1 ? null : 7000000] : [null, null]; /* 10/15 부모님 칸은 원래 비어 있던 칸(비워 둬도 되는지 보기) */
+      opts.push({ date: d, recorded: true, old: true, fixed: true, values: v, pvals: pv });
+    });
+  }
+  opts.push({ date: '2026-12-16', recorded: false, old: false, fixed: false, values: names.map(function (_, i) { return q.indexOf('sheetval') >= 0 && i === 6 ? 7700000 : null; }), pvals: [null, null] }); /* ?sheetval: 시트에 손으로 적어 둔 예정 값 */
+  if (q.indexOf('oldserver') >= 0) { opts.forEach(function (o) { delete o.pvals; delete o.old; delete o.fixed; }); }
+  var data = { assets: assets, past: q.indexOf('oldserver') < 0 ? past : undefined, instant: q.indexOf('noinstant') < 0, last: { date: '2026-11-16', values: last, total: sum(last), net: netOf(last), chg: 900000 }, next: '2026-12-16', options: opts, today: '2026-12-12', checks: [], config: { app: { number: 13, date: '2026-12-12' }, assetEdit: q.indexOf('off') < 0, warn: { ratio: 2, minDiff: 100000, zeroFrom: 100000, perAsset: {} } } };
+  if (q.indexOf('oldserver') >= 0) { data.options[0].values = names.map(function () { return null; }); }
+  /* 종목 관리 흉내(서버 버전 13처럼). ?off: 아직 꺼 둔 상태, ?addfail: 시트 쪽에서 거절 */
+  var cats = ['현금', '투자', '적금·청약', '군 관련', '연금', '기타'];
+  var catOf = ['현금', '투자', '군 관련', '적금·청약', '현금', '적금·청약', '적금·청약'];
+  /* 서버 16·17 흉내: 날짜마다 바로 앞 기록(prev·변화), 그래프 숫자(trend), 아직 날짜가 안 된 저장(pending) */
+  function linkPrev() {
+    data.options.forEach(function (o, i) {
+      var p = null; for (var j = i - 1; j >= 0; j--) { if (data.options[j].recorded) { p = data.options[j]; break; } }
+      o.prev = p ? { date: p.date, values: p.values } : null;
+      if (p && p.pvals) { o.prev.pvals = p.pvals; }
+      o.prevNet = p ? netAll(p) : null; o.prevTotal = p ? sumAll(p) : null;
+    });
+  }
+  if (q.indexOf('oldserver') < 0) { linkPrev(); } else { data.options.forEach(function (o) { o.prevTotal = sum(last); o.prevNet = netOf(last); o.prev = { date: '2026-11-16', values: last }; }); }
+  data.manage = { on: q.indexOf('off') < 0, list: names.map(function (n, i) { return { name: n, cat: catOf[i], slot: i + 1, start: assets[i].start, end: assets[i].end, lastVal: '2026-11-16' }; }), cats: cats, free: 23, cancel: null, maxName: 20 };
+  if (q.indexOf('ended') < 0) { data.manage.list[2].end = '2027-02-16'; assets[2].end = '2027-02-16'; }
+  var clone = function () { return JSON.parse(JSON.stringify(data)); };
+  function pendingNow() { /* 오늘(12/12)보다 뒤 날짜인데 저장한 줄 */
+    return data.options.filter(function (o) { return o.recorded && o.date > data.today && !o.fixed; }).map(function (o) {
+      var t = sum(o.values.map(function (x) { return x || 0; })), n = netOf(o.values), cs = {};
+      o.values.forEach(function (v, i) { if (v !== null) { cs[catOf[i] || '기타'] = (cs[catOf[i] || '기타'] || 0) + v; } });
+      return { date: o.date, total: t, net: n, parent: t - n, month: Math.round((n - netOf(last)) / 30 * 30.4375), cats: cs };
+    });
+  }
+  function read(sess) {
+    var r = clone();
+    if (q.indexOf('oldserver') < 0) {
+      r.trend = fakeTrend(); r.trendErr = ''; r.pending = pendingNow(); r.config.app.number = 17;
+      /* 시트처럼: 확정된 줄(날짜 전 저장도 '앱 저장'이면 확정)은 그래프 숫자에 바로 들어가요 */
+      data.options.forEach(function (o) { var T = r.trend, e = T.dates[T.dates.length - 1]; if (o.recorded && o.fixed && o.date > e) { var t = sumAll(o), n = netAll(o); T.dates.push(o.date); T.total.push(t); T.net.push(n); T.parent.push(t - n); T.month.push(n - T.net[T.net.length - 2]); T.cats.forEach(function (c) { c.values.push(null); }); } });
+    }
+    else { r.options.forEach(function (o) { delete o.prev; }); }
+    return sess ? { ok: true, data: r, sess: sess } : { ok: true, data: r };
+  }
+  var undoBox = null;
+  var nk = function (s) { return String(s).replace(/\s+/g, ' ').trim().toLowerCase(); };
+  function valArrs() { var out = [data.last.values]; data.options.forEach(function (o) { if (out.indexOf(o.values) < 0) { out.push(o.values); } if (o.prev && out.indexOf(o.prev.values) < 0) { out.push(o.prev.values); } }); return out; } /* 같은 배열을 두 번 늘리지 않게 */
+  function mAdd(x) {
+    if (q.indexOf('addfail') >= 0) { return { ok: false, error: 'sheet', message: '지금 시트 점검에 걸린 곳이 있어서 더하지 않았어요: 예시' }; }
+    if (data.manage.list.some(function (a) { return nk(a.name) === nk(x.name); })) { return { ok: false, error: 'sheet', message: '같은 이름이 이미 있어요. 다른 이름을 적어 주세요.' }; }
+    var a = { name: x.name, ratio: x.ratio, excl: 0, ratioDate: '', ratio2: 0, start: x.start, end: '', monthly: 0 };
+    assets.push(a); names.push(x.name); valArrs().forEach(function (v) { v.push(null); });
+    data.manage.list.push({ name: x.name, cat: x.cat, slot: data.manage.list.length + 1, start: x.start, end: '', lastVal: '' });
+    data.manage.cancel = x.name; data.manage.free -= 1;
+    var r = clone(); r.did = { name: x.name, slot: data.manage.list.length }; return { ok: true, data: r };
+  }
+  function mCancel(n) {
+    var i = names.indexOf(n);
+    if (data.manage.cancel !== n || i < 0) { return { ok: false, error: 'sheet', message: '가장 최근에 더한 자산만 취소할 수 있어요.' }; }
+    assets.splice(i, 1); names.splice(i, 1); valArrs().forEach(function (v) { v.splice(i, 1); });
+    data.manage.list = data.manage.list.filter(function (a) { return a.name !== n; }); data.manage.cancel = null; data.manage.free += 1;
+    var r = clone(); r.did = { name: n }; return { ok: true, data: r };
+  }
+  function mEnd(n, d) {
+    var m = data.manage.list.filter(function (a) { return a.name === n; })[0], i = names.indexOf(n);
+    if (!m || i < 0) { return { ok: false, error: 'sheet', message: '그 자산을 찾지 못했어요. 앱을 닫았다 다시 열어 주세요.' }; }
+    if (d && d < m.start) { return { ok: false, error: 'sheet', message: '종료일은 시작일이나 그 뒤로 골라 주세요.' }; }
+    var prev = m.end; m.end = d; assets[i].end = d;
+    if (d && data.manage.cancel === n) { data.manage.cancel = null; }
+    var r = clone(); r.did = { name: n, prev: prev, now: d }; return { ok: true, data: r };
+  }
+  /* 그래프용 지어낸 숫자 26줄 (실제 시트 값 아님) */
+  function fakeTrend() {
+    var d = [], tot = [], net = [], par = [], mon = [], cats = [['현금', []], ['투자', []], ['적금·청약', []], ['군 관련', []], ['연금', []], ['기타', []]];
+    var t0 = Date.UTC(2024, 9, 1), prevNet = null;
+    for (var i = 0; i < 26; i++) {
+      var day = new Date(t0 + i * 30.5 * 86400000).toISOString().slice(0, 10);
+      var early = i < 5;
+      var c = [early ? null : 1500000 + ((i * 37) % 9) * 120000, early ? null : 6000000 + i * 380000 + Math.round(Math.sin(i) * 1400000), early ? null : 12000000 + i * 900000, early ? null : 4000000 + i * 320000, null, early ? 30000000 + i * 900000 : 0];
+      var sum = c.reduce(function (s, v) { return s + (v || 0); }, 0);
+      var n = Math.round(sum * (0.32 + i * 0.004));
+      d.push(day); tot.push(sum); net.push(n); par.push(sum - n);
+      mon.push(prevNet === null ? null : Math.round((n - prevNet) / 1.0)); prevNet = n;
+      cats.forEach(function (k, j) { k[1].push(c[j]); });
+    }
+    return { dates: d, total: tot, net: net, parent: par, month: mon, cats: cats.filter(function (k) { return k[1].some(function (v) { return v; }); }).map(function (k) { return { name: q.indexOf('xss') >= 0 && k[0] === '현금' ? '<img src=x onerror=alert(1)>' : k[0], values: k[1] }; }) };
+  }
+  /* 지문 흉내(?bio): 진짜 지문 대신 같은 비밀값을 돌려주는 가짜 패스키 */
+  if (q.indexOf('bio') >= 0) {
+    var fakeSecret = new Uint8Array(32).map(function (_, i) { return (i * 37 + 11) & 255; });
+    window.PublicKeyCredential = { isUserVerifyingPlatformAuthenticatorAvailable: function () { return Promise.resolve(true); } };
+    var fakeCred = function (withPrf) { return { rawId: new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]).buffer, getClientExtensionResults: function () { return { prf: withPrf ? { enabled: true, results: { first: fakeSecret.buffer } } : { enabled: true } }; } }; };
+    /* ?biohang: 지문 창이 뜨지 않고 끝없이 기다리는 폰 흉내. 앱이 기다림을 끝내면(signal) 그때 멈춰요 */
+    var hang = function (o) { return new Promise(function (r, j) { var sg = o && o.signal; window.__bioHang = (window.__bioHang || 0) + 1; if (sg) { sg.addEventListener('abort', function () { window.__bioAborted = (window.__bioAborted || 0) + 1; j(new DOMException('stop', 'AbortError')); }); } }); };
+    var fakeBox = {
+      create: function (o) { return q.indexOf('biohang') >= 0 ? hang(o) : new Promise(function (r) { setTimeout(function () { r(fakeCred(false)); }, 500); }); },
+      get: function (o) { return q.indexOf('biohang') >= 0 ? hang(o) : q.indexOf('biocancel') >= 0 ? Promise.reject(new DOMException('x', 'NotAllowedError')) : new Promise(function (r) { setTimeout(function () { r(fakeCred(true)); }, 500); }); }
+    };
+    try { Object.defineProperty(navigator, 'credentials', { configurable: true, get: function () { return fakeBox; } }); } catch (e) { /* 막히면 지문 없이 */ }
+  }
+  var realFetch = window.fetch.bind(window);
+  window.fetch = function (url, o) {
+    if (String(url).indexOf('script.google.com') < 0) { return realFetch(url, o); }
+    var body = JSON.parse(o.body);
+    var reply = function (x, ms) { return new Promise(function (r) { setTimeout(function () { r({ json: function () { return Promise.resolve(x); } }); }, ms || 300); }); };
+    /* 로그인 유지 흉내(서버 버전 12처럼): 지어낸 서버 기록은 이 브라우저 localStorage 'demo.server'에만 */
+    var srv = JSON.parse(localStorage.getItem('demo.server') || '{}');
+    var keep = function () { localStorage.setItem('demo.server', JSON.stringify(srv)); };
+    if (q.indexOf('oldserver') >= 0 && /^(session|ping|bio|logout|logoutAll|hello)$/.test(body.action)) { return reply({ ok: false, error: q.indexOf('oldserver') >= 0 && body.action === 'hello' ? 'no_token' : 'unknown_action' }); }
+    if (body.action === 'hello') { window.__hello = (window.__hello || 0) + 1; return reply({ ok: true }, 100); }
+    window.__calls = (window.__calls || []).concat([body.action]);
+    if (body.action === 'logout') { delete srv[body.sid]; keep(); return reply({ ok: true }); }
+    if (body.sid !== undefined) {
+      var rec = srv[body.sid], kind = body.pin !== undefined ? 'pin' : 'bio';
+      if (!rec) { return reply({ ok: false, error: 'session_gone' }); }
+      if (kind === 'bio' && !rec.bio) { return reply({ ok: false, error: 'bio_off' }); }
+      if (body[kind] !== rec[kind]) {
+        rec.f = (rec.f || 0) + 1;
+        if (rec.f >= 5) { delete srv[body.sid]; keep(); return reply({ ok: false, error: 'session_gone' }, 500); }
+        keep(); return reply({ ok: false, error: kind + '_wrong', left: 5 - rec.f }, 500);
+      }
+      rec.f = 0; keep();
+      if (body.action === 'ping') { return reply({ ok: true, data: { exp: rec.exp, bio: !!rec.bio, app: 13 } }, 400); }
+      if (body.action === 'bio') { if (body.newBio !== '' && kind !== 'pin') { return reply({ ok: false, error: 'not_allowed' }); } rec.bio = body.newBio || ''; keep(); return reply({ ok: true }); }
+      if (body.action === 'logoutAll') { var n = Object.keys(srv).length; srv = {}; keep(); return reply({ ok: true, data: { n: n } }); }
+      if (body.action === 'session') { return reply({ ok: false, error: 'not_allowed' }); }
+      if (body.action === 'load') { return reply(read({ exp: rec.exp, bio: !!rec.bio }), q.indexOf('slow') >= 0 ? 2500 : 600); }
+    } else if (body.action === 'session') {
+      srv[body.newSid] = { pin: body.newPin, bio: '', f: 0, exp: Date.now() + 30 * 86400000 }; keep();
+      return reply({ ok: true, data: { exp: srv[body.newSid].exp, days: 30 } }, 500);
+    } else if (body.action === 'logoutAll') { var m = Object.keys(srv).length; srv = {}; keep(); return reply({ ok: true, data: { n: m } }); }
+    if (body.action === 'load') { return reply(read(null), q.indexOf('slow') >= 0 ? 2500 : 600); }
+    if (/^asset(Add|Cancel|End)$/.test(body.action)) {
+      if (!data.manage.on) { return reply({ ok: false, error: 'edit_off' }); }
+      if (q.indexOf('drop') >= 0) { return reply({ ok: false, error: 'network' }, 900); }
+      return reply(body.action === 'assetAdd' ? mAdd(body.asset) : body.action === 'assetCancel' ? mCancel(body.name) : mEnd(body.name, body.date), 1200);
+    }
+    if (body.action === 'trend') {
+      if (q.indexOf('oldserver') >= 0) { return reply({ ok: false, error: 'unknown_action' }, 600); }
+      if (q.indexOf('bad') >= 0) { return reply({ ok: true, data: { dates: ['2026-11-16'], total: ['1'], net: [1], parent: [1], month: [1], cats: [] } }, 600); }
+      return reply({ ok: true, data: fakeTrend() }, 700);
+    }
+    if (body.action === 'save') {
+      var o = data.options.filter(function (x) { return x.date === body.entry.date; })[0];
+      if (!o) { return reply({ ok: false, error: 'sheet', message: '기록 시트에 없는 날짜예요: ' + body.entry.date }); }
+      /* 서버 17처럼: 빈 값(null)은 지난 기록에서 원래 비어 있던 칸만 돼요. 그 칸은 그대로 둬요 */
+      var pick = function (a, old) { if (!has(body.entry.values, a.name)) { return old; } var x = body.entry.values[a.name]; return x === null ? old : x; };
+      var v = assets.map(function (a, i) { return pick(a, o.values[i]); });
+      var pv = o.pvals ? past.map(function (a, i) { return pick(a, o.pvals[i]); }) : undefined;
+      undoBox = { date: o.date, recorded: o.recorded, fixed: o.fixed, values: o.values.slice(), pvals: o.pvals ? o.pvals.slice() : undefined };
+      var over = o.recorded; o.recorded = true; o.values = v.slice(); if (pv) { o.pvals = pv.slice(); }
+      if (o.fixed === false) { o.fixed = data.instant || o.date <= data.today; }
+      var t = sumAll(o), n = netAll(o);
+      if (q.indexOf('oldserver') >= 0) { return reply({ ok: true, data: { date: o.date, sheetRow: 40, values: v, total: t, net: n, chg: n - netOf(last), mismatch: [], respRow: 40, stamp: Date.now() } }); }
+      var chg = o.prevNet === null ? null : n - o.prevNet;
+      if (!over && o.date === data.next) { /* 다음 날짜가 한 달 뒤로 */ var nx = { date: '2027-01-16', recorded: false, old: false, fixed: false, values: names.map(function () { return null; }), pvals: [null, null] }; data.options.push(nx); data.next = nx.date; data.last = { date: o.date, values: v, total: t, net: n, chg: chg }; }
+      linkPrev();
+      return reply({ ok: true, data: { date: o.date, sheetRow: 40, values: v, pvals: pv, total: t, net: n, chg: chg, mismatch: [], respRow: 40, stamp: Date.now(), overwrote: over, fixed: o.fixed, old: !!o.old, read: read(null).data } }, 700);
+    }
+    if (body.action === 'undo') {
+      if (undoBox) { var u = data.options.filter(function (x) { return x.date === undoBox.date; })[0]; if (u) { u.recorded = undoBox.recorded; u.fixed = undoBox.fixed; u.values = undoBox.values; if (undoBox.pvals) { u.pvals = undoBox.pvals; } if (!u.recorded && data.next !== u.date) { data.options = data.options.filter(function (x) { return x.date <= u.date; }); data.next = u.date; } } undoBox = null; if (q.indexOf('oldserver') < 0) { linkPrev(); } }
+      return reply(read(null));
+    }
+    return reply({ ok: false, error: 'unknown_action' });
+  };
+})();
