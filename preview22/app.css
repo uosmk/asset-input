@@ -518,6 +518,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .card .wn { grid-area: wn; }
 }
 .card > .an, .card > .pv, .card > .big { flex-shrink: 0; } /* 자리가 모자라도 이름·지난번·숫자는 눌리지 않게 */
+.stp > .card { flex: 1 0 auto; } /* 22.8.8: 카드는 글자 높이보다 작아지지 않게(눌리면 이름과 숫자가 겹쳐요). 모자라면 fitScreen이 여백부터 줄여요 */
 
 /* ---------- 화면 22.8: 넣는 금액을 또렷하게 ----------
    카드는 판 하나(안 여백 16): 이름·지난번 → 큰 금액(폭에 맞춰 크기) → 한글 읽기·바뀐 만큼 → 주의 한 줄 */
