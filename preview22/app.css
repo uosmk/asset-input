@@ -399,6 +399,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .tipV { fill: var(--paper); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .tip { transition: opacity .35s ease-out; }
 .tip.out { opacity: 0; }
+.end { transition: opacity .25s ease-out; }
+.tipping .end { opacity: 0; }
 /* 목표선 */
 .goal { stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 2 4; stroke-linecap: round; }
 .goalT { fill: var(--warn); font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
@@ -469,8 +471,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .halo { stroke: var(--paper); }
 }
 /* 글씨 크게(폰 글씨 크기·화면 확대로 화면이 좁고 낮아져도 한 화면에) */
-@media (max-width: 350px) {
+@media (max-width: 420px) { /* 좁은 폰: 제목이 '그...'로 잘리지 않게 숨기고, 탭 이름이 대신 알려 줘요 */
   #chartsT { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 350px) {
   .rng button { min-width: 32px; padding: 0 5px; }
   .tool { padding: 0 9px; }
   .goB { padding: 9px 8px; } .goL { font-size: 14px; }

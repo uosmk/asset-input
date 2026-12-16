@@ -469,7 +469,7 @@
     big.className = 'big' + (s.v === null ? ' empty' : '') + (typing ? ' typing' : '');
     big.setAttribute('aria-label', s.a.name + ' ' + (s.v === null ? (s.opt ? '비워 둠' : '비어 있어요') : fmt(s.v) + '원'));
     var dl = $('dl'), diff = (s.v === null || s.prev === null) ? null : s.v - s.prev;
-    if (s.op) { dl.textContent = '지난번 ' + fmt(s.base) + ' ' + (s.op === '+' ? '+' : '−') + ' ' + (s.ov === null ? '얼마?' : fmt(s.ov) + (s.ohi !== null && !s.olow ? '만' : '')) + (s.under ? ' (0보다 작아질 수 없어요)' : ''); dl.className = 'dl' + (s.under ? ' warn' : ''); }
+    if (s.op) { dl.textContent = '지난번 ' + fmt(s.base) + ' ' + (s.op === '+' ? '+' : '−') + ' ' + (s.ov === null ? '얼마?' : fmt(s.ov)) + (s.under ? ' (0보다 작아질 수 없어요)' : ''); dl.className = 'dl' + (s.under ? ' warn' : ''); }
     else if (s.hi !== null) { dl.textContent = fmt(s.hi) + '만' + (s.low ? ' + ' + fmt(Number(s.low)) : ' 단위로 넣는 중'); dl.className = 'dl'; }
     else if (s.v === null && s.opt) { dl.textContent = '원래 비어 있던 칸이라 비워 둬도 돼요'; dl.className = 'dl'; }
     else if (s.v === null) { dl.textContent = '값을 넣어 주세요'; dl.className = 'dl warn'; }
@@ -1167,12 +1167,13 @@
     var w = Math.ceil(Math.max(tw(l1, 12), tw(l2, 15)) + 22), h = 44, gap = 18;
     var tx = Math.min(Math.max(x - w / 2, 2), f.W - w - 2), ty = y - gap - h;
     if (ty < 0) { ty = Math.min(y + gap, f.H - h - 2); }
+    if (svg.classList) { svg.classList.add('tipping'); } /* 말풍선이 끝 이름표와 겹치지 않게, 떠 있는 동안 끝 이름표를 숨겨요 */
     var g = sv('g', { 'class': 'tip', 'aria-hidden': 'true' }, svg);
     sv('rect', { x: tx.toFixed(1), y: ty.toFixed(1), width: w, height: h, rx: 10, 'class': 'tipB' }, g);
     sv('text', { x: (tx + 11).toFixed(1), y: (ty + 17).toFixed(1), 'class': 'tipL' }, g).textContent = l1;
     sv('text', { x: (tx + 11).toFixed(1), y: (ty + 35).toFixed(1), 'class': 'tipV' }, g).textContent = l2;
   }
-  function tipFade() { var t = $('plot').querySelector('.tip'); if (t && t.classList) { t.classList.add('out'); } tipOn = false; }
+  function tipFade() { var t = $('plot').querySelector('.tip'), v = $('plot').querySelector('svg'); if (t && t.classList) { t.classList.add('out'); } if (v && v.classList) { v.classList.remove('tipping'); } tipOn = false; }
   function plotNote(t) { var p = $('plot'); p.textContent = ''; p.appendChild(el('p', 'note', t)); $('mix').hidden = true; $('keys').textContent = ''; }
   var chartFrom = null, animNext = false, entering = false;
   function openCharts(v) {
@@ -1228,7 +1229,7 @@
   }
   function yearLabels(svg, f, pts) { /* x축 연도: 너무 붙으면 앞쪽 해를 빼고 최근 해를 남겨요 */
     var g = sv('g', { 'class': 'grid' }, svg), keep = [], nextX = 1e9;
-    for (var j = pts.length - 1; j >= 0; j--) { if (nextX - pts[j].x >= 36) { keep.push(pts[j]); nextX = pts[j].x; } }
+    for (var j = pts.length - 1; j >= 0; j--) { if (nextX - pts[j].x >= 46) { keep.push(pts[j]); nextX = pts[j].x; } }
     keep.reverse().forEach(function (p) { var tx = sv('text', { x: Math.min(Math.max(p.x, f.l), f.W - f.r - 28), y: f.H - 6, 'class': 'tick xt' }, g); tx.textContent = String(p.yy); });
   }
   function yearTicks(svg, f, xs, dates) { /* 해가 바뀌는 첫 칸 */
