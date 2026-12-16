@@ -641,8 +641,10 @@ html.fit4 .rows:has(.stp) { overflow-y: auto; } /* 마지막 대비: 그래도 �
 .chips.sc .chip.op::before { border-radius: 50%; inset: 4px; }
 .chips.sc .chip.rest { border: 0; } .chips.sc .chip.rest::before { border-color: var(--accent); }
 .kp { grid-auto-rows: var(--tap); } /* 숫자판 한 칸 48로 고정(전엔 화면이 크면 56까지) */
-.kp .pk { font-size: 22px; }
+.kp .pk { font-size: 22px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; } /* 길게 눌러도 글자 고르기·메뉴가 뜨지 않게 */
 .pair.three.nav { grid-template-columns: var(--tap) 1fr 1.4fr; } /* '이전'은 작은 화살표 칸 */
+.pair.nav:not(.three) { grid-template-columns: var(--tap) 1fr; }
+.save, .ghost { height: var(--tap); } /* 22.8.13: 아래 버튼 52 → 48 */
 .nav .ghost, .nav .save { height: var(--tap); }
 .ghost.ico { display: grid; place-items: center; padding: 0; border-color: transparent; }
 .ghost.ico svg { width: 24px; height: 24px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

@@ -485,7 +485,7 @@
     box.appendChild(wrap);
     var btns = $('btns'); btns.textContent = '';
     var row = el('div', 'pair three nav');
-    var pb = navBtn('', 'ghost ico', 'prevBtn', goPrev); pb.setAttribute('aria-label', '이전 자산'); pb.appendChild(chevIcon()); row.appendChild(pb); /* 22.8.13: '이전'은 작은 화살표로 */
+    row.appendChild(icoBack(goPrev, '이전 자산')); /* 22.8.13: '이전'은 작은 화살표로 */
     row.appendChild(navBtn('지금 저장', 'ghost', 'nowBtn', onSave));
     row.appendChild(navBtn(at === steps.length - 1 ? '확인' : '다음', 'save', 'nextBtn', goNext));
     btns.appendChild(row);
@@ -702,8 +702,8 @@
     wrap.appendChild(mb);
     box.appendChild(wrap);
     var btns = $('btns'); btns.textContent = '';
-    var row = el('div', 'pair');
-    row.appendChild(navBtn('이전', 'ghost', 'prevBtn', goPrev));
+    var row = el('div', 'pair nav');
+    row.appendChild(icoBack(goPrev, '마지막 자산으로')); /* 22.8.13: 이전은 작은 화살표 */
     row.appendChild(navBtn('', 'save', 'save', onSave));
     btns.appendChild(row);
     paintReview();
@@ -923,9 +923,9 @@
     showBal(r.net, r.total, r.chg, (pt2 === null || pt2 === undefined) ? null : r.total - pt2);
     var row3 = el('div', 'pair three');
     var undo = navBtn('되돌리기', 'ghost', 'undoBtn', null);
-    var back = navBtn('이전', 'ghost', 'prevBtn', doneBack);
+    var back = icoBack(doneBack, '이 날짜 다시 고치기');
     var again = navBtn('처음으로', 'save', 'againBtn', doneHome);
-    row3.appendChild(undo); row3.appendChild(back); row3.appendChild(again);
+    row3.className = 'pair three nav'; row3.appendChild(back); row3.appendChild(undo); row3.appendChild(again); /* 22.8.13: 이전은 화살표로 앞에 */
     $('btns').textContent = ''; $('btns').appendChild(row3);
     /* 서버 17: fixed = 시트가 이 줄을 확정으로 셈(대시보드·그래프에 들어감). 날짜 전 저장인데 확정이 아니면 그날 들어간다고 알려요 */
     var when = r.fixed === true ? (r.overwrote ? '새 값으로 바꿔 대시보드·그래프에 반영했어요' : '대시보드·그래프에 바로 반영했어요')
@@ -2486,6 +2486,7 @@
     });
     return s;
   }
+  function icoBack(fn, aria) { var b = navBtn('', 'ghost ico', 'prevBtn', fn); b.setAttribute('aria-label', aria); b.appendChild(chevIcon()); return b; }
   function chevIcon() {
     var s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
     var p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', 'M14.5 5.5 8 12l6.5 6.5'); s.appendChild(p); return s;
