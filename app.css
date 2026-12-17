@@ -942,9 +942,10 @@ html:not(.hid) .eyeX { display: none; }
 .plc button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
 .plc svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #charts .seg.hide { display: none; }
-.peakB { fill: var(--ink); } .peakT { fill: var(--paper); font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
-.peakL { stroke: var(--ink); stroke-width: 1; stroke-opacity: .55; } .peakP { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
-.tipping .peak { opacity: .25; }
+:root { --peak: #2f6fed; }
+@media (prefers-color-scheme: dark) { :root { --peak: #7aa7ff; } }
+.peakP { fill: var(--peak); stroke: var(--paper); stroke-width: 2; }
+.mix .pkD { display: inline-block; width: 10px; height: 10px; margin-right: var(--s1); border-radius: 50%; background: var(--peak); }
 .mix li.st .nm { color: var(--mute); } .stD { margin-left: var(--s1); font-size: 13px; font-weight: 600; opacity: .85; }
 .mix li.bx + li.st { margin-top: var(--s1); }
 #charts .mix { margin-bottom: var(--s1); }
