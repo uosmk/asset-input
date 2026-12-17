@@ -895,3 +895,27 @@ html:not(.hid) .eyeX { display: none; }
 @media (max-height: 700px) { .dn .goB { min-height: 56px; padding-top: 0; padding-bottom: 0; } .dn .dsp { margin-top: var(--s1); } .dn .dnl { margin-top: var(--s1); } } /* 작은 폰: 홈화면 자산 7개까지 한 화면에 */
 .mg2 .mi { min-width: 0; line-height: 1.25; }
 @media (max-height: 700px) { .mgrp + .mgrp { margin-top: var(--s2); } }
+
+/* ---------- 화면 31: 글과 테두리를 덜고, 그래프 조작부를 한 줄로 ---------- */
+.tbk { display: grid; place-items: center; padding: 0; margin-right: -12px; } .tbk svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dn .dnl:first-child { margin-top: 0; } .dn .dsp { margin: 0; } .dn .dsp + .dnl { margin-top: var(--s2); } .missB { margin: 0 0 var(--s2); }
+.save.two .b2 { opacity: 1; }
+#charts .top { padding-bottom: var(--s1); margin-top: calc(-1 * var(--s1)); } #charts .tools { gap: 0; margin-right: -12px; }
+#charts .dbtn:disabled { color: var(--ink); opacity: 1; }
+.dots3 { stroke-width: 3.2; }
+#charts .seg { background: transparent; }
+#charts .seg::before { top: 6px; bottom: 6px; border: 0; border-radius: 18px; background: var(--accent-soft); box-shadow: none; }
+#charts .seg button { font-size: 14px; }
+#charts .hero { padding-top: var(--s2); }
+#charts .step { grid-column: 2; grid-row: 1 / span 3; align-self: center; gap: 0; margin-right: -12px; }
+#charts .stepB { box-shadow: none; } #charts .stepB svg { width: 20px; height: 20px; }
+.ctl { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s1); min-height: var(--tap); }
+.ctl .keys { padding: 0; gap: 0; flex-wrap: nowrap; margin-right: calc(-1 * var(--s1)); } .ctl .mixBy { gap: 0; }
+.ctl .rng { align-self: center; }
+.ctl .kb, .ctl .rng button { border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 0; border-right: 0; background-clip: padding-box; box-shadow: none; padding: 0 12px; height: var(--tap); min-width: var(--tap); border-radius: 24px; color: var(--mute); font-size: 13px; font-weight: 700; }
+.ctl .rng button { padding: 0 var(--s1); min-width: 44px; }
+.ctl .kb[aria-pressed="true"], .ctl .rng button[aria-pressed="true"] { background-color: var(--accent-soft); color: var(--ink); box-shadow: none; }
+.ctl .key { font-size: 12px; margin-right: var(--s1); }
+#charts .mix { margin-top: var(--s1); }
+.dc .d1:only-child { margin: auto; }
+.rvT { margin-top: 0; }
