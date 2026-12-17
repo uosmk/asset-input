@@ -950,3 +950,9 @@ html:not(.hid) .eyeX { display: none; }
 .mix li.bx + li.st { margin-top: var(--s1); }
 #charts .mix { margin-bottom: var(--s1); }
 @media (max-height: 700px) { .mix li.bx { height: 26px; } .mix li.bx .aic { width: 24px; height: 24px; justify-self: center; } .mix li.st { height: 24px; } }
+
+/* ---------- 화면 35: 자산 카드 ---------- */
+.cardC { display: block; margin: 0 auto; border-radius: 16px; }
+.cardC.enter { animation: cardIn .28s ease-out; } @keyframes cardIn { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .cardC.enter { animation: none; } }
+.ctl .keys:has(.picB) { flex: 1; justify-content: space-between; margin-left: calc(-1 * var(--s1)); }
