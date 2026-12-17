@@ -979,6 +979,11 @@ html:not(.hid) .eyeX { display: none; }
 .curB span, .curT span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 17px; font-weight: 750; line-height: 1; }
 .curB[aria-pressed="true"] span, .curT[aria-pressed="true"] span { background: var(--accent); color: var(--onAccent); }
 .curB[aria-busy="true"], .curT[aria-busy="true"] { opacity: .45; }
-.usd .mix li.bx { grid-template-columns: 28px minmax(0, 1fr) minmax(56px, 26%) 5.6em; }
-@media (max-width: 370px) { .usd .hs { font-size: 12px; } }
-@media (max-width: 340px) { .usd .mix li.bx { grid-template-columns: 24px minmax(0, 1fr) 44px 5.6em; } }
+/* 화면 38: 원과 달러가 같은 자리를 써요(바꿔도 막대·그래프가 안 움직이게). 금액 칸은 긴 쪽에 맞춰요 */
+#charts .mix li.bx { grid-template-columns: 28px minmax(0, 1fr) minmax(56px, 26%) 5.6em; }
+@media (max-width: 370px) { #charts .hs { font-size: 13px; } }
+@media (max-width: 340px) { #charts .mix li.bx { grid-template-columns: 24px minmax(0, 1fr) 44px 5.6em; } #charts .hs { font-size: 12px; } }
+/* 오른쪽 위 버튼: 간격을 좁혀 한 묶음으로. 누르는 높이는 48 그대로 */
+#app .top .tool.ico, #charts .tool.ico { width: 40px; min-width: 40px; border-radius: 20px; }
+#app .top .tools, #charts .tools { gap: 0; margin-right: -8px; }
+#app .top .tool.ico.new::after { right: 4px; }

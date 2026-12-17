@@ -16,7 +16,7 @@
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
-  var CLIENT_VERSION = 37;
+  var CLIENT_VERSION = 38;
   var cfg = window.APP_CONFIG || {};
   var D = null, cur = null, busy = false, confirmArmed = false, earlyArmed = false, mode = 'load', edited = false, updArmed = false;
   var fillBack = null, wantDate = null;
@@ -101,7 +101,6 @@
       }).catch(function () { end(false); });
     } catch (e) { end(false); }
   }
-  function fxText() { return '1달러 ' + Math.round(FX.r).toLocaleString('ko-KR') + '원'; }
   /* A1 한글로 읽기: 3120000 → '312만 원', 123456789 → '1억 2,345만 6,789원' */
   function kr(n) {
     if (n === null || n === undefined || isNaN(n)) { return ''; }
@@ -387,7 +386,7 @@
     if (mode === 'home') { showHome(homeK); say(''); }
   }
   var hideStale = false;
-  function paintCur() { document.documentElement.classList.toggle('usd', usd()); ['curBtn', 'curBtn2'].forEach(function (id) { var b = $(id), on = usd(); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-busy', fxBusy ? 'true' : 'false'); b.setAttribute('aria-label', on ? '원으로 보기' : '달러로 보기'); }); }
+  function paintCur() { ['curBtn', 'curBtn2'].forEach(function (id) { var b = $(id), on = usd(); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-busy', fxBusy ? 'true' : 'false'); b.setAttribute('aria-label', on ? '원으로 보기' : '달러로 보기'); }); }
   function curRedraw() { paintCur(); if (chartsOpen) { hideStale = mode !== 'edit'; animNext = false; draw(); } else if (mode === 'home' && !stale && D) { showHome(homeK); } }
   function curSay(t, kind) { if (chartsOpen) { chartSay(t, kind); } else { say(t, kind); } }
   function toggleCur() {
@@ -395,7 +394,7 @@
     if (usd()) { curUsd = false; prefSet('asset.cur', null); curRedraw(); if (!chartsOpen && mode === 'home') { say(''); } return; }
     curUsd = false; fxGet(function (ok) {
       if (!ok) { paintCur(); curSay('환율을 받지 못했어요', 'bad'); return; }
-      curUsd = true; prefSet('asset.cur', 'usd'); curRedraw(); if (chartsOpen) { chartSay(fxText()); } else if (mode === 'home') { say(''); }
+      curUsd = true; prefSet('asset.cur', 'usd'); curRedraw(); if (!chartsOpen && mode === 'home') { say(''); }
     }); paintCur();
   }
   $('curBtn').onclick = toggleCur; $('curBtn2').onclick = toggleCur; paintCur();
@@ -2272,7 +2271,7 @@
     if (side) { dia = Math.min(zone, (R - P) * .46); colW = R - (P + dia + gap); rh = Math.min(30, zone / n); }
     var used = dia + 24 + rows * rh, oy = top + Math.max(0, (zone - used) / 2), ox = side ? P + dia / 2 : W / 2, cyy = side ? top + zone / 2 : oy + dia / 2, ro = dia / 2, ri = ro * .64, ang = -Math.PI / 2;
     d.a.forEach(function (q) { var e = ang + q.v / d.tot * Math.PI * 2; x.beginPath(); x.arc(ox, cyy, ro, ang, e); x.arc(ox, cyy, ri, e, ang, true); x.closePath(); x.fillStyle = cv('--c' + q.c); x.fill(); if (n > 1) { x.lineWidth = q.v / d.tot < .01 ? .5 : 2; x.strokeStyle = BG; x.stroke(); } ang = e; });
-    var tt = vF(d.tot), tp = fitFont(x, tt, ri * 1.66, 800, side ? 18 : 28, 9, FF); say(tt, ox, cyy + tp * .62, '800 ' + tp + 'px ', INK, 'center'); say('총합', ox, cyy - tp * .5, '600 ' + (side ? 11 : 13) + 'px ', MUTE, 'center'); if (usd() && !hid()) { var ft = fxText(), fp = fitFont(x, ft, ri * 1.5, 600, side ? 10 : 12, 8, FF); say(ft, ox, cyy + tp * .62 + fp + 7, '600 ' + fp + 'px ', MUTE, 'center'); }
+    var tt = vF(d.tot), tp = fitFont(x, tt, ri * 1.66, 800, side ? 18 : 28, 9, FF); say(tt, ox, cyy + tp * .62, '800 ' + tp + 'px ', INK, 'center'); say('총합', ox, cyy - tp * .5, '600 ' + (side ? 11 : 13) + 'px ', MUTE, 'center');
     d.a.forEach(function (q, k) {
       var col = side ? 0 : Math.floor(k / rows), row = side ? k : k % rows, lx = side ? P + dia + gap : P + col * (colW + gap), ly = (side ? top + (zone - rh * n) / 2 : oy + dia + 24) + rh * row + rh / 2 + 4.5, pt = pct1(q.p);
       x.fillStyle = cv('--c' + q.c); x.fillRect(lx, ly - 9.5, 10, 10); say(pt, lx + colW, ly, '700 13px ', INK, 'right');
@@ -2703,7 +2702,7 @@
     var o = list[homeK], p = list[homeK - 1] || null, now = recSum(o.vals, o.date), was = p ? recSum(p.vals, p.date) : null, y = parts(o.date).y;
     setTitle((y === parts(D.today).y ? '' : y + '년 ') + dhead(o.date), true); /* 입력 화면처럼 짧게(옆에 머리 버튼 세 개). 화면 30: 누르면 날짜를 골라 바로 가요 */
     $('dateBtn').setAttribute('aria-label', dlabel(o.date) + ' 기록, 누르면 다른 날짜로 가요');
-    $('dday').textContent = agoText(o.date) + (usd() ? ' · ' + fxText() : ''); $('dday').className = 'dday'; /* 달러로 볼 땐 쓴 환율을 날짜 아래에 */
+    $('dday').textContent = agoText(o.date); $('dday').className = 'dday';
     doneBody(o.date, o.vals, was ? now.net - was.net : null);
     showBal(now.net, now.tot, was ? now.net - was.net : null, was ? now.tot - was.tot : null);
     var row = el('div', 'pair nav home');
