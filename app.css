@@ -854,11 +854,11 @@ html.fit2 .card.qm .kr { display: block; } /* 원으로 바꾼 값은 작은 폰
 .save.two { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; }
 .save.two .b1 { font-size: 16px; font-weight: 750; white-space: nowrap; } .save.two .b2 { font-size: 12px; font-weight: 600; opacity: .8; white-space: nowrap; }
 .missB { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s2); width: 100%; min-height: var(--tap); margin-top: var(--s1); padding: 0 var(--s2); border: 0; border-radius: 12px; background: var(--warn-soft); color: var(--warn); font-size: 14px; font-weight: 700; }
-.hideB { position: absolute; z-index: 2; top: -14px; right: 40px; width: var(--tap); height: var(--tap); padding: 0; border: 0; background: transparent; color: var(--mute); display: grid; place-items: center; }
+.hideB { position: absolute; z-index: 2; top: -14px; right: 32px; width: var(--tap); height: var(--tap); padding: 0; border: 0; background: transparent; color: var(--mute); display: grid; place-items: center; }
 .hideB svg, #charts .tool.ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 html:not(.hid) .eyeX { display: none; }
 #app:has(.stp) .hideB, #app:has(.rv) .hideB { display: none; }
-.balW:not(.fold) .tot { margin-right: 72px; }
+.balW:not(.fold) .tot { margin-right: 80px; } /* 눈과 접기 버튼 자리 */
 #app:has(.stp) .balW:not(.fold) .tot, #app:has(.rv) .balW:not(.fold) .tot { margin-right: var(--s3); }
 #charts .tool.ico { width: var(--tap); padding: 0; background: transparent; color: var(--ink); border-radius: 50%; }
 /* 그래프 */
@@ -934,3 +934,18 @@ html:not(.hid) .eyeX { display: none; }
 .ctl .rng button:disabled { opacity: .35; } .ctl .rng.hide { display: none; }
 #cmpK { display: inline-flex; align-items: center; justify-content: center; gap: 4px; } #cmpK svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .mix li.bx.sp + li.bx.as { margin-top: var(--s1); }
+
+/* ---------- 화면 33: 그래프 보기와 분석을 나눔, 최고점 ---------- */
+#charts .plot { max-height: 620px; }
+.plc { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1); margin-top: auto; padding-top: var(--s1); border-top: 1px solid var(--line); }
+.plc button { display: flex; align-items: center; justify-content: center; gap: var(--s1); height: var(--tap); padding: 0; border: 0; border-radius: 24px; background: transparent; color: var(--mute); font-size: 15px; font-weight: 700; }
+.plc button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.plc svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#charts .seg.hide { display: none; }
+.peakB { fill: var(--ink); } .peakT { fill: var(--paper); font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.peakL { stroke: var(--ink); stroke-width: 1; stroke-opacity: .55; } .peakP { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+.tipping .peak { opacity: .25; }
+.mix li.st .nm { color: var(--mute); } .stD { margin-left: var(--s1); font-size: 13px; font-weight: 600; opacity: .85; }
+.mix li.bx + li.st { margin-top: var(--s1); }
+#charts .mix { margin-bottom: var(--s1); }
+@media (max-height: 700px) { .mix li.bx { height: 26px; } .mix li.bx .aic { width: 24px; height: 24px; justify-self: center; } .mix li.st { height: 24px; } }
