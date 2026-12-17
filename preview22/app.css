@@ -919,3 +919,18 @@ html:not(.hid) .eyeX { display: none; }
 #charts .mix { margin-top: var(--s1); }
 .dc .d1:only-child { margin: auto; }
 .rvT { margin-top: 0; }
+
+/* ---------- 화면 32: 비교 손잡이, 정돈된 그래프 ---------- */
+.tick { font-size: 11px; } .grid line { stroke-opacity: .8; }
+.ln.tot { stroke-width: 1.5; }
+.evL { stroke: var(--mute); stroke-width: 2; stroke-opacity: .8; stroke-dasharray: none; }
+.grip line { stroke: var(--ink); stroke-width: 1; stroke-opacity: .35; } .grip circle { fill: var(--paper); stroke: var(--mute); stroke-width: 1.5; } .grip path { stroke: var(--mute); stroke-width: 1.5; stroke-linecap: round; }
+.grip.on line { stroke-opacity: .8; } .grip.on circle { fill: var(--ink); stroke: var(--ink); } .grip.on path { stroke: var(--paper); }
+.cmpDt { position: relative; padding: 0; border: 0; background: transparent; color: var(--mute); font: inherit; font-weight: 650; border-radius: 4px; }
+.cmpDt::before { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: var(--tap); transform: translateY(-50%); }
+.cmpDt[aria-pressed="true"] { color: var(--ink); font-weight: 800; }
+.cmpAr { margin: 0 var(--s1); }
+#charts .hl:has(.cmpDt) { overflow: visible; }
+.ctl .rng button:disabled { opacity: .35; } .ctl .rng.hide { display: none; }
+#cmpK { display: inline-flex; align-items: center; justify-content: center; gap: 4px; } #cmpK svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.mix li.bx.sp + li.bx.as { margin-top: var(--s1); }
