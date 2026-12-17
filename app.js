@@ -2164,6 +2164,9 @@
     }, function () { picBusy = false; chartSay('그림을 만들지 못했어요', 'bad'); });
   };
   $('chartBtn').onclick = openCharts;
+  /* 화면 29: 손가락으로 쓰는 중인지 표시해요. 그래프를 닫거나 폰 뒤로 가기로 돌아올 때 머리 버튼에 테두리가 남지 않게 */
+  document.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') { document.documentElement.removeAttribute('data-touch'); } else { document.documentElement.setAttribute('data-touch', ''); } }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Tab') { document.documentElement.removeAttribute('data-touch'); } }, true);
   $('chartClose').onclick = function () { closeCharts(false); };
   window.addEventListener('popstate', function () { if (chartsOpen) { closeCharts(true); } });
   document.addEventListener('keydown', function (e) { if (chartsOpen && e.key === 'Escape') { closeCharts(false); } });
