@@ -21,7 +21,7 @@
   var monthly = [0, 0, 0, 300000, 0, 0, 700000];
   var ratios = [1, 1, 0.5, 1, 1, 0, 1]; /* 순자산↔총합이 달라 보이게: 공제회 반반, 청약 부모님 것 */
   var netOf = function (v) { return v.reduce(function (s, x, i) { return s + (x || 0) * ratios[i]; }, 0); };
-  var assets = names.map(function (n, i) { return { name: n, label: n, ratio: ratios[i], excl: 0, ratioDate: '', ratio2: 0, start: '2025-01-16', end: i === 4 ? (q.indexOf('ended') >= 0 ? '2026-11-30' : '2027-01-05') : '', monthly: monthly[i] }; });
+  var assets = names.map(function (n, i) { return { name: n, label: n, ratio: ratios[i], excl: 0, ratioDate: '', ratio2: 0, start: '2025-01-16', end: i === 4 ? (q.indexOf('noend') >= 0 ? '2027-01-05' : '2026-12-01') : '', monthly: monthly[i] }; });
   var has = function (o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); };
   var sum = function (a) { return a.reduce(function (s, v) { return s + v; }, 0); };
   /* 서버 17 흉내: 앱 줄 전에 끝난 자산(past)과, 지난 기록 날짜를 모두(2024~2026) 보내요. ?oldserver면 예전처럼 12/16 하나만 */
@@ -36,7 +36,7 @@
     for (var mm = 6; mm <= 23; mm++) { var yy = 2025 + Math.floor((mm - 1) / 12), m1 = ((mm - 1) % 12) + 1; dd.push(yy + '-' + (m1 < 10 ? '0' : '') + m1 + '-16'); }
     dd.forEach(function (d, j) {
       var back = dd.length - 1 - j; /* 11/16에서 몇 번 앞인지 */
-      var v = d < '2025-02-17' ? names.map(function () { return null; }) : last.map(function (x, i) { return Math.max(0, x - back * (monthly[i] || 150000) - (i === 1 ? back * 40000 - Math.round(Math.sin(back * 1.3) * 1800000) : 0)); }); /* 비트코인은 오르내리게 */
+      var v = d < '2025-02-17' ? names.map(function () { return null; }) : last.map(function (x, i) { return Math.max(0, x - back * (i === 5 ? 0 : monthly[i] || 150000) - (i === 1 ? back * 40000 - Math.round(Math.sin(back * 1.3) * 1800000) : 0)); }); /* 비트코인은 오르내리게 */
       var pv = d < '2025-02-17' ? [2100000 + j * 20000, j === 1 ? null : 7000000] : [null, null]; /* 10/15 부모님 칸은 원래 비어 있던 칸(비워 둬도 되는지 보기) */
       opts.push({ date: d, recorded: true, old: true, fixed: true, values: v, pvals: pv });
     });

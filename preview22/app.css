@@ -798,8 +798,8 @@ html.fit2 .card.qm .kr { display: block; } /* 원으로 바꾼 값은 작은 폰
 .card.qm .an { min-width: 0; }
 /* 화면 27: 머리 버튼(홈화면·그래프·메뉴)을 먹색 선 아이콘으로. 누르는 자리 48×48, 사이 8, 아이콘 24.
    아이콘 선 끝이 오른쪽 시작선에 닿도록 칸을 12만큼 밖으로 내요(칸 48 − 아이콘 24 = 양쪽 12). 이름은 aria-label */
-#app .top .tool.ico { display: grid; place-items: center; width: var(--tap); min-width: var(--tap); height: var(--tap); padding: 0; border-radius: 50%; background: transparent; color: var(--ink); }
-#app .top .tool.ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#app .top .tool.ico, #charts .tool.ico { display: grid; place-items: center; width: var(--tap); min-width: var(--tap); height: var(--tap); padding: 0; border-radius: 50%; background: transparent; color: var(--ink); }
+#app .top .tool.ico svg, #charts .tool.ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #app .top .tool.ico:active:not(:disabled) { background: var(--accent-soft); } /* 화면 29: 누르는 동안만. 홈화면에 있어도 눌린 모양을 남기지 않아요(읽어 주는 aria-current는 그대로) */
 #app .top .tool.ico:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 :root[data-touch] #app .top .tool.ico:focus-visible { outline: none; } /* 손가락으로 쓸 땐 테두리도 남기지 않아요. 키보드로 옮길 땐 보여요 */
@@ -824,3 +824,74 @@ html.fit2 .card.qm .kr { display: block; } /* 원으로 바꾼 값은 작은 폰
 .stepB[aria-disabled="true"] { opacity: .3; }
 .stepB:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) { .enter .same, .enter .sameG { animation: fadeIn .4s ease-out .75s both; } .stepB:active { transform: scale(.94); } }
+
+/* ---------- 화면 30 ---------- */
+/* 목록 ↔ 하나씩 */
+.tbk { flex: none; height: var(--tap); min-width: var(--tap); padding: 0 0 0 var(--s1); border: 0; background: transparent; color: var(--ink); font-size: 14px; font-weight: 700; text-align: right; }
+.rvT { display: flex; align-items: center; gap: var(--s1); min-height: var(--tap); margin-top: calc(-1 * var(--s2)); }
+.rvT .tbk { margin-left: auto; }
+.sg.still::before { opacity: .35; }
+.rr .s { color: var(--mute); } .rr.flag .s, .rr.empty .s { color: var(--warn); }
+.rr.mat .n { color: var(--mute); } .rr.mat .v { color: var(--mute); } .rr.mat .c { color: var(--ink); max-width: 46vw; overflow: hidden; text-overflow: ellipsis; } .rr.mat.flag .c { color: var(--warn); }
+@media (max-height: 700px) { .rv .rr { min-height: var(--tap); padding: 0; } .rv .rr .aic { width: 26px; height: 26px; vertical-align: -8px; } }
+/* 되돌리기 */
+.stp > .card { position: relative; }
+.undo { position: absolute; right: var(--s1); top: 50%; width: var(--tap); height: var(--tap); margin-top: -24px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--mute); display: grid; place-items: center; }
+.undo svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.undo:active { background: var(--accent-soft); }
+.card.hasU .big { margin-right: 40px; }
+/* 확인 창의 변화 금액 */
+.rsD { grid-column: 2; text-align: right; font-size: 12px; line-height: 1.3; font-weight: 650; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rsD.up { color: var(--plus); } .rsD.down { color: var(--minus); } .rsD:empty { display: none; }
+/* 홈화면 */
+.rowB { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: inherit; font: inherit; text-align: left; grid-template-columns: minmax(0, 1fr) auto; touch-action: pan-y; }
+.dnl .rowB:first-child { border-top: 1px solid var(--line); }
+.rowB:active { background: var(--accent-soft); }
+.rowB .v { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
+.rowB .vd { font-size: 12px; line-height: 1.25; font-weight: 650; color: var(--mute); }
+.rowB .vd.up { color: var(--plus); } .rowB .vd.down { color: var(--minus); }
+.dn { touch-action: pan-y; }
+.save.two { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; }
+.save.two .b1 { font-size: 16px; font-weight: 750; white-space: nowrap; } .save.two .b2 { font-size: 12px; font-weight: 600; opacity: .8; white-space: nowrap; }
+.missB { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s2); width: 100%; min-height: var(--tap); margin-top: var(--s1); padding: 0 var(--s2); border: 0; border-radius: 12px; background: var(--warn-soft); color: var(--warn); font-size: 14px; font-weight: 700; }
+.hideB { position: absolute; z-index: 2; top: -14px; right: 40px; width: var(--tap); height: var(--tap); padding: 0; border: 0; background: transparent; color: var(--mute); display: grid; place-items: center; }
+.hideB svg, #charts .tool.ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html:not(.hid) .eyeX { display: none; }
+#app:has(.stp) .hideB, #app:has(.rv) .hideB { display: none; }
+.balW:not(.fold) .tot { margin-right: 72px; }
+#app:has(.stp) .balW:not(.fold) .tot, #app:has(.rv) .balW:not(.fold) .tot { margin-right: var(--s3); }
+#charts .tool.ico { width: var(--tap); padding: 0; background: transparent; color: var(--ink); border-radius: 50%; }
+/* 그래프 */
+.whatK { display: inline-flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto; }
+.whatK svg { flex: none; width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.evL { stroke: var(--mute); stroke-width: 1; stroke-opacity: .75; stroke-dasharray: 1 3; stroke-linecap: round; }
+.evT { fill: var(--mute); font-size: 11px; font-weight: 700; }
+.cmpB { fill: var(--ink); fill-opacity: .07; }
+.mix li.two { grid-template-columns: minmax(0, 1fr) auto; }
+#charts .mix li.cap.more { line-height: 1.45; word-break: keep-all; }
+/* 작은 창들 */
+.whL { display: flex; flex-direction: column; min-height: 0; max-height: 62vh; max-height: 62dvh; overflow-y: auto; overscroll-behavior: contain; }
+.whI { gap: var(--s1); flex: none; } .whI .aic { width: 28px; height: 28px; flex: none; }
+.whI[aria-pressed="true"] .mt::after { content: ' · 보는 중'; color: var(--mute); font-weight: 600; font-size: 13px; }
+.whV { flex: none; color: var(--mute); font-size: 14px; font-variant-numeric: tabular-nums; }
+.memI { flex: none; } .memD { flex: none; color: var(--mute); font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; } .memT { flex: 1 1 auto; min-width: 0; font-size: 15px; font-weight: 650; word-break: keep-all; overflow-wrap: anywhere; }
+.memI .memD { width: 108px; }
+.dayR { display: flex; align-items: center; gap: var(--s1); min-height: 56px; border-top: 1px solid var(--line); }
+.dayF { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s1); margin: var(--s2) 0; }
+.dayF .fi { font-size: 16px; padding: 0 var(--s1); }
+.matH { display: flex; align-items: center; gap: var(--s1); } .matH .aic { width: 36px; height: 36px; flex: none; }
+.matT { display: flex; flex-direction: column; min-width: 0; } .matT b { font-size: 17px; font-weight: 750; } .matT span { font-size: 13px; color: var(--mute); font-weight: 600; font-variant-numeric: tabular-nums; }
+.matR { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--s1); margin-top: var(--s2); } .matR .fl { grid-column: 1 / -1; margin: 0; }
+.matR .fi { font-size: 16px; padding: 0 var(--s1); text-overflow: ellipsis; } .matB .kb { margin-top: var(--s1); }
+.matC { margin-top: var(--s1); }
+.matN { margin: var(--s2) 0; } .matN:empty { display: none; } .matN p { margin: 0; font-size: 14px; line-height: 1.5; font-weight: 700; font-variant-numeric: tabular-nums; } .matN .mut { color: var(--mute); font-weight: 600; }
+/* 메뉴: 기록 묶음은 두 칸씩, 그래도 한 화면에 */
+.mg2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s2); }
+.mg2 .mi { font-size: 15px; gap: 4px; } .mg2 .wide { grid-column: 1 / -1; }
+.rngW { min-width: 0; }
+.rsV { text-align: right; }
+.rr .s { padding-left: 38px; }
+@media (max-height: 700px) { .rr .s { padding-left: 34px; } }
+@media (max-height: 700px) { .dn .goB { min-height: 56px; padding-top: 0; padding-bottom: 0; } .dn .dsp { margin-top: var(--s1); } .dn .dnl { margin-top: var(--s1); } } /* 작은 폰: 홈화면 자산 7개까지 한 화면에 */
+.mg2 .mi { min-width: 0; line-height: 1.25; }
+@media (max-height: 700px) { .mgrp + .mgrp { margin-top: var(--s2); } }
