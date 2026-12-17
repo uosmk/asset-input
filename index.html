@@ -6,19 +6,19 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/ https://script.google.com https://script.googleusercontent.com; img-src 'self' data: https://*.googleusercontent.com; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#f5f5f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f5f6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="자산 기록">
 <title>자산 기록</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-48-v21.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v21.png">
-<link rel="stylesheet" href="fonts/pretendard.css?v=35">
-<link rel="stylesheet" href="app.css?v=35">
-<script src="config.js?v=35"></script>
-<script src="lock.js?v=35" defer></script>
-<script src="app.js?v=35" defer></script>
+<link rel="stylesheet" href="fonts/pretendard.css?v=36">
+<link rel="stylesheet" href="app.css?v=36">
+<script src="theme.js?v=36"></script>
+<script src="config.js?v=36"></script>
+<script src="lock.js?v=36" defer></script>
+<script src="app.js?v=36" defer></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
 <body>
@@ -129,14 +129,16 @@
       <button type="button" class="mi wide" id="mSkip" role="switch" aria-checked="true"><span class="mt">안 바뀌는 자산 건너뛰기</span><span class="sw" aria-hidden="true"></span></button>
     </div>
     </div>
-    <div class="mgrp" role="group" aria-labelledby="mhL"><p class="mgh" id="mhL">잠금</p>
+    <div class="mgrp" role="group" aria-labelledby="mhL"><p class="mgh" id="mhL">잠금</p><div class="mg2">
       <button type="button" class="mi" id="mLock"><span class="mt">지금 잠그기</span></button>
       <button type="button" class="mi on" id="mOff" role="switch" aria-checked="true"><span class="mt">앱 잠금</span><span class="sw" aria-hidden="true"></span></button>
-      <button type="button" class="mi" id="mKeep" role="switch" aria-checked="false"><span class="mt">앱 잠금</span><span class="sw" aria-hidden="true"></span></button>
-      <button type="button" class="mi" id="mBio" role="switch" aria-checked="false"><span class="mt">지문으로 열기</span><span class="sw" aria-hidden="true"></span></button>
+      <button type="button" class="mi wide" id="mKeep" role="switch" aria-checked="false"><span class="mt">앱 잠금</span><span class="sw" aria-hidden="true"></span></button>
+      <button type="button" class="mi wide" id="mBio" role="switch" aria-checked="false"><span class="mt">지문으로 열기</span><span class="sw" aria-hidden="true"></span></button>
+    </div>
     </div>
     <div class="mgrp" role="group" aria-labelledby="mhP"><p class="mgh" id="mhP">이 폰</p>
       <div class="mg2">
+      <div class="thm" id="mTheme" role="group" aria-label="화면 모드"><span class="mt">화면</span><button type="button" data-m="auto" aria-pressed="true">시스템</button><button type="button" data-m="light" aria-pressed="false">라이트</button><button type="button" data-m="dark" aria-pressed="false">다크</button></div>
       <button type="button" class="mi" id="mBuzz" role="switch" aria-checked="true"><span class="mt">진동</span><span class="sw" aria-hidden="true"></span></button>
       <button type="button" class="mi" id="updBtn">업데이트 확인</button>
       <button type="button" class="mi danger wide hide" id="mWipe">이 폰에서 지우기</button>

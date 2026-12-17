@@ -16,7 +16,7 @@
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
-  var CLIENT_VERSION = 35;
+  var CLIENT_VERSION = 36;
   var cfg = window.APP_CONFIG || {};
   var D = null, cur = null, busy = false, confirmArmed = false, earlyArmed = false, mode = 'load', edited = false, updArmed = false;
   var fillBack = null, wantDate = null;
@@ -2195,12 +2195,12 @@
     });
     return g;
   }
-  /* 화면 35 자산 카드: 자산별 원그래프(가운데 총합)와 분류 막대를 한 장에. 화면의 카드와 저장되는 사진을 같은 함수가 그려서 늘 똑같아요.
-     밝은 화면에서도 어두운 카드 그대로(사진으로 올리는 것이라 색이 바뀌지 않게). 색은 '자산별' 그래프와 같은 순서 */
-  var CARD_C = ['#5f8fd6', '#c98632', '#b07cc0', '#2fa384', '#dc6e57', '#8088e0', '#a99838', '#d4699f'], CARD_G = [.92, .62, .4, .25, .15], cardD = null;
+  /* 화면 35 자산 카드: 자산별 원그래프(가운데 총합)와 분류 막대를 한 장에. 화면의 카드와 저장되는 사진을 같은 함수가 그려요.
+     화면 36: 바탕·글자·자산 색은 지금 앱 화면 모드의 색 그대로. 화면에서는 제목을 위 큰 글씨가 맡고, 사진에는 제목과 날짜가 들어가요 */
+  var CARD_G = [.9, .58, .36, .22, .13], cardD = null;
   function cardData(T, i) {
     var date = T.dates[i], a = [], tot = 0, ti = trend.dates.indexOf(date), c = [];
-    T.cats.forEach(function (q, k) { var v = q.values[i]; if (v !== null && v > 0) { a.push({ n: q.name, v: v, c: CARD_C[k % CARD_C.length] }); tot += v; } });
+    T.cats.forEach(function (q, k) { var v = q.values[i]; if (v !== null && v > 0) { a.push({ n: q.name, v: v, c: k % 8 }); tot += v; } });
     if (!(tot > 0)) { return null; }
     var pa = shares(a.map(function (q) { return q.v; }), tot, 1000); a.forEach(function (q, k) { q.p = pa[k] / 10; }); a.sort(function (x, y) { return y.v - x.v; });
     if (ti >= 0) { trend.cats.forEach(function (q) { var v = q.values[ti]; if (v !== null && v > 0) { c.push({ n: q.name, v: v }); } }); }
@@ -2209,43 +2209,45 @@
   }
   function pct1(p) { return p.toFixed(1) + '%'; }
   function fitFont(x, t, w, wt, px, min, FF) { for (; px > min; px -= 0.5) { x.font = wt + ' ' + px + 'px ' + FF; if (x.measureText(t).width <= w) { break; } } x.font = wt + ' ' + px + 'px ' + FF; return px; }
-  function paintCard(x, W, H, d) {
-    var FF = getComputedStyle(document.body).fontFamily || 'sans-serif', INK = '#f1f3f5', MUTE = '#a0a5ad', BG = '#181a1f', P = W < 330 ? 16 : 20, R = W - P;
+  function paintCard(x, W, H, d, bare) {
+    var cs = getComputedStyle(document.documentElement), cv = function (n) { return cs.getPropertyValue(n).trim(); };
+    var FF = getComputedStyle(document.body).fontFamily || 'sans-serif', INK = cv('--ink'), MUTE = cv('--mute'), BG = cv('--paper'), P = bare ? 0 : 20, R = W - P, gap = 24, colW = (R - P - gap) / 2;
     var say = function (t, px, py, font, col, al) { x.font = font + FF; x.fillStyle = col; x.textAlign = al || 'left'; x.fillText(t, px, py); };
+    var name = function (t, px, py, w, mx) { var np = fitFont(x, t, w, 600, mx, 9, FF), nm = t; while (nm.length > 1 && x.measureText(nm).width > w) { nm = nm.replace(/…$/, '').slice(0, -1) + '…'; } say(nm, px, py, '600 ' + np + 'px ', MUTE); };
     x.textBaseline = 'alphabetic'; x.fillStyle = BG; x.fillRect(0, 0, W, H);
-    say('자산 구성', P, P + 14, '750 16px ', INK); say(d.date, R, P + 14, '600 12px ', MUTE, 'right');
-    /* 아래: 분류 막대와 이름(넘치면 다음 줄) */
-    x.font = '600 11.5px ' + FF; var lines = [[]], cx = P; d.c.forEach(function (q, k) { var t = q.n + ' ' + pct1(q.p), w = x.measureText(t).width + 14; if (cx > P && cx + w > R) { lines.push([]); cx = P; } lines[lines.length - 1].push({ t: t, x: cx, k: k }); cx += w + 12; });
-    var by = d.c.length ? H - P - (lines.length - 1) * 18 - 28 : H - P, bx = P, bw = R - P - (d.c.length - 1) * 2;
-    var gray = function (k) { return 'rgba(241,243,245,' + CARD_G[Math.min(k, CARD_G.length - 1)] + ')'; };
-    d.c.forEach(function (q, k) { var w = Math.max(1, bw * q.p / 100); x.fillStyle = gray(k); x.fillRect(bx, by, w, 10); bx += w + 2; });
-    if (d.c.length) { lines.forEach(function (L, j) { L.forEach(function (q) { var ty = by + 28 + j * 18; x.fillStyle = gray(q.k); x.fillRect(q.x, ty - 8, 8, 8); say(q.t, q.x + 14, ty, '600 11.5px ', MUTE); }); }); }
-    /* 가운데: 세로가 넉넉하면 원 아래 두 줄 이름, 모자라면 원 옆 한 줄 이름 */
-    var top = P + 30, zone = by - 24 - top, n = d.a.length, rows = Math.ceil(n / 2), dia = Math.min((R - P) * .78, zone - rows * 24 - 24), side = dia < 130;
-    if (side) { dia = Math.min(zone, (R - P) * .44); }
-    var used = side ? dia : dia + 24 + rows * 24, oy = top + Math.max(0, (zone - used) / 2), ox = side ? P + dia / 2 : W / 2, cyy = side ? top + zone / 2 : oy + dia / 2, ro = dia / 2, ri = ro * .64, ang = -Math.PI / 2;
-    d.a.forEach(function (q) { var e = ang + q.v / d.tot * Math.PI * 2; x.beginPath(); x.arc(ox, cyy, ro, ang, e); x.arc(ox, cyy, ri, e, ang, true); x.closePath(); x.fillStyle = q.c; x.fill(); if (n > 1) { x.lineWidth = q.v / d.tot < .01 ? .5 : 2; x.strokeStyle = BG; x.stroke(); } ang = e; });
-    var tt = fmt(d.tot), tp = fitFont(x, tt, ri * 1.66, 800, side ? 18 : 26, 9, FF); say(tt, ox, cyy + tp * .62, '800 ' + tp + 'px ', INK, 'center'); say('총합', ox, cyy - tp * .5, '600 ' + (side ? 10.5 : 12) + 'px ', MUTE, 'center');
-    var gap = 24, colW = side ? R - (P + dia + 16) : (R - P - gap) / 2, rh = side ? Math.min(24, zone / n) : 24;
+    if (!bare) { say('자산 구성', P, P + 14, '750 16px ', INK); say(d.date, R, P + 14, '600 12px ', MUTE, 'right'); }
+    /* 아래: 분류 막대. 이름이 한 줄에 들어가면 한 줄로, 아니면 위 자산 이름과 같은 두 칸으로 */
+    x.font = '600 12px ' + FF; var m = d.c.length, ws = d.c.map(function (q) { return x.measureText(q.n + ' ' + pct1(q.p)).width + 14; }), one = ws.reduce(function (a, b) { return a + b; }, 0) + (m - 1) * 12 <= R - P, cr = one ? Math.min(1, m) : Math.ceil(m / 2);
+    var by = m ? H - P - cr * 22 - 14 : H - P, bx = P, bw = R - P - (m - 1) * 2;
+    var sq = function (k, px, py, z) { x.globalAlpha = CARD_G[Math.min(k, CARD_G.length - 1)]; x.fillStyle = INK; x.fillRect(px, py, z, z === 8 ? 8 : 10); x.globalAlpha = 1; };
+    d.c.forEach(function (q, k) { var w = Math.max(1, bw * q.p / 100); sq(k, bx, by, w === 8 ? 8.01 : w); bx += w + 2; });
+    if (one) { var cx = P; d.c.forEach(function (q, k) { sq(k, cx, by + 20, 8); say(q.n + ' ' + pct1(q.p), cx + 14, by + 28, '600 12px ', MUTE); cx += ws[k] + 12; }); }
+    else { d.c.forEach(function (q, k) { var lx = P + Math.floor(k / cr) * (colW + gap), ly = by + 28 + (k % cr) * 22; sq(k, lx, ly - 8, 8); say(pct1(q.p), lx + colW, ly, '600 12px ', MUTE, 'right'); name(q.n, lx + 14, ly, colW - 14 - x.measureText(pct1(q.p)).width - 8, 12); }); }
+    /* 가운데: 세로가 넉넉하면 원 아래 두 칸 이름, 모자라면 원 옆 한 칸 이름 */
+    var top = bare ? 8 : P + 34, zone = by - 24 - top, n = d.a.length, rows = Math.ceil(n / 2), rh = Math.max(24, Math.min(32, (zone - (R - P) * .78 - 24) / rows)), dia = Math.min((R - P) * .78, zone - rows * rh - 24), side = dia < 140;
+    if (side) { dia = Math.min(zone, (R - P) * .46); colW = R - (P + dia + gap); rh = Math.min(30, zone / n); }
+    var used = dia + 24 + rows * rh, oy = top + Math.max(0, (zone - used) / 2), ox = side ? P + dia / 2 : W / 2, cyy = side ? top + zone / 2 : oy + dia / 2, ro = dia / 2, ri = ro * .64, ang = -Math.PI / 2;
+    d.a.forEach(function (q) { var e = ang + q.v / d.tot * Math.PI * 2; x.beginPath(); x.arc(ox, cyy, ro, ang, e); x.arc(ox, cyy, ri, e, ang, true); x.closePath(); x.fillStyle = cv('--c' + q.c); x.fill(); if (n > 1) { x.lineWidth = q.v / d.tot < .01 ? .5 : 2; x.strokeStyle = BG; x.stroke(); } ang = e; });
+    var tt = fmt(d.tot), tp = fitFont(x, tt, ri * 1.66, 800, side ? 18 : 28, 9, FF); say(tt, ox, cyy + tp * .62, '800 ' + tp + 'px ', INK, 'center'); say('총합', ox, cyy - tp * .5, '600 ' + (side ? 11 : 13) + 'px ', MUTE, 'center');
     d.a.forEach(function (q, k) {
-      var col = side ? 0 : Math.floor(k / rows), row = side ? k : k % rows, lx = side ? P + dia + 16 : P + col * (colW + gap), ly = side ? top + (zone - rh * n) / 2 + rh * row + rh / 2 + 4 : oy + dia + 24 + row * 24 + 16, pt = pct1(q.p);
-      x.fillStyle = q.c; x.fillRect(lx, ly - 9, 9, 9); say(pt, lx + colW, ly, '700 12.5px ', INK, 'right');
-      var nw = colW - 15 - x.measureText(pt).width - 8, np = fitFont(x, q.n, nw, 600, 12.5, 9, FF), nm = q.n; while (nm.length > 1 && x.measureText(nm).width > nw) { nm = nm.replace(/…$/, '').slice(0, -1) + '…'; } say(nm, lx + 15, ly, '600 ' + np + 'px ', MUTE);
+      var col = side ? 0 : Math.floor(k / rows), row = side ? k : k % rows, lx = side ? P + dia + gap : P + col * (colW + gap), ly = (side ? top + (zone - rh * n) / 2 : oy + dia + 24) + rh * row + rh / 2 + 4.5, pt = pct1(q.p);
+      x.fillStyle = cv('--c' + q.c); x.fillRect(lx, ly - 9.5, 10, 10); say(pt, lx + colW, ly, '700 13px ', INK, 'right');
+      name(q.n, lx + 16, ly, colW - 16 - x.measureText(pt).width - 8, 13);
     });
   }
-  function cardCanvas(W, H, k, d) { var c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); var x = c.getContext('2d'); x.scale(k, k); paintCard(x, W, H, d); return c; }
+  function cardCanvas(W, H, k, d, bare) { var c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); var x = c.getContext('2d'); x.scale(k, k); paintCard(x, W, H, d, bare); return c; }
   function drawCard() {
     var T = assetTrend(), idx = [], ks = $('keys'); ks.textContent = ''; cardD = null;
     if (T) { T.dates.forEach(function (_, i) { if (cardData(T, i)) { idx.push(i); } }); }
     if (!idx.length) { plotNote('자산별 기록 없음'); ks.appendChild(mixToggle()); return; }
     shownT = T; var i = pick(idx), d = cardData(T, i), p = $('plot'); cardD = d; $('mix').hidden = true;
-    p.textContent = ''; var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(150, Math.min(Math.floor(p.clientHeight), Math.round(W * 1.35)));
-    var c = cardCanvas(W, H, Math.max(2, Math.min(4, window.devicePixelRatio || 1)), d); c.className = 'cardC' + (entering ? ' enter' : ''); c.style.setProperty('width', W + 'px'); c.style.setProperty('height', H + 'px');
+    p.textContent = ''; var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(150, Math.min(Math.floor(p.clientHeight), Math.round(W * 1.7)));
+    var c = cardCanvas(W, H, Math.max(2, Math.min(4, window.devicePixelRatio || 1)), d, true); c.className = 'cardC' + (entering ? ' enter' : ''); c.style.setProperty('width', W + 'px'); c.style.setProperty('height', H + 'px');
     c.setAttribute('role', 'img'); c.setAttribute('aria-label', d.date + ' 자산 구성. ' + d.a.map(function (q) { return q.n + ' ' + pct1(q.p); }).join(', ')); p.appendChild(c);
     var g = el('span', 'mixBy picB'); var b1 = el('button', 'kb', '저장'); b1.type = 'button'; b1.id = 'cardSave'; b1.setAttribute('aria-label', '갤러리에 사진으로 저장'); b1.onclick = savePic; g.appendChild(b1);
     if (canShare()) { var b2 = el('button', 'kb', '공유'); b2.type = 'button'; b2.id = 'cardShare'; b2.setAttribute('aria-label', '사진 공유'); b2.onclick = sharePic; g.appendChild(b2); }
     ks.appendChild(g); ks.appendChild(mixToggle());
-    setHero(d.date, fmt(d.tot), '');
+    setHero('자산 구성', d.date, ''); /* 총합은 원 가운데 */
     table('자산 구성', ['자산', '금액', '비율'], d.a.map(function (q) { return [q.n, fmt(q.v), pct1(q.p)]; }));
     return idx;
   }
@@ -2326,6 +2328,7 @@
     var segI = ['trend', 'month', 'mix'].indexOf(view); if ($('seg').style) { $('seg').style.setProperty('--si', String(Math.max(0, segI))); }
     Array.prototype.forEach.call($('seg').children, function (b) { b.setAttribute('aria-selected', b.dataset.v === view ? 'true' : 'false'); b.tabIndex = b.dataset.v === view ? 0 : -1; });
     if (entering) { tipOn = false; }
+    var cb = $('charts'); cb.setAttribute('data-place', place); cb.setAttribute('data-v', view); if (view === 'mix') { var mt = assetTrend(); cb.style.setProperty('--rows', String(Math.max(trend.cats.length, mt ? mt.cats.filter(function (q) { return q.values.some(function (v) { return v > 0; }); }).length : 0, 1))); } /* 화면 36: 분류와 자산의 그래프 높이가 같게 */
     curA = (view === 'mix' && mixBy !== 'cat') || (view === 'trend' && !!oneA); shownT = trend; axT1 = 0;
     if (jumpAt && !curA) { var jk = trend.dates.indexOf(jumpAt); if (jk >= 0) { selAt = jk; } jumpAt = ''; } /* B3: 방금 저장한 날을 짚고 열어요 */
     if (jumpAt && curA && view === 'trend') { var ja = jumpAt; jumpAt = ''; recOps().forEach(function (o, q) { if (o.date === ja) { selA = q; } }); }
@@ -3541,6 +3544,7 @@
     $('mPerf').classList.add('hide'); /* 화면 31: 여는 시간은 화면에 적지 않아요 */
     $('mBuzz').classList.toggle('hide', !canBuzz()); /* 진동이 없는 기기(아이폰 등)에서는 안 보여요 */
     swSet('mBuzz', pref('asset.buzz', 'on') === 'on');
+    if (window.THEME) { [].forEach.call($('mTheme').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.dataset.m === THEME.mode() ? 'true' : 'false'); }); }
     var qn = Q.count(), cn = CACHE.has(); $('mWipe').classList.toggle('hide', !qn && !cn); /* B1: 맡긴 기록과 암호화해 둔 지난번 값을 함께 지워요 */
     $('mWipe').textContent = wipeArmed ? '한 번 더 누르면 지워요' : qn ? '맡긴 기록 ' + qn + '개 지우기' : '이 폰에 둔 값 지우기';
     /* 묶음 안 항목이 모두 숨으면 묶음 이름도 숨겨요 */
@@ -3617,6 +3621,10 @@
         a.push({ n: nm, d: d.value }); a.sort(function (x, y) { return x.d < y.d ? -1 : 1; }); prefSet('asset.days', JSON.stringify(a)); n.value = ''; d.value = ''; buzz(12); paint(); popSay(''); if (chartsOpen) { draw(); }
       }));
     });
+  }
+  if (window.THEME) { /* 화면 36 화면 모드 */
+    [].forEach.call($('mTheme').querySelectorAll('button'), function (b) { b.onclick = function () { THEME.set(b.dataset.m); buzz(8); fillMenu(); }; });
+    THEME.onchange = function () { if (chartsOpen && trend) { draw(); } }; /* 카드는 그림이라 새 색으로 다시 그려요 */
   }
   $('mBuzz').onclick = function () { var on = pref('asset.buzz', 'on') !== 'on'; prefSet('asset.buzz', on ? 'on' : 'off'); fillMenu(); if (on) { buzz(12); } };
   $('mWipe').onclick = function () {

@@ -3,8 +3,9 @@
 :root { --s1: 8px; --s2: 16px; --s3: 24px; --tap: 48px; --paper: #f5f5f6; --ink: #1b1d21; --mute: #6b7077; --line: #e2e3e6; --accent: #24272c; --accent-soft: rgba(36, 39, 44, .07); --onAccent: #ffffff; --onWarn: #ffffff; --warn: #a65c00; --warn-soft: rgba(166, 92, 0, .10); --minus: #b93a3a; --plus: #1b7a4b; --field: #ffffff; --fieldLine: #d6d8dc;
   /* 그래프 색(먹색 콘셉트, 색약·대비 검사 통과 12-12): 늘어남=먹색, 줄어듦=빨강, 총합=회색, 분류는 차분한 8색 */
   --up: #24272c; --down: #c4373a; --gray: #8a8f97; --c0: #3d6fae; --c1: #c27a1f; --c2: #9b5ba3; --c3: #2e9479; --c4: #c75842; --c5: #5f6fc0; --c6: #9a8a2a; --c7: #c45a8e; }
-@media (prefers-color-scheme: dark) { :root { --paper: #121315; --ink: #eceef0; --mute: #9b9fa6; --line: #2a2c30; --accent: #e9ebee; --accent-soft: rgba(233, 235, 238, .10); --onAccent: #16181b; --onWarn: #1c1306; --warn: #e0a040; --warn-soft: rgba(224, 160, 64, .14); --minus: #f07070; --plus: #52c08a; --field: #1b1d20; --fieldLine: #33363b;
-  --up: #e9ebee; --down: #ef6767; --gray: #73777e; --c0: #5f8fd6; --c1: #c98632; --c2: #b07cc0; --c3: #2fa384; --c4: #dc6e57; --c5: #8088e0; --c6: #a99838; --c7: #d4699f; } }
+/* 어두운 화면 */
+:root:where([data-dark]) { --paper: #121315; --ink: #eceef0; --mute: #9b9fa6; --line: #2a2c30; --accent: #e9ebee; --accent-soft: rgba(233, 235, 238, .10); --onAccent: #16181b; --onWarn: #1c1306; --warn: #e0a040; --warn-soft: rgba(224, 160, 64, .14); --minus: #f07070; --plus: #52c08a; --field: #1b1d20; --fieldLine: #33363b;
+  --up: #e9ebee; --down: #ef6767; --gray: #73777e; --c0: #5f8fd6; --c1: #c98632; --c2: #b07cc0; --c3: #2fa384; --c4: #dc6e57; --c5: #8088e0; --c6: #a99838; --c7: #d4699f; } 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Pretendard Variable", Pretendard, -apple-system, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; -webkit-font-smoothing: antialiased; }
 /* 글꼴: Pretendard(SIL OFL 1.1, fonts/OFL.txt). 앱 안에 함께 담아 쓰고, 화면에 나온 글자 조각만 받아요 */
@@ -474,16 +475,16 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .qR .ghost { height: var(--tap); font-size: 14px; }
 #qBtns { margin-top: var(--s3); }
 /* 어두운 화면 다듬기: 탭 밑판·창 테두리·숫자판 대비 */
-@media (prefers-color-scheme: dark) {
-  .seg::before, .seg.yrs button[aria-selected="true"], .rng button[aria-pressed="true"] { background-color: #2b2e33; box-shadow: 0 0 0 .5px rgba(255, 255, 255, .06); }
-  .menuIn { box-shadow: 0 0 0 1px var(--line), 0 16px 40px rgba(0, 0, 0, .6); }
-  .goB { box-shadow: none; }
-  .kp .pk { background: rgba(233, 235, 238, .075); }
-  .gs0 { stop-opacity: .2; }
-  .layer { fill-opacity: .9; }
-  .tipL { fill-opacity: .66; }
-  .halo { stroke: var(--paper); }
-}
+/* 어두운 화면 */
+:where(:root[data-dark]) .seg::before, :where(:root[data-dark]) .seg.yrs button[aria-selected="true"], :where(:root[data-dark]) .rng button[aria-pressed="true"] { background-color: #2b2e33; box-shadow: 0 0 0 .5px rgba(255, 255, 255, .06); }
+:where(:root[data-dark]) .menuIn { box-shadow: 0 0 0 1px var(--line), 0 16px 40px rgba(0, 0, 0, .6); }
+:where(:root[data-dark]) .goB { box-shadow: none; }
+:where(:root[data-dark]) .kp .pk { background: rgba(233, 235, 238, .075); }
+:where(:root[data-dark]) .gs0 { stop-opacity: .2; }
+:where(:root[data-dark]) .layer { fill-opacity: .9; }
+:where(:root[data-dark]) .tipL { fill-opacity: .66; }
+:where(:root[data-dark]) .halo { stroke: var(--paper); }
+
 /* 글씨 크게(폰 글씨 크기·화면 확대로 화면이 좁고 낮아져도 한 화면에) */
 @media (max-width: 350px) {
   .goL { font-size: 14px; }
@@ -692,14 +693,15 @@ html.fit2 .card .an .aic, html.fit3 .card .an .aic { width: 30px; height: 30px; 
 }
 @keyframes icoPop { 0% { transform: scale(.6) rotate(-12deg); } 100% { transform: scale(1) rotate(0); } }
 /* B5 어두운 화면: 카드·점·표 대비 */
-@media (prefers-color-scheme: dark) {
-  .card { background: #1a1c1f; box-shadow: inset 0 0 0 1px #2c2f34; }
-  .soon { box-shadow: 0 0 0 2px rgba(240, 112, 112, .18); }
-  .ytagB { fill: #e9ebee; } .ytag { fill: #121315; }
-  .hl { fill: var(--paper); stroke: var(--ink); }
-  .aic { --ik: #d4d6db; }
-  #app.stale #rows, #app.stale #btns { opacity: .38; }
-}
+/* 어두운 화면 */
+:where(:root[data-dark]) .card { background: #1a1c1f; box-shadow: inset 0 0 0 1px #2c2f34; }
+:where(:root[data-dark]) .soon { box-shadow: 0 0 0 2px rgba(240, 112, 112, .18); }
+:where(:root[data-dark]) .ytagB { fill: #e9ebee; }
+:where(:root[data-dark]) .ytag { fill: #121315; }
+:where(:root[data-dark]) .hl { fill: var(--paper); stroke: var(--ink); }
+:where(:root[data-dark]) .aic { --ik: #d4d6db; }
+:where(:root[data-dark]) #app.stale #rows, :where(:root[data-dark]) #app.stale #btns { opacity: .38; }
+
 
 /* 22.9 그래프 화면: 글 줄이고 도표 위주, 화면이 위아래로 움직이지 않게(사용자 "그래프 화면의 경우 화면이 내려가도록 하지 말자") */
 #charts { overflow: hidden; overscroll-behavior: contain; touch-action: none; }
@@ -743,7 +745,8 @@ html.fit2 .card .an .aic, html.fit3 .card .an .aic { width: 30px; height: 30px; 
   .orow.drag { transition: box-shadow .2s, scale .2s; scale: 1.02; }
   .orow.settle { transition: transform .26s cubic-bezier(.2, .9, .25, 1), box-shadow .26s; }
 }
-@media (prefers-color-scheme: dark) { .orow.drag { box-shadow: 0 10px 28px rgba(0, 0, 0, .6), 0 0 0 1px var(--line); } }
+/* 어두운 화면 */
+:where(:root[data-dark]) .orow.drag { box-shadow: 0 10px 28px rgba(0, 0, 0, .6), 0 0 0 1px var(--line); } 
 
 /* ---------- 22.10 입력 화면 정돈 ---------- */
 /* 맨 위: 날짜 + 홈화면·그래프·메뉴. 글자 끝이 오른쪽 시작선(16)에 맞게 마지막 칸의 안 여백만큼 밖으로 */
@@ -943,7 +946,8 @@ html:not(.hid) .eyeX { display: none; }
 .plc svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #charts .seg.hide { display: none; }
 :root { --peak: #2f6fed; }
-@media (prefers-color-scheme: dark) { :root { --peak: #7aa7ff; } }
+/* 어두운 화면 */
+:root:where([data-dark]) { --peak: #7aa7ff; } 
 .peakP { fill: var(--peak); stroke: var(--paper); stroke-width: 2; }
 .mix .pkD { display: inline-block; width: 10px; height: 10px; margin-right: var(--s1); border-radius: 50%; background: var(--peak); }
 .mix li.st .nm { color: var(--mute); } .stD { margin-left: var(--s1); font-size: 13px; font-weight: 600; opacity: .85; }
@@ -952,7 +956,20 @@ html:not(.hid) .eyeX { display: none; }
 @media (max-height: 700px) { .mix li.bx { height: 26px; } .mix li.bx .aic { width: 24px; height: 24px; justify-self: center; } .mix li.st { height: 24px; } }
 
 /* ---------- 화면 35: 자산 카드 ---------- */
-.cardC { display: block; margin: 0 auto; border-radius: 16px; }
+.cardC { display: block; margin: 0 auto; }
 .cardC.enter { animation: cardIn .28s ease-out; } @keyframes cardIn { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .cardC.enter { animation: none; } }
 .ctl .keys:has(.picB) { flex: 1; justify-content: space-between; margin-left: calc(-1 * var(--s1)); }
+
+/* ---------- 화면 36: 화면 모드, 그래프 세 화면의 같은 비율 ---------- */
+#charts[data-place="see"] .ctl { order: 1; } #charts[data-place="see"] .plc { order: 2; margin-top: 0; } /* 고르는 버튼은 어느 탭에서나 맨 아래 같은 자리 */
+#charts[data-place="see"] .plot { max-height: none; }
+#charts[data-v="mix"] .plot { flex: 60 1 0; min-height: 0; }
+#charts[data-v="mix"] .mix:not([hidden]) { display: flex; flex-direction: column; flex: 40 1 0; min-height: calc(var(--rows, 4) * 22px); margin-top: var(--s1); overflow-y: auto; }
+#charts[data-v="mix"] .mix li { flex: 1 1 0; height: auto; min-height: 22px; max-height: 44px; }
+.thm { display: flex; align-items: center; min-height: var(--tap); border-top: 1px solid var(--line); grid-column: 1 / -1; font-size: 15px; font-weight: 650; }
+.thm .mt { flex: 1; }
+.thm button { height: var(--tap); padding: 0 12px; border: solid transparent; border-width: 8px 0; border-radius: 24px; background: transparent; background-clip: padding-box; color: var(--mute); font-size: 14px; font-weight: 700; }
+.thm button[aria-pressed="true"] { background-color: var(--accent-soft); color: var(--ink); }
+@media (max-height: 660px) { .menuIn { padding-bottom: var(--s1); } .menuIn .mgrp + .mgrp { margin-top: var(--s1); } } /* 낮은 폰에서 잠금을 켜도 메뉴가 한 화면에 */
+@media (max-width: 350px) { .mg2 .mi { font-size: 13.5px; } }
