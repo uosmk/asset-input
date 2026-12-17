@@ -861,7 +861,7 @@ html.fit2 .card.qm .kr { display: block; } /* 원으로 바꾼 값은 작은 폰
 .hideB svg, #charts .tool.ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 html:not(.hid) .eyeX { display: none; }
 #app:has(.stp) .hideB, #app:has(.rv) .hideB { display: none; }
-.balW:not(.fold) .tot { margin-right: 80px; } /* 눈과 접기 버튼 자리 */
+.balW:not(.fold) .tot { margin-right: 128px; } /* 눈과 접기 버튼 자리 */
 #app:has(.stp) .balW:not(.fold) .tot, #app:has(.rv) .balW:not(.fold) .tot { margin-right: var(--s3); }
 #charts .tool.ico { width: var(--tap); padding: 0; background: transparent; color: var(--ink); border-radius: 50%; }
 /* 그래프 */
@@ -973,3 +973,12 @@ html:not(.hid) .eyeX { display: none; }
 .thm button[aria-pressed="true"] { background-color: var(--accent-soft); color: var(--ink); }
 @media (max-height: 660px) { .menuIn { padding-bottom: var(--s1); } .menuIn .mgrp + .mgrp { margin-top: var(--s1); } } /* 낮은 폰에서 잠금을 켜도 메뉴가 한 화면에 */
 @media (max-width: 350px) { .mg2 .mi { font-size: 13.5px; } }
+
+/* ---------- 화면 37: 원 ↔ 달러 ---------- */
+.curB { right: 80px; } #app:not(:has(.nav.home)) .curB { display: none; } /* 홈화면에서만(입력·저장 확인은 늘 원) */
+.curB span, .curT span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 17px; font-weight: 750; line-height: 1; }
+.curB[aria-pressed="true"] span, .curT[aria-pressed="true"] span { background: var(--accent); color: var(--onAccent); }
+.curB[aria-busy="true"], .curT[aria-busy="true"] { opacity: .45; }
+.usd .mix li.bx { grid-template-columns: 28px minmax(0, 1fr) minmax(56px, 26%) 5.6em; }
+@media (max-width: 370px) { .usd .hs { font-size: 12px; } }
+@media (max-width: 340px) { .usd .mix li.bx { grid-template-columns: 24px minmax(0, 1fr) 44px 5.6em; } }

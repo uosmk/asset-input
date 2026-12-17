@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; connect-src 'self'; img-src 'self' data: https://*.googleusercontent.com; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://api.frankfurter.dev; img-src 'self' data: https://*.googleusercontent.com; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f5f5f6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="자산 기록">
-<title>자산 기록 화면 36 미리보기</title>
+<title>자산 기록 화면 37 미리보기</title>
 
 <link rel="icon" href="../icons/favicon-48-v21.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon-v21.png">
-<link rel="stylesheet" href="../fonts/pretendard.css?v=36">
-<link rel="stylesheet" href="app.css?v=36">
-<script src="pvinit.js?v=36"></script>
-<script src="theme.js?v=36"></script>
-<script src="config.js?v=36"></script>
-<script src="demo.js?v=36"></script>
-<script src="lock.js?v=36" defer></script>
-<script src="app.js?v=36" defer></script>
+<link rel="stylesheet" href="../fonts/pretendard.css?v=37">
+<link rel="stylesheet" href="app.css?v=37">
+<script src="pvinit.js?v=37"></script>
+<script src="theme.js?v=37"></script>
+<script src="config.js?v=37"></script>
+<script src="demo.js?v=37"></script>
+<script src="lock.js?v=37" defer></script>
+<script src="app.js?v=37" defer></script>
 
 </head>
 <body>
@@ -46,6 +46,7 @@
       <span class="bl"><span class="l"><span id="bL">순자산</span><svg class="swap" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v10M1.8 10.3 4 12.5l2.2-2.2M12 13.5v-10M9.8 5.7 12 3.5l2.2 2.2"/></svg></span><span class="tot"><span id="bOL">총합</span> <b id="bO">-</b></span></span>
       <span class="bv"><b class="net" id="bV">-</b><span class="chg" id="bC"></span></span>
     </button>
+    <button type="button" class="hideB curB" id="curBtn" aria-pressed="false" aria-label="달러로 보기"><span aria-hidden="true">$</span></button>
     <button type="button" class="hideB" id="hideBtn" aria-pressed="false" aria-label="금액 가리기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="eyeX" d="M4.5 4.5l15 15"/></svg></button>
     <button type="button" class="foldB" id="foldBtn" aria-controls="bal" aria-expanded="false" aria-label="순자산과 총합 펼치기"><span id="foldT"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.2 8 10l4-3.8"/></svg></button></div>
     <div id="btns"></div>
@@ -56,6 +57,7 @@
   <header class="top">
     <div class="when"><h1><button type="button" class="dbtn" id="whatK" aria-haspopup="dialog"><span id="whatT">순자산</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.2 8 10l4-3.8"/></svg></button></h1></div>
     <div class="tools">
+      <button type="button" class="tool ico curT" id="curBtn2" aria-pressed="false" aria-label="달러로 보기"><span aria-hidden="true">$</span></button>
       <button type="button" class="tool ico" id="hideBtn2" aria-pressed="false" aria-label="금액 가리기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="eyeX" d="M4.5 4.5l15 15"/></svg></button>
       <button type="button" class="tool ico" id="chartMore" aria-label="더보기" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h.01M12 12h.01M19 12h.01" class="dots3"/></svg></button>
       <button type="button" class="tool ico" id="chartClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>

@@ -148,6 +148,7 @@
   /* 화면 28: 불러오기 걸리는 시간. 미리보기(preview22)는 실제 서버처럼 느리게(2.5초, 실제 시간은 재지 못한 짐작), ?fast면 빠르게, ?slow면 늘 느리게 */
   var LOAD_MS = q.indexOf('fast') >= 0 ? 600 : (q.indexOf('slow') >= 0 || window.__pvSlow === true) ? 2500 : 600;
   window.fetch = function (url, o) {
+    if (String(url).indexOf('api.frankfurter.dev') >= 0 && q.indexOf('realfx') < 0) { return q.indexOf('nofx') >= 0 ? Promise.reject(new Error('fx')) : new Promise(function (r) { setTimeout(function () { r({ json: function () { return Promise.resolve({ date: '2026-12-16', rates: { KRW: 1351.5 } }); } }); }, 200); }); } /* 지어낸 환율. ?realfx면 진짜, ?nofx면 못 받는 때 */
     if (String(url).indexOf('script.google.com') < 0) { return realFetch(url, o); }
     var body = JSON.parse(o.body);
     var reply = function (x, ms) { return new Promise(function (r) { setTimeout(function () { r({ json: function () { return Promise.resolve(x); } }); }, ms || 300); }); };
