@@ -16,7 +16,7 @@
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
-  var CLIENT_VERSION = 28;
+  var CLIENT_VERSION = 29;
   var cfg = window.APP_CONFIG || {};
   var D = null, cur = null, busy = false, confirmArmed = false, earlyArmed = false, mode = 'load', edited = false, updArmed = false;
   var fillBack = null, wantDate = null;
@@ -1412,11 +1412,8 @@
     });
     return trendWait;
   }
-  function smooth(pts) { /* 점을 잇는 부드러운 곡선(단조 3차). 점과 점 사이에서 위아래로 튀지 않아 값이 부풀어 보이지 않아요 */
-    var n = pts.length, f1 = function (v) { return v.toFixed(1); };
-    if (!n) { return ''; }
-    var d = 'M' + f1(pts[0][0]) + ',' + f1(pts[0][1]);
-    if (n === 1) { return d; }
+  function tangents(pts) { /* 곡선의 점마다 기울기. 그리기(smooth)와 같은 금액 날짜 찾기(sameAs)가 함께 써요 */
+    var n = pts.length;
     var dx = [], m = [], t = [], i;
     for (i = 0; i < n - 1; i++) { dx[i] = pts[i + 1][0] - pts[i][0]; m[i] = dx[i] ? (pts[i + 1][1] - pts[i][1]) / dx[i] : 0; }
     t[0] = m[0]; t[n - 1] = m[n - 2];
@@ -1426,6 +1423,14 @@
       var a2 = t[i] / m[i], b2 = t[i + 1] / m[i], q = a2 * a2 + b2 * b2;
       if (q > 9) { var tau = 3 / Math.sqrt(q); t[i] = tau * a2 * m[i]; t[i + 1] = tau * b2 * m[i]; }
     }
+    return { dx: dx, t: t };
+  }
+  function smooth(pts) { /* 점을 잇는 부드러운 곡선(단조 3차). 점과 점 사이에서 위아래로 튀지 않아 값이 부풀어 보이지 않아요 */
+    var n = pts.length, f1 = function (v) { return v.toFixed(1); };
+    if (!n) { return ''; }
+    var d = 'M' + f1(pts[0][0]) + ',' + f1(pts[0][1]);
+    if (n === 1) { return d; }
+    var g = tangents(pts), dx = g.dx, t = g.t, i;
     for (i = 0; i < n - 1; i++) {
       if (!dx[i]) { d += 'L' + f1(pts[i + 1][0]) + ',' + f1(pts[i + 1][1]); continue; }
       var h3 = dx[i] / 3;
@@ -1465,7 +1470,7 @@
     sv('text', { x: (tx + 11).toFixed(1), y: (ty + 35).toFixed(1), 'class': 'tipV' }, g).textContent = l2;
   }
   function tipFade() { var t = $('plot').querySelector('.tip'), v = $('plot').querySelector('svg'); if (t && t.classList) { t.classList.add('out'); } if (v && v.classList) { v.classList.remove('tipping'); } tipOn = false; }
-  function plotNote(t) { var p = $('plot'); p.textContent = ''; p.appendChild(el('p', 'note', t)); $('mix').hidden = true; $('keys').textContent = ''; }
+  function plotNote(t) { var p = $('plot'); p.textContent = ''; p.appendChild(el('p', 'note', t)); $('mix').hidden = true; $('keys').textContent = ''; $('stepBox').classList.add('hide'); }
   var chartFrom = null, animNext = false, entering = false, wantAt = '', jumpAt = '';
   function openCharts(v) {
     if (!D || chartsOpen || stale) { return; }
@@ -1544,6 +1549,52 @@
   function gradient(svg) { /* 순자산 아래 면: 위는 진하고 아래로 갈수록 옅어지는 색 */
     var g = sv('linearGradient', { id: 'gw', x1: 0, y1: 0, x2: 0, y2: 1 }, sv('defs', {}, svg));
     sv('stop', { offset: 0, 'class': 'gs0' }, g); sv('stop', { offset: 1, 'class': 'gs1' }, g);
+  }
+  /* 화면 29: 지금(가장 최근 기록) 순자산이 과거 언제와 같았는지. 기록 사이는 그려진 곡선을 따라 가장 최근에 지난 날을 찾아요.
+     돌려주는 값: { v 금액, t 그날(없으면 null), exact 기록한 날인지, none 'top'(가장 많음)·'low'(가장 적음) } */
+  function sameAs(T, idx) {
+    var n = idx.length; if (n < 2) { return null; }
+    var pts = idx.map(function (k) { return [T.t[k], T.net[k]]; }), v = pts[n - 1][1], g = tangents(pts);
+    for (var i = n - 2; i >= 0; i--) {
+      var a = pts[i][1], b = pts[i + 1][1];
+      if (i < n - 2 && (a - v) * (b - v) < 0) { /* 마지막 칸은 지금 값에서 끝나니 사이에서 다시 만나지 않아요(단조 곡선) */
+        var lo = 0, hi = 1, h = g.dx[i];
+        for (var q = 0; q < 40; q++) {
+          var m = (lo + hi) / 2, m2 = m * m, m3 = m2 * m;
+          var y = (2 * m3 - 3 * m2 + 1) * a + (m3 - 2 * m2 + m) * h * g.t[i] + (3 * m2 - 2 * m3) * b + (m3 - m2) * h * g.t[i + 1];
+          if ((y - v) * (a - v) > 0) { lo = m; } else { hi = m; }
+        }
+        return { v: v, t: pts[i][0] + lo * h, exact: false, none: '' };
+      }
+      if (a === v) { return { v: v, t: pts[i][0], exact: true, none: '' }; }
+    }
+    return { v: v, t: null, exact: false, none: pts[0][1] < v ? 'top' : 'low' };
+  }
+  function sameText(s) {
+    if (s.none) { return s.none === 'top' ? '지금이 가장 많아요' : '지금이 가장 적어요'; }
+    return dlong(new Date(Math.round(s.t / 86400000) * 86400000).toISOString().slice(0, 10)) + (s.exact ? '과' : '쯤과') + ' 같아요';
+  }
+  /* 이름표 자리: 점선 위·아래를 훑어 다른 글자와 선에 가장 덜 닿는 곳 */
+  function drawSame(svg, f, s, text, x0, x1, yy, mark, lines) {
+    var g = sv('g', { 'class': 'sameG' }, svg), w = Math.ceil(tw(text, 12)) + 4, boxes = [];
+    [].forEach.call(svg.querySelectorAll('text'), function (n) { try { var b = n.getBBox(); boxes.push([b.x, b.y, b.x + b.width, b.y + b.height]); } catch (e) {} });
+    var want = mark === null ? x0 + 6 : Math.min(Math.max(mark - w / 2, x0 + 2), x1 - w), best = null;
+    for (var up = 1; up >= 0; up--) {
+      var ty = up ? yy - 7 : yy + 16, y1 = ty - 12, y2 = ty + 4;
+      if (y1 < 0 || y2 > f.H - f.b) { continue; }
+      for (var tx = x0 + 2; tx <= x1 - w; tx += 6) {
+        var c = Math.abs(tx - want) * 0.05 + (up ? 0 : 1);
+        boxes.forEach(function (b) { if (b[0] < tx + w + 4 && b[2] > tx - 4 && b[1] < y2 && b[3] > y1) { c += 400; } });
+        lines.forEach(function (p) { if (p[0] > tx - 3 && p[0] < tx + w + 3 && p[1] > y1 - 2 && p[1] < y2 + 2) { c += 4; } });
+        if (!best || c < best.c) { best = { c: c, x: tx, y: ty }; }
+      }
+    }
+    if (mark !== null) { sv('circle', { cx: mark.toFixed(1), cy: yy, r: 4.5, 'class': 'sameP' }, g); }
+    if (best) { sv('text', { x: best.x.toFixed(1), y: best.y.toFixed(1), 'class': 'sameT halo' }, g).textContent = text; }
+  }
+  function along(pts) { /* 이름표가 선을 피하게, 점 사이를 4px 간격으로 채워요 */
+    var out = []; pts.forEach(function (p, j) { if (!j) { out.push(p); return; } var a = pts[j - 1], n = Math.max(1, Math.ceil(Math.max(Math.abs(p[0] - a[0]), Math.abs(p[1] - a[1])) / 4)); for (var q = 1; q <= n; q++) { out.push([a[0] + (p[0] - a[0]) * q / n, a[1] + (p[1] - a[1]) * q / n]); } });
+    return out;
   }
   function yearAgo(i, vals) { /* 1년 전 기록(±45일)과 비교 */
     var goal = trend.t[i] - 365 * 86400000, best = -1;
@@ -1667,6 +1718,8 @@
       sv('line', { x1: f.l, x2: f.W - f.r, y1: yg, y2: yg, 'class': 'goal' }, svg);
       sv('text', { x: f.l + 6, y: yg - 6, 'class': 'goalT halo' }, svg).textContent = '목표 ' + short(gl);
     }
+    var same = sameAs(T, all), ys = same ? Math.round(y(same.v)) + 0.5 : 0, xl = x(idx[idx.length - 1]), inView = !!same && same.t !== null && same.t >= t0; /* 화면 29: 지금 금액 가로점선 */
+    if (same) { sv('line', { x1: f.l, x2: xl, y1: ys, y2: ys, 'class': 'same' }, svg); svg.setAttribute('aria-label', svg.getAttribute('aria-label') + '. 지금 순자산: ' + sameText(same)); }
     labelsY(svg, f, ticks, y);
     var fxi = idx.filter(function (k) { return !T.est[k]; });
     if (fxi.length >= 4) { /* 최고·최저 순자산(확정 기록만): 작은 고리와 글자. 짚은 점과 겹치면 글자는 빼요 */
@@ -1679,6 +1732,7 @@
         if (Math.abs(mx0 - x(i)) > 40 && m[0] !== idx[idx.length - 1] && m[0] !== idx[0]) { /* 기간 첫 점·끝 점은 이름을 빼요: 선 시작에 붙어 선을 가려요 */
           var below = my0 + m[2], room = f.H - f.b - 4;
           var tx0 = Math.min(Math.max(mx0, f.l + 26), f.W - f.r - 26), ty0 = m[2] > 0 && below > room ? my0 - 9 : Math.min(Math.max(14, below), room); /* 아래 자리가 없으면 점 위로 */
+          var le = idx[idx.length - 1], ne = y(T.net[le]) - 10; if (tx0 + 34 > x(le) - tw('순자산 ' + short(T.net[le]), 13) && Math.abs(ty0 - ne) < 18) { return; } /* 화면 29: 선 끝 이름과 겹치면 글자만 빼요 */
           sv('text', { x: tx0.toFixed(1), y: ty0.toFixed(1), 'text-anchor': 'middle', 'class': 'hlT halo' }, svg).textContent = m[1] + ' ' + short(T.net[m[0]]);
         }
       });
@@ -1690,18 +1744,23 @@
     cross(svg, f, x(i));
     var yv = y(T.net[i]), last0 = idx[idx.length - 1], endLab = y(T.net[last0]) - 10 - Math.max(14, y(T.total[last0]) - 10) >= 18; /* 짚은 값을 왼쪽 눈금 자리에 표로(눈금 글자 위를 덮어요) */
     if (!(i === last0 && endLab)) { /* 끝 점을 짚었을 땐 선 끝 이름에 같은 값이 있어 두 번 적지 않아요(22.8.8) */
+    [].slice.call(svg.querySelectorAll('.grid .tick')).forEach(function (n) { var b = Number(n.getAttribute('y')); if (!(n.getAttribute('class') || '').match(/xt/) && b + 3 > yv - 9 && b - 11 < yv + 9) { n.parentNode.removeChild(n); } }); /* 화면 29: 값 표에 반쯤 가려지는 눈금 글자는 빼요 */
     sv('rect', { x: 1, y: (yv - 9).toFixed(1), width: f.l - 4, height: 18, rx: 4, 'class': 'ytagB' }, svg);
     var yt0 = sv('text', { x: f.l - 6, y: (yv + 4).toFixed(1), 'text-anchor': 'end', 'class': 'ytag' }, svg); yt0.textContent = short(T.net[i]);
     try { if (yt0.getComputedTextLength && yt0.getComputedTextLength() > f.l - 10) { yt0.setAttribute('textLength', String(f.l - 10)); yt0.setAttribute('lengthAdjust', 'spacingAndGlyphs'); } } catch (x0) {} /* '3,359만'처럼 긴 값이 표 밖(화면 왼쪽)으로 잘리지 않게 표 안에 맞춰요 */
     }
     dot(svg, x(i), y(T.total[i]), T.est[i] ? 'pt tot est' : 'pt tot'); dot(svg, x(i), y(T.net[i]), T.est[i] ? 'pt est' : 'pt net');
-    drawTip(svg, f, x(i), Math.min(y(T.total[i]), y(T.net[i])), dlong(T.dates[i]) + estTag(i), '순자산 ' + short(T.net[i]));
     var last = idx[idx.length - 1], xe = x(last), yt = Math.max(14, y(T.total[last]) - 10), yn = y(T.net[last]) - 10;
     var k = $('keys'); k.textContent = '';
     if (yn - yt >= 18) { /* 선 끝에 이름을 붙여요. 너무 붙으면 아래 범례로 */
       sv('text', { x: xe, y: yt, 'text-anchor': 'end', 'class': 'end sub halo' }, svg).textContent = '총합 ' + short(T.total[last]);
       sv('text', { x: xe, y: yn, 'text-anchor': 'end', 'class': 'end halo' }, svg).textContent = '순자산 ' + short(T.net[last]);
-    } else { k.appendChild(key('ln', 'net', '순자산')); var kt = key('ln', 'tot', '총합'); kt.setAttribute('aria-label', '총합, 부모님 몫 포함'); k.appendChild(kt); } /* 22.9: 범례 글은 한 단어 */
+    } else { var kt = key('ln', 'tot', '총합'); kt.setAttribute('aria-label', '총합, 부모님 몫 포함'); k.appendChild(kt); } /* 22.9: 범례 글은 한 단어. 화면 29: 검은 선은 위 큰 숫자(순자산)라 회색 선만 적어 한 줄에 들게 */
+    if (same) {
+      var xs = inView ? f.l + 4 + (same.t - t0) / (t1 - t0) * (f.W - f.l - f.r - 4) : null;
+      drawSame(svg, f, same, sameText(same), f.l, f.W - f.r, ys, xs, along(idx.map(function (q) { return [x(q), y(T.net[q])]; })).concat(along(idx.map(function (q) { return [x(q), y(T.total[q])]; }))));
+    }
+    drawTip(svg, f, x(i), Math.min(y(T.total[i]), y(T.net[i])), dlong(T.dates[i]) + estTag(i), '순자산 ' + short(T.net[i]));
     if (idx.some(function (q) { return T.est[q]; })) { var ke = key('dash', '', '예정'); ke.setAttribute('aria-label', '예정, 그날이 되면 확정'); k.appendChild(ke); }
     k.appendChild(goalKey(T));
     var prev = all.indexOf(i) > 0 ? all[all.indexOf(i) - 1] : -1, ya = yearAgo(i, T.net); /* 기간 밖의 앞 기록과도 비교해요 */
@@ -1761,7 +1820,8 @@
     drawTip(svg, f, xc(i), Math.min(y(sv0), y0), dlong(T.dates[i]) + estTag(i), sv0 === 0 ? '변화 없음' : sshort(sv0));
     var k2 = $('keys'); k2.textContent = ''; /* 22.9: 늘어난 때·줄어든 때 범례는 빼요(0 위·아래로 갈라져 보여요). 평균은 그래프 안 점선 이름에 */
     if (idx.some(function (q) { return T.est[q]; })) { k2.appendChild(key('sq', 'est', '예정')); }
-    setHero('한 달 변화 · ' + dlong(T.dates[i]) + estTag(i), signed(T.month[i]), '');
+    var mFrom = i - 1; while (mFrom >= 0 && T.net[mFrom] === null) { mFrom--; }
+    setHero('한 달 변화 · ' + dlong(T.dates[i]) + estTag(i), signed(T.month[i]), mFrom >= 0 && T.net[i] !== null ? '순자산 ' + short(T.net[mFrom]) + ' → ' + short(T.net[i]) : '');
     table('한 달 기준 순자산 변화', ['날짜', '변화'], idx.map(function (k) { return [dlong(T.dates[k]) + estTag(k), signed(T.month[k])]; }));
     monthWhy(T.dates[i]);
     return idx;
@@ -1850,7 +1910,7 @@
     var tg = byA ? Object.create(null) : targetsNow(), offN = 0; /* A9: 분류별 목표 비율 */
     if (!byA) {
       var nowPc = {}; C.forEach(function (c, k) { nowPc[c.name] = tot > 0 ? pcs[k] : 0; });
-      var tb = el('button', 'kb tgK', Object.keys(tg).length ? '목표 비율' : '목표 비율 정하기'); tb.type = 'button';
+      var tb = el('button', 'kb tgK', '목표'); tb.type = 'button'; tb.setAttribute('aria-label', Object.keys(tg).length ? '목표 비율 바꾸기' : '목표 비율 정하기');
       tb.onclick = function () { openTargets(C.map(function (c) { return c.name; }), nowPc); };
       $('keys').appendChild(tb);
     }
@@ -1899,8 +1959,22 @@
     mx.hidden = false; mx.textContent = ''; mx.classList.remove('tgt'); $('keys').classList.remove('hide'); /* 추이에서도 아래에 그날 풀이 */
     Array.prototype.forEach.call($('rng').children, function (b) { b.setAttribute('aria-pressed', b.dataset.r === range ? 'true' : 'false'); });
     shown = (view === 'trend' ? drawTrend() : view === 'month' ? drawMonth() : drawMix()) || [];
+    stepSync();
     entering = false;
   }
+  /* 화면 29: 이전·다음 기록으로 한 칸씩. 손가락으로 짚기 어려운 촘촘한 날도 정확히 골라요 */
+  function stepSync() {
+    var at = shown.indexOf(selGet());
+    $('stepBox').classList.toggle('hide', shown.length < 2);
+    $('stepPrev').setAttribute('aria-disabled', at <= 0 ? 'true' : 'false');
+    $('stepNext').setAttribute('aria-disabled', at < 0 || at >= shown.length - 1 ? 'true' : 'false');
+  }
+  function stepBy(d) {
+    var to = shown.indexOf(selGet()) + d; if (!trend || to < 0 || to >= shown.length) { return; }
+    selSet(shown[to]); tipOn = false; edArmed = false; buzz(6); draw();
+  }
+  $('stepPrev').onclick = function () { stepBy(-1); };
+  $('stepNext').onclick = function () { stepBy(1); };
   function goView(v, focusTab) { /* 탭 바꾸기: 누르기·화살표·밀기가 모두 여기로 */
     if (v === view) { return; }
     view = v; animNext = true; tipOn = false; buzz(8); draw();

@@ -14,11 +14,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-48-v21.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v21.png">
-<link rel="stylesheet" href="fonts/pretendard.css?v=28">
-<link rel="stylesheet" href="app.css?v=28">
-<script src="config.js?v=28"></script>
-<script src="lock.js?v=28" defer></script>
-<script src="app.js?v=28" defer></script>
+<link rel="stylesheet" href="fonts/pretendard.css?v=29">
+<link rel="stylesheet" href="app.css?v=29">
+<script src="config.js?v=29"></script>
+<script src="lock.js?v=29" defer></script>
+<script src="app.js?v=29" defer></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
 <body>
@@ -63,7 +63,10 @@
     <button type="button" role="tab" data-v="mix" aria-selected="false" tabindex="-1">구성</button>
   </div>
   <div class="hero" id="heroBox" aria-live="polite"><p class="hl" id="hL"></p><p class="hv" id="hV"></p><p class="hs" id="hS"></p></div>
-  <div class="keys" id="keys"></div>
+  <div class="keyRow"><div class="keys" id="keys"></div><div class="step hide" id="stepBox" role="group" aria-label="기록 옮겨 보기">
+    <button type="button" class="stepB" id="stepPrev" aria-label="이전 기록"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg></button>
+    <button type="button" class="stepB" id="stepNext" aria-label="다음 기록"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+  </div></div>
   <div class="plot" id="plot" tabindex="0" aria-describedby="plotHelp"></div>
   <ul class="mix" id="mix" hidden></ul>
   <p class="sr" id="plotHelp">그래프를 짚거나 좌우 화살표를 누르면 그날 값이 위에 나와요.</p>

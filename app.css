@@ -808,3 +808,18 @@ html.fit2 .card.qm .kr { display: block; } /* 원으로 바꾼 값은 작은 폰
 
 /* 28 새 값으로 조용히 다시 그릴 때: 등장 움직임을 다시 틀지 않아요 */
 .app.quiet *, .app.quiet *::before, .app.quiet *::after { animation: none !important; }
+
+/* 화면 29: 지금 금액 가로점선과 같은 금액이던 날, 이전·다음 기록 */
+.same { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 4; stroke-opacity: .6; }
+.sameP { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+.sameT { fill: var(--ink); font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.keyRow { flex: none; display: flex; align-items: center; gap: var(--s1); padding-top: var(--s1); min-height: var(--tap); }
+.keyRow .keys { flex: 1 1 auto; min-width: 0; padding: 0; gap: 0 var(--s1); }
+.keyRow .goalK { margin-left: 0; }
+.step { flex: none; display: flex; gap: var(--s1); margin-left: auto; }
+.step.hide { display: none; }
+.stepB { width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1px var(--fieldLine); color: var(--ink); display: grid; place-items: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.stepB svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.stepB[aria-disabled="true"] { opacity: .3; }
+.stepB:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .enter .same, .enter .sameG { animation: fadeIn .4s ease-out .75s both; } .stepB:active { transform: scale(.94); } }
