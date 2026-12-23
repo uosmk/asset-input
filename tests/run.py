@@ -72,6 +72,7 @@ def ok(c, why): assert c, why
 
 sys.modules.setdefault("run", sys.modules[__name__])
 import cases  # noqa: E402,F401
+import main_cases  # noqa: E402,F401
 def main():
     pick = sys.argv[1] if len(sys.argv) > 1 else ''
     good = bad = 0
@@ -79,7 +80,8 @@ def main():
         exe = os.environ.get('CHROME')
         b = pw.chromium.launch(**({'executable_path': exe} if exe else {}))
         for name, f in TESTS:
-            if pick not in name: continue
+            if pick == '주요' and f.__module__ != 'main_cases': continue
+            if pick not in name and pick != '주요': continue
             apps = []
             def make(**kw): a = App(b, **kw); apps.append(a); return a
             try:
