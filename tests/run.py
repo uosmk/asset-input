@@ -62,7 +62,7 @@ class App:
     def name(self): return self.text('#card .anN')
     def calls(self, a): return self.js(f"(window.__calls||[]).filter(function(x){{return x==='{a}'}}).length")
     def fill(self): # 나머지 채우기 → 맞아요
-        self.tap('.chip.rest'); self.tick(200); self.tap('#restOk'); self.tick(300)
+        self.tap('.chip.rest'); self.tick(200); self.tap('#restList' if self.js("!!document.getElementById('restList')") else '#restOk'); self.tick(300)
     def save(self): self.tap('#save')
     def saved(self): self.wait("/저장했어요/.test(document.getElementById('title').textContent)", 12000)
     def close(self): self.ctx.close()
@@ -73,6 +73,8 @@ def ok(c, why): assert c, why
 sys.modules.setdefault("run", sys.modules[__name__])
 import cases  # noqa: E402,F401
 import main_cases  # noqa: E402,F401
+import new_cases  # noqa: E402,F401
+SET = {'처음': 'cases', '주요': 'main_cases', '새것': 'new_cases'}  # 묶음 이름으로도 돌릴 수 있어요
 def main():
     pick = sys.argv[1] if len(sys.argv) > 1 else ''
     good = bad = 0
@@ -80,8 +82,8 @@ def main():
         exe = os.environ.get('CHROME')
         b = pw.chromium.launch(**({'executable_path': exe} if exe else {}))
         for name, f in TESTS:
-            if pick == '주요' and f.__module__ != 'main_cases': continue
-            if pick not in name and pick != '주요': continue
+            if pick in SET and f.__module__ != SET[pick]: continue
+            if pick not in name and pick not in SET: continue
             apps = []
             def make(**kw): a = App(b, **kw); apps.append(a); return a
             try:

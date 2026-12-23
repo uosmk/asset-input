@@ -496,7 +496,7 @@
     var b = $('foldBtn'); b.setAttribute('aria-expanded', balFold ? 'false' : 'true'); b.setAttribute('aria-label', balFold ? '순자산과 총합 펼치기' : '순자산과 총합 접기');
     $('foldT').textContent = balFold ? '순자산·총합' : '';
   }
-  $('foldBtn').onclick = function () { balFold = !balFold; buzz(6); paintFold(); if (stage === 'step') { fitScreen(); } };
+  $('foldBtn').onclick = function () { balFold = !balFold; buzz(6); paintFold(); if (stage === 'step') { fitScreen(); } else { fitList(); } };
   paintFold();
   function paintHide() {
     ['hideBtn', 'hideBtn2'].forEach(function (id) { var b = $(id); b.setAttribute('aria-pressed', hideOn ? 'true' : 'false'); b.setAttribute('aria-label', hideOn ? '금액 보이기' : '금액 가리기'); });
@@ -586,7 +586,7 @@
      받는 동안은 '지난번 값'과 똑같이 다뤄서(D.__cache), 넣던 값은 그대로 두고 바뀐 것이 있으면 저장 전에 알려요 */
   var SEEN = new WeakMap(), OLD_MS = 600000;
   function seoulDay(t) { return Math.floor((t + 9 * 3600000) / 86400000); }
-  function oldD() { if (!D || D.__cache) { return false; } var t = SEEN.get(D); if (!t) { SEEN.set(D, Date.now()); return false; } return Date.now() - t > OLD_MS || seoulDay(t) !== seoulDay(Date.now()); }
+  function oldD(ms) { if (!D || D.__cache) { return false; } var t = SEEN.get(D); if (!t) { SEEN.set(D, Date.now()); return false; } return Date.now() - t > (ms || OLD_MS) || seoulDay(t) !== seoulDay(Date.now()); }
   function refresh() {
     if (!D || D.__cache || busy || lockMode || mode === 'load' || !authReady() || (LP && !LP.done)) { return false; }
     var lp = LP = { done: false, after: [], cj: cmpKey(D), tm: 0 }; pendFresh = null; clearTimeout(pendTm);
@@ -601,6 +601,9 @@
     return true;
   }
   function refreshOld() { if (oldD()) { refresh(); } }
+  /* 화면 41: 그사이 시트에서 고친 값을 덮지 않게, 저장할 때는 1분 안에 받은 값이어야 해요. 기다리지 않게 마치기 직전 화면에서 미리 읽어 둬요 */
+  var SAVE_MS = 60000;
+  function preRead() { if (mode === 'edit' && !busy && oldD(SAVE_MS / 2)) { refresh(); } }
   function offNote() { var d0 = new Date(D.__cache + 9 * 3600000); say('인터넷이 없어요. ' + (d0.getUTCMonth() + 1) + '월 ' + d0.getUTCDate() + '일에 받은 값이에요', 'warn'); }
   function waitNoteOff() { var t = $('msg').textContent; if (t === WAIT_NOTE || t === SAVE_WAIT) { say(''); } }
   function dropCache(data) { /* 지난번 값 = 서버 값: 화면은 그대로 두고 서버 값으로 표시만 바꿔요 */
@@ -714,7 +717,7 @@
      끝난 자산은 시트가 붙인 ' (종료)'까지 보여요. 맞춰 보기·저장에는 지금처럼 name을 써요. 예전 서버(label 없음)면 name */
   /* 긴 이름은 '…'로 자르지 않고 글씨를 조금씩 줄여 한 줄에 다 보이게(12px까지). 그래도 넘치면 그때만 '…' */
   function fitNames(root) {
-    Array.prototype.forEach.call(root.querySelectorAll('.anN, .rr .n'), function (n) {
+    Array.prototype.forEach.call(root.querySelectorAll('.anN, .rr .n, .two .rowB .n'), function (n) {
       if (!n.style) { return; }
       n.style.removeProperty('font-size');
       var fs = parseFloat(getComputedStyle(n).fontSize) || 0, k = 0;
@@ -858,12 +861,11 @@
     var pt = cur.prevTotal !== undefined ? cur.prevTotal : (!cur.recorded && D.last ? D.last.total : null);
     showBal(r.net, r.tot, chg, (pt === null || pt === undefined) ? null : r.tot - pt);
   }
-  function saveLabel(short) {
+  function saveLabel() {
     if (busy) { return '저장하는 중'; }
     if (confirmArmed) { return '맞아요, 저장'; }
     if (earlyArmed) { return '그래도 저장'; } /* 22.9.3: 360 폭에서 두 줄로 꺾여서 짧게 */
     if (offArmed) { return '폰에 맡기기'; }
-    if (short) { return '지금 저장'; }
     return cur.recorded ? dshort(cur.date) + ' 덮어쓰기' : dshort(cur.date) + ' 저장';
   }
   function navBtn(text, cls, id, fn) { var b = el('button', cls, text); b.type = 'button'; b.id = id; b.onclick = fn; return b; }
@@ -884,7 +886,7 @@
       b.onclick = function () { goTo(j); };
       prog.appendChild(b);
     });
-    var lb = el('button', 'tbk', ''); sv('path', { d: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01' }, sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, lb)); lb.type = 'button'; lb.id = 'toList'; lb.setAttribute('aria-label', '목록에서 골라 넣기'); lb.onclick = function () { if (busy || qtyHold()) { return; } if (!viaList) { prefSet('asset.inMode', 'list'); } buzz(6); showReview(); }; if (!viaList) { prog.appendChild(lb); } /* 화면 30 */
+    var lb = el('button', 'tbk', '목록'); lb.type = 'button'; lb.id = 'toList'; lb.setAttribute('aria-label', '목록, 골라 넣기'); lb.onclick = function () { if (busy || qtyHold()) { return; } if (!viaList) { prefSet('asset.inMode', 'list'); } buzz(6); showReview(); }; if (!viaList) { prog.appendChild(lb); } /* 화면 30 */
     prog.appendChild(el('span', 'pc sr', (at + 1) + '/' + steps.length)); /* 몇 번째인지는 막대가 보여 줘서 글자는 화면 읽기용으로만 */
     wrap.appendChild(prog);
     var card = el('div', 'card'); card.id = 'card';
@@ -911,14 +913,13 @@
     wrap.appendChild(kpad());
     box.appendChild(wrap); fitNames(box);
     var btns = $('btns'); btns.textContent = '';
-    var row = el('div', 'pair three nav');
+    var row = el('div', 'pair nav');
     row.appendChild(icoBack(goPrev, viaList ? '목록으로' : prevIdx(at) < 0 && canHome() ? '홈화면으로' : '이전 자산')); /* 22.8.13: '이전'은 작은 화살표로. 화면 25: 첫 자산에선 홈화면으로 */
-    row.appendChild(navBtn('지금 저장', 'ghost', 'nowBtn', onSave));
     row.appendChild(navBtn(viaList || nextIdx(at) < 0 ? '확인' : '다음', 'save', 'nextBtn', goNext));
     btns.appendChild(row);
     paintStep();
     syncGuard();
-    fitScreen();
+    fitScreen(); if (!viaList && nextIdx(at) < 0) { preRead(); }
   }
   function paintStep() { paintStep0(); fitScreen(); } /* 22.8.8: 칸이 줄바꿈되면 높이가 바뀌어서 그릴 때마다 한 화면에 맞는지 다시 봐요 */
   function paintStep0() {
@@ -989,7 +990,7 @@
         if (!btc.p && !btc.wait) { var rt = el('button', 'chip', '시세 다시'); rt.type = 'button'; rt.id = 'qRetry'; rt.onclick = function () { qtyPrice(s, true); }; ch.appendChild(rt); }
       }
     }
-    if (s.qm) { paintKeys(s); paintBal(r); $('prevBtn').disabled = (!viaList && prevIdx(at) < 0 && !canHome()) || busy; var nq = $('nowBtn'); nq.textContent = saveLabel(true); nq.disabled = busy; $('nextBtn').disabled = busy; return; }
+    if (s.qm) { paintKeys(s); paintBal(r); $('prevBtn').disabled = (!viaList && prevIdx(at) < 0 && !canHome()) || busy; $('nextBtn').disabled = busy; return; }
     if ($('pv')) { $('pv').textContent = pvText(s); }
     if ($('pv') && s.prev === null) { $('pv').disabled = true; $('pv').classList.remove('px', 'back'); }
     var pv = $('pv'); if (pv && s.prev !== null) { var back = s.v !== s.prev; pv.classList.toggle('back', back); pv.classList.remove('px'); pv.disabled = !back; pv.setAttribute('aria-label', back ? '지난번 값 ' + fmt(s.prev) + '원으로 되돌리기' : '지난번 값 ' + fmt(s.prev) + '원, 지금과 같아요'); }
@@ -1002,7 +1003,6 @@
     var man = $('kpMan'); if (man) { man.disabled = s.op ? !(s.ohi === null && s.ov !== null && s.ov > 0 && s.ov < 1e9) : !(typing && s.hi === null && s.v !== null && s.v > 0 && s.v < 1e9); }
     paintBal(r);
     $('prevBtn').disabled = (!viaList && prevIdx(at) < 0 && !canHome()) || busy;
-    var nb = $('nowBtn'); nb.textContent = saveLabel(true); nb.disabled = busy; nb.classList.toggle('warn', (confirmArmed || earlyArmed) && !busy);
     var xb = $('nextBtn'), ask = !!s.ask && s.okV === s.v; xb.disabled = busy; xb.textContent = ask ? '맞아요' : viaList ? '확인' : nextIdx(at) < 0 ? '확인' : '다음'; xb.classList.toggle('warn', ask);
   }
   function paintKeys(s) { /* 수량 넣기 동안 '만' 자리는 소수점이에요 */
@@ -1109,7 +1109,7 @@
   /* 22.8.16 사용자 "나머지 그대로 누르면 이 정보가 맞으시나요? 한 번 묻기": 채워질 값을 먼저 보여 주고 '맞아요'에서만 채워요 */
   function restPlan() {
     return steps.map(function (x, j) {
-      if (j < at) { return null; }
+      if (j < at) { return x.touched || (x.v !== null && x.v !== x.prev) ? { n: x.a.name, v: x.v, p: x.prev, k: 'set', opt: x.opt } : { n: x.a.name, v: x.v, p: x.prev, k: x.v === null ? 'empty' : 'same', opt: x.opt }; }
       if (j === at) { return { n: x.a.name, v: x.v, p: x.prev, k: 'now', opt: x.opt }; }
       if (x.touched) { return { n: x.a.name, v: x.v, p: x.prev, k: 'set', opt: x.opt }; }
       var av = autoV(x); if (av !== null) { return { n: x.a.name, v: av, p: x.prev, k: 'auto', opt: x.opt }; }
@@ -1119,8 +1119,8 @@
   }
   function restAsk() {
     if (busy || stage !== 'step') { return; }
-    var plan = restPlan(); buzz(6);
-    popOpen('rest', '나머지는 이대로 넣을까요?', function (body, btns) {
+    preRead(); var plan = restPlan(); buzz(6);
+    popOpen('rest', '이대로 저장할까요?', function (body, btns) {
       var ul = el('ul', 'rsL');
       plan.forEach(function (r) {
         var li = el('li', 'rsI' + (r.k === 'now' ? ' now' : ''));
@@ -1132,8 +1132,8 @@
       });
       body.appendChild(ul);
       var row = el('div', 'pair');
-      row.appendChild(popBtn('취소', 'ghost', function () { popClose(); }));
-      var ok = popBtn('넣기', 'save', function () { popClose(true); restSame(); });
+      var ls = popBtn('목록 보기', 'ghost', function () { popClose(true); restSame(); }); ls.id = 'restList'; row.appendChild(ls);
+      var ok = popBtn(saveLabel(), 'save', function () { popClose(true); restSame(); onSave(); }); /* 화면 41: 여기서 다 봤으니 한 번에 저장. 크게 바뀐 값이 있으면 확인 화면에서 멈춰 물어요 */
       ok.id = 'restOk'; row.appendChild(ok); btns.appendChild(row);
     });
     setTimeout(function () { var b = $('restOk'); if (b && popKind === 'rest') { try { b.focus(); } catch (x) {} } }, 40);
@@ -1298,7 +1298,7 @@
       var tl = el('div', 'rvT'), au = steps.filter(function (x) { return autoV(x) !== null; });
       if (au.length) { var ab = el('button', 'kb', '매달 넣는 돈 채우기'); ab.type = 'button'; ab.id = 'autoAll'; ab.onclick = function () { if (busy) { return; } steps.forEach(fillAuto); buzz(8); showReview(); }; tl.appendChild(ab); }
       if (edited) { var nb = el('button', 'kb', '처음부터'); nb.type = 'button'; nb.id = 'draftNo'; nb.onclick = function () { if (busy) { return; } if (!nb.dataset.armed) { nb.dataset.armed = '1'; nb.textContent = '한 번 더 누르면 비워요'; return; } var i0 = optIndex(cur.date); edited = false; delete cur.memoNew; DRAFT.drop(cur.date); steps = []; cur = null; buzz(8); say(''); wantReview = true; openDate(i0, null); }; tl.appendChild(nb); }
-      var ob = el('button', 'tbk', ''); sv('path', { d: 'M4 7h16v10H4zM8 12h8' }, sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, ob)); ob.type = 'button'; ob.id = 'toStep'; ob.setAttribute('aria-label', '자산을 하나씩 넘기며 넣기'); ob.onclick = function () { if (busy) { return; } prefSet('asset.inMode', 'step'); buzz(6); showStep(firstIdx()); }; tl.appendChild(ob);
+      var ob = el('button', 'tbk', '하나씩'); ob.type = 'button'; ob.id = 'toStep'; ob.setAttribute('aria-label', '하나씩 넘기며 넣기'); ob.onclick = function () { if (busy) { return; } prefSet('asset.inMode', 'step'); buzz(6); showStep(firstIdx()); }; tl.appendChild(ob);
       wrap.appendChild(tl);
     }
     matRows(wrap);
@@ -1332,13 +1332,13 @@
     row.appendChild(navBtn('', 'save', 'save', onSave));
     btns.appendChild(row);
     paintReview();
-    syncGuard();
+    syncGuard(); fitList(); preRead();
   }
   function paintReview() {
     if (stage !== 'review') { return; }
     var r = totals(); paintBal(r);
     var b = $('save');
-    b.textContent = saveLabel(false); b.disabled = busy; $('prevBtn').disabled = busy || (listMode() && !canHome());
+    b.textContent = saveLabel(); b.disabled = busy; $('prevBtn').disabled = busy || (listMode() && !canHome());
     b.classList.toggle('warn', (confirmArmed || earlyArmed) && !busy);
     b.classList.toggle('dim', !busy && r.missing > 0);
   }
@@ -1357,7 +1357,7 @@
     var settled = !!cur.old || cur.fixed === true || (cur.fixed === undefined && cur.recorded);
     if (cur.recorded && settled && !steps.some(function (s) { return s.v !== s.saved; }) && !memoChanged()) { say('바꾼 값이 없어요', 'warn'); return; }
     if (offArmed) { stash(); return; }
-    if (oldD()) { refresh(); } /* 화면 39: 받은 지 오래됐으면 저장하기 전에 새로 읽어요 */
+    if (oldD(SAVE_MS)) { refresh(); } /* 화면 39: 받은 지 오래됐으면 저장하기 전에 새로 읽어요 */
     if (D.__cache && !flushPend()) { return; } /* 화면 28: 쥐고 있던 서버 값으로 다시 맞춘 뒤 확인을 부탁해요 */
     if (D.__cache && whenFresh({ kind: 'save', snap: saveSnap() })) { say(SAVE_WAIT); return; } /* 화면 28: 받자마자 이어서 저장 */
     if (D.__cache) { /* B1: 서버 값을 못 받은 채(지난번 값으로) 넣었을 때는 바로 쓰지 않고 맡겨요. 올릴 때 시트와 비교해요 */
@@ -1586,7 +1586,7 @@
       });
     };
     undo.onclick = function () { withLogin(doUndo); };
-    syncGuard();
+    syncGuard(); fitList();
   }
   /* 저장 완료 화면과 홈화면이 같은 몸통을 써요: 그래프로 바로가기 · 넣은 돈/시세·이자/메모 · 자산별 값.
      chg === undefined 이면(저장 뒤 새 값이 안 온 경우) 풀이·메모 없이 값만 보여요 */
@@ -1715,7 +1715,7 @@
     if (lockMode || busy || chartsOpen || mgOpen) { syncGuard(); return; }
     if (popKind) { popClose(); syncGuard(); return; }
     if (qOpen) { closeQ(); syncGuard(); return; }
-    if (menuOpen) { closeMenu(); syncGuard(); return; }
+    if (menuOpen) { if (menuP === 'set') { menuPage('main', 'mSet'); } else { closeMenu(); } syncGuard(); return; }
     goPrev();
     syncGuard();
   });
@@ -2898,12 +2898,39 @@
     popKind = kind; popBack = document.activeElement || null;
     popUnder = chartsOpen ? $('charts') : $('app');
     $('popT').textContent = title; $('popBody').textContent = ''; $('popBtns').textContent = ''; popSay('');
-    $('popClose').hidden = kind === 'rest' || kind === 'mat' || kind === 'gap'; /* 22.8.16: 확인 창은 '다시 볼게요'가 닫기라 머리 닫기는 숨겨요(버튼 수 줄이기) */
+    $('popClose').hidden = kind === 'mat' || kind === 'gap'; /* 22.8.16: 확인 창은 '다시 볼게요'가 닫기라 머리 닫기는 숨겨요(버튼 수 줄이기) */
+    $('pop').classList.toggle('bot', has(BOT, kind)); $('pop').querySelector('.menuIn').style.removeProperty('transform'); $('pop').querySelector('.menuIn').classList.remove('held', 'glide');
     $('pop').setAttribute('data-k', kind); /* 22.9.2: 순서 창은 알림 한 줄 자리를 미리 잡아 버튼이 안 움직여요 */
     build($('popBody'), $('popBtns'));
     guardLater(); $('pop').classList.remove('hide'); popUnder.setAttribute('aria-hidden', 'true');
     setTimeout(function () { if (!popKind) { return; } var f = $('pop').querySelector('input') || $('popClose'); if (f) { try { f.focus(); } catch (x) {} } }, 30);
   }
+  /* 화면 41: 글자를 치지 않는 창은 엄지가 닿는 아래에서 올라와요. 머리를 잡고 내리면 닫혀요(손가락을 1:1로 따라오고, 놓은 속도로 정해요).
+     글자를 치는 창은 자판에 가리지 않게 위에 있어요 */
+  var BOT = { rest: 1, gap: 1, why: 1 };
+  (function () {
+    var p = $('pop'), box = p.querySelector('.menuIn'), st = null, tm = 0;
+    var put = function (y) { if (y) { box.style.setProperty('transform', 'translateY(' + y.toFixed(1) + 'px)'); } else { box.style.removeProperty('transform'); } };
+    var nowY = function () { try { return new DOMMatrix(getComputedStyle(box).transform).m42 || 0; } catch (x) { return 0; } };
+    p.addEventListener('pointerdown', function (e) {
+      if (!p.classList.contains('bot') || !e.isPrimary || calm() || (e.target.closest && (e.target.closest('button') || !e.target.closest('.menuHead, .grab')))) { return; }
+      clearTimeout(tm); var y = nowY(); box.classList.remove('glide'); box.classList.add('held'); put(y); st = { id: e.pointerId, y0: e.clientY, b: y, on: Math.abs(y) > 1, l: [[e.timeStamp, e.clientY]] };
+    });
+    p.addEventListener('pointermove', function (e) {
+      if (!st || e.pointerId !== st.id) { return; } var d = e.clientY - st.y0;
+      if (!st.on) { if (Math.abs(d) < 10) { return; } st.on = true; st.y0 += d > 0 ? 10 : -10; d = e.clientY - st.y0; try { box.setPointerCapture(e.pointerId); } catch (x) {} }
+      st.l.push([e.timeStamp, e.clientY]); if (st.l.length > 6) { st.l.shift(); }
+      var y = st.b + d; put(y >= 0 ? y : -40 * (1 - 1 / (1 - y * 0.55 / 40)));
+    });
+    var end = function (e) {
+      if (!st || e.pointerId !== st.id) { return; } var s = st; st = null; if (!s.on) { box.classList.remove('held'); return; }
+      var a = s.l[0], z = s.l[s.l.length - 1], v = e.type === 'pointerup' && z[0] > a[0] && e.timeStamp - z[0] < 80 ? (z[1] - a[1]) / (z[0] - a[0]) : 0, y = nowY(), h = box.offsetHeight;
+      box.classList.add('glide'); void box.offsetWidth;
+      if (e.type === 'pointerup' && y + v * 160 > h * 0.4) { put(h + 24); tm = setTimeout(function () { box.classList.remove('glide', 'held'); if (popKind) { popClose(); } }, 200); }
+      else { put(0); tm = setTimeout(function () { box.classList.remove('glide'); }, 380); /* held는 남겨 둬요. 떼면 올라오는 움직임이 다시 나와요 */ }
+    };
+    p.addEventListener('pointerup', end); p.addEventListener('pointercancel', end);
+  })();
   function popClose(quiet) {
     if (!popKind) { return; }
     popKind = ''; guardLater(); $('pop').classList.add('hide'); $('popBody').textContent = ''; $('popBtns').textContent = '';
@@ -2982,7 +3009,7 @@
     $('btns').textContent = ''; $('btns').appendChild(row);
     $('homeBtn').setAttribute('aria-current', 'page');
     say(D.checks && D.checks.length ? '시트 점검: ' + D.checks.join(' / ') : (pk < 0 ? '시트에 다음 날짜 줄이 없어요' : ''), 'warn');
-    syncGuard();
+    syncGuard(); fitList();
     return true;
   }
   function homeStep(d) {
@@ -3311,7 +3338,7 @@
   function sumStrip(date, chg) {
     var q = split(date, chg); if (!q) { return null; }
     var b = el('button', 'sumS'); b.type = 'button'; b.id = 'sumS';
-    [['지난번보다', q.change], ['넣은 돈', q.dep], ['시세·이자', q.mkt]].forEach(function (z) { var c = el('span', 'sumC'); c.appendChild(el('span', 'sumK', z[0])); c.appendChild(el('b', cls(z[1]), z[1] ? hSH(z[1]) : '0')); b.appendChild(c); });
+    [['지난번보다', q.change], ['넣은 돈', q.dep], ['시세·이자', q.mkt]].forEach(function (z) { var c = el('span', 'sumC'); c.appendChild(el('span', 'sumK', z[0])); c.appendChild(el('b', hid() ? '' : cls(z[1]), hid() ? DASH_S : z[1] ? hSH(z[1]) : '0')); b.appendChild(c); });
     b.setAttribute('aria-label', '순자산이 지난번보다 ' + (q.change ? hS(q.change) : '그대로') + ', 넣은 돈 ' + (q.dep ? hS(q.dep) : '없음') + ', 시세와 이자 ' + (q.mkt ? hS(q.mkt) : '없음') + '. 누르면 자산마다 봐요');
     b.onclick = function () { openWhy(date, chg); }; return b;
   }
@@ -3324,7 +3351,7 @@
       l.forEach(function (x) {
         var can = canFlow(x.a, x.p, x.v), r = el(can ? 'button' : 'div', 'whR'), n = el('span', 'whN'); if (can) { r.type = 'button'; }
         n.appendChild(aIco(x.a.name)); n.appendChild(el('span', 'whT', nmOf(x.a.name))); r.appendChild(n);
-        [x.dep, x.mkt].forEach(function (z) { z = Math.round(z); r.appendChild(el('span', 'whV ' + cls(z), z ? hSH(z) : '0')); });
+        [x.dep, x.mkt].forEach(function (z) { z = Math.round(z); r.appendChild(el('span', 'whV ' + (hid() ? '' : cls(z)), hid() ? DASH_S : z ? hSH(z) : '0')); });
         if (can) { r.classList.add('can'); r.setAttribute('aria-label', nmOf(x.a.name) + ', 넣은 돈 ' + (x.dep ? hS(x.dep) : '0') + ', 시세와 이자 ' + (x.mkt ? hS(x.mkt) : '0') + '. 누르면 넣은 돈을 적어요'); r.onclick = function () { openFlow(x.a, x.p, x.v, date, function () { if (mode === 'done' && lastSave) { var o = $('sumS'), nb = sumStrip(date, chg); if (o && nb) { o.replaceWith(nb); } } openWhy(date, chg); }); }; }
         box.appendChild(r);
       });
@@ -3643,6 +3670,10 @@
   window.addEventListener('unhandledrejection', function (e) { errSend(e && e.reason && e.reason.name ? e.reason.name : 'Rejection'); });
 
   /* B2 글자를 크게 쓰는 폰: 입력 화면이 넘치면 여백부터, 그래도 넘치면 한글 읽기 줄을 줄여요 */
+  function fitList() { /* 화면 41: 자산이 많아 한 화면을 넘으면 두 칸으로. 줄 높이(48)는 지켜요 */
+    [].forEach.call($('rows').querySelectorAll('.dn:not(.away) .dnl, .rv'), function (b) { b.classList.remove('two'); if (b.querySelectorAll('.rowB, .rr:not(.memo)').length > 5 && b.scrollHeight > b.clientHeight + 1) { b.classList.add('two'); fitNames(b); } });
+  }
+  window.addEventListener('resize', fitList);
   function fitScreen() {
     var h = document.documentElement, w = $('rows').querySelector('.stp');
     h.classList.remove('fit1', 'fit2', 'fit3', 'fit4');
@@ -3916,7 +3947,7 @@
   setInterval(function () { if (S && proof && !freeS() && !lockMode && Date.now() - lastTouch > IDLE_MS) { lockNow(); } }, 15000);
 
   /* ---------- 메뉴 ---------- */
-  var menuOpen = false, outAllArmed = false, outArmed = false, offAsk = false;
+  var menuP = 'main', menuOpen = false, outAllArmed = false, outArmed = false, offAsk = false;
   function menuSay(t, kind) { var m = $('menuMsg'); m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = t || ''; }
   function fillMenu() {
     var fr = freeS(); $('mLock').classList.toggle('hide', !S || fr);
@@ -3944,10 +3975,15 @@
   }
   function swSet(id, on) { var b = $(id); b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }
   var wipeArmed = false;
+  function menuPage(p, focus) { /* 화면 41: 자주 쓰는 것만 메뉴에, 한 번 정하면 그만인 것은 설정에 */
+    menuP = p; $('menu').setAttribute('data-p', p); $('menuT').textContent = p === 'set' ? '설정' : '메뉴'; $('mBack').classList.toggle('hide', p !== 'set'); menuSay('');
+    outAllArmed = false; outArmed = false; updArmed = false; wipeArmed = false; offAsk = false; $('menu').querySelector('.menuIn').scrollTop = 0; fillMenu(); if (focus) { $(focus).focus(); }
+  }
+  $('mSet').onclick = function () { buzz(4); menuPage('set', 'mBack'); };
+  $('mBack').onclick = function () { menuPage('main', 'mSet'); };
   function openMenu() {
     if (lockMode) { return; }
-    menuOpen = true; outAllArmed = false; outArmed = false; updArmed = false; wipeArmed = false; offAsk = false; menuSay('');
-    fillMenu();
+    menuOpen = true; outAllArmed = false; outArmed = false; updArmed = false; wipeArmed = false; offAsk = false; menuPage('main');
     $('menu').classList.remove('hide'); guardLater();
     $('mClose').focus();
   }
@@ -3972,7 +4008,7 @@
   $('menuBtn').onclick = openMenu;
   $('mClose').onclick = function () { closeMenu(); $('menuBtn').focus(); };
   $('menu').addEventListener('click', function (e) { if (e.target === $('menu')) { closeMenu(); } });
-  document.addEventListener('keydown', function (e) { if (menuOpen && e.key === 'Escape') { closeMenu(); $('menuBtn').focus(); } });
+  document.addEventListener('keydown', function (e) { if (menuOpen && e.key === 'Escape') { if (menuP === 'set') { menuPage('main', 'mSet'); return; } closeMenu(); $('menuBtn').focus(); } });
   $('mAssets').onclick = function () { closeMenu(); openMg(); };
   $('mOrder').onclick = function () { closeMenu(); openOrder(); };
   $('mYear').onclick = function () { closeMenu(); openYear(); };

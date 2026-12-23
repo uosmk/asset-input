@@ -35,7 +35,7 @@ def t(make):
 
 @test('맡긴 기록: 로그아웃 전에 한 번 묻는다')
 def t(make):
-    a = make(); stash(a); a.tap('#menuBtn'); a.tick(300); a.tap('#mOut'); a.tick(200)
+    a = make(); stash(a); a.tap('#menuBtn'); a.tick(300); a.tap('#mSet'); a.tick(300); a.tap('#mOut'); a.tick(200)
     ok('1' in a.text('#menuMsg') and '한 번 더' in a.text('#menuMsg'), '묻는 글: ' + a.text('#menuMsg'))
     eq(a.js("localStorage.getItem('asset.qn')"), '1')
 
@@ -265,7 +265,7 @@ def t(make):
 
 @test('이어서 넣기: 직접 로그아웃하면(한 번 묻고) 지운다')
 def t(make):
-    a = make(); a.open(); a.go(); a.gap(); a.type('1234567'); a.tap('#menuBtn'); a.tick(300); a.tap('#mOut'); ok('넣던 값' in a.text('#menuMsg'), a.text('#menuMsg')); a.tap('#mOut'); a.tick(800)
+    a = make(); a.open(); a.go(); a.gap(); a.type('1234567'); a.tap('#menuBtn'); a.tick(300); a.tap('#mSet'); a.tick(300); a.tap('#mOut'); ok('넣던 값' in a.text('#menuMsg'), a.text('#menuMsg')); a.tap('#mOut'); a.tick(800)
     eq(a.js("localStorage.getItem('asset.dn')"), None); eq(a.js("indexedDB.databases().then(function(l){return l.filter(function(d){return /draft|asset-q/.test(d.name)}).length})"), 0)
 
 @test('이어서 넣기: 비트코인 수량은 폰에 남기지 않는다')
@@ -282,7 +282,7 @@ def t(make): stash(make())
 
 @test('잠금 끄기: 맡긴 기록이 있으면 먼저 묻는다')
 def t(make):
-    a = make(); stash(a); a.tap('#menuBtn'); a.tick(300); a.tap('#mOff'); a.tick(200); ok('한 번 더' in a.text('#menuMsg'), a.text('#menuMsg')); eq(a.js("localStorage.getItem('asset.qn')"), '1')
+    a = make(); stash(a); a.tap('#menuBtn'); a.tick(300); a.tap('#mSet'); a.tick(300); a.tap('#mOff'); a.tick(200); ok('한 번 더' in a.text('#menuMsg'), a.text('#menuMsg')); eq(a.js("localStorage.getItem('asset.qn')"), '1')
 
 @test('1월 1일: 답하지 않고 닫으면 값은 그대로이고 다음에 다시 묻는다')
 def t(make):

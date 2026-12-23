@@ -20,8 +20,12 @@
   var last = [3120000, 15420000, 8800000, 2400000, 950000, 4600000, 7300000];
   var monthly = [0, 0, 0, 300000, 0, 0, 700000];
   var ratios = [1, 1, 0.5, 1, 1, 0, 1]; /* 순자산↔총합이 달라 보이게: 공제회 반반, 청약 부모님 것 */
+  if (q.indexOf('many') >= 0) { /* ?many: 자산 15개 */
+    [['주식 계좌', 6400000, 1], ['연금저축', 3100000, 1], ['비상금', 1500000, 1], ['여행 적금', 900000, 1], ['금', 2200000, 1], ['외화 예금', 1800000, 1], ['보증금', 5000000, 1], ['빌려준 돈', 300000, 1]].forEach(function (x) { names.push(x[0]); last.push(x[1]); monthly.push(0); ratios.push(x[2]); });
+  }
+  var LONG = q.indexOf('long') >= 0 ? { '통장(+외화)': '생활비 통장(월급 들어오는 곳, 외화 포함)', '비트코인': '비트코인(업비트에 둔 것만)', '적금(8/15~)': '장병내일준비적금(8/15~27년 2월)' } : {}; /* ?long: 긴 이름 */
   var netOf = function (v) { return v.reduce(function (s, x, i) { return s + (x || 0) * ratios[i]; }, 0); };
-  var assets = names.map(function (n, i) { return { name: n, label: n, ratio: ratios[i], excl: 0, ratioDate: '', ratio2: 0, start: '2025-01-16', end: i === 4 ? (q.indexOf('noend') >= 0 ? '2027-01-05' : JAN ? (q.indexOf('mat') >= 0 ? '2026-12-20' : '') : '2026-12-01') : '', monthly: monthly[i] }; });
+  var assets = names.map(function (n, i) { return { name: n, label: LONG[n] || n, ratio: ratios[i], excl: 0, ratioDate: '', ratio2: 0, start: '2025-01-16', end: i === 4 ? (q.indexOf('noend') >= 0 ? '2027-01-05' : JAN ? (q.indexOf('mat') >= 0 ? '2026-12-20' : '') : '2026-12-01') : '', monthly: monthly[i] }; });
   var has = function (o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); };
   var sum = function (a) { return a.reduce(function (s, v) { return s + v; }, 0); };
   /* 서버 17 흉내: 앱 줄 전에 끝난 자산(past)과, 지난 기록 날짜를 모두(2024~2026) 보내요. ?oldserver면 예전처럼 12/16 하나만 */
@@ -49,7 +53,7 @@
   if (q.indexOf('norec') >= 0) { data.options = data.options.filter(function (o) { return !o.recorded; }); data.last = null; } /* ?norec: 기록이 하나도 없을 때(홈화면 없이 입력부터) */
   /* 종목 관리 흉내(서버 버전 13처럼). ?off: 아직 꺼 둔 상태, ?addfail: 시트 쪽에서 거절 */
   var cats = ['현금', '투자', '적금·청약', '군 관련', '연금', '기타'];
-  var catOf = ['현금', '투자', '군 관련', '적금·청약', '현금', '적금·청약', '적금·청약'];
+  var catOf = ['현금', '투자', '군 관련', '적금·청약', '현금', '적금·청약', '적금·청약', '투자', '연금', '현금', '적금·청약', '투자', '현금', '기타', '기타'];
   /* 서버 16·17 흉내: 날짜마다 바로 앞 기록(prev·변화), 그래프 숫자(trend), 아직 날짜가 안 된 저장(pending) */
   function linkPrev() {
     data.options.forEach(function (o, i) {
