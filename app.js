@@ -493,7 +493,7 @@
   var balFold = true;
   function paintFold() {
     $('balW').classList.toggle('fold', balFold);
-    var b = $('foldBtn'); b.setAttribute('aria-expanded', balFold ? 'false' : 'true'); b.setAttribute('aria-label', balFold ? '순자산과 총합 펼치기' : '순자산과 총합 접기');
+    var b = $('foldBtn'); b.setAttribute('aria-expanded', balFold ? 'false' : 'true'); b.setAttribute('aria-label', balFold ? '순자산·총합 펼치기' : '순자산·총합 접기');
     $('foldT').textContent = balFold ? '순자산·총합' : '';
   }
   $('foldBtn').onclick = function () { balFold = !balFold; buzz(6); paintFold(); if (stage === 'step') { fitScreen(); } else { fitList(); } };
@@ -977,7 +977,7 @@
       [['won', '원'], ['btc', 'BTC'], ['sat', '사토시']].forEach(function (z) {
         var k = z[0], on = k === 'won' ? !s.qm : !!s.qm && (k === 'sat') === qSat; if (k === 'sat' && !s.qm) { return; } /* 사토시는 수량으로 넣을 때만 */
         var qb = el('button', k === 'won' ? 'won' : k === 'sat' ? 'sat' : 'qm', z[1]); qb.type = 'button'; qb.setAttribute('aria-pressed', on ? 'true' : 'false');
-        qb.setAttribute('aria-label', k === 'won' ? '원으로 넣기' : k === 'btc' ? '비트코인 수량으로 넣기, 업비트 시세로 금액을 셈해요' : '사토시로 넣기, 1억 사토시가 1비트코인이에요');
+        qb.setAttribute('aria-label', k === 'won' ? '원으로 넣기' : k === 'btc' ? 'BTC, 비트코인 수량으로 넣기, 업비트 시세로 금액을 셈해요' : '사토시로 넣기, 1억 사토시가 1비트코인이에요');
         qb.onclick = function () {
           if (on) { return; }
           if (k === 'won') { if (qtyWait(s)) { s.qty = ''; } qtyEnd(s); typing = false; paintStep(); return; }
@@ -998,7 +998,7 @@
     if (s.sheet !== null && s.v !== s.sheet) { chip('시트 값', s.sheet, '시트에 적어 둔 값 ' + fmt(s.sheet) + '원으로'); }
     if (s.exp !== null && s.v !== s.exp) { chip('예상 ' + short(s.exp), s.exp, '매달 넣는 돈으로 계산한 예상 ' + fmt(s.exp) + '원으로'); }
     var rest = viaList ? 0 : restLeft(), auto = rest ? restAuto().length : 0; /* 22.10: '나머지 그대로'는 늘 맨 끝 오른쪽 */
-    if (rest && (!s.op || (s.ov !== null && !s.under))) { var rb = el('button', 'chip rest', isBtc(s.a) && window.innerWidth < 350 ? '나머지' : auto ? '나머지 채우기' : '나머지 그대로'); rb.type = 'button'; rb.setAttribute('aria-label', '남은 자산 ' + rest + '개는 ' + (auto ? '매달 넣는 금액을 더하거나 ' : '') + '지난번 값 그대로 두고 확인으로'); rb.onclick = restAsk; ch.appendChild(rb); }
+    if (rest && (!s.op || (s.ov !== null && !s.under))) { var rb = el('button', 'chip rest', isBtc(s.a) && window.innerWidth < 350 ? '나머지' : auto ? '나머지 채우기' : '나머지 그대로'); rb.type = 'button'; rb.setAttribute('aria-label', rb.textContent + ', 남은 자산 ' + rest + '개는 ' + (auto ? '매달 넣는 금액을 더하거나 ' : '') + '지난번 값 그대로 두고 확인으로'); rb.onclick = restAsk; ch.appendChild(rb); }
     paintKeys(s);
     var man = $('kpMan'); if (man) { man.disabled = s.op ? !(s.ohi === null && s.ov !== null && s.ov > 0 && s.ov < 1e9) : !(typing && s.hi === null && s.v !== null && s.v > 0 && s.v < 1e9); }
     paintBal(r);
