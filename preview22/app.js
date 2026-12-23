@@ -19,7 +19,7 @@
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
-  var CLIENT_VERSION = 40;
+  var CLIENT_VERSION = 41;
   var cfg = window.APP_CONFIG || {};
   var D = null, cur = null, busy = false, confirmArmed = false, earlyArmed = false, mode = 'load', edited = false, updArmed = false;
   var fillBack = null, wantDate = null;
@@ -303,6 +303,60 @@
   })();
   document.addEventListener('visibilitychange', function () { if (document.hidden) { DRAFT.flush(); } });
   window.addEventListener('pagehide', function () { DRAFT.flush(); });
+  /* 화면 41 넣은 돈 장부: 날짜 → 자산 이름 → 그사이 넣은(뺀) 돈. 비트코인을 더 산 달에 산 돈과 오른 돈을 갈라요.
+     서버엔 아직 자리가 없어 이 폰에만, 임시 저장과 똑같이 암호화해서 둬요(앱 잠금이 켜져 있을 때만) */
+  var FL = Object.create(null);
+  var FLOW = (function () {
+    var NAME = (window.__pvIsolated ? 'pv22:' : '') + 'asset-flow', MAX = 80, line = Promise.resolve(), ready = null;
+    function ok() { return Q.ok() && !!S && !!proof; }
+    function run(mode, fn) {
+      return new Promise(function (res, rej) { var r = indexedDB.open(NAME, 1); r.onupgradeneeded = function () { r.result.createObjectStore('kv'); }; r.onsuccess = function () { res(r.result); }; r.onerror = r.onblocked = function () { rej(new Error('idb')); }; }).then(function (d) {
+        return new Promise(function (res, rej) { var t = d.transaction('kv', mode), q = fn(t.objectStore('kv')); t.oncomplete = function () { d.close(); res(q ? q.result : undefined); }; t.onerror = t.onabort = function () { d.close(); rej(t.error || new Error('idb')); }; });
+      });
+    }
+    function clean(o) { /* 날짜와 정수만. 이상한 값은 버려요 */
+      var r = Object.create(null); if (!o || typeof o !== 'object') { return r; }
+      Object.keys(o).filter(function (d) { return YMD.test(d) && o[d] && typeof o[d] === 'object'; }).sort().slice(-MAX).forEach(function (d) {
+        var m = Object.create(null), n = 0; Object.keys(o[d]).forEach(function (k) { var v = o[d][k]; if (typeof v === 'number' && Math.floor(v) === v && Math.abs(v) < 1e13) { m[k] = v; n++; } }); if (n) { r[d] = m; }
+      }); return r;
+    }
+    function load() {
+      if (!ok()) { return Promise.resolve(); } if (ready) { return ready; }
+      if (pref('asset.fn', '') !== '1') { ready = Promise.resolve(); return ready; }
+      var get = Promise.all([run('readonly', function (st) { return st.get('box'); }), run('readonly', function (st) { return st.get('key'); })]).then(function (r) {
+        if (!r[0] || !r[1]) { return; }
+        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: r[0].iv }, r[1], r[0].ct).then(function (pt) {
+          var o = clean(JSON.parse(new TextDecoder().decode(pt))); Object.keys(o).forEach(function (d) { if (!FL[d]) { FL[d] = o[d]; } });
+        });
+      }).catch(function () {});
+      ready = get; return Promise.race([get, new Promise(function (res) { setTimeout(res, 1500); })]);
+    }
+    function put() {
+      line = line.then(function () { return ok() ? load() : null; }).then(function () { return ready; }).then(function () {
+        if (!ok()) { return; }
+        var o = clean(FL), n = Object.keys(o).length, text = JSON.stringify(o); prefSet('asset.fn', n ? '1' : null);
+        if (!n) { return run('readwrite', function (st) { st.delete('box'); }); }
+        return run('readonly', function (st) { return st.get('key'); }).then(function (k) {
+          return k || crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']).then(function (nk) { return run('readwrite', function (st) { st.put(nk, 'key'); }).then(function () { return nk; }); });
+        }).then(function (k) {
+          var iv = crypto.getRandomValues(new Uint8Array(12));
+          return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, new TextEncoder().encode(text)).then(function (ct) { return run('readwrite', function (st) { st.put({ iv: iv, ct: ct }, 'box'); }); });
+        });
+      }).catch(function () { /* 못 두면 앱이 떠 있는 동안만 */ });
+      return line;
+    }
+    return {
+      can: ok, load: load,
+      set: function (date, name, v) { /* v가 null이면 지워요(다시 저절로 셈) */
+        if (v === null) { if (FL[date]) { delete FL[date][name]; if (!Object.keys(FL[date]).length) { delete FL[date]; } } }
+        else { if (!FL[date]) { FL[date] = Object.create(null); } FL[date][name] = v; }
+        return put();
+      },
+      count: function () { return Object.keys(FL).length; },
+      wipe: function () { FL = Object.create(null); prefSet('asset.fn', null); line = line.then(function () { return new Promise(function (res) { try { var r = indexedDB.deleteDatabase(NAME); r.onsuccess = r.onerror = r.onblocked = function () { res(); }; } catch (x) { res(); } }); }); return line; },
+      lock: function () { FL = Object.create(null); ready = null; }
+    };
+  })();
   function draftOf(date) { /* 이미 시트에 같은 값이 있으면 넣던 값이 아니에요 */
     var e = DR[date]; if (!e) { return null; }
     if (savedIn(D, { date: date, values: e.v, memo: typeof e.memo === 'string' ? e.memo : undefined })) { DRAFT.drop(date); return null; }
@@ -605,7 +659,7 @@
       var t0 = pnow(), got = false, shown = false, lp = LP = { done: false, after: [], cj: '', tm: 0 };
       pendFresh = null; clearTimeout(pendTm);
       loading('불러오는 중'); say('');
-      Promise.all([CACHE.get(), DRAFT.load()]).then(function (z) {
+      Promise.all([CACHE.get(), DRAFT.load(), FLOW.load()]).then(function (z) {
         var c = z[0]; if (got || !c || mode !== 'load' || lp !== LP) { return; }
         shown = true; lp.cj = cmpKey(c); staleOn(false); init(c);
         lp.tm = setTimeout(function () { if (LP === lp && !lp.done && D && D.__cache && !$('msg').textContent) { say(WAIT_NOTE); } }, 1200); /* 금방 오면 알림 없이 */
@@ -617,7 +671,7 @@
         if (res.ok) {
           takeSess(res); staleOn(false); if (t0 >= 0) { perfAdd(pnow() - t0); }
           if (shown && D && D.__cache) { freshIn(res.data, lp.cj, after); qCheck(); return; }
-          DRAFT.load().then(function () { if (lp === LP) { initFresh(res.data); qCheck(); } }); return;
+          Promise.all([DRAFT.load(), FLOW.load()]).then(function () { if (lp === LP) { initFresh(res.data); qCheck(); } }); return;
         }
         if (shown && D && D.__cache && res.error === 'network') { /* 인터넷이 안 될 때: 지난번 값으로 넣고 폰에 맡겨요(올릴 때 시트와 비교) */
           staleOn(false); offNote(); return;
@@ -893,7 +947,13 @@
     else if (s.v === null) { dl.textContent = ''; dl.className = 'dl warn'; }
     else if (diff === null) { dl.textContent = ''; dl.className = 'dl'; }
     else if (diff === 0) { dl.textContent = ''; dl.className = 'dl same'; } /* 같으면 위 '지난번' 숫자와 똑같아서 말하지 않아요 */
-    else { dl.textContent = signed(diff); dl.className = 'dl ' + cls(diff); }
+    else {
+      dl.textContent = ''; dl.className = 'dl ' + cls(diff); dl.appendChild(el('span', 'dlV', signed(diff)));
+      if (canFlow(s.a, s.prev, s.v) && s.prevDate) { /* 화면 41: 바뀐 돈 가운데 넣은 돈이 얼마인지 */
+        var fw = flowSet(s.a.name, cur.date), fb = el('button', 'flB' + (fw !== null ? ' on' : ''), fw === null ? '넣은 돈' : (fw < 0 ? '뺀 돈 ' : '넣은 돈 ') + short(Math.abs(fw))); fb.type = 'button'; fb.id = 'flowB';
+        fb.setAttribute('aria-label', fw === null ? '이 가운데 넣은 돈 적기' : (fw < 0 ? '뺀 돈 ' : '넣은 돈 ') + fmt(Math.abs(fw)) + '원. 누르면 고쳐요'); fb.onclick = function () { if (!busy) { openFlow(s.a, s.prev, s.v, cur.date, function () { if (stage === 'step') { paintStep(); } }); } }; dl.appendChild(fb);
+      }
+    }
     var j = bigJump(s.v, s.prev, s.a.name);
     $('wn').textContent = j && !typing && !s.op && !s.qm || (j && s.ask && s.okV === s.v) ? j : ''; /* 수량을 누르는 중(0.까지)에도 뜨지 않게 */
     /* 화면 30: 0을 하나 더 쳤을 때는 누르는 바로 그때 알려요(지난번의 5배 넘게) */
@@ -1534,6 +1594,7 @@
     var box = $('rows'); box.textContent = '';
     var wrap = el('div', 'dn');
     var mm = chg !== undefined ? memoOf(date) : ''; /* 화면 31: 홈화면엔 자산과 메모만. 넣은 돈·시세는 그래프에 */
+    var ss = mode === 'done' && typeof chg === 'number' ? sumStrip(date, chg) : null; if (ss) { wrap.appendChild(ss); }
     if (mm) { var dsp = el('div', 'dsp'); dsp.id = 'dsp'; dsp.appendChild(el('span', 'spT', mm)); wrap.appendChild(dsp); }
     var list = el('div', 'dnl'), before = recList().filter(function (o) { return o.date < date; }).pop() || null; /* 화면 30: 자산마다 지난번보다 얼마 */
     ordSort(allA().map(function (a, k) { return { a: a, k: k }; }), function (x) { return x.a.name; }).forEach(function (x) {
@@ -3192,17 +3253,82 @@
     });
   }
 
-  /* A7 넣은 돈과 시세·이자: 매달 넣는 돈(자산 설정) × 지난 기록부터 지난 달 수 × 내 몫. 나머지가 시세·이자 */
-  function split(date, change) {
-    var o = optAt(date); if (!o || !o.prev || typeof o.prev.date !== 'string' || !YMD.test(o.prev.date) || change === null || change === undefined || !isFinite(change)) { return null; }
-    var dep = 0;
-    allA().forEach(function (a) {
-      if (!(a.monthly > 0) || !active(a, date)) { return; }
-      var m = paidM(a, o.prev.date, date);
-      if (m > 0) { dep += selfPart(a, a.monthly * m, date); }
+  /* 넣은 돈과 시세·이자(화면 41에서 셈법을 바로잡음). 자산마다 '그사이 넣은(뺀) 돈'을 정하고, 남은 변화가 시세·이자예요.
+     1) 직접 적은 넣은 돈이 있으면 그 금액 2) 새로 생긴 자산은 전부 넣은 돈, 끝나거나 0원이 된 자산은 전부 뺀 돈
+     3) 현금(통장)은 바뀐 만큼 전부 넣거나 쓴 돈 4) 매달 넣는 자산은 매달 금액 × 지난 달 수 5) 나머지는 0
+     그래서 통장에서 빼서 비트코인을 사면 −와 +가 서로 지워져요 */
+  function isCash(n) { var M = mgM(), c = ''; if (M) { M.list.some(function (x) { if (x.name === n) { c = x.cat || ''; return true; } return false; }); } return /현금|통장|입출금/.test(c); }
+  function flowSet(n, date) { return FL[date] && has(FL[date], n) ? FL[date][n] : null; }
+  function flowOf(a, p, v, from, date) { /* 자산 전체 금액 기준(내 몫 곱하기 전) */
+    var f = flowSet(a.name, date); if (f !== null) { return f; }
+    if (!p || !v) { return (v || 0) - (p || 0); }
+    if (isCash(a.name)) { return v - p; }
+    return a.monthly > 0 && active(a, date) ? a.monthly * paidM(a, from, date) : 0;
+  }
+  function splitA(date) { /* 자산마다 [넣은 돈, 시세·이자](내 몫). 셈할 수 없으면 null */
+    var o = optAt(date); if (!o || !o.prev || typeof o.prev.date !== 'string' || !YMD.test(o.prev.date)) { return null; }
+    var vv = valsOf(o), pp = valsOf(o.prev), out = [];
+    allA().forEach(function (a, k) {
+      var v = num(vv[k]), p = num(pp[k]); if (v === null && p === null) { return; }
+      var chg = selfPart(a, v || 0, date) - selfPart(a, p || 0, o.prev.date), f = flowOf(a, p, v, o.prev.date, date), whole = f === (v || 0) - (p || 0);
+      var r = a.ratioDate && date >= a.ratioDate ? a.ratio2 : a.ratio, dep = whole ? chg : f * r;
+      out.push({ a: a, p: p, v: v, raw: (v || 0) - (p || 0), f: f, chg: chg, dep: dep, mkt: chg - dep });
     });
-    dep = Math.round(dep);
+    return out;
+  }
+  function split(date, change) {
+    if (change === null || change === undefined || !isFinite(change)) { return null; }
+    var l = splitA(date); if (!l) { return null; }
+    var dep = Math.round(l.reduce(function (t, x) { return t + x.dep; }, 0));
     return { dep: dep, mkt: Math.round(change) - dep, change: Math.round(change) };
+  }
+  /* 넣은 돈 적기: 지난번보다 바뀐 금액을 '넣은 돈'과 '시세·이자'로 갈라요. 적으면 바로 남아요(시트엔 안 가요) */
+  function openFlow(a, p, v, date, after) {
+    var raw = v - (p || 0), was = flowSet(a.name, date), cur0 = was !== null ? was : 0, neg = cur0 < 0 || (was === null && raw < 0);
+    popOpen('flow', '넣은 돈', function (body, btns) {
+      var hd = el('div', 'flH'); hd.appendChild(aIco(a.name)); hd.appendChild(el('b', '', nmOf(a.name))); hd.appendChild(el('span', cls(raw), signed(raw))); body.appendChild(hd);
+      var sg = el('div', 'unit flS'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', '넣었는지 뺐는지'); body.appendChild(sg);
+      var inp = document.createElement('input'); inp.type = 'text'; inp.inputMode = 'numeric'; inp.className = 'gin'; inp.id = 'flowIn'; inp.autocomplete = 'off'; inp.placeholder = '0'; inp.setAttribute('aria-label', '그사이 넣거나 뺀 돈, 원'); setVal(inp, was === null ? null : Math.abs(was));
+      var rs = el('div', 'flR'); rs.id = 'flowRs'; rs.setAttribute('aria-live', 'polite');
+      var now = function () { var x = readVal(inp) || 0; return neg ? -x : x; };
+      var paint = function () {
+        sg.textContent = ''; [[false, '넣은 돈'], [true, '뺀 돈']].forEach(function (z) { var b = el('button', '', z[1]); b.type = 'button'; b.setAttribute('aria-pressed', neg === z[0] ? 'true' : 'false'); b.onclick = function () { if (neg === z[0]) { return; } neg = z[0]; buzz(6); paint(); }; sg.appendChild(b); });
+        rs.textContent = ''; var m = raw - now(); rs.appendChild(el('span', '', '시세·이자')); rs.appendChild(el('b', cls(m), m ? signed(m) : '0'));
+      };
+      inp.addEventListener('input', function () { setVal(inp, readVal(inp)); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (x) {} paint(); });
+      body.appendChild(inp);
+      var qk = el('div', 'flQ'); var all = el('button', 'kb', '전부 ' + (raw < 0 ? '뺀 돈' : '넣은 돈')); all.type = 'button'; all.id = 'flowAll'; all.onclick = function () { neg = raw < 0; setVal(inp, Math.abs(raw)); buzz(6); paint(); }; qk.appendChild(all); body.appendChild(qk);
+      body.appendChild(rs); paint();
+      if (!FLOW.can()) { popSay('앱 잠금이 꺼져 있어서 앱을 닫으면 지워져요', 'warn'); }
+      var done = function (x) { FLOW.set(date, a.name, x); buzz(12); popClose(true); after(); };
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); done(now()); } });
+      var row = el('div', 'pair'); if (was !== null) { row.appendChild(popBtn('지우기', 'ghost', function () { done(null); })); }
+      var ok = popBtn('확인', 'save', function () { done(now()); }); ok.id = 'flowOk'; row.appendChild(ok); btns.appendChild(row);
+    });
+  }
+  function canFlow(a, p, v) { return p !== null && v !== null && !!p && !!v && p !== v && !isCash(a.name); }
+  /* 저장한 뒤 한눈에: 순자산이 얼마 바뀌었고, 그중 넣은 돈과 시세·이자가 얼마인지. 누르면 자산마다 */
+  function sumStrip(date, chg) {
+    var q = split(date, chg); if (!q) { return null; }
+    var b = el('button', 'sumS'); b.type = 'button'; b.id = 'sumS';
+    [['지난번보다', q.change], ['넣은 돈', q.dep], ['시세·이자', q.mkt]].forEach(function (z) { var c = el('span', 'sumC'); c.appendChild(el('span', 'sumK', z[0])); c.appendChild(el('b', cls(z[1]), z[1] ? hSH(z[1]) : '0')); b.appendChild(c); });
+    b.setAttribute('aria-label', '순자산이 지난번보다 ' + (q.change ? hS(q.change) : '그대로') + ', 넣은 돈 ' + (q.dep ? hS(q.dep) : '없음') + ', 시세와 이자 ' + (q.mkt ? hS(q.mkt) : '없음') + '. 누르면 자산마다 봐요');
+    b.onclick = function () { openWhy(date, chg); }; return b;
+  }
+  function openWhy(date, chg) {
+    var l = (splitA(date) || []).filter(function (x) { return x.raw; }).sort(function (x, y) { return Math.abs(y.chg) - Math.abs(x.chg); });
+    popOpen('why', dshort(date) + ' 변화', function (body) {
+      if (!l.length) { body.appendChild(el('p', 'popP', '바뀐 자산이 없어요')); return; }
+      var hd = el('div', 'whR whH'); ['', '넣은 돈', '시세·이자'].forEach(function (t) { hd.appendChild(el('span', '', t)); }); hd.setAttribute('aria-hidden', 'true'); body.appendChild(hd);
+      var box = el('div', 'whL'); body.appendChild(box);
+      l.forEach(function (x) {
+        var can = canFlow(x.a, x.p, x.v), r = el(can ? 'button' : 'div', 'whR'), n = el('span', 'whN'); if (can) { r.type = 'button'; }
+        n.appendChild(aIco(x.a.name)); n.appendChild(el('span', 'whT', nmOf(x.a.name))); r.appendChild(n);
+        [x.dep, x.mkt].forEach(function (z) { z = Math.round(z); r.appendChild(el('span', 'whV ' + cls(z), z ? hSH(z) : '0')); });
+        if (can) { r.classList.add('can'); r.setAttribute('aria-label', nmOf(x.a.name) + ', 넣은 돈 ' + (x.dep ? hS(x.dep) : '0') + ', 시세와 이자 ' + (x.mkt ? hS(x.mkt) : '0') + '. 누르면 넣은 돈을 적어요'); r.onclick = function () { openFlow(x.a, x.p, x.v, date, function () { if (mode === 'done' && lastSave) { var o = $('sumS'), nb = sumStrip(date, chg); if (o && nb) { o.replaceWith(nb); } } openWhy(date, chg); }); }; }
+        box.appendChild(r);
+      });
+    });
   }
   function prevFix(T, k) { for (var j = k - 1; j >= 0; j--) { if (!T.est[j] && T.net[j] !== null) { return j; } } return -1; }
 
@@ -3594,7 +3720,7 @@
   }
   function opening(m) { return m === 'open' || m === 'off' || m === 'on'; } /* 'off'는 잠금을 끄기 전 본인 확인: 여는 것과 똑같이 확인해요 */
   function finishLock() { var t = lockThen; lockThen = null; hideLock(); if (t) { t(); } refreshOld(); }
-  function dropSession() { keepCarry = null; S = null; proof = null; if (lockOffRead()) { setupSkip = true; } if (LK) { LK.clear(); } CACHE.wipe(); DRAFT.lock(); } /* 화면 39: 로그인 유지가 끝나도 맡긴 기록·넣던 값은 암호로 남겨요. 지우는 것은 직접 로그아웃할 때만(signOutHere) */
+  function dropSession() { keepCarry = null; S = null; proof = null; if (lockOffRead()) { setupSkip = true; } if (LK) { LK.clear(); } CACHE.wipe(); DRAFT.lock(); FLOW.lock(); } /* 화면 39: 로그인 유지가 끝나도 맡긴 기록·넣던 값은 암호로 남겨요. 지우는 것은 직접 로그아웃할 때만(signOutHere) */
   /* 지문을 등록한 기기: 앱을 열거나 다시 돌아오면 지문 창을 바로 띄워요 */
   /* 24: 기다리지 않고 바로 띄워요. 폰 브라우저는 앱이 앞에 나와 있어야(포커스) 지문 창을 허락해서, 아직이면 나오는 순간에 띄워요 */
   var bioSoon = 0, bioTry = 0;
@@ -3643,7 +3769,7 @@
     var viaLoad = lockThen === load; /* 앱을 열 때: 확인과 불러오기를 한 번에(서버를 두 번 부르지 않게) */
     call({ action: viaLoad ? 'load' : 'ping' }).then(function (res) {
       lockBusy = false; pinBuf = ''; drawDots();
-      if (res.ok && viaLoad) { takeSess(res); lockThen = null; hideLock(); DRAFT.load().then(function () { initFresh(res.data); qCheck(); }); return; }
+      if (res.ok && viaLoad) { takeSess(res); lockThen = null; hideLock(); Promise.all([DRAFT.load(), FLOW.load()]).then(function () { initFresh(res.data); qCheck(); }); return; }
       if (!res.ok && viaLoad && res.error === 'sheet') { /* 증명은 맞았고 시트만 못 읽었어요 */
         lockThen = null; hideLock(); $('rows').textContent = ''; setTitle('불러오지 못했어요', false); retryBtn(); say(failText(res), 'bad'); return;
       }
@@ -3808,7 +3934,7 @@
     $('mBuzz').classList.toggle('hide', !canBuzz()); /* 진동이 없는 기기(아이폰 등)에서는 안 보여요 */
     swSet('mBuzz', pref('asset.buzz', 'on') === 'on');
     if (window.THEME) { [].forEach.call($('mTheme').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.dataset.m === THEME.mode() ? 'true' : 'false'); }); }
-    var qn = Q.count(), cn = CACHE.has() || Object.keys(DR).length > 0; $('mWipe').classList.toggle('hide', !qn && !cn); /* B1: 맡긴 기록과 암호화해 둔 지난번 값을 함께 지워요 */
+    var qn = Q.count(), cn = CACHE.has() || Object.keys(DR).length > 0 || FLOW.count() > 0; $('mWipe').classList.toggle('hide', !qn && !cn); /* B1: 맡긴 기록과 암호화해 둔 지난번 값을 함께 지워요 */
     $('mWipe').textContent = wipeArmed ? '한 번 더 누르면 지워요' : qn ? '맡긴 기록 ' + qn + '개 지우기' : '이 폰에 둔 값 지우기';
     /* 묶음 안 항목이 모두 숨으면 묶음 이름도 숨겨요 */
     Array.prototype.forEach.call($('menu').querySelectorAll('.mgrp'), function (g) {
@@ -3835,10 +3961,10 @@
     showBal(null, null, null, null);
     $('chartBtn').disabled = true; $('homeBtn').disabled = true; $('btns').textContent = ''; say('');
   }
-  function loseText() { DRAFT.flush(); var n = Q.count(); return n ? '아직 안 올린 기록 ' + n + '개가' : Object.keys(DR).length || (edited && mode === 'edit') ? '넣던 값이' : ''; }
+  function loseText() { DRAFT.flush(); var n = Q.count(); return n ? '아직 안 올린 기록 ' + n + '개가' : Object.keys(DR).length || (edited && mode === 'edit') ? '넣던 값이' : FLOW.count() ? '적어 둔 넣은 돈이' : ''; }
   function signOutHere(text) {
     if (S) { call({ action: 'logout', sid: S.sid }, 'bare'); }
-    dropSession(); Q.wipe(); DRAFT.wipe(); idToken = null; tokenExp = 0; setupSkip = lockOffRead(); /* 잠금을 꺼 둔 기기는 다시 로그인해도 비밀번호를 묻지 않아요 */
+    dropSession(); Q.wipe(); DRAFT.wipe(); FLOW.wipe(); idToken = null; tokenExp = 0; setupSkip = lockOffRead(); /* 잠금을 꺼 둔 기기는 다시 로그인해도 비밀번호를 묻지 않아요 */
     try { google.accounts.id.disableAutoSelect(); } catch (x) { /* 구글 버튼이 아직 없으면 그대로 */ }
     closeMenu(); resetScreen();
     showLogin(text);
@@ -3894,7 +4020,7 @@
   $('mWipe').onclick = function () {
     var qn0 = Q.count();
     if (!wipeArmed) { wipeArmed = true; fillMenu(); menuSay((qn0 ? '아직 시트에 안 올린 기록도 지워져요' : loseText() ? '넣던 값도 지워져요. 시트는 그대로예요' : '시트는 그대로예요'), 'warn'); return; }
-    wipeArmed = false; Promise.all([Q.wipe(), CACHE.wipe(), DRAFT.wipe()]).then(function () { fillMenu(); menuSay(qn0 ? '맡긴 기록을 이 폰에서 지웠어요' : '이 폰에 둔 값을 지웠어요'); });
+    wipeArmed = false; Promise.all([Q.wipe(), CACHE.wipe(), DRAFT.wipe(), FLOW.wipe()]).then(function () { fillMenu(); menuSay(qn0 ? '맡긴 기록을 이 폰에서 지웠어요' : '이 폰에 둔 값을 지웠어요'); });
   };
   $('mLock').onclick = function () { closeMenu(); lockBack = $('menuBtn'); lockNow(); };
   $('mKeep').onclick = function () {
