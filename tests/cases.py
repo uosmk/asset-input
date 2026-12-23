@@ -273,7 +273,7 @@ def t(make):
     import inspect
     a = make(); a.open(); a.go(); a.gap(); a.type('1000'); a.tap('#nextBtn'); a.tick(200)
     if a.js("document.getElementById('nextBtn').textContent") == '맞아요': a.tap('#nextBtn'); a.tick(200)
-    eq(a.name(), '비트코인'); a.tap('.chip.qm'); a.tick(700); a.type('7'); a.tick(600)
+    eq(a.name(), '비트코인'); a.tap('.unit .qm'); a.tick(700); a.type('7'); a.tick(600)
     seen = a.js("""new Promise(function(res){var r=indexedDB.open('pv22:asset-draft',1);r.onsuccess=function(){var t=r.result.transaction('kv').objectStore('kv'),b=t.get('box'),k=t.get('key');k.onsuccess=function(){crypto.subtle.decrypt({name:'AES-GCM',iv:b.result.iv},k.result,b.result.ct).then(function(p){res(new TextDecoder().decode(p))})}}})""")
     ok('qty' not in seen and '994000000' in seen, seen[:300])
 
@@ -294,3 +294,39 @@ def t(make):
     js = open(os.path.join(run.ROOT, 'app.js'), encoding='utf-8').read(); h = open(os.path.join(run.ROOT, 'index.html'), encoding='utf-8').read()
     ok('if (window.top !== window.self)' in js, '틀 막기'); ok("default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client;" in h, 'CSP'); ok('unsafe' not in h and 'demo.js' not in h, '실제 앱에 가짜 서버 없음'); ok('innerHTML' not in js, 'innerHTML')
     for f in ('app.js', 'app.css', 'demo.js', 'lock.js', 'theme.js'): eq(open(os.path.join(run.ROOT, f), 'rb').read() == open(os.path.join(run.ROOT, 'preview22', f), 'rb').read(), True, f + ' 미리보기와 같은 파일')
+
+@test('어색함: 알림이 떠도, 저장을 눌러도 버튼과 목록이 움직이지 않는다')
+def t(make):
+    P = "[].map.call(document.querySelectorAll('#save,#prevBtn,.rv .rr'),function(e){var r=e.getBoundingClientRect();return Math.round(r.top)+'/'+Math.round(r.height)}).join()"
+    for w, h in ((320, 640), (384, 780)):
+        a = make(w=w, h=h); a.open(); a.go(); a.gap(); a.type('32000000'); a.tap('#toList'); a.tick(400); was = a.js(P); a.save(); a.tick(300); ok('크게' in a.msg(), a.msg()); eq(a.js(P), was, f'{w}:')
+@test('어색함: 숫자를 누를 때 다른 버튼이 깜빡이지 않는다')
+def t(make):
+    a = make(); a.open(); a.go(); a.gap(); a.type('5'); a.page.locator('.chip.op').first.click(); a.tick(500)
+    for n in '307':
+        a.type(n); eq(a.js("[].map.call(document.querySelectorAll('#chips button'),function(b){return getComputedStyle(b).opacity}).filter(function(o){return o!=='1'&&o!=='0.35'}).length"), 0)
+@test('어색함: 목록 줄 높이가 모두 같고 시작선 밖으로 나가는 것이 없다')
+def t(make):
+    for w, h in ((320, 640), (384, 780)):
+        a = make(w=w, h=h); a.open(); a.go(); a.gap(True); a.type('32000000'); a.tap('#toList'); a.tick(400)
+        eq(len(set(a.js("[].map.call(document.querySelectorAll('.rv .rr'),function(e){return Math.round(e.getBoundingClientRect().height)})"))), 1)
+        eq(a.js("[].filter.call(document.querySelectorAll('.rv *'),function(e){var r=e.getBoundingClientRect();return r.width&&(r.left<15.5||r.right>innerWidth-3.5)}).length"), 0)
+@test('어색함: 그래프 탭을 바꿔도 화살표가 같은 자리')
+def t(make):
+    a = make(w=384, h=780); a.open(); a.tap('#chartBtn'); a.tick(1200); y = set()
+    for i in range(3): a.page.locator('#seg button').nth(i).click(); a.tick(900); y.add(a.js("Math.round(document.getElementById('stepPrev').getBoundingClientRect().top)"))
+    eq(len(y), 1, str(y))
+@test('어색함: 메모가 있는 기록으로 넘겨도 목록이 밀리지 않는다')
+def t(make):
+    a = make(); a.open(); J = "Math.round(document.querySelector('.dn:not(.away) .rowB').getBoundingClientRect().top)"; y = a.js(J); a.tap('#homeOld'); a.tick(700); ok('성과급' in a.text('#rows'), '메모'); eq(a.js(J), y)
+@test('어색함: 모든 창의 닫기가 같은 모양·같은 자리')
+def t(make):
+    a = make(); a.open(); pos = set(); J = "(function(i){var r=document.getElementById(i).getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round).join()})('%s')"
+    a.tap('#menuBtn'); a.tick(600); pos.add(a.js(J % 'mClose')); a.tap('#mMemos'); a.tick(600); pos.add(a.js(J % 'popClose')); a.tap('#popClose'); a.tick(400)
+    if a.seen('#mClose'): a.tap('#mClose'); a.tick(300)
+    a.tap('#dateBtn'); a.tick(600); pos.add(a.js(J % 'datesClose')); a.tap('#datesClose'); a.tick(400); a.tap('#menuBtn'); a.tick(400); a.tap('#mAssets'); a.tick(700); pos.add(a.js(J % 'mgClose')); eq(len(pos), 1, str(pos))
+@test('어색함: 비트코인 단위 고르기가 한 줄에 들어가고 이름이 잘리지 않는다')
+def t(make):
+    for w, h in ((320, 640), (360, 740)):
+        a = make(w=w, h=h); a.open(); a.go(); a.gap(); a.tap('#nextBtn'); a.tick(400); one = "new Set([].map.call(document.querySelectorAll('#chips > *'),function(e){var r=e.getBoundingClientRect();return Math.round(r.top+r.height/2)})).size"
+        eq(a.js(one), 1); a.tap('.unit .qm'); a.tick(700); eq(a.js(one), 1); eq(a.js("(function(){var e=document.querySelector('#card .anN');return e.scrollWidth>e.clientWidth+1})()"), False, f'{w} 이름'); a.tap('.unit .sat'); a.type('5'); ok('사토시' in a.text('#big'), a.text('#big')); a.tap('.unit .won'); a.tick(200); ok('원' in a.text('#big'), a.text('#big'))

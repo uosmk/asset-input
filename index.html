@@ -13,12 +13,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-48-v21.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v21.png">
-<link rel="stylesheet" href="fonts/pretendard.css?v=39">
-<link rel="stylesheet" href="app.css?v=39">
-<script src="theme.js?v=39"></script>
-<script src="config.js?v=39"></script>
-<script src="lock.js?v=39" defer></script>
-<script src="app.js?v=39" defer></script>
+<link rel="stylesheet" href="fonts/pretendard.css?v=40">
+<link rel="stylesheet" href="app.css?v=40">
+<script src="theme.js?v=40"></script>
+<script src="config.js?v=40"></script>
+<script src="lock.js?v=40" defer></script>
+<script src="app.js?v=40" defer></script>
 <script src="https://accounts.google.com/gsi/client" async></script>
 </head>
 <body>
@@ -41,8 +41,8 @@
   <div class="rows" id="rows"><div class="loading">불러오는 중</div></div>
   <footer class="foot">
     <div class="balW" id="balW"><button type="button" class="bal" id="bal">
-      <span class="bl"><span class="l"><span id="bL">순자산</span><svg class="swap" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v10M1.8 10.3 4 12.5l2.2-2.2M12 13.5v-10M9.8 5.7 12 3.5l2.2 2.2"/></svg></span><span class="tot"><span id="bOL">총합</span> <b id="bO">-</b></span></span>
-      <span class="bv"><b class="net" id="bV">-</b><span class="chg" id="bC"></span></span>
+      <span class="bl"><span class="l"><span id="bL">순자산</span><svg class="swap" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v10M1.8 10.3 4 12.5l2.2-2.2M12 13.5v-10M9.8 5.7 12 3.5l2.2 2.2"/></svg></span><span class="chg" id="bC"></span></span>
+      <span class="bv"><b class="net" id="bV">-</b><span class="tot"><span id="bOL">총합</span> <b id="bO">-</b></span></span>
     </button>
     <button type="button" class="hideB curB" id="curBtn" aria-pressed="false" aria-label="달러로 보기"><span aria-hidden="true">$</span></button>
     <button type="button" class="hideB" id="hideBtn" aria-pressed="false" aria-label="금액 가리기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="eyeX" d="M4.5 4.5l15 15"/></svg></button>
@@ -83,12 +83,12 @@
 </section>
 <section class="menu hide" id="goalBox" role="dialog" aria-modal="true" aria-labelledby="goalT">
   <div class="menuIn">
-    <div class="menuHead"><h2 id="goalT">목표 순자산</h2></div>
+    <div class="menuHead"><h2 id="goalT">목표 순자산</h2><button type="button" class="xB" id="goalNo" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <label class="glab" for="goalIn">목표 금액 (만 원)</label>
     <input class="gin" id="goalIn" type="text" inputmode="numeric" autocomplete="off" maxlength="12" aria-describedby="goalHint">
     <p class="ghint" id="goalHint"></p>
     <p class="msg" id="goalMsg" role="status" aria-live="polite"></p>
-    <div class="pair gb"><button type="button" class="ghost" id="goalNo">닫기</button><button type="button" class="ghost danger" id="goalClr">목표 지우기</button><button type="button" class="save" id="goalOk">정하기</button></div>
+    <div class="pair gb"><button type="button" class="ghost danger" id="goalClr">지우기</button><button type="button" class="save" id="goalOk">저장</button></div>
   </div>
 </section>
 <section class="menu hide" id="qBox" role="dialog" aria-modal="true" aria-labelledby="qT">
@@ -102,7 +102,7 @@
 </section>
 <section class="menu hide" id="pop" role="dialog" aria-modal="true" aria-labelledby="popT">
   <div class="menuIn">
-    <div class="menuHead"><h2 id="popT"></h2><button type="button" class="tool" id="popClose">닫기</button></div>
+    <div class="menuHead"><h2 id="popT"></h2><button type="button" class="xB" id="popClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="popB" id="popBody"></div>
     <p class="msg" id="popMsg" role="status" aria-live="polite"></p>
     <div id="popBtns"></div>
@@ -110,8 +110,8 @@
 </section>
 <section class="sheet mg hide" id="mg" role="dialog" aria-modal="true" aria-labelledby="mgT">
   <header class="top">
-    <div class="when"><h1 id="mgT">종목 관리</h1></div>
-    <div class="tools"><button type="button" class="tool" id="mgClose">닫기</button></div>
+    <div class="when"><h1 id="mgT">자산 관리</h1></div>
+    <div class="tools"><button type="button" class="xB" id="mgClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   </header>
   <div class="mgBody" id="mgBody"></div>
   <footer class="mgFoot">
@@ -122,9 +122,9 @@
 </section>
 <section class="menu hide" id="menu" role="dialog" aria-modal="true" aria-labelledby="menuT">
   <div class="menuIn">
-    <div class="menuHead"><h2 id="menuT">메뉴</h2><button type="button" class="tool" id="mClose">닫기</button></div>
+    <div class="menuHead"><h2 id="menuT">메뉴</h2><button type="button" class="xB" id="mClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="mgrp" role="group" aria-labelledby="mhA"><p class="mgh" id="mhA">기록</p><div class="mg2">
-      <button type="button" class="mi" id="mAssets"><span class="mt">종목 더하기·빼기</span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+      <button type="button" class="mi" id="mAssets"><span class="mt">자산 더하기·빼기</span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
       <button type="button" class="mi" id="mOrder"><span class="mt">입력 순서·아이콘</span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
       <button type="button" class="mi" id="mYear"><span class="mt">올해 돌아보기</span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
       <button type="button" class="mi" id="mMemos"><span class="mt">메모 모아 보기</span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
@@ -140,7 +140,7 @@
     </div>
     <div class="mgrp" role="group" aria-labelledby="mhP"><p class="mgh" id="mhP">이 폰</p>
       <div class="mg2">
-      <div class="thm" id="mTheme" role="group" aria-label="화면 모드"><span class="mt">화면</span><button type="button" data-m="auto" aria-pressed="true">시스템</button><button type="button" data-m="light" aria-pressed="false">라이트</button><button type="button" data-m="dark" aria-pressed="false">다크</button></div>
+      <div class="thm" id="mTheme" role="group" aria-label="화면 모드"><span class="mt">화면</span><button type="button" data-m="auto" aria-pressed="true">자동</button><button type="button" data-m="light" aria-pressed="false">밝게</button><button type="button" data-m="dark" aria-pressed="false">어둡게</button></div>
       <button type="button" class="mi" id="mBuzz" role="switch" aria-checked="true"><span class="mt">진동</span><span class="sw" aria-hidden="true"></span></button>
       <button type="button" class="mi" id="updBtn">업데이트 확인</button>
       <button type="button" class="mi danger wide hide" id="mWipe">이 폰에서 지우기</button>
@@ -158,11 +158,10 @@
 </section>
 <section class="menu hide" id="dates" role="dialog" aria-modal="true" aria-labelledby="datesT">
   <div class="menuIn">
-    <div class="menuHead"><h2 id="datesT">기록할 날짜</h2></div>
+    <div class="menuHead"><h2 id="datesT">날짜</h2><button type="button" class="xB" id="datesClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="seg yrs" id="dateYears" role="tablist" aria-label="해 고르기"></div>
     <div class="dgrid" id="dateList" role="group"></div>
     <p class="msg" id="datesMsg" role="status" aria-live="polite"></p>
-    <button type="button" class="ghost mclose" id="datesClose">닫기</button>
   </div>
 </section>
 <section class="lock hide" id="lock" role="dialog" aria-modal="true" aria-labelledby="lockT">

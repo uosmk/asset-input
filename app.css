@@ -655,7 +655,7 @@ html.fit4 .rows:has(.stp) { overflow-y: auto; } /* 마지막 대비: 그래도 �
 .card button.pv.back { color: var(--accent); text-decoration: underline; text-decoration-color: var(--fieldLine); text-underline-offset: 3px; } /* 바꿨을 때만 눌러서 되돌릴 수 있다는 표시 */
 @media (prefers-reduced-motion: no-preference) {
   .chips.sc .chip::before { transition: background-color .25s, border-color .25s, transform .35s var(--spring); }
-  .chips.sc .chip[aria-pressed="true"]::before { animation: pillOn .35s var(--spring); }
+  .chips.sc.now .chip[aria-pressed="true"]::before { animation: pillOn .35s var(--spring); } /* 숫자를 누를 때마다 다시 튀지 않게, 바뀐 순간에만 */
   .card button.pv { transition: color .25s, transform .35s var(--spring); } .card button.pv.back:active { transform: scale(var(--press)); transition: transform .1s ease-out; }
   .ghost.ico:active:not(:disabled) svg { transform: translateX(-2px); } .ghost.ico svg { transition: transform .35s var(--spring); }
   .rng button, .seg button { transition: color .25s, background-color .25s, transform .35s var(--spring); }
@@ -1009,3 +1009,86 @@ html:not(.hid) .eyeX { display: none; }
 /* 그래프 큰 숫자 아래 줄: 좁으면 자르지 않고 두 줄로 */
 .hs i { font-style: normal; display: inline-block; white-space: nowrap; margin-right: 4px; }
 .hs span { white-space: normal; }
+
+/* ---------- 화면 40: 한 규칙으로 ---------- */
+/* 창 머리: 제목과 ×가 어느 창에서나 같은 높이. 메인 화면의 아이콘 줄과 맞아요 */
+.xB { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); margin-right: -12px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); }
+.xB svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.xB:active { background: var(--accent-soft); }
+.menuIn { padding-top: calc(var(--s1) + env(safe-area-inset-top)); }
+.menuHead { margin-bottom: 0; } .menuHead + * { margin-top: var(--s1); }
+.mg .top { margin-top: calc(-1 * var(--s1)); padding-bottom: 0; }
+#popBtns:empty { display: none; }
+.popB:last-child, .popB:has(+ .msg:empty + #popBtns:empty) { margin-bottom: 0; }
+#popBtns > .save:only-child, #popBtns > .ghost:only-child, #popBtns .pair > :only-child { width: 100%; grid-column: 1 / -1; }
+.gin { width: 100%; } .gin:focus, .fi:focus { outline: none; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* 알림: 순자산 줄 자리에 겹쳐 떠요. 떠도 저장 버튼과 목록이 움직이지 않아요 */
+.foot { position: relative; }
+.foot:has(.balW:not(.hide)) > .msg { position: absolute; z-index: 3; left: 0; right: 32px; top: calc(var(--s2) + 10px); transform: translateY(-50%); margin: 0; padding: var(--s1) var(--s1) var(--s1) 0; min-height: 36px; display: flex; align-items: center; text-align: left; font-weight: 650; background: var(--paper); pointer-events: none; }
+.foot:has(.balW:not(.hide)) > .msg:empty { display: none; }
+#app:has(.nav.home) .foot > .msg { right: 128px; }
+#app:has(.dn):not(:has(.nav.home)) .foot > .msg { right: 80px; }
+@media (prefers-reduced-motion: no-preference) { .foot > .msg:not(:empty) { animation: fadeIn .2s ease-out; } }
+
+/* 순자산 펼침: 이름 + 변화 / 큰 숫자 + 총합 */
+.bl { justify-content: flex-start; align-items: center; min-height: 20px; }
+.bal .chg, .bal.sm .chg, html.fit3 body:has(.stp) .bal .chg { font-size: 13px; }
+.bv { flex-wrap: nowrap; justify-content: space-between; align-items: baseline; }
+.balW .tot, .balW:not(.fold) .tot, #app:has(.stp) .balW:not(.fold) .tot, #app:has(.rv) .balW:not(.fold) .tot { margin-right: 0; }
+.bal, html:not(.fit1) .foot .bal, html:not(.fit1) .foot .bal.sm { margin-bottom: var(--s2); }
+.foot { padding-top: var(--s2); }
+html.fit3 body:has(.stp) .bal { margin-bottom: var(--s1); }
+
+/* 홈: 줄이 남는 높이를 나눠 가져요. 금액과 변화 사이도 숨 쉬게 */
+.dnl { display: flex; flex-direction: column; }
+.dnl { flex: 0 1 auto; } .dnl .row { flex: 0 1 64px; min-height: var(--tap); max-height: 64px; }
+.rowB .v { gap: 2px; line-height: 1.15; } .rowB .vd { line-height: 1.15; }
+.hid .rowB .vd, .hid .rr > .c, .hid .bal .chg { color: var(--mute); } /* 가렸을 땐 늘었는지 줄었는지도 안 보이게 */
+
+/* 목록: 줄 높이는 모두 같게, 표시는 글자색으로만(여백 밖 막대·바탕색 없음) */
+.rv { padding-bottom: 0; }
+.rvT { margin-top: 0; } .rows:has(.rvT) { margin-top: calc(-1 * var(--s2)); } /* 하나씩 넣기의 진행 막대와 같은 높이 */
+.rr, .rv .rr { position: relative; min-height: 56px; padding: 0 0 0 38px; grid-template-rows: auto auto; row-gap: 2px; align-items: center; }
+.rr::before { content: none; }
+.rr.flag { background: transparent; }
+.rr > .n .aic, .rv .rr .aic { position: absolute; left: 0; top: 50%; margin: 0; width: 30px; height: 30px; transform: translateY(-50%); }
+.rr > .n { line-height: 1.25; } .rr > .v { line-height: 1.2; }
+.rr > .s, .rr > .c { line-height: 1.2; font-size: 12px; } .rr > .s { padding-left: 0; }
+.rr:has(> .s:empty) .n { grid-row: 1 / 3; } .rr:has(> .c:empty) .v { grid-row: 1 / 3; }
+.rr > .s:empty, .rr > .c:empty { display: none; }
+.rr.asis > .v { color: var(--mute); font-weight: 650; }
+.rr.memo { padding-left: 0; grid-template-rows: auto; } .rr.memo .n, .rr.memo .v { grid-row: 1; }
+@media (max-height: 760px) { .rr, .rv .rr { min-height: var(--tap); } }
+@media (max-height: 700px) { .rr > .n .aic, .rv .rr .aic { width: 26px; height: 26px; } .rr, .rv .rr { padding-left: 34px; } .rr.memo { padding-left: 0; } }
+
+/* 넣기: 경고가 떠도 큰 숫자가 밀리지 않게, 단위는 지금 고른 것이 보이게 */
+.stp > .card { padding-bottom: 28px; }
+.stp > .card .wn, #wn { grid-area: auto; position: absolute; left: var(--s2); right: var(--s2); bottom: 10px; margin: 0; line-height: 1.2; }
+.chips.sc { align-items: center; }
+.unit { display: flex; height: 40px; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--fieldLine); }
+.unit button { position: relative; height: 40px; min-width: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 20px; background: transparent; color: var(--mute); font-size: 13px; font-weight: 700; }
+.unit button::before { content: ""; position: absolute; inset: -4px 0; }
+.unit button[aria-pressed="true"] { background: var(--accent); color: var(--onAccent); }
+
+/* 그래프: 탭을 바꿔도 화살표와 그래프가 같은 자리 */
+#charts .hs, #charts .hs:empty { display: block; min-height: 1.45em; }
+.ctl .rng, .ctl .keys:has(.picB) { margin-left: -12px; } #charts[data-place="cmp"] .ctl .rng { margin-left: -8px; } .ctl .keys { margin-right: -12px; }
+
+/* 자산 관리: 이름과 설명이 같은 시작선, 버튼은 같은 폭 */
+.mgRow { position: relative; } .mgRow .mgTxt:has(.aic) { padding-left: 40px; } .mgRow .mgTxt .aic { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
+.mgRow .mgB { min-width: 80px; padding: 0 var(--s1); background: transparent; border-color: var(--line); }
+
+/* 날짜 */
+.seg.yrs { background: var(--accent-soft); } .seg.yrs button[aria-selected="true"] { box-shadow: inset 0 0 0 3px var(--accent-soft); }
+.gapV { margin-right: var(--s1); }
+@media (prefers-reduced-motion: no-preference) { .xB, .unit button { transition: transform .35s var(--spring), background-color .2s; } .xB:active, .unit button:active { transform: scale(var(--press)); transition: transform .1s ease-out; } }
+/* 나머지 넣기 확인: 목록과 같은 줄 */
+.rsI { position: relative; min-height: var(--tap); padding: 0 0 0 38px; align-content: center; row-gap: 2px; }
+.rsN .aic { position: absolute; left: 0; top: 50%; margin: 0; transform: translateY(-50%); }
+.rsI:not(:has(> .rsD:empty)) .rsN { grid-row: 1 / 3; align-self: center; } .rsV, .rsD { line-height: 1.2; }
+.yrL .v { white-space: pre-line; }
+/* 칩은 숫자를 누를 때마다 다시 그려져요. 그때마다 깜빡이지 않게, 고른 것이 바뀐 순간에만 움직여요 */
+#chips:not(.now) .chip { animation: none; }
+/* 홈의 메모는 목록 아래에. 메모가 있는 기록으로 넘겨도 목록이 밀리지 않아요 */
+.dn > .dsp { order: 2; margin-top: var(--s2); } .dn .dsp + .dnl { margin-top: 0; }
