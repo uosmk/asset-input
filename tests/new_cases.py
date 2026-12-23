@@ -74,3 +74,8 @@ def t(make):
 @test('메뉴: 설정에서 뒤로 가면 메뉴, 한 번 더 뒤로 가면 닫힌다')
 def t(make):
     a = make(); a.open(); click(a, I('menuBtn')); a.tick(300); ok(not a.seen('#mOutAll'), '메뉴에는 없음'); click(a, I('mSet')); a.tick(300); ok(a.seen('#mOutAll') and not a.seen('#mYear'), '설정'); a.page.go_back(); a.tick(400); ok(a.seen('#mYear'), '메뉴로'); a.page.go_back(); a.tick(400); ok(not a.seen('#menu') and a.seen('#homeGo'), '닫힘')
+
+@test('넣은 돈: 1년치 합이 따로 셈한 값과 같다')
+def t(make):
+    # 가짜 기록 12달: 통장 180만 + 예금 95만(0원에서 시작) + 적금 240만 + 도약계좌 730만 = 1,245만
+    a = make(); a.open(); menu(a, 'mYear'); a.tick(600); ok('+1,245만' in a.text('#popBody'), a.text('#popBody'))
