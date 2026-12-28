@@ -12,11 +12,16 @@ module.exports = {
     ['return { load: K.load, get: function () { return v ? v.n : 0; }', 'return { load: K.load, get: function () { return v ? v.n : window.__pvQty || 0; }']
   ],
   '05-load.js': [['    if (busy || popKind || dsOpen', '    if (homeHold() || busy || popKind || dsOpen']], /* 줄을 끄는 동안에는 새 값이 와도 기다려요 */
-  '06-steps.js': [ /* 비트코인은 오늘 시세로 셈한 금액을 예상 값으로 */
+  '27-fit.js': [["b.classList.remove('two'); if (b.querySelectorAll(", "b.classList.remove('two'); if (b.parentNode.classList.contains('hA') && b.children.length > 3) { b.classList.add('two'); fitNames(b); return; } if (b.querySelectorAll("]],
+  '06-steps.js': [
+    ["    if (wantReview || listMode()) { wantReview = false; showReview(); } else { showStep(firstIdx()); }\n    gapSoon();", "    if (lookNow() !== '0' && !cur.recorded && !cur.old) { wantReview = false; ledOpen(); return; }\n    if (wantReview || listMode()) { wantReview = false; showReview(); } else { showStep(firstIdx()); }\n    gapSoon();"],
+    ["if (wantReview || listMode() || to < 0)", "if (wantReview || listMode() || to < 0 || lookNow() !== '0')"], /* 비트코인은 오늘 시세로 셈한 금액을 예상 값으로 */
     ['      /* 지난 기록(old)에서 원래 비어 있던 칸은', '      var lv = liveDay(); if (exp === null && !cur.recorded && !cur.old && lv && lv.k === k && d >= D.last.date) { exp = lv.vals[k]; }\n      /* 지난 기록(old)에서 원래 비어 있던 칸은'],
     ["chip('예상 ' + short(s.exp), s.exp, '매달 넣는 돈으로 계산한 예상 '", "chip((isBtc(s.a) ? '지금 ' : '예상 ') + short(s.exp), s.exp, (isBtc(s.a) ? '지금 시세로 셈한 금액 ' : '매달 넣는 돈으로 계산한 예상 ')"]
   ],
   '08-save.js': [
+    ["b.onclick = function () { editOne(j); };", "b.onclick = function () { if (lookNow() !== '0') { ledPick(j); } else { editOne(j); } };"],
+    ["    paintReview();\n    syncGuard(); fitList(); preRead();", "    ledReview(); paintReview();\n    syncGuard(); fitList(); preRead();"],
     ["      var ob = el('button', 'tbk', '하나씩');", "      tl.appendChild(camBtn()); var ob = el('button', 'tbk', '하나씩');"]
   ],
   '10-done.js': [
@@ -66,9 +71,11 @@ module.exports = {
   ],
   '19-picture.js': [["add('표시할 날'", "add('만기·기념일 표시'"], ["  $('plcSeen').onclick = function () { goPlace('see'); }; $('plcCmp').onclick = function () { goPlace('cmp'); };\n", ""]],
   '21-home.js': [
-    ["  function showHome(k) {\n    var list = recList();", "  function homeNow() { return homeList()[homeK] || {}; }\n  function showHome(k) {\n    var list = homeList();"],
+    ["    syncGuard(); fitList();\n    return true;", "    syncGuard(); fitList(); lookAfter(o, list); livePull();\n    return true;"],
+    ["    say(''); showHome();\n", "    say(''); ledSkip = true; showHome(); ledSkip = false;\n"],
+    ["if (mode !== 'home' || !e.isPrimary || e.pointerType === 'mouse') { st = null; return; }", "if (mode !== 'home' || lookNow() === 'a' || !e.isPrimary || e.pointerType === 'mouse') { st = null; return; }"],
+    ["  function showHome(k) {\n    var list = recList();", "  function homeNow() { return homeList()[homeK] || {}; }\n  function showHome(k) {\n    if (lookBefore(k)) { return true; } var list = homeList();"],
     ["$('dday').textContent = agoText(o.date);", "$('dday').textContent = o.live ? '오늘 시세로' : agoText(o.date);"],
-    ["    syncGuard(); fitList();\n    return true;", "    syncGuard(); fitList(); livePull();\n    return true;"],
     ["    var ms0 = missed()", "    dueLook(go, pk, dr);\n    var ms0 = missed()"],
     ["    var n = recList().length, t = homeK + d;", "    var n = homeList().length, t = homeK + d;"],
     ["homeK >= recList().length - 1); };", "homeK >= homeList().length - 1); };"]

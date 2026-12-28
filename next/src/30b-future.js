@@ -2,7 +2,7 @@
      순자산 추이는 지난 기록과 앞날이 한 줄로 이어진 종이예요. 옆으로 끌면 손가락을 1:1로 따라오고, 놓으면 그 속도로 미끄러지다 가장 가까운 달에 붙어요.
      - 세로선은 제자리에 있고 종이가 움직여요. 세로선이 가리키는 날의 값이 위 큰 숫자예요
      - 톡 누르면 그날로, 0.2초 꾹 짚은 채 움직이면 종이는 그대로 두고 세로선이 따라와요(짚어서 값 보기). ‹ ›는 한 칸씩
-     - 앞날의 가운데 선: 지금 값에 매달 넣는 돈만 더한 선. 비트코인은 아래 '비트코인 값'이 정한 값으로 1년에 걸쳐 가고, 그 뒤로는 그대로
+     - 앞날의 가운데 선: 지금 값에 매달 넣는 돈만 더한 선(끝나는 적금은 끝나는 날까지만). 비트코인은 아래 '비트코인 값'이 정한 값으로 1년에 걸쳐 가고, 그 뒤로는 그대로
      - 띠: 비트코인이 1년에 50%쯤 흔들리고 넣는 돈이 20% 덜·더 들어갈 때의 사이. 맞히는 값이 아니라서 '예상'과 범위를 늘 함께 보여요
      - 1년·3년·전체는 확대예요. 어느 쪽이든 끝(목표에 닿고 1년 뒤)까지 갈 수 있어요
      TL = 지금 보이는 자리: L 왼쪽 끝의 시각, m 세로선의 시각, sp 그림 폭이 담는 시간, top·lo 위아래 눈금, open 앞날을 보는 정도(0~1) */
@@ -16,14 +16,19 @@
     if (l) { D.assets.forEach(function (a, i) { var v = num(l.vals[i]); if (isBtc(a) && v !== null) { b += selfPart(a, v, d); } }); }
     return { d: d, t: ms(d), net: net, btc: b, live: !!o };
   }
-  function futMon0() { return Math.round(D.assets.reduce(function (s, a) { return s + (active(a, D.today) ? monAt(a, D.today) * share(a, D.today) : 0); }, 0) / 1e4) * 1e4; } /* 지금 매달 넣는 돈(내 몫) */
+  function futPlan(open) { /* 매달 넣는 돈(내 몫). 끝나는 날이 있는 적금은 그날까지만 세요 */
+    return D.assets.filter(function (a) { return active(a, D.today) && monAt(a, D.today) > 0 && (YMD.test(a.end || '') ? !open : open); }).map(function (a) { return { m: monAt(a, D.today) * share(a, D.today), end: open ? null : ms(a.end) }; });
+  }
+  function futMon0() { return Math.round(futPlan(true).reduce(function (s, x) { return s + x.m; }, 0) / 1e4) * 1e4; } /* 끝이 없는 매달 넣는 돈. 아래 줄로 바꿔 보는 것도 이 돈이에요 */
+  function futMs1(S, t) { /* 시작에서 t까지 몇 달. 달 중간의 깃발 날도 선이 계단지지 않게 */
+    var a = new Date(S.t), b = new Date(t); if (t <= S.t) { return 0; } return Math.max(0, (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth()) + Math.min(b.getUTCDate() - 1, (t - S.t) / futMs) / 30.4;
+  }
   function futMon() { return futWon === null ? futMon0() : futWon; }
   function futMoved() { return futWon !== null || futPct !== 0; }
   function nth1(t, n) { var d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1); } /* n달 뒤 1일 */
   function futVal(S, t, base) { /* base = 아래 두 줄을 안 움직였을 때 */
-    var a = new Date(S.t), b = new Date(t), m = Math.max(0, (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth()), y = Math.max(0, t - S.t) / (365.25 * futMs);
-    m += Math.min(b.getUTCDate() - 1, Math.max(0, t - S.t) / futMs) / 30.4; /* 달 중간의 깃발 날도 선이 계단지지 않게 */
-    var put = (base ? futMon0() : futMon()) * m, g = S.btc * (1 + (base ? 0 : futPct) * Math.min(1, y)), w = 0.5 * Math.sqrt(y), rest = S.net - S.btc;
+    var y = Math.max(0, t - S.t) / (365.25 * futMs), put = (base ? futMon0() : futMon()) * futMs1(S, t); futPlan(false).forEach(function (x) { put += x.m * futMs1(S, Math.min(t, x.end)); });
+    var g = S.btc * (1 + (base ? 0 : futPct) * Math.min(1, y)), w = 0.5 * Math.sqrt(y), rest = S.net - S.btc;
     return { net: rest + put + g, lo: rest + put * 0.8 + g * Math.exp(-w), hi: rest + put * 1.2 + g * Math.exp(w) };
   }
   function futGoal(S, base) { /* 가운데 선이 목표에 닿는 때. 30년 안에 안 닿으면 null */
@@ -119,16 +124,17 @@
     if (calm() || pref('asset.tlSeen', '') === '1') { return; }
     setTimeout(function () { if (!TL || TL.go || tlGrab || !tlOn() || document.hidden || selAt !== tlT.last) { return; } prefSet('asset.tlSeen', '1'); TL.show = selAt; TL.go = { L: TL.L, m: TL.m, sp: TL.sp }; TL.v = { L: 620 / tlW() * TL.sp, m: 0, sp: 0 }; TL.om = 9; TL.z = 0.7; tlKick(); }, 1300);
   }
-  function tlHero(k, quick) {
-    var T = tlT, S = T.S, ahead = k >= T.n0, now = ahead && S.live && T.t[k] === S.t, v = T.net[k], pi = T.rec.indexOf(k), pv = pi > 0 ? T.rec[pi - 1] : -1, a, b = '';
+  function tlSay(T, k) { /* 그날을 말하는 글: 제목, 큰 숫자, 두 줄. 홈화면의 시간 줄도 같은 말을 써요 */
+    var S = T.S, ahead = k >= T.n0, now = ahead && S.live && T.t[k] === S.t, v = T.net[k], pi = T.rec.indexOf(k), pv = pi > 0 ? T.rec[pi - 1] : -1, a, b = '';
     if (now) { a = '오늘 비트코인 시세로 셈한 값'; } else if (ahead) { a = vH(T.lo[k]) + '~' + vH(T.hi[k]) + ' 사이'; }
     else { var ya = yearAgo(k, trend.net, trend); a = (pv >= 0 ? '지난번 ' + vSH(v - T.net[pv]) : '첫 기록') + (ya >= 0 ? ' · 1년 전 ' + vSH(v - T.net[ya]) : ''); }
     if (T.gl !== null) {
       b = v >= T.gl ? '목표보다 ' + vSH(v - T.gl) : '목표까지 ' + vH(T.gl - v); var ch = ahead ? tlShift(T) : '';
       b += ch ? ' · ' + ch : v < T.gl && v > 0 && !hid() ? ' · ' + Math.floor(v / T.gl * 100) + '%' : '';
     }
-    futSlide = quick; setHero(dlong(T.dates[k]) + (now ? ' 오늘' : ahead ? ' 예상' : estTag(k, T)) + (T.nm[k] ? ' · ' + T.nm[k] : !ahead && memoOf(T.dates[k]) ? ' · ' + memoOf(T.dates[k]) : ''), vF(ahead && !now ? Math.round(v / 1e5) * 1e5 : v), [a, b]); futSlide = false;
+    return { l: dlong(T.dates[k]) + (now ? ' 오늘' : ahead ? ' 예상' : estTag(k, T)) + (T.nm[k] ? ' · ' + T.nm[k] : !ahead && memoOf(T.dates[k]) ? ' · ' + memoOf(T.dates[k]) : ''), v: vF(ahead && !now ? Math.round(v / 1e5) * 1e5 : v), a: a, b: b };
   }
+  function tlHero(k, quick) { var q = tlSay(tlT, k); futSlide = quick; setHero(q.l, q.v, [q.a, q.b]); futSlide = false; }
   function tlShift(T) { /* 아래 두 줄을 움직였을 때 목표에 닿는 때가 얼마나 달라지는지 */
     if (!futMoved()) { return ''; } if (T.hit === null) { return '30년 안엔 안 닿아요'; } if (T.hit0 === null) { return futYm(T.hit) + '에 닿아요'; }
     var n = Math.round((T.hit0 - T.hit) / futMs / MON); return n === 0 ? '' : Math.abs(n) + '달 ' + (n > 0 ? '빨리' : '늦게');
