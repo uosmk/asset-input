@@ -1,4 +1,4 @@
-/* 자산 기록 화면 43 · 이 파일은 src/에서 node tools/build.js로 만들어요 */
+/* 자산 기록 화면 44 · 이 파일은 src/에서 node tools/build.js로 만들어요 */
 :root{--s1: 8px;--s2: 16px;--s3: 24px;--tap: 48px;--paper: #f5f5f6;--ink: #1b1d21;--mute: #5d6269;--line: #e2e3e6;--accent: #24272c;--accent-soft: rgba(36,39,44,.07);--onAccent: #ffffff;--onWarn: #ffffff;--warn: #a65c00;--warn-soft: rgba(166,92,0,.10);--minus: #b93a3a;--plus: #1b7a4b;--field: #ffffff;--fieldLine: #d6d8dc;--up: #24272c;--down: #c4373a;--gray: #8a8f97}
 :root:where([data-dark]){--paper: #121315;--ink: #eceef0;--mute: #9b9fa6;--line: #2a2c30;--accent: #e9ebee;--accent-soft: rgba(233,235,238,.10);--onAccent: #16181b;--onWarn: #1c1306;--warn: #e0a040;--warn-soft: rgba(224,160,64,.14);--minus: #f07070;--plus: #52c08a;--field: #1b1d20;--fieldLine: #33363b;--up: #e9ebee;--down: #ef6767;--gray: #73777e}
 *{box-sizing: border-box;-webkit-tap-highlight-color: transparent}
@@ -1153,7 +1153,7 @@ to{transform: none}
 .hsC .kb{margin-top: var(--s1)}
 .vd.run{font-weight: 600}
 .yrU{align-self: flex-start;width: max-content;max-width: 100%;margin-bottom: var(--s2)}
-.bkR{pointer-events: none}
+div.bkR{pointer-events: none}
 .bkV{flex: none;color: var(--mute);font-size: 14px;font-variant-numeric: tabular-nums}
 .bkR.bad .bkV{color: var(--minus)}
 .mgBody > .ghost.wide{margin-top: var(--s3)}

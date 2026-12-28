@@ -1,9 +1,9 @@
-/* 자산 기록 화면 43 · 이 파일은 src/에서 node tools/build.js로 만들어요 */
+/* 자산 기록 화면 44 · 이 파일은 src/에서 node tools/build.js로 만들어요 */
 
 (function(){
 'use strict';
 if(window.top!==window.self){document.body.textContent='';return;}
-var CLIENT_VERSION=43;
+var CLIENT_VERSION=44;
 var cfg=window.APP_CONFIG||{};
 var D=null,cur=null,busy=false,confirmArmed=false,earlyArmed=false,mode='load',edited=false,updArmed=false;
 var fillBack=null,wantDate=null;
