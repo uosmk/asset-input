@@ -29,6 +29,6 @@
         await new Promise(function (r) { fr.onload = r; }); await wait(sc.w0 || 900); await run(fr.contentWindow, sc.st || [], f.firstChild); await wait(sc.w1 || 700);
       }
     }
-    document.title = 'done';
+    document.title = 'done'; var z = document.createElement('p'); z.textContent = '모두 띄움'; z.style.position = 'fixed'; z.style.right = '4px'; z.style.top = '0'; document.body.appendChild(z);
   })();
 })();
