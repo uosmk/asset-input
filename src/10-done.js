@@ -48,7 +48,7 @@
       var a = x.a, k = x.k;
       if (!active(a, date) || rv[k] === null || rv[k] === undefined) { return; }
       var row = el('button', 'row rowB'), dn = el('span', 'n', ''); row.type = 'button'; dn.appendChild(aIco(a.name)); dn.appendChild(el('span', 'nt', nmOf(a.name))); row.appendChild(dn);
-      var all = shareAt(a, date) === 0, now = mode === 'home' ? part(a, rv[k], date, all) : rv[k], pb = !before ? null : mode === 'home' ? part(a, num(before.vals[k]), before.date, all) : num(before.vals[k]), df = pb === null ? null : now - pb, tg = mode === 'home' ? shareTag(a, date) : '', vb = el('span', 'v', ''); if (tg) { dn.lastChild.appendChild(el('small', 'shr', tg)); if (all && !balTot) { row.classList.add('oth'); } } vb.appendChild(el('span', 'va', hF(now)));
+      var all = shareAt(a, date) === 0, now = mode === 'home' ? part(a, rv[k], date, all) : rv[k], pb = !before ? null : mode === 'home' ? part(a, num(before.vals[k]), before.date, all) : num(before.vals[k]), df = pb === null ? null : now - pb, tg = mode === 'home' ? shareTag(a, date) : '', vb = el('span', 'v', ''); if (tg) { dn.lastChild.appendChild(el('small', 'shr', tg)); } vb.appendChild(el('span', 'va', hF(now)));
       if (df) { vb.appendChild(el('span', 'vd ' + cls(df), hSH(df))); }
       else if (df === 0 && !(mode === 'home' && homeNow().live)) { var run = sameRun(k, rv[k], date) + 1; }
       row.appendChild(vb); row.setAttribute('aria-label', nmOf(a.name) + (tg ? ' ' + tg : '') + ' ' + hF(now) + (mode === 'home' ? vU() : '원') + (df ? ', 지난번보다 ' + hS(df) : df === 0 && run === undefined ? '' : df === 0 ? ', ' + (run >= 3 ? run + '번째 같은 금액' : '지난번과 같아요') : '') + '. 누르면 이 자산');

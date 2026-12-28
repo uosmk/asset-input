@@ -37,5 +37,6 @@ module.exports = async function boot(q, opt) {
   const app = { w, $, tap, by, set, type, wait, until, errs, calls, text: s => (el(s) || { textContent: '' }).textContent, open: id => { const e = $(id); return !!e && !e.classList.contains('hide'); }, close: () => { w.close(); } };
   if (!opt.raw) { await until(() => $('homeGo') && !$('homeGo').disabled, '홈화면'); }
   if (!opt.raw && !opt.fold) { for (let i = 0; i < 15 && $('hFold').hidden; i++) { await wait(20); } if (!$('hFold').hidden) { $('hFold').click(); for (let i = 0; i < 60 && $('app').classList.contains('hF'); i++) { await wait(20); } } } /* 홈은 접힌 채 열려요. 접기 시험이 아니면 펴 놓고 시작 */
+  if (!opt.raw && !opt.tot) { const n = w.document.querySelector('.hT [data-t="net"]'); if (n && !n.hidden && n.getAttribute('aria-pressed') !== 'true') { n.click(); } } /* 앱은 총합부터 열려요(화면 48). 총합 시험이 아니면 순자산으로 놓고 시작 */
   return app;
 };

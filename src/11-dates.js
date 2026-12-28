@@ -51,7 +51,7 @@
   function closeDates(then) { hideDates(); if (then) { then(); } }
   function touchedMap() { var o = {}; steps.forEach(function (s) { if (s.touched) { o[s.a.name] = rawV(s); } }); return o; }
   function pickDate(i) {
-    if (chartsOpen) { var sd = D.options[i].date; closeDates(function () { ST.d = sd; ST.fd = ''; if (ST.r !== 'all' && ST.T.t[ST.T.see[0]] > ms(sd)) { ST.r = 'all'; } if (stFut()) { ST.r = 'all'; } buzz(6); draw('r'); $('whatK').focus(); }); return; }
+    if (chartsOpen) { var sd = D.options[i].date; closeDates(function () { ST.d = sd; ST.fd = ''; if (ST.r !== 'all' && (ST.T.t[ST.T.see[0]] > ms(sd) || ST.r === 'own' && ST.T.t[ST.T.see[ST.T.see.length - 1]] < ms(sd))) { ST.r = 'all'; } if (stFut()) { ST.r = 'all'; } buzz(6); draw('r'); $('whatK').focus(); }); return; }
     /* 넣던 값은 아직 저장 안 한 날짜로만 옮겨요. 저장한 날(지난 기록)로는 옮기지 않아서, 이번 달 값이 옛 기록을 덮지 않아요 */
     if (mode === 'home') { var hd = D.options[i]; closeDates(function () { if (hd.recorded) { showHome(hd.date); } else { openDate(i, null); } $('dateBtn').focus(); }); return; }
     var carry = edited && !D.options[i].recorded ? touchedMap() : null;

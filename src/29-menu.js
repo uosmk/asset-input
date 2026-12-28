@@ -12,7 +12,6 @@
     $('mAssets').disabled = !D || mode === 'load' || stale || !!D.__cache; /* 화면 28: 자산 관리는 서버 값을 받은 뒤에 */
     $('mOrder').disabled = !D || mode === 'load' || stale;
     menuVals(); ['mYear', 'mMemos', 'mHist', 'mGoal', 'mDays'].forEach(function (id) { $(id).disabled = !D || mode === 'load' || stale; });
-    swSet('mSkip', skipOn());
     var v22 = !!D && has(D, 'paused'); $('mDev').classList.toggle('hide', !v22); $('mOutAll').classList.toggle('hide', v22); /* 서버 22부터 기기 목록. '모든 기기에서 로그아웃'은 그 안에 있어요 */
     ['mBk', 'mDev'].forEach(function (id) { $(id).disabled = !D || mode === 'load' || stale; });
     var bk = D && D.backup, bad1 = !!bk && !!bk.err; $('mBk').querySelector('.bkV').textContent = v22 && D.paused ? '저장 멈춤' : bad1 ? '백업 안 됨' : bk && bk.last ? dshort(bk.last) : ''; $('mBk').classList.toggle('bad', bad1 || (v22 && D.paused));
@@ -94,7 +93,7 @@
   $('mHist').onclick = function () { fromMenu(openHist, 'main'); };
   $('mBk').onclick = function () { fromMenu(openKeep, 'set'); };
   $('mDev').onclick = function () { fromMenu(openDevices, 'set'); };
-  $('mSkip').onclick = function () { var on = !skipOn(); prefSet('asset.skip', on ? null : 'off'); fillMenu(); buzz(8); if (stage === 'step') { showStep(at); } };
+  prefSet('asset.skip', null); /* 화면 48: 저절로 건너뛰기를 없앴어요 */
   /* 화면 30 메모 모아 보기: 최근 것부터. 누르면 그날 기록으로 */
   function openMemos() {
     if (!D) { return; }

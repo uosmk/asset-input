@@ -84,7 +84,6 @@
       var L = el('div', 'mg1'), add = function (t, v, fn) { var b = el('button', 'mi', ''); b.type = 'button'; b.appendChild(el('span', 'mt', t)); if (v) { b.appendChild(el('span', 'miV', v)); } b.onclick = function () { fn(b); }; L.appendChild(b); };
       var P = stPos(ST.T), d = P.i === ST.T.live ? '' : ST.T.dates[P.i], oi = d && optAt(d) ? optIndex(d) : -1;
       if (oi >= 0) { add(dnear(d) + ' 기록 고치기', '', function () { popClose(true); editFromChart(oi); }); }
-      add(usd() ? '원으로 보기' : '달러로 보기', '', function () { popClose(true); toggleCur(); });
       add('목표', goalNow() === null ? '정하기' : vH(goalNow()), function () { popClose(true); openGoal(); });
       add('목표 비율', '', function () { popClose(true); var n = Object.create(null), l = recList().pop(), t = 0; allA().forEach(function (a, k) { var v = l ? part(a, num(l.vals[k]), l.date) : 0; if (v > 0) { n[a.cat || '기타'] = (n[a.cat || '기타'] || 0) + v; t += v; } }); var c = Object.keys(n).sort(function (x, y) { return n[y] - n[x]; }), pc = shares(c.map(function (x) { return n[x]; }), t), o = {}; c.forEach(function (x, j) { o[x] = pc[j]; }); openTargets(c, o); });
       add('만기·기념일', nearDay(), function () { popClose(true); openDays(); });

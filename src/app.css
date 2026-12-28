@@ -775,7 +775,7 @@ html.fit2 .card.qm .kr { display: block; } /* 원으로 바꾼 값은 작은 폰
 .tbk { flex: none; height: var(--tap); min-width: var(--tap); border: 0; background: transparent; color: var(--ink); font-weight: 700; text-align: right; }
 .rvT { display: flex; align-items: center; gap: var(--s1); min-height: var(--tap); }
 .rvT .tbk { margin-left: auto; }
-.sg.still::before { opacity: .35; }
+
 .rr .s { color: var(--mute); } .rr.flag .s, .rr.empty .s { color: var(--warn); }
 .rr.mat .n { color: var(--mute); } .rr.mat .v { color: var(--mute); } .rr.mat .c { color: var(--ink); max-width: 46vw; overflow: hidden; text-overflow: ellipsis; } .rr.mat.flag .c { color: var(--warn); }
 @media (max-height: 700px) { .rv .rr { min-height: var(--tap); padding: 0; } .rv .rr .aic { vertical-align: -8px; } }

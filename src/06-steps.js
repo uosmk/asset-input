@@ -29,16 +29,14 @@
     else if (cur.recorded) { dd.textContent = '고치기'; dd.className = 'dday edit'; }
     else { var g = daysBetween(D.today, d); dd.textContent = g > 0 ? 'D-' + g : g === 0 ? '' : (-g) + '일 지남'; dd.className = g < 0 ? 'dday late' : 'dday'; } /* 오늘이면 날짜만, 지났을 때만 붉게 */
   }
-  /* 화면 30: 최근 세 번(지난번 포함) 금액이 똑같은 자산은 '다음'에서 건너뛰고 확인 목록에서 한 번에 봐요. 막대나 목록을 누르면 언제든 열려요 */
-  function skipOn() { return pref('asset.skip', 'on') === 'on'; }
   function sameRun(k, pv, d) { /* 지난번까지 몇 번 이어서 같은 금액이었는지 */
     if (pv === null) { return 0; }
     var h = recOps().filter(function (o) { return o.date < d; }), n = 0;
     for (var i = h.length - 1; i >= 0 && num(valsOf(h[i])[k]) === pv; i--) { n++; } return n;
   }
-  function skips(x) { return !!x && x.still && !x.touched && x.v === x.prev && skipOn(); }
-  function nextIdx(i) { for (var j = i + 1; j < steps.length; j++) { if (!skips(steps[j])) { return j; } } return -1; }
-  function prevIdx(i) { for (var j = i - 1; j >= 0; j--) { if (!skips(steps[j])) { return j; } } return -1; }
+  /* 화면 48(사용자 12-28 "기록할때 알아서 건너뛰지 않게 하자"): 어느 자산도 저절로 건너뛰지 않아요. '다음'은 늘 바로 다음 자산 */
+  function nextIdx(i) { return i + 1 < steps.length ? i + 1 : -1; }
+  function prevIdx(i) { return i - 1; }
   /* 화면 30 되돌리기: 값이 바뀌기 바로 앞 모습을 자산마다 쌓아 둬요(최대 20번) */
   function mark(s) { if (s.v === null) { return; } var h = s.hist, l = h[h.length - 1]; if (l && l.v === s.v) { return; } h.push({ v: s.v, t: s.touched }); if (h.length > 20) { h.shift(); } }
   function undoStep() {
@@ -209,8 +207,8 @@
     var s = steps[at], r = totals();
     Array.prototype.forEach.call($('prog').querySelectorAll('.sg'), function (b, j) {
       var x = steps[j], f = jumpOf(x);
-      b.className = 'sg' + (skips(x) ? ' still' : '') + (j === at ? ' on' : j < at ? ' past' : '') + (x.v === null ? (x.opt ? ' skip' : ' empty') : f ? ' flag' : (x.prev !== null && x.v !== x.prev) || (x.prev === null && x.touched) ? ' chg' : ' same');
-      b.setAttribute('aria-label', (j + 1) + '번째 ' + x.a.name + (x.v === null ? (x.opt ? ', 비워 둠' : ', 비어 있음') : ', ' + fmt(x.v) + '원') + (skips(x) ? ', 늘 같아서 건너뛰어요' : '') + (j === at ? ', 지금 보는 자산' : ''));
+      b.className = 'sg' + (j === at ? ' on' : j < at ? ' past' : '') + (x.v === null ? (x.opt ? ' skip' : ' empty') : f ? ' flag' : (x.prev !== null && x.v !== x.prev) || (x.prev === null && x.touched) ? ' chg' : ' same');
+      b.setAttribute('aria-label', (j + 1) + '번째 ' + x.a.name + (x.v === null ? (x.opt ? ', 비워 둠' : ', 비어 있음') : ', ' + fmt(x.v) + '원') + (j === at ? ', 지금 보는 자산' : ''));
       if (j === at) { b.setAttribute('aria-current', 'step'); } else { b.removeAttribute('aria-current'); }
     });
     var big = $('big');

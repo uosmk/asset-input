@@ -30,7 +30,7 @@
     });
     d.options.sort(function (a, b) { return a.date < b.date ? -1 : 1; }); return d;
   }
-  function setD(data) { D = data; $('menuBtn').classList.toggle('bk', !!(data.backup && data.backup.err)); FLOW.take(data); PREFS.take(data); setTrend(data); remember(data); } /* 자료를 바꾸는 곳은 모두 여기로 */
+  function setD(data) { D = data; balInit(); $('menuBtn').classList.toggle('bk', !!(data.backup && data.backup.err)); FLOW.take(data); PREFS.take(data); setTrend(data); remember(data); } /* 자료를 바꾸는 곳은 모두 여기로 */
   function loading(t) { mode = 'load'; stage = ''; $('rows').classList.remove('hide'); $('rows').textContent = ''; $('rows').appendChild(el('div', 'loading', t)); $('btns').textContent = ''; }
   function retryBtn() {
     var b = el('button', 'save', '다시 불러오기'); b.type = 'button'; b.id = 'retryB'; b.onclick = load;

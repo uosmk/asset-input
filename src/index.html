@@ -55,8 +55,9 @@
       <button type="button" class="tool ico" id="chartMore" aria-label="더보기" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h.01M12 12h.01M19 12h.01" class="dots3"/></svg></button>
     </div>
   </header>
-  <div class="hero" id="heroBox" aria-live="polite"><div class="ntS"></div><p class="hv" id="hV"></p><p class="hs" id="hS"></p><button type="button" class="hPl" id="stNow" hidden>최근</button></div>
+  <div class="hero" id="heroBox" aria-live="polite"><div class="ntS"></div><p class="hv" id="hV"></p><p class="hs" id="hS"></p><div class="hTl" id="stTl"><button type="button" class="hPl" id="stNow" hidden>최근</button></div></div>
   <div class="plot" id="plot" tabindex="0" aria-describedby="plotHelp"></div>
+  <div class="bndS" id="stBand"></div>
   <div class="ctl"><div class="rng" id="rng" role="group" aria-label="보는 기간"><button type="button" data-r="6" aria-pressed="false">6달</button><button type="button" data-r="12" aria-pressed="true">1년</button><button type="button" data-r="36" aria-pressed="false">3년</button><button type="button" data-r="all" aria-pressed="false">전체</button><button type="button" data-r="fut" aria-pressed="false">앞날</button></div>
     <div class="knd" id="stKind" role="group" aria-label="그림 고르기"><button type="button" data-k="line" aria-pressed="true" aria-label="흐름"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.500 16.500 9 10l4 3.500 7.500-8"/></svg></button><button type="button" data-k="bar" aria-pressed="false" aria-label="달마다 바뀐 돈"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 19v-6M12 19V5M18 19v-9"/></svg></button><button type="button" data-k="coin" aria-pressed="false" aria-label="동전"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="14" r="5.500"/><circle cx="17" cy="8" r="3.500"/></svg></button></div></div>
   <div class="stH" id="stTabs" role="tablist" aria-label="아래 목록"><button type="button" role="tab" data-v="chg" aria-selected="true">바뀐 돈</button><button type="button" role="tab" data-v="mix" aria-selected="false">비중</button><button type="button" class="stBy" id="stBy"></button></div>
@@ -128,7 +129,6 @@
       <button type="button" class="mi" id="mSet"><svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="mt">설정</span><span class="miV"></span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
     </div></div>
     <div class="mgrp onS" role="group" aria-label="입력할 때"><div class="mg1">
-      <button type="button" class="mi wide" id="mSkip" role="switch" aria-checked="true"><span class="mt">그대로인 자산 건너뛰기</span><span class="sw" aria-hidden="true"></span></button>
     </div></div>
     <div class="mgrp onS" role="group" aria-label="잠금"><div class="mg1">
       <button type="button" class="mi on" id="mOff" role="switch" aria-checked="true"><span class="mt">잠금</span><span class="sw" aria-hidden="true"></span></button>

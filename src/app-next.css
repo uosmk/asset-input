@@ -24,7 +24,7 @@
 /* 홈 */
 #app .hT { margin: 0; } .hNv { font-weight: var(--w1); } .hT > .nts { grid-column: 1; } .hT > .hN { grid-column: 1 / -1; } .hT > .hTl { grid-column: 2; grid-row: 1; margin: 2px 0 0; }
 #app .hA .dnl.two .rowB .n { color: var(--ink); font-weight: var(--w4); } #app .hA .dnl.two .rowB .v { font-weight: var(--w2); } #app.hF .hA .one .rowB .vd { font-weight: var(--w3); }
-.shr { margin-left: 6px; font-size: 11px; font-weight: var(--w4); color: var(--mute); } #app .rowB.oth .va, #app .rowB.oth .vd { color: var(--mute); font-weight: var(--w4); }
+.shr { margin-left: 6px; font-size: 11px; font-weight: var(--w4); color: var(--mute); }
 /* 통계 */
 #charts { display: flex; flex-direction: column; } #charts.hide { display: none; } #charts > * { flex: none; }
 #charts .plot { flex: none; width: auto; height: var(--ph, 200px); min-height: 0; max-height: none; margin: var(--s1) calc(-1 * var(--s2)) 0; overflow: clip; touch-action: pan-y; } #charts[data-e] .plot { flex: 1 1 auto; } #charts[data-e] :is(.ctl, .stH, .stL, #stBtns, .nts, #whatK .chev) { display: none; } #charts[data-e] #whatK { pointer-events: none; }
@@ -101,3 +101,22 @@
 .yrB { display: flex; align-items: flex-end; gap: var(--s1); margin: var(--s1) 0 var(--s3); } .yrB button { flex: 1 1 0; display: grid; justify-items: center; gap: 4px; min-height: 48px; padding: 0; border: 0; background: none; color: var(--mute); font: inherit; font-size: 13px; font-weight: var(--w4); font-variant-numeric: tabular-nums; } .yrB i { width: 100%; max-width: 72px; border-radius: 6px; background: var(--accent-soft); } .yrB i.m { background: var(--minus); opacity: .35; } .yrB [aria-pressed="true"] { color: var(--ink); } .yrB [aria-pressed="true"] i { background: var(--accent); } .yrB [aria-pressed="true"] i.m { background: var(--minus); opacity: 1; }
 .memC { flex: none; font-size: 15px; font-weight: var(--w2); font-variant-numeric: tabular-nums; } .memC.up { color: var(--up); } .memC.down { color: var(--minus); } .memI .memD { width: auto; min-width: 96px; } #pop[data-k="memos"] .memI:first-child { border-top: 0; } #pop[data-k="hist"] .popB { padding-top: var(--s1); }
 :root[data-dark] :is(input, textarea) { color-scheme: dark; }
+/* ==========================================================================
+   화면 48: 큰 숫자를 누르면 총합↔순자산, 원↔달러 단추, 세로 눈금, 기간 띠
+   ========================================================================== */
+#hV, #bV { cursor: pointer; } #charts .nts.solo ~ .hv, #charts .nts.off ~ .hv { cursor: default; } .hNv, .hv { transition: opacity .1s; } .hN:active .hNv, .hv:active { opacity: .6; }
+.cur { position: relative; flex: none; display: grid; grid-template-columns: 28px 28px; height: 28px; padding: 0; border: 0; border-radius: 9px; background: var(--accent-soft); color: var(--mute); font: inherit; font-size: 14px; font-weight: var(--w3); line-height: 28px; text-align: center; transform-origin: 100% 50%; }
+.cur::before { content: ""; position: absolute; inset: -10px -4px; } .cur::after { content: ""; position: absolute; left: 2px; top: 2px; width: 24px; height: 24px; border-radius: 7px; background: var(--paper); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); transition: transform .3s var(--spring); } .cur.us::after { transform: translateX(28px); }
+.cur span { position: relative; z-index: 1; transition: color .2s; } .cur:not(.us) span:first-child, .cur.us span:last-child { color: var(--ink); } #app.haSv .cur { display: none; }
+.hRt { grid-column: 2; justify-self: end; display: flex; align-items: center; gap: 20px; height: 24px; } .hRt .hPl { height: 24px; border-radius: 8px; } .hT > .hTl { margin: 2px 0 0; }
+#stTl { position: absolute; right: 0; top: 2px; margin: 0; } #stTl #stNow { position: relative; right: auto; top: auto; } #charts[data-e] #stTl { display: none; }
+/* 세로 눈금과 기록한 날 */
+.haY { stroke: var(--line); stroke-width: 1; } .haR, .stR0 { fill: var(--paper); stroke: var(--gn, var(--g-net)); stroke-width: 1.5; } #charts .stY { font-size: 11px; font-weight: var(--w4); fill: var(--mute); font-variant-numeric: tabular-nums; } .haT { font-variant-numeric: tabular-nums; }
+/* 기간 띠 */
+.hBd { height: 60px; margin: var(--s1) var(--s2) 0; } .hBd .bnd, .bndS .bnd { margin: 0 -4px; }
+.bndS { height: 40px; padding-top: 4px; } .bndS[hidden] { display: none; }
+.bnd { position: relative; height: 32px; touch-action: none; cursor: grab; } .bnd::after { content: ""; position: absolute; inset: -8px 0; } .bnd.no { visibility: hidden; } .bnd svg { position: absolute; left: 0; top: 0; display: block; }
+.bndW { position: absolute; left: 0; top: 0; height: 32px; border-radius: 8px; background: var(--accent-soft); transition: background-color .15s; } .bnd.hold .bndW { box-shadow: inset 0 0 0 100px var(--accent-soft); }
+.bndL { fill: none; stroke: var(--gn, var(--c-past)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .bndL.est { stroke: var(--c-next); stroke-dasharray: .1 4; } .bnd .off { opacity: .3; }
+.bndH { position: absolute; z-index: 1; left: -4px; top: 5px; width: 8px; height: 22px; border-radius: 4px; background: var(--ink); box-shadow: 0 0 0 2px var(--paper); cursor: ew-resize; } .bndH::after { content: ""; position: absolute; inset: 0; border-radius: 4px; background: var(--ink); transition: transform .15s; } .bndH.hold::after { transform: scale(1.3, 1.12); } .bndH:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.hCap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; height: 20px; margin-top: 6px; font-size: 13px; line-height: 20px; font-weight: var(--w4); color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; } .hCap > :last-child { text-align: right; } .hCm { font-weight: var(--w3); } .hCm.up { color: var(--plus); } .hCm.down { color: var(--minus); } .hCm small { margin-left: 6px; font-size: 13px; font-weight: var(--w4); } .hCm small:empty { display: none; }

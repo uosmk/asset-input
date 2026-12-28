@@ -23,7 +23,7 @@
   function fdPaint() {
     var p = FD.p, mv = fdMoving(), a = $('app'), F = haFold, w = $('rows').querySelector('.dn'), pr = $('hPer'), fade = Math.max(0, Math.min(1, (0.6 - p) / 0.4)); a.classList.toggle('hF', p !== 0); a.classList.toggle('hF1', p === 1 && !mv); a.classList.toggle('hMv', mv);
     $('hFold').firstChild.style.setProperty('transform', 'rotate(' + (-180 * (1 - Math.max(0, Math.min(1, p)))).toFixed(1) + 'deg)');
-    if (mv) { pr.style.setProperty('opacity', fade.toFixed(3)); $('hNow').style.setProperty('transform', 'translateX(' + ((pr.offsetWidth + 8) * Math.max(0, Math.min(1, p))).toFixed(1) + 'px)'); } else { pr.style.removeProperty('opacity'); $('hNow').style.removeProperty('transform'); }
+    if (mv) { pr.style.setProperty('opacity', fade.toFixed(3)); $('hCur').style.setProperty('transform', 'translateX(' + ((pr.offsetWidth + 8) * Math.max(0, Math.min(1, p))).toFixed(1) + 'px)'); } else { pr.style.removeProperty('opacity'); $('hCur').style.removeProperty('transform'); }
     if (HA && HA.sz && mode === 'home') { haGeo(false); } if (!w || !F || !F.rows) { return; }
     var l = w.querySelector('.dnl'); if (!mv) { FD.m = null; w.style.removeProperty('transform'); if (l) { l.style.removeProperty('--ln'); } fdClear(w); return; }
     a.classList.add('hF'); if (!FD.m || FD.m.length !== F.rows.length || !FD.m[0].e[0].isConnected) { FD.m = fdMeas(w); FD.pt = l.offsetTop - w.offsetTop; }

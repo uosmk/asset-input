@@ -1,5 +1,5 @@
   /* ---------- 기록하는 화면 (화면 47) ----------
-     열면 적을 자산부터 숫자판이 떠 있어요. 매달 넣는 돈과 비트코인 시세는 이미 채워져 있고, 늘 같은 자산은 건너뛰어요.
+     열면 맨 위 자산부터 숫자판이 떠 있어요. 매달 넣는 돈과 비트코인 시세는 이미 채워져 있어요. '다음'은 늘 바로 아래 자산이고, 저절로 건너뛰지 않아요(화면 48).
      숫자 → 다음 → 숫자 → 다음 … → 저장. 저장은 언제든 눌러요. 넣던 값은 폰에 남아서 나갔다 와도 이어서 해요.
      LED  j 고치는 줄 · typed 숫자를 치기 시작했는지 · op '+'·'−'면 base에 ov를 더하거나 빼는 중 · ask 크게 바뀐 값이라 한 번 멈춘 상태 */
   var LED = null, ledAt = '';
@@ -7,9 +7,9 @@
     var l = gapList(), p = prevOf(cur); if (l.length) { FLOW.gap(p.date + '>' + cur.date, l.map(function (x) { return x.a.name; })); l.forEach(function (x) { x.exp = Math.max(0, x.prev + x.mon * x.g); x.still = false; }); }
     LED = null; steps.forEach(fillAuto); edited = false; showReview(); ledPrice(); ledFirst(); matSoon();
   }
-  function ledNeed(s) { /* 직접 적어야 하는 줄인지 */ return !cur.recorded && !s.opt && (s.v === null || !s.touched && !s.seen && s.sheet === null && !(skipOn() && s.same >= 2)); }
-  function ledNext(j) { /* j 다음에 적을 줄. 끝까지 가면 앞에서부터 */ for (var n = 1; n <= steps.length; n++) { var k = (j + n) % steps.length; if (k !== j && ledNeed(steps[k])) { return k; } } return -1; }
-  function ledFirst() { var j = -1; if (ledAt) { steps.forEach(function (s, k) { if (s.a.name === ledAt) { j = k; } }); ledAt = ''; } if (j < 0 && !cur.recorded && !cur.old && !matList().length) { j = ledNext(steps.length - 1); if (j < 0 && ledNeed(steps[steps.length - 1])) { j = steps.length - 1; } } if (j >= 0) { ledPick(j, true); } }
+  function ledNeed(s) { /* 아직 안 본 줄인지 */ return !cur.recorded && !s.opt && (s.v === null || !s.touched && !s.seen && s.sheet === null); }
+  function ledNext(j) { return j + 1 < steps.length ? j + 1 : -1; } /* 바로 아래 줄 */
+  function ledFirst() { var j = -1; if (ledAt) { steps.forEach(function (s, k) { if (s.a.name === ledAt) { j = k; } }); ledAt = ''; } if (j < 0 && !cur.recorded && !cur.old && !matList().length) { j = 0; if (steps.some(function (s) { return s.touched && !s.auto; })) { steps.some(function (s, k) { if (ledNeed(s)) { j = k; return true; } return false; }); } /* 적다가 다시 들어오면 멈춘 줄부터 */ } if (j >= 0) { ledPick(j, true); } }
   function ledPrice() { /* 비트코인 수량을 넣어 둔 폰: 시세가 오면 그 줄만 오늘 금액으로 */
     var s = steps.filter(function (x) { return qtyCan(x) && (!x.touched || x.auto) && x.sheet === null; })[0], d0 = cur && cur.date; if (!s) { return; }
     btcPrice().then(function (ok) { if (!ok || mode !== 'edit' || !cur || cur.date !== d0 || steps.indexOf(s) < 0 || s.touched && !s.auto || LED && steps[LED.j] === s && LED.typed) { return; } var e0 = edited; if (qtyPut(s)) { s.auto = true; edited = e0; if (stage === 'review') { ledPaint(steps.indexOf(s)); paintReview(); } } });
