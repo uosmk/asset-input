@@ -4401,7 +4401,7 @@ sv('path',{d:solid,'class':'ln net'},g);sv('path',{d:smooth(join.concat(P(ahead,
 var hit=futGoal(S),gy=gl!==null?Math.round(y(gl))+ 0.5:-99;
 if(gl!==null&&gy>12){
 sv('line',{x1:f.l,x2:f.W - f.r,y1:gy,y2:gy,'class':'goal'},svg);
-sv('text',{x:f.W - f.r,y:gy - 6,'text-anchor':'end','class':'goalT halo'},svg).textContent='목표 ' + vH(gl)+(S.net>=gl?'':hit===null?' · 30년 안에는 안 닿아요':' · ' + futYm(hit)+ '쯤');
+sv('text',{x:S.net>=gl?f.W - f.r:f.l + 4,y:gy - 6,'text-anchor':S.net>=gl?'end':'start','class':'goalT halo'},svg).textContent='목표 ' + vH(gl)+(S.net>=gl?'':hit===null?' · 30년 안에는 안 닿아요':' · ' + futYm(hit)+ '쯤');
 if(hit!==null&&hit<=t1&&hit>S.t){sv('circle',{cx:x(hit).toFixed(1),cy:gy,r:4.5,'class':'futG'},svg);}
 }
 labelsY(svg,f,ticks,y);
@@ -4414,12 +4414,12 @@ if(done&&!futSlide){table('순자산 예상',['날짜','가운데','낮으면','
 return idx;
 }
 function futFlags(svg,f,T,x,y,sel,q){
-var ev=T.evs.map(function(e){var v=futVal(T.S,e.t);return{n:e.n,x:x(e.t),y:y(v.net),w:tw(e.n,12)+ 8,on:T.t[sel]===e.t,lv:0};}).filter(function(e){return e.x<f.W - 2&&e.x>f.l;});
+var ev=T.evs.map(function(e){return{n:e.n,x:x(e.t),y:y(futVal(T.S,e.t).lo),w:tw(e.n,12)+ 11,on:T.t[sel]===e.t,lv:0};}).filter(function(e){return e.x<f.W - 2&&e.x>f.l;});
 for(var j=ev.length - 1;j>=0;j--){for(var k=j + 1;k<ev.length;k++){if(ev[k].x<ev[j].x + ev[j].w + 6&&ev[j].lv<=ev[k].lv){ev[j].lv=ev[k].lv + 1;}}}
 if(!ev.length){return;}
-var low=Math.min.apply(null,ev.map(function(e){return e.y;})),top=10,most=Math.max(0,Math.floor((low - 26 - top)/ 17)),g=sv('g',{'class':'futF',opacity:q.toFixed(2)},svg);
+var base=f.H - f.b,low=Math.max.apply(null,ev.map(function(e){return e.y;})),most=Math.max(0,Math.floor((base - low - 34)/ 18)),g=sv('g',{'class':'futF',opacity:q.toFixed(2)},svg);
 ev.forEach(function(e){
-var ty=low - 24 - Math.min(e.lv,most)*17,left=e.x + e.w>f.W - 2;g.appendChild(sv('path',{d:'M' + e.x.toFixed(1)+ ',' +(e.y - 7).toFixed(1)+ 'V' + ty.toFixed(1),'class':'futL' +(e.on?' on':'')}));
+var ty=base - 20 - Math.min(e.lv,most)*18,left=e.x + e.w>f.W - 2;sv('path',{d:'M' + e.x.toFixed(1)+ ',' + base + 'V' + ty.toFixed(1),'class':'futL' +(e.on?' on':'')},g);
 sv('path',{d:'M' + e.x.toFixed(1)+ ',' +(ty - 1).toFixed(1)+(left?'l-8,4l8,4z':'l8,4l-8,4z'),'class':'futT' +(e.on?' on':'')},g);
 if(e.lv<=most){sv('text',{x:(left?e.x - 11:e.x + 11).toFixed(1),y:(ty + 7).toFixed(1),'text-anchor':left?'end':'start','class':'evT halo' +(e.on?' on':'')},g).textContent=e.n;}
 });
@@ -4520,7 +4520,7 @@ body.textContent='';btns.textContent='';popSay('');body.appendChild(el('p','popP
 var g=el('div','shG');[[false,'잘 나온 사진'],[true,'흐린 사진']].forEach(function(z){var b=el('button','shB');b.type='button';b.appendChild(shot(z[0]));b.appendChild(el('span','shN',z[1]));b.onclick=function(){buzz(6);readOne(z[0]);};g.appendChild(b);});body.appendChild(g);
 };
 var readOne=function(bad){
-body.textContent='';btns.textContent='';var s=shot(bad);s.classList.add('big','scan');body.appendChild(s);popSay('폰 안에서 읽는 중');
+body.textContent='';btns.textContent='';var s=shot(bad);s.classList.add('shL','scan');body.appendChild(s);popSay('폰 안에서 읽는 중');
 setTimeout(function(){if(popKind!=='photo'||!s.isConnected){return;}if(bad){body.textContent='';body.appendChild(el('p','popP','금액을 읽지 못했어요. 더 또렷한 사진을 고르거나 직접 넣어 주세요'));popSay('');var r=el('div','pair');r.appendChild(popBtn('닫기','ghost',function(){popClose();}));r.appendChild(popBtn('다른 사진','save',pickOne));btns.appendChild(r);return;}result();},calm()?300:1000);
 };
 var result=function(){

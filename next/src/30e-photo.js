@@ -16,7 +16,7 @@
         var g = el('div', 'shG'); [[false, '잘 나온 사진'], [true, '흐린 사진']].forEach(function (z) { var b = el('button', 'shB'); b.type = 'button'; b.appendChild(shot(z[0])); b.appendChild(el('span', 'shN', z[1])); b.onclick = function () { buzz(6); readOne(z[0]); }; g.appendChild(b); }); body.appendChild(g);
       };
       var readOne = function (bad) {
-        body.textContent = ''; btns.textContent = ''; var s = shot(bad); s.classList.add('big', 'scan'); body.appendChild(s); popSay('폰 안에서 읽는 중');
+        body.textContent = ''; btns.textContent = ''; var s = shot(bad); s.classList.add('shL', 'scan'); body.appendChild(s); popSay('폰 안에서 읽는 중');
         setTimeout(function () { if (popKind !== 'photo' || !s.isConnected) { return; } if (bad) { body.textContent = ''; body.appendChild(el('p', 'popP', '금액을 읽지 못했어요. 더 또렷한 사진을 고르거나 직접 넣어 주세요')); popSay(''); var r = el('div', 'pair'); r.appendChild(popBtn('닫기', 'ghost', function () { popClose(); })); r.appendChild(popBtn('다른 사진', 'save', pickOne)); btns.appendChild(r); return; } result(); }, calm() ? 300 : 1000);
       };
       var result = function () {
