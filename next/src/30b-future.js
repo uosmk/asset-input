@@ -4,7 +4,7 @@
      - 가운데 점선: 지금 값에 매달 넣는 돈만 더한 선. 비트코인은 아래 '비트코인 값'이 정한 값으로 1년에 걸쳐 가고, 그 뒤로는 그대로
      - 띠: 비트코인이 1년에 50%쯤 흔들리고 넣는 돈이 20% 덜·더 들어갈 때의 사이. 멀수록 넓어져요. 맞히는 값이 아니라서 '예상'과 범위를 늘 함께 보여요
      - 깃발: 자산 만기와 '표시할 날'(이미 있던 것). 새로 적을 것은 없어요 */
-  var fut = false, futP = 1, futRaf = 0, futWon = null, futPct = 0, futN = 24, futFrom = null, futSlide = false, futBox = null;
+  var fut = false, futP = 1, futRaf = 0, futWon = null, futPct = 0, futN = 24, futFrom = null, futSlide = false, futBox = null, futTop = [0, 0];
   var futMs = 86400000;
   function futLast() { var k = -1; if (trend) { trend.net.forEach(function (v, i) { if (v !== null) { k = i; } }); } return k; }
   function futCan() { return !!D && view === 'trend' && place === 'see' && !oneA && futLast() >= 0; }
@@ -55,7 +55,7 @@
     futRaf = requestAnimationFrame(step);
   }
   function futEnter() {
-    if (fut || !futCan()) { return; } futWon = null; futPct = 0; futN = futEnd(); fut = true; futP = 0; tipOn = false; animNext = false; selAt = trend.dates.length + (futStart().live ? 1 : 0); buzz(6); futCtl();
+    if (fut || !futCan()) { return; } futWon = null; futPct = 0; futN = futEnd(); fut = true; futP = 0; futTop = [0, 0]; /* 눈금 꼭대기: 미는 동안 줄었다 늘었다 하지 않게, 넘칠 때만 커져요 */ tipOn = false; animNext = false; selAt = trend.dates.length + (futStart().live ? 1 : 0); buzz(6); futCtl();
     draw(); futRun(1, function () { draw(); });
   }
   function futExit() { if (!fut) { return; } tipOn = false; animNext = false; buzz(6); if (futBox) { futBox.hidden = true; } selAt = futLast(); draw(); futRun(0, function () { futOff(); selAt = -1; draw(); }); }
@@ -76,6 +76,7 @@
       var row = function (id, name, lo, hi, st, set) {
         var r = el('label', 'futR'), a = el('span', 'futK', name), i = document.createElement('input'), v = el('b', 'futV', ''); i.type = 'range'; i.id = id; i.min = lo; i.max = hi; i.step = st; v.id = id + 'V';
         i.addEventListener('input', function () { set(Number(i.value)); futFill(); futSlide = true; draw(); futSlide = false; });
+        i.addEventListener('change', function () { draw(); });
         r.appendChild(a); r.appendChild(i); r.appendChild(v); futBox.appendChild(r); return i;
       };
       row('futM', '매달 넣는 돈', 0, 200, 5, function (x) { var b = Math.round(futMon0() / 1e4); futWon = Math.abs(x - b) < 5 ? null : x * 1e4; if (futWon === null) { buzz(4); } }); /* 지금 금액 가까이면 딱 맞춰요 */
@@ -96,8 +97,8 @@
     shownT = T; T.net.forEach(function (v, k) { if (v !== null) { all.push(k); } });
     var idx = all.filter(function (k) { return T.t[k] >= now - back * MON * futMs; }), end = T.t[T.t.length - 1], hi = Math.max.apply(null, idx.map(function (k) { return T.net[k]; }));
     if (gl !== null && gl <= hi * 1.8) { hi = Math.max(hi, gl); }
-    var W0 = futFrom || { t0: T.t[idx[0]], t1: now, a: 0, b: hi }, q = futP, mix = function (a, b) { return a + (b - a) * q; }, t0 = mix(W0.t0, T.t[idx[0]]), t1 = mix(W0.t1, end), vb = mix(W0.b, hi * 1.14), va = mix(W0.a, 0);
-    axT1 = t1; var x = function (t) { return f.l + 4 + (t - t0) / (t1 - t0 || 1) * (f.W - f.l - f.r - 4); }, y = function (v) { return f.t + (1 - (v - va) / (vb - va)) * (f.H - f.t - f.b); }, i = pick(idx), done = q === 1;
+    var W0 = futFrom || { t0: T.t[idx[0]], t1: now, a: 0, b: hi }, q = futP, mix = function (a, b) { return a + (b - a) * q; }, t0 = mix(W0.t0, T.t[idx[0]]), t1 = mix(W0.t1, end), top = futTop[0] = futTop[1] === futN ? Math.max(futTop[0], hi * 1.14) : hi * 1.14, vb = mix(W0.b, top), va = mix(W0.a, 0);
+    futTop[1] = futN; axT1 = t1; var x = function (t) { return f.l + 4 + (t - t0) / (t1 - t0 || 1) * (f.W - f.l - f.r - 4); }, y = function (v) { return f.t + (1 - (v - va) / (vb - va)) * (f.H - f.t - f.b); }, i = pick(idx), done = q === 1;
     var svg = svgBox(f, '순자산, ' + dlong(T.dates[idx[0]]) + '부터 ' + futYm(end) + ' 예상까지'), cl = sv('clipPath', { id: 'futClip' }, sv('defs', {}, svg)); sv('rect', { x: f.l, y: 0, width: f.W - f.l - 4, height: f.H - f.b }, cl);
     var sc = scale(Math.max(0, va), vb / 1.06, 3), ticks = sc.ticks; gridY(svg, f, ticks, y); gradient(svg);
     var ys = [], y1 = new Date(t1).getUTCFullYear(); for (var yy = new Date(t0).getUTCFullYear(); yy <= y1; yy++) { var xj = x(Date.UTC(yy, 0, 1)); if (xj >= f.l - 1) { ys.push({ x: xj, yy: yy }); } else if (yy === y1 || x(Date.UTC(yy + 1, 0, 1)) > f.l + 46) { ys.push({ x: f.l + 4, yy: yy }); } } yearLabels(svg, f, ys);

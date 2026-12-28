@@ -25,7 +25,8 @@ test('시간 여행: ›로 앞날, ‹로 돌아오기, 합과 깃발', async (
   a.tap('#stepNext'); await a.wait(60); ok('2월 1일 예상', /27년 2월 1일 예상/.test(h()), h()); ok('순자산 = 오늘 + 100만', /35,600,000/.test(h()), h()); ok('범위', /~.*사이/.test(h()), h()); ok('두 줄 나옴', a.$('futC') && !a.$('futC').hidden, 0);
   ok('깃발', ['전역', '복학', '적금 만기'].every(t => a.text('#plot').includes(t)), a.text('#plot')); const g0 = a.text('.goalT'); ok('목표 때', /목표 5,000만 · \d+년 \d+월쯤/.test(g0), g0);
   a.tap('#stepNext'); await a.wait(30); ok('만기 깃발 짚음', /2월 10일/.test(h()) && /적금/.test(h()), h());
-  a.set('#futM', 50); await a.wait(30); const g1 = a.text('.goalT'); ok('넣는 돈 줄이면 목표가 뒤로', g1 !== g0 && Number(/(\d+)년/.exec(g1)[1]) > Number(/(\d+)년/.exec(g0)[1]), [g0, g1]);
+  const tk = () => [...a.w.document.querySelectorAll('#plot text')].map(t => t.textContent + '@' + t.getAttribute('y')).filter(t => /^[\d,]+만?@/.test(t) && !/^20\d\d/.test(t)).join(' '), k0 = tk(), tb0 = a.text('#tbl');
+  a.set('#futM', 50); await a.wait(30); const g1 = a.text('.goalT'); ok('미는 동안 눈금 그대로', tk() === k0 && /만@/.test(k0), [k0, tk()]); a.$('futM').dispatchEvent(new a.w.Event('change', { bubbles: true })); await a.wait(20); ok('읽어 주는 표도 새 값', !!tb0 && a.text('#tbl') !== tb0, tb0.slice(0, 40)); ok('넣는 돈 줄이면 목표가 뒤로', g1 !== g0 && Number(/(\d+)년/.exec(g1)[1]) > Number(/(\d+)년/.exec(g0)[1]), [g0, g1]);
   a.set('#futM', 0); a.set('#futB', -50); await a.wait(30); ok('안 닿음', /안 닿아요/.test(a.text('.goalT')), a.text('.goalT')); a.set('#futM', 100); a.set('#futB', 0); await a.wait(30); ok('되돌리면 처음과 같음', a.text('.goalT') === g0, a.text('.goalT'));
   for (let i = 0; i < 3; i++) { a.tap('#stepPrev'); await a.wait(20); } await a.wait(60); ok('돌아옴', /26년 12월 16일/.test(h()) && a.$('futC').hidden && !!a.w.document.querySelector('.stub'), h());
   ok('쓴 것 없음', !a.calls.some(c => /save|goal|notes/.test(c.action)), a.calls.map(c => c.action)); ok('오류 없음', !a.errs.length, a.errs); a.close();
