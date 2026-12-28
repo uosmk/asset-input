@@ -1536,7 +1536,7 @@ to{transform: translateY(170px)}
 #app .save.two{flex-direction: row;gap: var(--s1)}
 #app .save.two .b1{font-size: 15px}
 #app .save.two .b2{font-size: 12px;opacity: .75}
-#app .pair.nav.home{grid-template-columns: auto;justify-content: center}
+#app[data-look] .pair.nav.home{grid-template-columns: auto;justify-content: center}
 #app #homeGo{width: auto;min-width: 176px;padding: 0 var(--s3)}
 #app #homeGo.rest{background: var(--accent-soft);color: var(--ink)}
 #app .pair.three.nav{grid-template-columns: var(--b) 1fr 1fr}
@@ -1591,6 +1591,9 @@ to{transform: translateY(170px)}
 #app .top #homeBtn[aria-current="page"]{display: none}
 #app .top{padding-bottom: var(--s2)}
 .missB{border-radius: var(--r2)}
+#app.led .rr.memo{display: none}
+.rr.pick .v{text-underline-offset: 4px;text-decoration-thickness: 1.5px}
+#app .hT{margin-top: 0}
 .note .kb{display: block;margin: var(--s1) auto 0}
 @media (prefers-reduced-motion: no-preference){.menu:not(.hide):not(#pop.bot):not(#menu) .menuIn{animation: popIn .28s var(--spring) both}
 #menu:not(.hide) .menuIn{animation: riseUp .35s var(--spring) both}
