@@ -2,7 +2,7 @@ window.SC = {
   home: {}, homeopen: { st: ['#hFold', 700] }, homepast: { st: ['#hFold', 700, '#plotH', 100] },
   input: { st: ['#homeGo', 400] }, pad: { st: ['#homeGo', 300, '.rv .rr', 300] }, step: { st: ['#homeGo', 300, '"하나씩"', 400] },
   jump: { st: ['#homeGo', 300, '.rv .rr', 200, '.ledK button[[8]]', '.ledK button[[8]]', '.ledK button[[8]]', '.ledK button[[8]]', '.ledK button[[8]]', '.ledK button[[8]]', '.ledK button[[8]]', '.ledK button[[8]]', '#ledOk', 300, '#saveBtn', 400] },
-  done: { st: ['#homeGo', 300, '#saveBtn', 1800] },
+  fut: { q: 'go=charts', w0: 1600, st: ['.gR', 1200] }, open: { st: ['#hFold', 900] }, openp: { st: ['#hFold', 900, '#hHero .hP', 1500] }, done: { st: ['#homeGo', 300, '#saveBtn', 1800] },
   trend: { st: ['"그래프"', 200, '#hV', 100], q: 'go=charts', w0: 1600 },
   month: { q: 'go=charts', w0: 1600, st: ['#seg button[[1]]', 700] }, mixc: { q: 'go=charts', w0: 1600, st: ['#seg button[[2]]', 700] }, mixa: { q: 'go=charts', w0: 1600, ls: { 'asset.mixBy': 'asset' }, st: ['#seg button[[2]]', 700] }, coin: { q: 'go=charts', w0: 1600, ls: { 'asset.mixBy': 'card' }, st: ['#seg button[[2]]', 900] }, cmp: { q: 'go=charts', w0: 1600, st: ['#seg button[[3]]', 700] },
   one: { st: ['.rowB[[1]]', 900] }, flat: { st: ['.rowB[[5]]', 900] }, more: { q: 'go=charts', w0: 1600, st: ['#chartMore', 500] }, what: { q: 'go=charts', w0: 1600, st: ['#whatK', 500] },
