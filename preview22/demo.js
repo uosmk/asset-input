@@ -84,18 +84,18 @@
       r.trend = fakeTrend(); r.trendErr = ''; r.pending = pendingNow(); r.config.app.number = 18; r.goal = goalGet(); r.memos = memosGet(); r.targets = targetsGet();
       if (OLD20) { r.assets.forEach(function (a) { delete a.mons; }); r.manage.list.forEach(function (a) { delete a.monthly; }); }
       else { r.config.app.number = 21; r.skips = skipsNow(); var nb = notesGet(); r.flows = nb.flows; r.gaps = nb.gaps; r.backup = { last: q.indexOf('bkfail') >= 0 ? '' : '2027-01-02', err: q.indexOf('bkfail') >= 0 ? '2026-12-20' : '', wait: false }; }
-      if (!S21) { r.config.app.number = 22; Object.assign(r, { plan: box('plan', null), paused: box('pause', q.indexOf('paused') >= 0), wrote: Object.assign(q.indexOf('wrote') >= 0 ? { '2026-12-16': '2026-12-20' } : {}, box('wrote', {})), prefs: box('prefs', { order: null, days: null }) }); if (sess) { sess.fresh = /[?&]newdev(&|=|$)/.test(q) && !box('seen', false) ? devs(null).filter(function (x) { return !x.me; }) : []; } }
+      if (!S21) { r.config.app.number = 22; Object.assign(r, { plan: box('plan', null), paused: box('pause', q.indexOf('paused') >= 0), wrote: Object.assign(q.indexOf('wrote') >= 0 ? { '2026-12-16': '2026-12-20' } : {}, box('wrote', {})), prefs: box('prefs', { order: null, days: null }) }); if (sess) { sess.fresh = /[?&]newdev(&|=|$)/.test(q) && !box('seen', false) ? devs(sess.sid).filter(function (x) { return !x.me; }) : []; } }
       /* 시트처럼: 확정된 줄(날짜 전 저장도 '앱 저장'이면 확정)은 그래프 숫자에 바로 들어가요 */
       data.options.forEach(function (o) { var T = r.trend, e = T.dates[T.dates.length - 1]; if (o.recorded && o.fixed && o.date > e) { var t = sumAll(o), n = netAll(o); T.dates.push(o.date); T.total.push(t); T.net.push(n); T.parent.push(t - n); T.month.push(n - T.net[T.net.length - 2]); T.cats.forEach(function (c) { c.values.push(null); }); } });
     }
     else { r.options.forEach(function (o) { delete o.prev; }); }
-    return sess ? { ok: true, data: r, sess: sess } : { ok: true, data: r };
+    return sess ? { ok: true, data: r, sess: { exp: sess.exp, bio: sess.bio, fresh: sess.fresh } } : { ok: true, data: r };
   }
   /* 서버 22 흉내: 작은 칸들(이 브라우저의 demo.x에만), 로그인한 기기, 백업에서 되살리기(지어낸 백업) */
   function box(k, d) { try { var o = JSON.parse(localStorage.getItem('demo.x') || '{}'); return has(o, k) ? o[k] : d; } catch (e) { return d; } }
   function boxPut(k, v) { var o = {}; try { o = JSON.parse(localStorage.getItem('demo.x') || '{}'); } catch (e) { /* 새로 */ } o[k] = v; localStorage.setItem('demo.x', JSON.stringify(o)); return v; }
   function devs(sid) {
-    var s = JSON.parse(localStorage.getItem('demo.server') || '{}'), gone = box('kicked', []), D1 = 86400000, l = Object.keys(s).map(function (k) { return { k: k.slice(0, 8), dev: s[k].dev || 'android-app', made: s[k].exp - 30 * D1, used: Date.now(), me: k === sid }; });
+    var s = JSON.parse(localStorage.getItem('demo.server') || '{}'), gone = box('kicked', []), D1 = 86400000, l = Object.keys(s).map(function (k) { return { k: k.slice(0, 8), dev: s[k].dev || 'android app', made: s[k].exp - 30 * D1, used: Date.now(), me: k === sid }; });
     return l.concat([{ k: 'demo0001', dev: 'desktop', made: Date.now() - 2 * D1, used: Date.now() - D1, me: false }]).filter(function (x) { return gone.indexOf(x.k) < 0; });
   }
   function restoreDemo(day, dry) {
@@ -220,7 +220,7 @@
       if (body.action === 'bio') { if (body.newBio !== '' && kind !== 'pin') { return reply({ ok: false, error: 'not_allowed' }); } rec.bio = body.newBio || ''; keep(); return reply({ ok: true }); }
       if (body.action === 'logoutAll') { var n = Object.keys(srv).length; srv = {}; keep(); return reply({ ok: true, data: { n: n } }); }
       if (body.action === 'session') { return reply({ ok: false, error: 'not_allowed' }); }
-      if (body.action === 'load') { return reply(read({ exp: rec.exp, bio: !!rec.bio }), LOAD_MS); }
+      if (body.action === 'load') { return reply(read({ sid: body.sid, exp: rec.exp, bio: !!rec.bio }), LOAD_MS); }
     } else if (body.action === 'session') {
       srv[body.newSid] = { pin: body.newPin, bio: '', f: 0, dev: body.dev, exp: Date.now() + 30 * 86400000 }; keep();
       return reply({ ok: true, data: { exp: srv[body.newSid].exp, days: 30 } }, 500);
