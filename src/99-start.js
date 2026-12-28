@@ -6,6 +6,7 @@
       .catch(function () { return null; });
   }
   function versions() { var s = D && D.config && D.config.app ? D.config.app.number : null; return '화면 ' + CLIENT_VERSION + (s ? ' · 서버 ' + s : ''); }
+  $('updV').textContent = '화면 ' + CLIENT_VERSION;
   $('updBtn').onclick = function () {
     if (busy) { return; }
     if (edited && mode === 'edit' && DRAFT.can()) { DRAFT.flush(); }
@@ -22,7 +23,7 @@
       })).then(function () { location.reload(); });
     });
   };
-  latest().then(function (j) { if (j && j.version > CLIENT_VERSION) { $('menuBtn').classList.add('new'); $('menuBtn').setAttribute('aria-label', '메뉴 (새 버전 있음)'); $('updBtn').classList.add('new'); $('updBtn').textContent = '새 버전 받기'; } });
+  latest().then(function (j) { if (j && j.version > CLIENT_VERSION) { $('menuBtn').classList.add('new'); $('menuBtn').setAttribute('aria-label', '메뉴 (새 버전 있음)'); $('updBtn').classList.add('new'); $('updBtn').querySelector('.mt').textContent = '새 버전 받기'; } });
 
   if (!cfg.API_URL || !cfg.CLIENT_ID) { say('앱 설정이 비어 있어요.', 'bad'); return; }
   window.addEventListener('pageshow', function (e) { if (e.persisted && opening(lockMode)) { autoBio(); } }); /* 뒤로 가기 저장본에서 다시 열릴 때 */

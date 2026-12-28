@@ -15,7 +15,7 @@
     swSet('mSkip', skipOn());
     var v22 = !!D && has(D, 'paused'); $('mDev').classList.toggle('hide', !v22); $('mOutAll').classList.toggle('hide', v22); /* 서버 22부터 기기 목록. '모든 기기에서 로그아웃'은 그 안에 있어요 */
     ['mBk', 'mDev'].forEach(function (id) { $(id).disabled = !D || mode === 'load' || stale; });
-    var bk = D && D.backup, bad1 = !!bk && !!bk.err; $('mBk').querySelector('.bkV').textContent = v22 && D.paused ? '저장 멈춤' : bad1 ? '백업 안 됨' : ''; $('mBk').classList.toggle('bad', bad1 || (v22 && D.paused));
+    var bk = D && D.backup, bad1 = !!bk && !!bk.err; $('mBk').querySelector('.bkV').textContent = v22 && D.paused ? '저장 멈춤' : bad1 ? '백업 안 됨' : bk && bk.last ? dshort(bk.last) : ''; $('mBk').classList.toggle('bad', bad1 || (v22 && D.paused));
     $('mBuzz').classList.toggle('hide', !canBuzz()); /* 진동이 없는 기기(아이폰 등)에서는 안 보여요 */
     swSet('mBuzz', pref('asset.buzz', 'on') === 'on');
     if (window.THEME) { [].forEach.call($('mTheme').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.dataset.m === THEME.mode() ? 'true' : 'false'); }); }

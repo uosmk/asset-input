@@ -3299,7 +3299,7 @@ menuVals();['mYear','mMemos','mHist','mGoal','mDays'].forEach(function(id){$(id)
 swSet('mSkip',skipOn());
 var v22=!!D&&has(D,'paused');$('mDev').classList.toggle('hide',!v22);$('mOutAll').classList.toggle('hide',v22);
 ['mBk','mDev'].forEach(function(id){$(id).disabled=!D||mode==='load'||stale;});
-var bk=D&&D.backup,bad1=!!bk&&!!bk.err;$('mBk').querySelector('.bkV').textContent=v22&&D.paused?'저장 멈춤':bad1?'백업 안 됨':'';$('mBk').classList.toggle('bad',bad1||(v22&&D.paused));
+var bk=D&&D.backup,bad1=!!bk&&!!bk.err;$('mBk').querySelector('.bkV').textContent=v22&&D.paused?'저장 멈춤':bad1?'백업 안 됨':bk&&bk.last?dshort(bk.last):'';$('mBk').classList.toggle('bad',bad1||(v22&&D.paused));
 $('mBuzz').classList.toggle('hide',!canBuzz());
 swSet('mBuzz',pref('asset.buzz','on')==='on');
 if(window.THEME){[].forEach.call($('mTheme').querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.dataset.m===THEME.mode()?'true':'false');});}
@@ -4236,9 +4236,15 @@ function assetKind(name){var A=allA(),l=kinds(A.map(function(a){return icoOf(a.n
 function catKind(cat){var r='';if(D&&D.manage&&Array.isArray(D.manage.list)){D.manage.list.forEach(function(a){if(!r&&a.cat===cat){r=icoOf(a.name);}});}if(!r){(D?D.assets:[]).forEach(function(a){if(!r&&a.cat===cat){r=icoOf(a.name);}});}return r||(/기타|그 밖/.test(cat)?'etc':icoGuess(cat));}
 function oneFlat(T){var s={},n=0;T.v.forEach(function(v){if(v!==null){n++;s[v]=1;}});return n<3||Object.keys(s).length<3;}
 function menuVals(){
-var put=function(id,t){var n=$(id).querySelector('.miV');if(n){n.textContent=t||'';}},ok=!!D&&mode!=='load',gl=ok?goalNow():null,d=ok?myDays().length:0;
+var put=function(id,t){var n=$(id).querySelector('.miV');if(n){n.textContent=t||'';}},ok=!!D&&mode!=='load',gl=ok?goalNow():null;
 var m=ok&&D.memos&&typeof D.memos==='object'?Object.keys(D.memos).filter(function(x){return YMD.test(x)&&memoOf(x);}).length:0,a=ok?D.assets.filter(function(x){return active(x,D.today);}).length:0;
-put('mGoal',!ok?'':gl===null?'정하기':vH(gl));put('mAssets',a?String(a):'');put('mDays',d?String(d):'');put('mMemos',m?String(m):'');
+var lr=ok&&gl?liveDay()||recList().pop():null,nn=lr?recSum(lr.vals,lr.date).net:null;
+put('mGoal',!ok?'':gl===null?'정하기':(nn>0&&!hid()?(nn>=gl?'이뤘어요':Math.floor(nn / gl*100)+ '%')+ ' · ':'')+ vH(gl));put('mAssets',a?a + '개':'');put('mMemos',m?m + '개':'');put('mDays',ok?nearDay():'');
+var yl=ok&&trend&&menuOpen?yearList():[],ys=yl.length?yearSum(yl[yl.length - 1]):null;put('mYear',ys?ys.y + '년 ' + vSH(ys.chg):'');
+}
+function nearDay(){
+var L=myDays().concat(D.assets.filter(function(x){return active(x,D.today)&&x.end&&YMD.test(x.end);}).map(function(x){return{n:x.name.replace(/\(.*$/,''),d:x.end};})).filter(function(x){return x.d>=D.today;}).sort(function(x,y){return x.d<y.d?-1:1;}),n=L.length?daysBetween(D.today,L[0].d):0;
+return!L.length?'':L[0].n + ' ' +(n===0?'오늘':n + '일 뒤');
 }
 var dueSeen=false;
 function dueLook(go,pk,dr){
@@ -4659,6 +4665,7 @@ return fetch('version.json?t=' + Date.now(),{cache:'no-store',credentials:'omit'
 .catch(function(){return null;});
 }
 function versions(){var s=D&&D.config&&D.config.app?D.config.app.number:null;return '화면 ' + CLIENT_VERSION +(s?' · 서버 ' + s:'');}
+$('updV').textContent='화면 ' + CLIENT_VERSION;
 $('updBtn').onclick=function(){
 if(busy){return;}
 if(edited&&mode==='edit'&&DRAFT.can()){DRAFT.flush();}
@@ -4675,7 +4682,7 @@ return fetch(u,{cache:'reload',credentials:'omit'}).catch(function(){return null
 })).then(function(){location.reload();});
 });
 };
-latest().then(function(j){if(j&&j.version>CLIENT_VERSION){$('menuBtn').classList.add('new');$('menuBtn').setAttribute('aria-label','메뉴 (새 버전 있음)');$('updBtn').classList.add('new');$('updBtn').textContent='새 버전 받기';}});
+latest().then(function(j){if(j&&j.version>CLIENT_VERSION){$('menuBtn').classList.add('new');$('menuBtn').setAttribute('aria-label','메뉴 (새 버전 있음)');$('updBtn').classList.add('new');$('updBtn').querySelector('.mt').textContent='새 버전 받기';}});
 if(!cfg.API_URL||!cfg.CLIENT_ID){say('앱 설정이 비어 있어요.','bad');return;}
 window.addEventListener('pageshow',function(e){if(e.persisted&&opening(lockMode)){autoBio();}});
 if(!useKey()){call({action:'hello'},'bare');}
