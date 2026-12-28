@@ -1,28 +1,47 @@
   /* 월 변화 풀이(화면 22.4): 짚은 날 많이 바뀐 자산 3개. 바로 앞 기록과 비교한 금액(부모님 몫 포함 총액)이에요 */
   function optAt(date) { return (D && Array.isArray(D.options) ? D.options : []).filter(function (o) { return o.recorded && o.date === date; })[0] || null; }
-  /* 자산별 구성(화면 22.4): 기록 날짜마다 자산 금액을 쌓아요. 8개가 넘으면 8번째부터 '그 밖'으로 합쳐요(색이 겹치지 않게) */
+  /* 구성은 내 몫 기준이에요. '부모님'을 누르면 부모님 몫까지(총합) 봐요. 비율·목표도 같은 기준 */
+  var mixAll = false;
+  function mixHasPar() { return !!D && allA().some(function (a) { return a.ratio < 1 || a.excl > 0 || (a.ratioDate && a.ratio2 < 1); }); }
+  function mixPart(a, v, d) { return v === null || mixAll ? v : selfPart(a, v, d); }
+  function mixOrder() { /* 이름을 줄 순서: 여덟 개까지는 시트 순서, 넘으면 최근 금액이 큰 것부터(끝난 자산이 앞자리를 차지하지 않게) */
+    var A = allA(), o = recList().pop(), v = o ? A.map(function (a, k) { var x = num(o.vals[k]); return x === null ? 0 : mixPart(a, x, o.date); }) : A.map(function () { return 0; }), t = RULES.topIdx(v, 8); return (t.rest.length ? t.keep.reverse() : t.keep).concat(t.rest); /* 목록은 쌓인 순서대로 위에서부터라, 큰 자산이 먼저 보이게 뒤집어요 */
+  }
+  function mixCats() { /* 분류별: 시트의 분류 합에서 내 몫이 아닌 만큼을 빼요 */
+    if (!trend || mixAll || !mixHasPar()) { return trend; } var A = allA(), T = Object.assign({}, trend);
+    T.cats = trend.cats.map(function (c) { return { name: c.name, values: c.values.slice() }; });
+    trend.dates.forEach(function (d, i) {
+      var o = optAt(d); if (!o) { return; } var v = valsOf(o);
+      A.forEach(function (a, k) { var x = num(v[k]), off = x === null ? 0 : x - selfPart(a, x, d); if (!off) { return; } var c = T.cats.filter(function (q) { return q.name === a.cat; })[0] || T.cats.filter(function (q) { return q.name === '그 밖'; })[0]; if (c && c.values[i] !== null) { c.values[i] = Math.max(0, c.values[i] - off); } });
+    });
+    return T;
+  }
+  function mixParBtn() { var b = el('button', 'kb mixP', '부모님'); b.type = 'button'; b.setAttribute('aria-pressed', mixAll ? 'true' : 'false'); b.setAttribute('aria-label', '부모님 몫까지 보기'); b.onclick = function () { mixAll = !mixAll; animNext = true; buzz(8); draw(); }; return b; }
+  /* 자산별 구성(화면 22.4): 기록 날짜마다 자산 금액을 쌓아요. 8개가 넘으면 최근 금액이 큰 일곱 개와 '그 밖'(색이 겹치지 않게) */
   function assetTrend() {
     var A = allA(), ops = (D && Array.isArray(D.options) ? D.options : []).filter(function (o) { return o.recorded; });
     if (!ops.length || !A.length) { return null; }
     var keep = A.length > 8 ? 7 : A.length, T = { dates: [], t: [], est: [], cats: [] };
-    A.slice(0, keep).forEach(function (a) { T.cats.push({ name: nmOf(a.name), values: [] }); });
+    var O = T.src = mixOrder(); O.slice(0, keep).forEach(function (j) { T.cats.push({ name: nmOf(A[j].name), values: [] }); });
     if (A.length > keep) { T.cats.push({ name: '그 밖', values: [] }); }
     ops.forEach(function (o) {
       var v = valsOf(o); T.dates.push(o.date); T.t.push(ms(o.date)); T.est.push(o.fixed === false);
-      for (var k = 0; k < keep; k++) { T.cats[k].values.push(num(v[k])); }
-      if (A.length > keep) { var r = 0, any = false; for (var q = keep; q < A.length; q++) { var x = num(v[q]); if (x !== null) { r += x; any = true; } } T.cats[keep].values.push(any ? r : null); }
+      for (var k = 0; k < keep; k++) { T.cats[k].values.push(mixPart(A[O[k]], num(v[O[k]]), o.date)); }
+      if (A.length > keep) { var r = 0, any = false; for (var q = keep; q < A.length; q++) { var x = mixPart(A[O[q]], num(v[O[q]]), o.date); if (x !== null) { r += x; any = true; } } T.cats[keep].values.push(any ? r : null); }
     });
     return T;
   }
 
+  function mixDebt(date) { var o = optAt(date), t = 0; if (o) { var v = valsOf(o); allA().forEach(function (a, k) { var x = num(v[k]); if (x !== null && x < 0) { t += mixPart(a, x, date); } }); } return Math.round(t); } /* 그날 빚(음수). 비율에는 넣지 않고 따로 한 줄 */
   /* 구성: 분류별(또는 자산별) 금액을 쌓은 면. 아래 목록은 짚은 날의 금액과 비율 */
   function mixToggle() { /* 분류별 ↔ 자산별 */
     var g = el('span', 'mixBy'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', '구성 보기 방식');
-    [['cat', '분류', '분류별'], ['asset', '자산', '자산별'], ['card', '카드', '한 장 카드']].forEach(function (o) {
+    [['cat', '분류', '분류별'], ['asset', '자산', '자산별'], ['card', '동전', '자산별 동전']].forEach(function (o) {
       var b = el('button', 'kb', o[1]); b.type = 'button'; b.setAttribute('aria-label', o[2]); b.setAttribute('aria-pressed', mixBy === o[0] ? 'true' : 'false');
       b.onclick = function () { if (mixBy === o[0]) { return; } mixBy = o[0]; prefSet('asset.mixBy', mixBy); selA = -1; animNext = true; buzz(8); draw(); };
       g.appendChild(b);
     });
+    if (mixHasPar()) { g.appendChild(mixParBtn()); }
     return g;
   }
   /* 화면 35 자산 카드: 자산별 원그래프(가운데 총합)와 분류 막대를 한 장에. 화면의 카드와 저장되는 사진을 같은 함수가 그려요.
@@ -33,14 +52,14 @@
     T.cats.forEach(function (q, k) { var v = q.values[i]; if (v !== null && v > 0) { a.push({ n: q.name, v: v, c: k % 8 }); tot += v; } });
     if (!(tot > 0)) { return null; }
     var pa = shares(a.map(function (q) { return q.v; }), tot, 1000); a.forEach(function (q, k) { q.p = pa[k] / 10; }); a.sort(function (x, y) { return y.v - x.v; });
-    if (ti >= 0) { trend.cats.forEach(function (q) { var v = q.values[ti]; if (v !== null && v > 0) { c.push({ n: q.name, v: v }); } }); }
+    if (ti >= 0) { mixCats().cats.forEach(function (q) { var v = q.values[ti]; if (v !== null && v > 0) { c.push({ n: q.name, v: v }); } }); }
     var ct = c.reduce(function (m, q) { return m + q.v; }, 0), pc = shares(c.map(function (q) { return q.v; }), ct, 1000); c.forEach(function (q, k) { q.p = pc[k] / 10; }); c.sort(function (x, y) { return y.v - x.v; });
     return { date: dlong(date) + estTag(i, T), ymd: date, tot: tot, a: a, c: c };
   }
   function pct1(p) { return p.toFixed(1) + '%'; }
   function fitFont(x, t, w, wt, px, min, FF) { for (; px > min; px -= 0.5) { x.font = wt + ' ' + px + 'px ' + FF; if (x.measureText(t).width <= w) { break; } } x.font = wt + ' ' + px + 'px ' + FF; return px; }
   function paintCard(x, W, H, d, bare) {
-    var cs = getComputedStyle(document.documentElement), cv = function (n) { return cs.getPropertyValue(n).trim(); };
+    var cs = getComputedStyle($('charts')), cv = function (n) { return cs.getPropertyValue(n).trim(); };
     var FF = getComputedStyle(document.body).fontFamily || 'sans-serif', INK = cv('--ink'), MUTE = cv('--mute'), BG = cv('--paper'), P = bare ? 0 : 20, R = W - P, gap = 24, colW = (R - P - gap) / 2;
     var say = function (t, px, py, font, col, al) { x.font = font + FF; x.fillStyle = col; x.textAlign = al || 'left'; x.fillText(t, px, py); };
     var name = function (t, px, py, w, mx) { var np = fitFont(x, t, w, 600, mx, 9, FF), nm = t; while (nm.length > 1 && x.measureText(nm).width > w) { nm = nm.replace(/…$/, '').slice(0, -1) + '…'; } say(nm, px, py, '600 ' + np + 'px ', MUTE); };
@@ -58,7 +77,7 @@
     if (side) { dia = Math.min(zone, (R - P) * .46); colW = R - (P + dia + gap); rh = Math.min(30, zone / n); }
     var used = dia + 24 + rows * rh, oy = top + Math.max(0, (zone - used) / 2), ox = side ? P + dia / 2 : W / 2, cyy = side ? top + zone / 2 : oy + dia / 2, ro = dia / 2, ri = ro * .64, ang = -Math.PI / 2;
     d.a.forEach(function (q) { var e = ang + q.v / d.tot * Math.PI * 2; x.beginPath(); x.arc(ox, cyy, ro, ang, e); x.arc(ox, cyy, ri, e, ang, true); x.closePath(); x.fillStyle = cv('--c' + q.c); x.fill(); if (n > 1) { x.lineWidth = q.v / d.tot < .01 ? .5 : 2; x.strokeStyle = BG; x.stroke(); } ang = e; });
-    var tt = bare ? pct1(d.a[0].p) : vF(d.tot), tp = fitFont(x, tt, ri * 1.66, 800, side ? 18 : 28, 9, FF); say(tt, ox, cyy + tp * .62, '800 ' + tp + 'px ', INK, 'center'); var th = bare ? nmOf(d.a[0].n) : '총합', hp = fitFont(x, th, ri * 1.5, 600, side ? 11 : 13, 9, FF); say(th, ox, cyy - tp * .5, '600 ' + hp + 'px ', MUTE, 'center');
+    var tt = bare ? pct1(d.a[0].p) : vF(d.tot), tp = fitFont(x, tt, ri * 1.66, 800, side ? 18 : 28, 9, FF); say(tt, ox, cyy + tp * .62, '800 ' + tp + 'px ', INK, 'center'); var th = bare ? nmOf(d.a[0].n) : mixAll || mixDebt(d.ymd) ? '총합' : '순자산', hp = fitFont(x, th, ri * 1.5, 600, side ? 11 : 13, 9, FF); say(th, ox, cyy - tp * .5, '600 ' + hp + 'px ', MUTE, 'center');
     d.a.forEach(function (q, k) {
       var col = side ? 0 : Math.floor(k / rows), row = side ? k : k % rows, lx = side ? P + dia + gap : P + col * (colW + gap), ly = (side ? top + (zone - rh * n) / 2 : oy + dia + 24) + rh * row + rh / 2 + 4.5, pt = pct1(q.p);
       x.fillStyle = cv('--c' + q.c); x.fillRect(lx, ly - 9.5, 10, 10); say(pt, lx + colW, ly, '700 13px ', INK, 'right');
@@ -71,9 +90,8 @@
     if (T) { T.dates.forEach(function (_, i) { if (cardData(T, i)) { idx.push(i); } }); }
     if (!idx.length) { plotNote('자산별 기록 없음'); ks.appendChild(mixToggle()); return; }
     shownT = T; var i = pick(idx), d = cardData(T, i), p = $('plot'); cardD = d; $('mix').hidden = true;
-    p.textContent = ''; var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(150, Math.min(Math.floor(p.clientHeight), Math.round(W * 1.7)));
-    var c = cardCanvas(W, H, Math.max(2, Math.min(4, window.devicePixelRatio || 1)), d, true); c.className = 'cardC' + (entering ? ' enter' : ''); c.style.setProperty('width', W + 'px'); c.style.setProperty('height', H + 'px');
-    c.setAttribute('role', 'img'); c.setAttribute('aria-label', d.date + ' 자산 구성. ' + d.a.map(function (q) { return q.n + ' ' + pct1(q.p); }).join(', ')); p.appendChild(c);
+    var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(110, Math.floor(p.clientHeight));
+    coinStage(p, W, H, T, i); /* 저장하는 사진은 지금의 카드 그대로예요 */
     var g = el('span', 'mixBy picB'); var b1 = el('button', 'kb', '사진으로 저장'); b1.type = 'button'; b1.id = 'cardSave'; b1.setAttribute('aria-label', '갤러리에 사진으로 저장'); b1.onclick = savePic; g.appendChild(b1);
     if (canShare()) { var b2 = el('button', 'kb', '공유'); b2.type = 'button'; b2.id = 'cardShare'; b2.setAttribute('aria-label', '사진 공유'); b2.onclick = sharePic; g.appendChild(b2); }
     ks.appendChild(g); ks.appendChild(mixToggle());
@@ -83,7 +101,7 @@
   }
   function drawMix() {
     if (cardOn()) { return drawCard(); }
-    var T = curA ? assetTrend() : trend, C = T ? T.cats : [], idx = [], byA = curA, et = function (k) { return estTag(k, T); };
+    var T = curA ? assetTrend() : mixCats(), C = T ? T.cats : [], idx = [], byA = curA, et = function (k) { return estTag(k, T); };
     $('keys').textContent = ''; $('keys').appendChild(mixToggle());
     if (!C.length) { plotNote(byA ? '자산별 기록 없음' : '분류 없음'); $('keys').appendChild(mixToggle()); return; }
     T.dates.forEach(function (_, i) { if (C.some(function (c) { return c.values[i] !== null; })) { idx.push(i); } });
@@ -133,14 +151,15 @@
       if (tv !== undefined && tot > 0) {
         var off = Math.abs(pcs[ci] - tv) > 5; if (off) { li.classList.add('off'); offN++; }
         var gap = tot * tv / 100 - v, gt = Math.abs(gap) < tot * 0.005 ? '맞음' : vH(Math.abs(gap)) + (gap > 0 ? ' 부족' : ' 넘침'); /* 목표에 맞추려면 얼마가 모자라거나 넘치는지 */
-        li.children[2].appendChild(el('span', 'tg', gt)); li.children[3].appendChild(el('span', 'tg', '목표 ' + tv + '%')); /* 금액 아래에 모자란 금액, 비율 아래에 목표 */
+        li.children[3].textContent = pcs[ci]; li.children[3].appendChild(el('span', 'tg', ' / ' + tv + '%')); /* 지금 비율 옆에 목표 비율. 모자란 금액은 목표 비율 창에 */
         li.setAttribute('aria-label', C[ci].name + ' ' + vF(v) + vU() + ', ' + pcs[ci] + '%, 목표 ' + tv + '%, ' + gt + (off ? ', 5%p 넘게 벗어남' : ''));
       }
       if (li.style) { li.style.setProperty('--i', String(li0++)); }
       list.appendChild(li);
     }
+    var owe = mixDebt(T.dates[i]); if (owe) { var dv = el('li', 'owe'); dv.appendChild(el('i', 'mk')); dv.appendChild(el('span', 'nm', '빚')); dv.appendChild(el('span', 'am down', vF(owe))); dv.appendChild(el('span', 'pc', '')); list.appendChild(dv); }
     drawTip(svg, f, x(i), y(tot), dlong(T.dates[i]) + et(i), (byA ? '자산 합 ' : '분류 합 ') + vH(tot));
-    setHero(dlong(T.dates[i]) + et(i), vF(tot), ''); /* 22.9: 가장 큰 몫은 아래 목록 첫 줄이 보여 줘요 */
+    setHero(dnear(T.dates[i]) + et(i), vF(tot + owe), ''); /* 22.9: 가장 큰 몫은 아래 목록 첫 줄이 보여 줘요 */
     table(byA ? '자산별 구성' : '분류별 자산 구성', ['날짜'].concat(C.map(function (c) { return c.name; })), idx.map(function (k) { return [dlong(T.dates[k]) + et(k)].concat(C.map(function (c) { return vF(c.values[k]); })); }));
     return idx;
   }

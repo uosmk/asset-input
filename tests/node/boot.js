@@ -3,11 +3,11 @@
    boot('주소 뒤 글자', { srv: 가짜 시트에 붙은 서버 }) → { w, $, tap, type, wait, until, errs, calls } */
 'use strict';
 const { JSDOM } = require('jsdom'), { IDBFactory } = require('fake-indexeddb'), fs = require('fs'), path = require('path');
-const PV = process.env.PV || path.join(__dirname, '../../preview22');
+const PV = process.env.PV || path.join(__dirname, '../../preview43');
 module.exports = async function boot(q, opt) {
-  opt = opt || {}; const errs = [], calls = [], read = f => fs.readFileSync(path.join(PV, f), 'utf8');
+  opt = opt || {}; const errs = [], calls = [], read = f => fs.readFileSync(path.join(opt.pv || PV, f), 'utf8');
   const html = read('index.html').replace(/<script[^>]*><\/script>/g, '').replace(/<link[^>]*>/g, '').replace(/<meta http-equiv[^>]*>/, '');
-  const d = new JSDOM(html, { url: 'https://x.test/asset-input/preview22/?fast&' + (q || ''), runScripts: 'outside-only', pretendToBeVisual: true }), w = d.window;
+  const d = new JSDOM(html, { url: 'https://x.test/asset-input/preview43/?fast&' + (q || ''), runScripts: 'outside-only', pretendToBeVisual: true }), w = d.window;
   w.addEventListener('error', e => errs.push(String(e.message))); process.removeAllListeners('unhandledRejection'); process.on('unhandledRejection', e => errs.push('약속 오류 ' + (e && e.stack || e)));
   w.matchMedia = () => ({ matches: true, addEventListener() {}, addListener() {} }); w.indexedDB = opt.idb || new IDBFactory();
   Object.defineProperty(w, 'crypto', { value: require('crypto').webcrypto, configurable: true }); Object.assign(w, { TextEncoder, TextDecoder, structuredClone, scrollTo() {} });
@@ -36,5 +36,6 @@ module.exports = async function boot(q, opt) {
   const type = n => { for (const c of String(n)) { tap(by('.kp .pk', c)); } };
   const app = { w, $, tap, by, set, type, wait, until, errs, calls, text: s => (el(s) || { textContent: '' }).textContent, open: id => { const e = $(id); return !!e && !e.classList.contains('hide'); }, close: () => { w.close(); } };
   if (!opt.raw) { await until(() => $('homeGo') && !$('homeGo').disabled, '홈화면'); }
+  if (!opt.raw && !opt.fold) { for (let i = 0; i < 15 && $('hFold').hidden; i++) { await wait(20); } if (!$('hFold').hidden) { $('hFold').click(); for (let i = 0; i < 60 && $('app').classList.contains('hF'); i++) { await wait(20); } } } /* 홈은 접힌 채 열려요. 접기 시험이 아니면 펴 놓고 시작 */
   return app;
 };

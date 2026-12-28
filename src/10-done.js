@@ -1,6 +1,6 @@
   /* 저장한 뒤: 그래프로 바로가기(추이·월 변화·구성)와 저장한 값. [되돌리기] [이전] [처음으로] */
   var lastSave = null;
-  function saved(r) {
+  function saved(r, was) { /* was = 저장하기 전 그 날짜의 넣은 돈(되돌리기에 써요) */
     qtyKeep(); busy = false; confirmArmed = false; earlyArmed = false; edited = false; typing = false; mode = 'done'; stage = 'done';
     var fresh = r && r.read && Array.isArray(r.read.options) && Array.isArray(r.read.assets) ? r.read : null;
     lastSave = { date: r.date, fresh: !!fresh }; netFails = 0; DRAFT.drop(r.date);
@@ -27,13 +27,13 @@
     var doUndo = function () {
       undo.disabled = true; back.disabled = true; undo.textContent = '되돌리는 중';
       call({ action: 'undo', ref: ref }).then(function (res) {
-        if (res.ok) { lastSave = null; wantDate = date; init(res.data); say('방금 저장을 되돌렸어요'); return; } /* 고치던 날짜로 돌아가요 */
+        if (res.ok) { lastSave = null; wantDate = date; init(res.data); if (was) { FLOW.back(date, was); } say('방금 저장을 되돌렸어요'); return; } /* 고치던 날짜로 돌아가요 */
         undo.disabled = false; back.disabled = false; undo.textContent = '다시 되돌리기';
         handleFail(res, doUndo);
       });
     };
     undo.onclick = function () { withLogin(doUndo); };
-    syncGuard(); fitList();
+    syncGuard(); fitList(); haSaved(r);
   }
   /* 저장 완료 화면과 홈화면이 같은 몸통을 써요: 그래프로 바로가기 · 넣은 돈/시세·이자/메모 · 자산별 값.
      chg === undefined 이면(저장 뒤 새 값이 안 온 경우) 풀이·메모 없이 값만 보여요 */
@@ -41,18 +41,18 @@
     var box = $('rows'); box.textContent = '';
     var wrap = el('div', 'dn');
     var mm = chg !== undefined ? memoOf(date) : ''; /* 화면 31: 홈화면엔 자산과 메모만. 넣은 돈·시세는 그래프에 */
-    var ss = mode === 'done' && typeof chg === 'number' ? sumStrip(date, chg) : null; if (ss) { wrap.appendChild(ss); }
+    if (mode === 'done' && !(D.last && D.last.date > date)) { wrap.appendChild(towerBox(date, rv)); } var ss = mode === 'done' && typeof chg === 'number' ? sumStrip(date, chg) : null; if (ss) { wrap.appendChild(ss); }
     if (mm) { var dsp = el('div', 'dsp'); dsp.id = 'dsp'; dsp.appendChild(el('span', 'spT', mm)); wrap.appendChild(dsp); }
     var list = el('div', 'dnl'), before = recList().filter(function (o) { return o.date < date; }).pop() || null; /* 화면 30: 자산마다 지난번보다 얼마 */
     ordSort(allA().map(function (a, k) { return { a: a, k: k }; }), function (x) { return x.a.name; }).forEach(function (x) {
       var a = x.a, k = x.k;
       if (!active(a, date) || rv[k] === null || rv[k] === undefined) { return; }
-      var row = el('button', 'row rowB'), dn = el('span', 'n', ''); row.type = 'button'; dn.appendChild(aIco(a.name)); dn.appendChild(document.createTextNode(nmOf(a.name))); row.appendChild(dn);
+      var row = el('button', 'row rowB'), dn = el('span', 'n', ''); row.type = 'button'; dn.appendChild(aIco(a.name)); dn.appendChild(el('span', 'nt', nmOf(a.name))); row.appendChild(dn);
       var pb = before ? num(before.vals[k]) : null, df = pb === null ? null : rv[k] - pb, vb = el('span', 'v', ''); vb.appendChild(el('span', 'va', hF(rv[k])));
       if (df) { vb.appendChild(el('span', 'vd ' + cls(df), hSH(df))); }
-      else if (df === 0) { var run = sameRun(k, rv[k], date) + 1; if (run >= 3) { vb.appendChild(el('span', 'vd run', run + '번째 같음')); } } /* 오래 안 바뀐 자산은 다시 볼 거리 */
-      row.appendChild(vb); row.setAttribute('aria-label', nmOf(a.name) + ' ' + hF(rv[k]) + (mode === 'home' ? vU() : '원') + (df ? ', 지난번보다 ' + hS(df) : df === 0 ? ', ' + (run >= 3 ? run + '번째 같은 금액' : '지난번과 같아요') : '') + '. 누르면 이 자산 그래프');
-      row.onclick = function () { if (swiped()) { return; } openCharts('trend', a.name); };
+      else if (df === 0 && !(mode === 'home' && homeNow().live)) { var run = sameRun(k, rv[k], date) + 1; }
+      row.appendChild(vb); row.setAttribute('aria-label', nmOf(a.name) + ' ' + hF(rv[k]) + (mode === 'home' ? vU() : '원') + (df ? ', 지난번보다 ' + hS(df) : df === 0 && run === undefined ? '' : df === 0 ? ', ' + (run >= 3 ? run + '번째 같은 금액' : '지난번과 같아요') : '') + '. 누르면 이 자산 그래프');
+      row.dataset.a = a.name; row.onclick = function () { if (swiped()) { return; } openCharts('trend', a.name); };
       list.appendChild(row);
     });
     wrap.appendChild(list);

@@ -10,19 +10,18 @@
   function drawPass() {
     if (!trend || !chartsOpen) { return; }
     entering = animNext; animNext = false; drawnAt = $('plot').clientWidth + 'x' + $('plot').clientHeight;
-    var segI = ['trend', 'month', 'mix'].indexOf(view); if ($('seg').style) { $('seg').style.setProperty('--si', String(Math.max(0, segI))); }
-    Array.prototype.forEach.call($('seg').children, function (b) { b.setAttribute('aria-selected', b.dataset.v === view ? 'true' : 'false'); b.tabIndex = b.dataset.v === view ? 0 : -1; });
+    if (!tlOn()) { futOff(); } graphTint(); var tab = tabNow(), segI = VIEWS.indexOf(tab); if ($('seg').style) { $('seg').style.setProperty('--si', String(Math.max(0, segI))); }
+    Array.prototype.forEach.call($('seg').children, function (b) { b.setAttribute('aria-selected', b.dataset.v === tab ? 'true' : 'false'); b.tabIndex = b.dataset.v === tab ? 0 : -1; });
     if (entering) { tipOn = false; }
-    var cb = $('charts'); cb.setAttribute('data-place', place); cb.setAttribute('data-v', view); if (view === 'mix') { var mt = assetTrend(); cb.style.setProperty('--rows', String(Math.max(trend.cats.length, mt ? mt.cats.filter(function (q) { return q.values.some(function (v) { return v > 0; }); }).length : 0, 1))); } /* 화면 36: 분류와 자산의 그래프 높이가 같게 */
+    var cb = $('charts'); cb.setAttribute('data-place', place); cb.setAttribute('data-v', view); if (view === 'mix') { var mt = assetTrend(); cb.style.setProperty('--rows', String(Math.max(trend.cats.length, mt ? mt.cats.filter(function (q) { return q.values.some(function (v) { return v > 0; }); }).length : 0, 1) + (trend.dates.some(function (d) { return mixDebt(d); }) ? 1.5 : 0))); } /* 화면 36: 분류와 자산의 그래프 높이가 같게 */
     curA = (view === 'mix' && mixBy !== 'cat') || (view === 'trend' && !!oneA); shownT = trend; axT1 = 0;
     if (jumpAt && !curA) { var jk = trend.dates.indexOf(jumpAt); if (jk >= 0) { selAt = jk; } jumpAt = ''; } /* B3: 방금 저장한 날을 짚고 열어요 */
     if (jumpAt && curA && view === 'trend') { var ja = jumpAt; jumpAt = ''; recOps().forEach(function (o, q) { if (o.date === ja) { selA = q; } }); }
     var mx = $('mix'), mh = mx.hidden ? 0 : mx.offsetHeight; if (mh && mx.style) { mx.style.setProperty('min-height', mh + 'px'); } /* 비우는 동안에도 목록 높이를 붙잡아, 그림 칸을 목록이 있는 높이로 재요 */
-    mx.hidden = false; mx.textContent = ''; mx.classList.remove('tgt'); $('keys').classList.remove('hide'); /* 추이에서도 아래에 그날 풀이 */
+    mx.hidden = tlOn(); mx.textContent = ''; mx.classList.remove('tgt'); $('keys').classList.remove('hide'); /* 추이에서도 아래에 그날 풀이 */
     Array.prototype.forEach.call($('rng').children, function (b) { b.setAttribute('aria-pressed', b.dataset.r === range ? 'true' : 'false'); });
     shown = (view === 'trend' ? drawTrend() : view === 'month' ? drawMonth() : drawMix()) || [];
     stepSync(); paintHead(); cmpRow();
-    $('seg').classList.toggle('hide', place === 'cmp'); ['Seen', 'Cmp'].forEach(function (n) { var on = (n === 'Cmp') === (place === 'cmp'); $('plc' + n).setAttribute('aria-pressed', on ? 'true' : 'false'); });
     entering = false;
   }
   /* 화면 29: 이전·다음 기록으로 한 칸씩. 손가락으로 짚기 어려운 촘촘한 날도 정확히 골라요 */
@@ -36,14 +35,14 @@
   }
   var stepTo = {};
   function stepBy(d) {
-    var to = stepTo[String(d)]; if (!trend || !(to >= 0)) { return; }
+    var to = stepTo[String(d)]; if (!trend || !(to >= 0)) { return; } if (tlOn()) { buzz(6); tlTo(shown[to]); return; }
     if (view === 'trend' && cmpD) { cmpMove(shown[to]); } else { selSet(shown[to]); } tipOn = false; edArmed = false; buzz(6); draw();
   }
   $('stepPrev').onclick = function () { stepBy(-1); };
   $('stepNext').onclick = function () { stepBy(1); };
   function goView(v, focusTab) { /* 탭 바꾸기: 누르기·화살표·밀기가 모두 여기로 */
-    if (v === view) { return; }
-    view = v; animNext = true; tipOn = false; buzz(8); draw();
+    if (v === tabNow()) { return; }
+    if (v === 'cmp') { goPlace('cmp'); } else if (place === 'cmp') { seeView = v; goPlace('see'); } else { view = v; animNext = true; tipOn = false; buzz(8); draw(); }
     if (focusTab) { Array.prototype.forEach.call($('seg').children, function (b) { if (b.dataset.v === v) { b.focus(); } }); }
   }
   /* 손가락(또는 마우스)으로 그래프를 짚으면 그날 값이 위 큰 숫자에 나와요 */
@@ -124,19 +123,20 @@
       e.preventDefault(); selSet(shown[at]); tipOn = true; draw();
     });
   })();
-  var VIEWS = ['trend', 'month', 'mix'];
+  var VIEWS = ['trend', 'month', 'mix', 'cmp'];
+  function tabNow() { return place === 'cmp' ? 'cmp' : view; }
   Array.prototype.forEach.call($('seg').children, function (b) {
     b.onclick = function () { goView(b.dataset.v, false); };
     b.addEventListener('keydown', function (e) { /* 탭 사이는 좌우 화살표로 */
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') { return; }
-      e.preventDefault(); var at = VIEWS.indexOf(view); goView(VIEWS[(at + (e.key === 'ArrowRight' ? 1 : VIEWS.length - 1)) % VIEWS.length], true);
+      e.preventDefault(); var at = VIEWS.indexOf(tabNow()); goView(VIEWS[(at + (e.key === 'ArrowRight' ? 1 : VIEWS.length - 1)) % VIEWS.length], true);
     });
   });
   Array.prototype.forEach.call($('rng').children, function (b) { /* 기간: 1년·3년·전체 */
-    b.onclick = function () { if (range === b.dataset.r) { return; } range = b.dataset.r; prefSet('asset.range', range); animNext = true; tipOn = false; buzz(8); draw(); };
+    b.onclick = function () { if (range === b.dataset.r) { return; } range = b.dataset.r; prefSet('asset.range', range); if (tlOn()) { buzz(8); tlRange(); return; } animNext = true; tipOn = false; buzz(8); draw(); };
   });
   function toLatest() { /* 22.11: 짚어 둔 날을 풀고 가장 최근 날로 */
-    if (!trend || !shown.length || (view === 'trend' && cmpD)) { return; } /* 비교 중엔 빈 곳을 눌러도 그대로 */
+    if (!trend || !shown.length || (view === 'trend' && cmpD)) { return; } if (tlOn()) { if (selAt !== futLast()) { buzz(6); tlHome(); } return; } /* 비교 중엔 빈 곳을 눌러도 그대로 */
     var moved = selGet() !== shown[shown.length - 1] || tipOn;
     selAt = -1; selA = -1; tipOn = false; edArmed = false;
     if (moved) { buzz(6); draw(); }
@@ -145,7 +145,7 @@
     var c = $('charts'), p0 = null;
     c.addEventListener('pointerdown', function (e) {
       p0 = null; if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) { return; }
-      for (var n = e.target; n && n !== c; n = n.parentNode) { if (n.id === 'plot' || n.id === 'seg' || n.id === 'rng' || n.tagName === 'BUTTON' || n.tagName === 'INPUT') { return; } }
+      for (var n = e.target; n && n !== c; n = n.parentNode) { if (n.id === 'plot' || n.id === 'seg' || n.id === 'rng' || n.id === 'futC' || n.tagName === 'BUTTON' || n.tagName === 'INPUT') { return; } }
       p0 = { x: e.clientX, y: e.clientY };
     });
     c.addEventListener('pointerup', function (e) { var a = p0; p0 = null; if (a && Math.abs(e.clientX - a.x) <= 10 && Math.abs(e.clientY - a.y) <= 10) { toLatest(); } });
@@ -157,7 +157,7 @@
     c.addEventListener('pointerdown', function (e) {
       st = null;
       if (e.pointerType === 'mouse' || !e.isPrimary) { return; }
-      for (var n = e.target; n && n !== c; n = n.parentNode) { if (n.id === 'seg' || n.id === 'rng' || n.id === 'plot' || n.tagName === 'BUTTON') { return; } }
+      for (var n = e.target; n && n !== c; n = n.parentNode) { if (n.id === 'seg' || n.id === 'rng' || n.id === 'plot' || n.id === 'futC' || n.tagName === 'BUTTON') { return; } }
       if (place === 'cmp') { return; }
       st = { x: e.clientX, y: e.clientY, t: Date.now() };
     });

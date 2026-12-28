@@ -169,15 +169,15 @@
     sv('text', { x: (tx + 11).toFixed(1), y: (ty + 35).toFixed(1), 'class': 'tipV' }, g).textContent = l2;
   }
   function tipFade() { var t = $('plot').querySelector('.tip'), v = $('plot').querySelector('svg'); if (t && t.classList) { t.classList.add('out'); } if (v && v.classList) { v.classList.remove('tipping'); } tipOn = false; }
-  function plotNote(t) { var p = $('plot'); p.textContent = ''; p.appendChild(el('p', 'note', t)); $('mix').hidden = true; $('keys').textContent = ''; $('stepBox').classList.add('hide'); }
+  function plotNote(t) { var p = $('plot'); p.textContent = ''; p.appendChild(el('p', 'note', t)); emptyGo(t || ''); $('mix').hidden = true; $('keys').textContent = ''; $('stepBox').classList.add('hide'); }
   var chartFrom = null, animNext = false, entering = false, wantAt = '', jumpAt = '';
   function openCharts(v, asset) {
     if (!D || chartsOpen || stale) { return; }
     if (typeof v === 'string') { view = v; selAt = -1; } /* 바로가기 칸: 그 그래프의 가장 최근 점부터 */
-    oneA = typeof asset === 'string' ? asset : ''; cmpD = ''; cmpPre = ''; cmpTo = ''; place = 'see'; seeView = 'trend'; selA = -1; jumpAt = wantAt; edArmed = false;
+    futOff(); futReset(); oneA = typeof asset === 'string' ? asset : ''; cmpD = ''; cmpPre = ''; cmpTo = ''; place = 'see'; seeView = 'trend'; selA = -1; jumpAt = wantAt; edArmed = false;
     chartFrom = document.activeElement || null;
     chartsOpen = true; animNext = true;
-    $('charts').classList.remove('hide'); $('app').setAttribute('aria-hidden', 'true');
+    unshut('charts'); $('app').setAttribute('aria-hidden', 'true');
     try { history.pushState({ charts: 1 }, ''); } catch (x) {} /* 폰 뒤로 가기로 닫히게 */
     $('chartClose').focus();
     if (trend) { draw(); return; }
@@ -193,7 +193,7 @@
     closeGoal(); if (popKind) { popClose(true); }
     if (!chartsOpen) { return; }
     chartsOpen = false;
-    $('charts').classList.add('hide'); $('app').removeAttribute('aria-hidden');
+    shut('charts'); $('app').removeAttribute('aria-hidden');
     if (hideStale) { hideStale = false; if (mode === 'home') { showHome(homeK); chartFrom = null; } else if (mode === 'done') { doneHome(); chartFrom = null; } } /* 그래프에서 가리기를 바꿨으면 뒤 화면도 맞춰요 */
     if (!fromBack) { try { if (history.state && history.state.charts) { history.back(); } } catch (x) {} }
     var back = chartFrom; chartFrom = null;
@@ -213,7 +213,7 @@
   function setHero(label, value, sub) {
     var hv = $('hV'), was = hv.textContent; $('hL').textContent = label;
     if (chartsOpen && entering) { rollText(hv, value, 620, true); } /* 그래프를 열거나 탭을 바꾸면 숫자가 촤르륵 */
-    else { stopRoll(hv); hv.textContent = value; if (chartsOpen && was && was !== value && hv.classList) { hv.classList.remove('bump'); void hv.offsetWidth; hv.classList.add('bump'); } }
+    else if (was !== value) { if (chartsOpen && was && !tipOn && !futSlide) { rollText(hv, value, 320); } else { stopRoll(hv); hv.textContent = value; } } /* 손가락으로 밀 때는 바로, ‹ ›로 옮길 때는 바뀐 자리만 굴려요 */
     var em = 0; String(value).split('').forEach(function (c) { em += /[0-9–$]/.test(c) ? 0.64 : /[+−]/.test(c) ? 0.62 : 0.3; }); hv.style.removeProperty('font-size'); /* 긴 금액은 화살표를 밀지 않게 글씨를 줄여요 */
     var fw = hv.clientWidth, f0 = parseFloat(getComputedStyle(hv).fontSize) || 0; if (fw && em && f0 * em > fw) { hv.style.setProperty('font-size', Math.max(20, Math.floor(fw / em)) + 'px'); }
     var s = $('hS'); s.textContent = ''; (Array.isArray(sub) ? sub : [sub]).forEach(function (x) { if (x) { var q = el('span', ''); String(x).split(' · ').forEach(function (t, j) { q.appendChild(el('i', '', (j ? '· ' : '') + t)); }); s.appendChild(q); } }); }
@@ -227,7 +227,7 @@
     return selGet();
   }
   var MONTH_L = 52;
-  function frame() { var p = $('plot'); var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(150, Math.floor(p.clientHeight)); return { W: W, H: H, l: MONTH_L, r: 12, t: 22, b: 24, lab: 2 }; } /* 세 그래프 모두 왼쪽에 눈금 글자 자리를 비워, 선·면이 글자를 덮지 않게 */
+  function frame() { var p = $('plot'); var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(110, Math.floor(p.clientHeight)); return { W: W, H: H, l: MONTH_L, r: 12, t: 22, b: 24, lab: 2 }; } /* 세 그래프 모두 왼쪽에 눈금 글자 자리를 비워, 선·면이 글자를 덮지 않게 */
   function gridY(svg, f, ticks, y) { /* 가로 눈금선은 그래프 아래에, 눈금 글자는 labelsY로 맨 위에 */
     var g = sv('g', { 'class': 'grid' }, svg);
     ticks.forEach(function (v) { var yy = Math.round(y(v)) + 0.5; sv('line', { x1: f.l, x2: f.W - f.r, y1: yy, y2: yy, 'class': v === 0 ? 'zero' : '' }, g); });
@@ -296,7 +296,7 @@
       if (y1 < 0 || y2 > f.H - f.b) { continue; }
       for (var tx = x0 + 2; tx <= x1 - w; tx += 6) {
         var c = Math.abs(tx - want) * 0.05 + (up ? 0 : 1);
-        boxes.forEach(function (b) { if (b[0] < tx + w + 4 && b[2] > tx - 4 && b[1] < y2 && b[3] > y1) { c += 400; } });
+        boxes.forEach(function (b) { if (b[0] < tx + w + 4 && b[2] > tx - 4 && b[1] < y2 + 3 && b[3] > y1 - 3) { c += 400; } });
         lines.forEach(function (p) { if (p[0] > tx - 3 && p[0] < tx + w + 3 && p[1] > y1 - 2 && p[1] < y2 + 2) { c += 4; } });
         if (!best || c < best.c) { best = { c: c, x: tx, y: ty }; }
       }
@@ -310,7 +310,7 @@
   function monthLabels(svg, f, pts) { /* pts = [{ x, y 해, m 달 }] 왼쪽부터 */
     var ms0 = []; pts.forEach(function (q) { var n = q.y * 12 + q.m; if (!ms0.length || ms0[ms0.length - 1].n !== n) { ms0.push({ x: q.x, y: q.y, m: q.m, n: n }); } });
     var last = ms0[ms0.length - 1], keep = ms0;
-    [1, 2, 3, 4, 6, 12, 24, 36, 60].some(function (st) { keep = ms0.filter(function (q) { return (last.n - q.n) % st === 0; }); return keep.every(function (q, j) { return !j || q.x - keep[j - 1].x >= 34; }); });
+    [1, 2, 3, 4, 6, 12, 24, 36, 60].some(function (st) { keep = ms0.filter(function (q) { return (last.n - q.n) % st === 0; }); return keep.every(function (q, j) { return !j || q.x - keep[j - 1].x >= 60; }); });
     var g = sv('g', { 'class': 'grid' }, svg), was = 0;
     keep.forEach(function (q) {
       var x = Math.min(q.x, f.W - 13); sv('text', { x: x.toFixed(1), y: f.H - 19, 'text-anchor': 'middle', 'class': 'tick mo' }, g).textContent = q.m + '월';

@@ -25,9 +25,9 @@
   }
   function paintDday() { /* 날짜 옆 작은 글: 지난 기록·덮어쓰기·며칠 남음(화면 28: 새 값의 '오늘'로 다시 그릴 때도 써요) */
     var dd = $('dday'), d = cur.date;
-    if (cur.old) { var yy = parts(d).y; dd.textContent = (yy !== parts(D.today).y ? yy + '년 기록 고치기' : '지난 기록 고치기'); dd.className = 'dday edit'; }
-    else if (cur.recorded) { dd.textContent = '저장한 날 · 덮어써요'; dd.className = 'dday edit'; }
-    else { var g = daysBetween(D.today, d); dd.textContent = g > 0 ? 'D-' + g : g === 0 ? '' : (-g) + '일 지났어요'; dd.className = g < 0 ? 'dday late' : 'dday'; } /* 오늘이면 날짜만, 지났을 때만 붉게 */
+    if (cur.old) { dd.textContent = '고치기'; dd.className = 'dday edit'; }
+    else if (cur.recorded) { dd.textContent = '고치기'; dd.className = 'dday edit'; }
+    else { var g = daysBetween(D.today, d); dd.textContent = g > 0 ? 'D-' + g : g === 0 ? '' : (-g) + '일 지남'; dd.className = g < 0 ? 'dday late' : 'dday'; } /* 오늘이면 날짜만, 지났을 때만 붉게 */
   }
   /* 화면 30: 최근 세 번(지난번 포함) 금액이 똑같은 자산은 '다음'에서 건너뛰고 확인 목록에서 한 번에 봐요. 막대나 목록을 누르면 언제든 열려요 */
   function skipOn() { return pref('asset.skip', 'on') === 'on'; }
@@ -51,11 +51,12 @@
   }
   var viaList = false, sameOk = false; /* viaList: 목록에서 한 자산만 고치는 중(다음 = 목록으로). sameOk: '모두 같아요'를 이미 확인함 */
   function listMode() { return pref('asset.inMode', 'step') === 'list' || !!(cur && cur.recorded); } /* 저장한 날을 고칠 땐 늘 목록부터 */
-  function openDate(i, carry) {
+  function openDate(i, carry) { var was = mode === 'home' ? 'F' : mode === 'edit' && cur && D.options[i] && cur.date !== D.options[i].date ? (D.options[i].date > cur.date ? 'F' : 'B') : ''; openDate1(i, carry); if (was) { swapIn(was); } }
+  function openDate1(i, carry) {
     if (carry && cur && D.options[i] && cur.date !== D.options[i].date) { DRAFT.flush(); }
     var dr = null; if (!carry) { DRAFT.flush(); dr = D.options[i] ? draftOf(D.options[i].date) : null; if (dr) { carry = dr.v; cur = null; } } /* 화면 39: 넣던 값이 있으면 이어서 */
     if (!(carry && cur && mode === 'edit' && D.options[i] && D.options[i].date === cur.date)) { matReset(); steps = []; }
-    var olds = steps; viaList = false; sameOk = false;
+    var olds = steps; if (mode === 'edit' && cur && D.options[i] && cur.date !== D.options[i].date) { FLOW.leave(cur.date, edited); } viaList = false; sameOk = false;
     cur = D.options[i]; at = 0; typing = false; confirmArmed = false; earlyArmed = false; offArmed = false; fillBack = null; mode = 'edit'; edited = false; homeArmed = false;
     if (cur) { delete cur.memoNew; } /* A3: 고치던 메모는 날짜를 다시 열면 버려요(저장한 메모가 기준) */
     var d = cur.date, prev = prevOf(cur), pvs = valsOf(prev), cvs = valsOf(cur);
@@ -65,19 +66,22 @@
       var pv = prev ? num(pvs[k]) : null;
       var sv0 = cur.recorded ? num(cvs[k]) : null;
       var exp = null;
-      var mon = monAt(a, d); if (!cur.recorded && mon > 0 && prev && pv !== null) { var m = paidM(a, prev.date, d); if (m > 0) { exp = pv + mon * m; } }
+      var mon = monAt(a, d); if (!cur.recorded && mon > 0 && prev && pv !== null) { var m = paidM(a, prev.date, d); if (m > 0) { exp = pv + mon * m; if (isDebt(a) && exp > 0) { exp = 0; } } }
+      var lv = liveDay(); if (exp === null && !cur.recorded && !cur.old && lv && lv.k === k && d >= D.last.date) { exp = lv.vals[k]; }
       /* 지난 기록(old)에서 원래 비어 있던 칸은 비워 둬도 돼요(서버 17이 그 칸은 건드리지 않아요) */
       var opt = !!cur.old && cur.recorded && sv0 === null;
       /* 아직 저장 안 한 날짜라도 시트에 손으로 적어 둔 값이 있으면 그 값부터 보여 줘요(서버 17이 그 줄 값을 보내요) */
       var sh = !cur.recorded ? num(cvs[k]) : null;
-      var s = { k: k, a: a, prev: pv, prevDate: prev ? prev.date : '', saved: sv0, sheet: sh, exp: exp, opt: opt, v: cur.recorded ? (sv0 !== null || opt ? sv0 : pv) : (sh !== null ? sh : pv), touched: false, hi: null, low: '', hist: [], still: false, mon: mon, same: cur.recorded ? 0 : sameRun(k, pv, d), seen: false };
+      /* 빚은 시트에 음수로 있지만, 넣는 동안은 '남은 빚'의 크기로 다뤄요(s.g = -1). 시트와 주고받는 곳에서만 rawV로 부호를 붙여요 */
+      var g = isDebt(a) ? -1 : 1, mag = function (v) { return v === null ? null : v * g || 0; }, run0 = cur.recorded ? 0 : sameRun(k, pv, d); pv = mag(pv); sv0 = mag(sv0); sh = mag(sh); exp = mag(exp);
+      var s = { k: k, a: a, g: g, prev: pv, prevDate: prev ? prev.date : '', saved: sv0, sheet: sh, exp: exp, opt: opt, v: cur.recorded ? (sv0 !== null || opt ? sv0 : pv) : (sh !== null ? sh : pv), touched: false, hi: null, low: '', hist: [], still: false, mon: mon, same: run0, seen: false };
       s.still = !cur.recorded && sh === null && exp === null && soonDays(a) < 0 && s.same >= 3;
-      if (carry && has(carry, a.name) && (carry[a.name] === null || num(carry[a.name]) !== null)) { s.v = carry[a.name]; s.touched = true; edited = true; }
+      if (carry && has(carry, a.name) && (carry[a.name] === null || num(carry[a.name]) !== null)) { s.v = mag(carry[a.name]); s.touched = true; edited = true; }
       olds.forEach(function (o) { if (o.a.name === a.name && o.mv && o.mv.v === s.v) { s.mv = o.mv; s.hist = o.hist; s.okV = o.okV; } });
       steps.push(s);
     });
     steps = ordSort(steps, function (x) { return x.a.name; }); /* A2: 이 폰에서 정한 입력 순서 */
-    setTitle(dhead(d), true); /* 화면 22: 날짜가 하나뿐이어도 날짜판을 열 수 있어요(어떤 날짜가 있는지 보이게) */
+    setTitle(dnear(d), true); /* 화면 22: 날짜가 하나뿐이어도 날짜판을 열 수 있어요(어떤 날짜가 있는지 보이게) */
     paintDday();
     say(D.checks && D.checks.length ? '시트 점검: ' + D.checks.join(' / ') : '', 'warn');
     if (!steps.length) { stage = ''; $('rows').textContent = ''; $('rows').appendChild(el('div', 'loading', '이 날짜에 넣을 자산이 없어요')); $('btns').textContent = ''; syncGuard(); return; }
@@ -85,34 +89,28 @@
       if (typeof dr.memo === 'string') { cur.memoNew = memoClean(dr.memo); } edited = true;
       Object.keys(dr.mat || {}).forEach(function (n) { matDone[n] = dr.mat[n]; }); matMemo = dr.mm || '';
       steps.forEach(function (x) { var z = dr.mv && has(dr.mv, x.a.name) ? dr.mv[x.a.name] : null; if (z && z.m && z.m.v === x.v) { x.mv = z.m; x.hist = z.h || []; x.okV = z.o; } });
-      var to = -1; steps.forEach(function (x, j) { if (x.a.name === dr.on) { to = j; } });
-      if (wantReview || listMode() || to < 0) { wantReview = false; showReview(); } else { showStep(to); }
+      wantReview = false; showReview();
       if (dr.rec !== !!cur.recorded || canon(dr.base) !== canon(baseOf(cur))) { say('그사이 시트 값이 바뀌었어요. 한 번 보고 저장해 주세요', 'warn'); }
       matSoon(); return;
     }
+    if (!cur.recorded && !cur.old) { wantReview = false; ledOpen(); return; }
     if (wantReview || listMode()) { wantReview = false; showReview(); } else { showStep(firstIdx()); }
     gapSoon();
   }
+  function rawV(s) { return s.v === null ? null : s.v * s.g || 0; } /* 시트에 적히는 값(빚은 음수) */
   function totals() {
     var r = { tot: 0, net: 0, missing: 0, changed: 0, flags: [] }, d = cur.date;
     steps.forEach(function (s) {
       if (s.v === null) { if (!s.opt) { r.missing++; } return; }
-      r.tot += s.v; r.net += selfPart(s.a, s.v, d);
+      r.tot += rawV(s); r.net += selfPart(s.a, rawV(s), d);
       if (s.prev !== null && s.v !== s.prev) { r.changed++; }
-      var j = bigJump(s.v, s.prev, s.a.name); if (j) { r.flags.push({ s: s, text: j }); }
+      var j = jumpOf(s); if (j) { r.flags.push({ s: s, text: j }); }
     });
     return r;
   }
   /* 화면 39 한 달이 안 되는 기록(12월 16일 → 1월 1일): 달로 세면 0이라, 그사이 매달 넣는 돈을 넣었는지 한 번 물어요.
      답(자산 이름만)은 넣은 돈 장부에 두고, 예상 금액과 '넣은 돈·시세' 풀이에 함께 써요. 달 수가 1 이상이면 묻지 않아요 */
-  function paidM(a, prevDate, date) { /* 앞 기록부터 이 날짜까지 매달 넣는 돈이 몇 번인지 */
-    var from = a.start && a.start > prevDate ? a.start : prevDate, m = monthsBetween(from, date);
-    if (m > 0 || from !== prevDate) { return m; }
-    var y = GP[prevDate + '>' + date]; return y && y.indexOf(a.name) >= 0 ? 1 : 0;
-  }
-  function monAt(a, date) { /* 그 날짜의 '매달 넣는 돈'. 금액을 바꿔도 지난 분석은 그때 금액으로 셈해요(서버 21의 mons: [언제부터, 얼마]) */
-    var v = a.monthly || 0; (Array.isArray(a.mons) ? a.mons : []).forEach(function (m) { if (m[0] <= date) { v = m[1]; } }); return v;
-  }
+  function paidM(a, prevDate, date) { return paidTimes(a, prevDate, date, GP[prevDate + '>' + date]); }
   function gapList() {
     var p = cur && !cur.recorded && !cur.old ? prevOf(cur) : null; if (!p || !YMD.test(p.date || '') || p.date.slice(0, 7) === cur.date.slice(0, 7) || p.date >= cur.date || monthsBetween(p.date, cur.date) > 0) { return []; }
     return steps.filter(function (x) { return x.mon > 0 && x.prev !== null && x.sheet === null && !x.touched && !(x.a.start && x.a.start > p.date); });
@@ -128,13 +126,13 @@
       body.appendChild(el('p', 'popP', dshort(p.date) + ' 뒤에 넣은 것만 켜 주세요'));
       l.forEach(function (x) {
         var b = el('button', 'mi gapI on', ''); b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', 'true');
-        b.appendChild(aIco(x.a.name)); b.appendChild(el('span', 'mt', nmOf(x.a.name))); b.appendChild(el('span', 'gapV', '+' + kr(x.mon))); var w = el('span', 'sw'); w.setAttribute('aria-hidden', 'true'); b.appendChild(w);
+        b.appendChild(aIco(x.a.name)); b.appendChild(el('span', 'mt', nmOf(x.a.name))); b.appendChild(el('span', 'gapV', (x.g < 0 ? '' : '+') + kr(x.mon) + (x.g < 0 ? ' 갚음' : ''))); var w = el('span', 'sw'); w.setAttribute('aria-hidden', 'true'); b.appendChild(w);
         b.onclick = function () { on[x.a.name] = !on[x.a.name]; b.classList.toggle('on', on[x.a.name]); b.setAttribute('aria-checked', on[x.a.name] ? 'true' : 'false'); yes.disabled = !l.some(function (z) { return on[z.a.name]; }); buzz(6); };
         body.appendChild(b);
       });
       var done = function (names) {
         FLOW.gap(key, names); popClose(true);
-        l.forEach(function (x) { if (names.indexOf(x.a.name) < 0) { return; } x.exp = x.prev + x.mon; x.still = false; fillAuto(x); });
+        l.forEach(function (x) { if (names.indexOf(x.a.name) < 0) { return; } x.exp = Math.max(0, x.prev + x.mon * x.g); x.still = false; fillAuto(x); });
         if (stage === 'step') { showStep(at); } else if (stage === 'review') { showReview(); } matSoon();
       };
       var no = popBtn('안 넣었어요', 'ghost', function () { done([]); }), yes = popBtn('더하기', 'save', function () { buzz(12); done(l.map(function (x) { return x.a.name; }).filter(function (n) { return on[n]; })); });
@@ -153,13 +151,13 @@
     if (confirmArmed) { return '맞아요, 저장'; }
     if (earlyArmed) { return '그래도 저장'; } /* 22.9.3: 360 폭에서 두 줄로 꺾여서 짧게 */
     if (offArmed) { return '폰에 맡기기'; }
-    return cur.recorded ? dshort(cur.date) + ' 덮어쓰기' : dshort(cur.date) + ' 저장';
+    return cur.recorded ? '덮어쓰기' : '저장';
   }
   function navBtn(text, cls, id, fn) { var b = el('button', cls, text); b.type = 'button'; b.id = id; b.onclick = fn; return b; }
 
   function pvText(s) {
     /* 지난번 날짜는 모든 자산이 같아서 빼고, 이 자산만 다른 날짜일 때만 붙여요 */
-    return s.prev === null ? (cur.recorded ? '' : '지난 기록 없음') : '지난번 ' + fmt(s.prev) + (s.prevDate && prevOf(cur) && s.prevDate !== prevOf(cur).date ? ' · ' + dshort(s.prevDate) : '');
+    return s.prev === null ? (s.g < 0 ? '남은 빚을 그대로 적어요' : cur.recorded ? '' : '지난 기록 없음') : (s.g < 0 ? '지난번 남은 빚 ' : '지난번 ') + fmt(s.prev) + (s.prevDate && prevOf(cur) && s.prevDate !== prevOf(cur).date ? ' · ' + dshort(s.prevDate) : '');
   }
   /* 한 자산 단계 */
   function showStep(i) {
@@ -213,7 +211,7 @@
     if (stage !== 'step') { return; }
     var s = steps[at], r = totals();
     Array.prototype.forEach.call($('prog').querySelectorAll('.sg'), function (b, j) {
-      var x = steps[j], f = bigJump(x.v, x.prev, x.a.name);
+      var x = steps[j], f = jumpOf(x);
       b.className = 'sg' + (skips(x) ? ' still' : '') + (j === at ? ' on' : j < at ? ' past' : '') + (x.v === null ? (x.opt ? ' skip' : ' empty') : f ? ' flag' : (x.prev !== null && x.v !== x.prev) || (x.prev === null && x.touched) ? ' chg' : ' same');
       b.setAttribute('aria-label', (j + 1) + '번째 ' + x.a.name + (x.v === null ? (x.opt ? ', 비워 둠' : ', 비어 있음') : ', ' + fmt(x.v) + '원') + (skips(x) ? ', 늘 같아서 건너뛰어요' : '') + (j === at ? ', 지금 보는 자산' : ''));
       if (j === at) { b.setAttribute('aria-current', 'step'); } else { b.removeAttribute('aria-current'); }
@@ -228,7 +226,7 @@
     $('card').classList.toggle('hasU', s.hist.length > 0 && !s.qm); $('undoV').classList.toggle('hide', !s.hist.length || !!s.qm);
     fitBig();
     var dl = $('dl'), diff = (s.v === null || s.prev === null) ? null : s.v - s.prev;
-    if (s.qm) { dl.textContent = diff && qSats(s) ? signed(diff) : ''; dl.className = 'dl ' + (diff && qSats(s) ? cls(diff) : ''); }
+    if (s.qm) { dl.textContent = diff && qSats(s) ? signed(diff) : ''; dl.className = 'dl ' + (diff && qSats(s) ? cls(diff) : ''); } /* 색: 빚은 늘면 빨강 */
     else if (s.op) { dl.textContent = (s.base === s.prev ? '' : fmt(s.base) + ' ') + (s.op === '+' ? '+' : '−') + ' ' + (s.ov === null ? '얼마?' : fmt(s.ov)) + (s.under ? ' (0보다 작아질 수 없어요)' : ''); dl.className = 'dl' + (s.under ? ' warn' : ''); }
     else if (s.hi !== null) { dl.textContent = fmt(s.hi) + '만' + (s.low ? ' + ' + fmt(Number(s.low)) : ' 단위로 넣는 중'); dl.className = 'dl'; }
     else if (s.v === null && s.opt) { dl.textContent = ''; dl.className = 'dl'; }
@@ -236,13 +234,13 @@
     else if (diff === null) { dl.textContent = ''; dl.className = 'dl'; }
     else if (diff === 0) { dl.textContent = ''; dl.className = 'dl same'; } /* 같으면 위 '지난번' 숫자와 똑같아서 말하지 않아요 */
     else {
-      dl.textContent = ''; dl.className = 'dl ' + cls(diff); dl.appendChild(el('span', 'dlV', signed(diff)));
+      dl.textContent = ''; dl.className = 'dl ' + cls(diff * s.g); dl.appendChild(el('span', 'dlV', signed(diff)));
       if (canFlow(s.a, s.prev, s.v) && s.prevDate) { /* 화면 41: 바뀐 돈 가운데 넣은 돈이 얼마인지 */
         var fw = flowSet(s.a.name, cur.date), fb = el('button', 'flB' + (fw !== null ? ' on' : ''), fw === null ? '넣은 돈' : (fw < 0 ? '뺀 돈 ' : '넣은 돈 ') + short(Math.abs(fw))); fb.type = 'button'; fb.id = 'flowB';
         fb.setAttribute('aria-label', fw === null ? '이 가운데 넣은 돈 적기' : (fw < 0 ? '뺀 돈 ' : '넣은 돈 ') + fmt(Math.abs(fw)) + '원. 누르면 고쳐요'); fb.onclick = function () { if (!busy) { openFlow(s.a, s.prev, s.v, cur.date, function () { if (stage === 'step') { paintStep(); } }); } }; dl.appendChild(fb);
       }
     }
-    var j = bigJump(s.v, s.prev, s.a.name);
+    var j = jumpOf(s);
     $('wn').textContent = j && !typing && !s.op && !s.qm || (j && s.ask && s.okV === s.v) ? j : ''; /* 수량을 누르는 중(0.까지)에도 뜨지 않게 */
     /* 화면 30: 0을 하나 더 쳤을 때는 누르는 바로 그때 알려요(지난번의 5배 넘게) */
     var t10 = typing && !s.op && !s.qm && tenX(s) > 1;
@@ -283,7 +281,8 @@
     var pv = $('pv'); if (pv && s.prev !== null) { var back = s.v !== s.prev; pv.classList.toggle('back', back); pv.classList.remove('px'); pv.disabled = !back; pv.setAttribute('aria-label', back ? '지난번 값 ' + fmt(s.prev) + '원으로 되돌리기' : '지난번 값 ' + fmt(s.prev) + '원, 지금과 같아요'); }
     if (s.saved !== null && s.v !== s.saved) { chip('저장한 값', s.saved, '저장해 둔 값 ' + fmt(s.saved) + '원으로'); }
     if (s.sheet !== null && s.v !== s.sheet) { chip('시트 값', s.sheet, '시트에 적어 둔 값 ' + fmt(s.sheet) + '원으로'); }
-    if (s.exp !== null && s.v !== s.exp) { chip('예상 ' + short(s.exp), s.exp, '매달 넣는 돈으로 계산한 예상 ' + fmt(s.exp) + '원으로'); }
+    if (s.exp !== null && s.v !== s.exp) { chip((isBtc(s.a) ? '지금 ' : '예상 ') + short(s.exp), s.exp, (isBtc(s.a) ? '지금 시세로 셈한 금액 ' : '매달 넣는 돈으로 계산한 예상 ') + fmt(s.exp) + '원으로'); }
+    var qn = isBtc(s.a) ? qtyChip(s) : null; if (qn !== null) { var qc = el('button', 'chip', '시세로 ' + short(qn)); qc.type = 'button'; qc.id = 'qNow'; qc.setAttribute('aria-label', '넣어 둔 수량을 지금 시세로 셈한 ' + fmt(qn) + '원으로'); qc.onclick = function () { if (qtyPut(s)) { buzz(6); paintStep(); } }; ch.appendChild(qc); }
     var rest = viaList ? 0 : restLeft(), auto = rest ? restAuto().length : 0; /* 22.10: '나머지 그대로'는 늘 맨 끝 오른쪽 */
     if (rest && (!s.op || (s.ov !== null && !s.under))) { var rb = el('button', 'chip rest', isBtc(s.a) && window.innerWidth < 350 ? '나머지' : auto ? '나머지 채우기' : '나머지 그대로'); rb.type = 'button'; rb.setAttribute('aria-label', rb.textContent + ', 남은 자산 ' + rest + '개는 ' + (auto ? '매달 넣는 금액을 더하거나 ' : '') + '지난번 값 그대로 두고 확인으로'); rb.onclick = restAsk; ch.appendChild(rb); }
     paintKeys(s);
@@ -387,7 +386,7 @@
   /* 화면 30 자동 납입: 매달 넣는 자산(아직 안 건드렸고 시트에 적어 둔 값이 없는 것)은 지난번 값이 아니라 예상 금액으로 채워요 */
   function autoV(x) { return !x.touched && x.sheet === null && x.saved === null && x.exp !== null && x.v === x.prev && x.exp !== x.v ? x.exp : null; }
   function restAuto() { return steps.filter(function (x, j) { return j > at && autoV(x) !== null; }); }
-  function fillAuto(x) { var v = autoV(x); if (v === null) { return false; } mark(x); x.v = v; x.touched = true; edited = true; return true; }
+  function fillAuto(x) { var v = autoV(x); if (v === null) { return false; } mark(x); x.v = v; x.touched = true; x.auto = true; edited = true; return true; }
   function restSame() {
     if (busy || stage !== 'step') { return; }
     steps.forEach(function (x, j) { if (j <= at) { return; } if (fillAuto(x)) { return; } if (!x.touched && x.v === null && x.prev !== null && !x.opt) { x.v = x.prev; } });
@@ -396,12 +395,12 @@
   /* 22.8.16 사용자 "나머지 그대로 누르면 이 정보가 맞으시나요? 한 번 묻기": 채워질 값을 먼저 보여 주고 '맞아요'에서만 채워요 */
   function restPlan() {
     return steps.map(function (x, j) {
-      if (j < at) { return x.touched || (x.v !== null && x.v !== x.prev) ? { n: x.a.name, v: x.v, p: x.prev, k: 'set', opt: x.opt } : { n: x.a.name, v: x.v, p: x.prev, k: x.v === null ? 'empty' : 'same', opt: x.opt }; }
-      if (j === at) { return { n: x.a.name, v: x.v, p: x.prev, k: 'now', opt: x.opt }; }
-      if (x.touched) { return { n: x.a.name, v: x.v, p: x.prev, k: 'set', opt: x.opt }; }
-      var av = autoV(x); if (av !== null) { return { n: x.a.name, v: av, p: x.prev, k: 'auto', opt: x.opt }; }
+      if (j < at) { return x.touched || (x.v !== null && x.v !== x.prev) ? { n: x.a.name, v: x.v, p: x.prev, k: 'set', opt: x.opt, g: x.g } : { n: x.a.name, v: x.v, p: x.prev, k: x.v === null ? 'empty' : 'same', opt: x.opt, g: x.g }; }
+      if (j === at) { return { n: x.a.name, v: x.v, p: x.prev, k: 'now', opt: x.opt, g: x.g }; }
+      if (x.touched) { return { n: x.a.name, v: x.v, p: x.prev, k: 'set', opt: x.opt, g: x.g }; }
+      var av = autoV(x); if (av !== null) { return { n: x.a.name, v: av, p: x.prev, k: 'auto', opt: x.opt, g: x.g }; }
       var v = x.v !== null ? x.v : (x.prev !== null && !x.opt ? x.prev : null);
-      return { n: x.a.name, v: v, p: x.prev, k: v === null ? 'empty' : 'same', opt: x.opt };
+      return { n: x.a.name, v: v, p: x.prev, k: v === null ? 'empty' : 'same', opt: x.opt, g: x.g };
     }).filter(function (r) { return r; });
   }
   function restAsk() {
@@ -414,7 +413,7 @@
         var rn = el('span', 'rsN', ''); rn.appendChild(aIco(r.n)); rn.appendChild(document.createTextNode(nmOf(r.n))); li.appendChild(rn);
         li.appendChild(el('span', 'rsV' + (r.v === null ? ' none' : ''), r.v === null ? (r.opt ? '비워 둠' : '비어 있어요') : fmt(r.v) + '원'));
         var df = r.v === null || r.p === null || r.p === undefined ? null : r.v - r.p; /* 화면 30: 지난번보다 얼마 바뀌는지 */
-        li.appendChild(el('span', 'rsD ' + (df ? cls(df) : ''), df === null ? '' : df === 0 ? '' : sshort(df)));
+        li.appendChild(el('span', 'rsD ' + (df ? cls(df * r.g) : ''), df === null ? '' : df === 0 ? '' : sshort(df)));
         ul.appendChild(li);
       });
       body.appendChild(ul);

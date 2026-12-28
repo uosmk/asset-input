@@ -1,6 +1,6 @@
   /* ---------- 날짜 고르기 (화면 22~): 위에 해 탭, 아래 3칸 날짜판. 저장한 날짜를 누르면 그 기록을 고쳐요 ---------- */
   var dsOpen = false, dsThen = null, dsYear = '';
-  function dsBase() { var h = mode === 'home' ? recList()[homeK] : null; return h ? h.date : cur ? cur.date : ''; } /* 화면 30: 지금 보는 날짜(홈화면이면 보던 기록) */
+  function dsBase() { var h = mode === 'home' ? homeList()[homeK] : null; return h ? h.date : cur ? cur.date : ''; } /* 화면 30: 지금 보는 날짜(홈화면이면 보던 기록) */
   function dsYears() { var ys = []; D.options.forEach(function (o) { var y = o.date.slice(0, 4); if (ys.indexOf(y) < 0) { ys.push(y); } }); return ys; }
   function dsTag(o) { var g = daysBetween(D.today, o.date); return o.recorded ? '' : g > 0 ? 'D-' + g : g === 0 ? '오늘' : '빠짐'; }
   /* 15 빠진 기록: 날짜가 지났는데 아직 저장 안 한 날 */
@@ -11,7 +11,7 @@
     box.classList.toggle('hide', ys.length < 2);
     $('dateList').setAttribute('role', ys.length < 2 ? 'group' : 'tabpanel');
     ys.forEach(function (y, j) {
-      var b = el('button', '', y + '년'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'dateList'); b.dataset.y = y;
+      var b = el('button', '', y); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'dateList'); b.dataset.y = y;
       var on = y === dsYear; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
       b.onclick = function () { dsYear = y; paintYears(true); paintDates(); };
       b.onkeydown = function (e) {
@@ -46,23 +46,23 @@
     if (ys.indexOf(dsYear) < 0) { dsYear = ys[ys.length - 1]; }
     paintYears(false); paintDates();
     $('datesMsg').className = 'msg'; $('datesMsg').textContent = edited ? '저장 안 한 날을 고르면 넣던 값도 옮겨요' : '';
-    $('dates').classList.remove('hide'); $('app').setAttribute('aria-hidden', 'true');
+    unshut('dates'); $('app').setAttribute('aria-hidden', 'true');
     try { history.pushState({ ds: 1 }, ''); } catch (x) {}
     var list = $('dateList'), on = list.querySelector('.on') || list.firstChild; if (on) { on.focus(); }
   }
-  function hideDates() { if (!dsOpen) { return; } dsOpen = false; $('dates').classList.add('hide'); $('app').removeAttribute('aria-hidden'); }
+  function hideDates() { if (!dsOpen) { return; } dsOpen = false; shut('dates'); $('app').removeAttribute('aria-hidden'); }
   function closeDates(then) { /* 뒤로 가기 기록을 먼저 지우고(popstate) 그다음 할 일을 해요 */
     if (!dsOpen) { if (then) { then(); } return; }
     var st = history.state;
     if (st && st.ds) { dsThen = then || null; try { history.back(); return; } catch (x) {} }
     hideDates(); if (then) { then(); }
   }
-  function touchedMap() { var o = {}; steps.forEach(function (s) { if (s.touched) { o[s.a.name] = s.v; } }); return o; }
+  function touchedMap() { var o = {}; steps.forEach(function (s) { if (s.touched) { o[s.a.name] = rawV(s); } }); return o; }
   function pickDate(i) {
     /* 넣던 값은 아직 저장 안 한 날짜로만 옮겨요. 저장한 날(지난 기록)로는 옮기지 않아서, 이번 달 값이 옛 기록을 덮지 않아요 */
     if (mode === 'home') { var hd = D.options[i]; closeDates(function () { if (hd.recorded) { showHome(hd.date); } else { openDate(i, null); } $('dateBtn').focus(); }); return; }
     var carry = edited && !D.options[i].recorded ? touchedMap() : null;
-    closeDates(function () { if (cur && D.options[i].date === cur.date) { $('dateBtn').focus(); return; } if (carry && cur) { var od = cur.date, om = cur.memoNew; edited = false; cur = null; DRAFT.drop(od); openDate(i, carry); if (typeof om === 'string') { cur.memoNew = om; if (stage === 'review') { showReview(); } } $('dateBtn').focus(); return; } openDate(i, null); $('dateBtn').focus(); });
+    closeDates(function () { if (cur && D.options[i].date === cur.date) { $('dateBtn').focus(); return; } if (carry && cur) { var od = cur.date, om = cur.memoNew; edited = false; cur = null; DRAFT.drop(od); FLOW.drop(od, true); openDate(i, carry); if (typeof om === 'string') { cur.memoNew = om; if (stage === 'review') { showReview(); } } $('dateBtn').focus(); return; } openDate(i, null); $('dateBtn').focus(); });
   }
   $('dateBtn').onclick = openDates;
   $('datesClose').onclick = function () { closeDates(function () { $('dateBtn').focus(); }); };

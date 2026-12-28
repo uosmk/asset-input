@@ -15,7 +15,7 @@
     Q.list().then(function (l) {
       if (!l.length) { Q.none(); say('맡긴 기록이 이 폰에 남아 있지 않아요. 다시 넣어 주세요', 'warn'); return; } /* 브라우저가 저장 공간을 비운 경우 */
       if (!D || lockMode) { return; }
-      var had = l.length; l = l.filter(function (e) { if (!savedIn(D, e)) { return true; } Q.drop(e.date); return false; }); /* 화면 39: 답만 못 받고 이미 저장된 것 */
+      var had = l.length; l = l.filter(function (e) { if (!savedIn(D, e)) { return true; } Q.drop(e.date); FLOW.free(e.date); return false; }); /* 화면 39: 답만 못 받고 이미 저장된 것 */
       if (l.length < had) { say('맡긴 기록 ' + (had - l.length) + '개는 이미 저장돼 있어요'); } if (!l.length) { return; }
       qList = l; qState = {}; l.forEach(function (e) { var w = qConflict(e); if (w) { qState[e.date] = { bad: true, text: w }; } }); openQ(); /* 바뀐 날은 열 때부터 알려요 */
     }, function () { say('맡긴 기록을 못 읽었어요. 앱을 다시 열어 주세요', 'bad'); });
@@ -26,10 +26,10 @@
     if (qOpen) { qPaint(); return; }
     qOpen = true; qBusy = false; qClrArmed = false; qSay('');
     closeMenu(); qPaint();
-    $('qBox').classList.remove('hide'); $('app').setAttribute('aria-hidden', 'true');
+    unshut('qBox'); $('app').setAttribute('aria-hidden', 'true');
     setTimeout(function () { var b = $('qBtns').querySelector('.save') || $('qBtns').firstChild; if (b) { b.focus(); } }, 30);
   }
-  function closeQ() { if (!qOpen) { return; } qOpen = false; $('qBox').classList.add('hide'); $('app').removeAttribute('aria-hidden'); $('dateBtn').focus(); }
+  function closeQ() { if (!qOpen) { return; } qOpen = false; shut('qBox'); $('app').removeAttribute('aria-hidden'); $('dateBtn').focus(); }
   /* 맡긴 기록에 무엇이 들었는지 한 줄로: 바로 앞 기록과 다른 자산(최대 2개)과 나머지 개수. 올리기 전에 알아볼 수 있게 */
   function qWhat(e) {
     var o = D && D.options ? D.options.filter(function (x) { return x.date === e.date; })[0] : null, p = o ? prevOf(o) : null;
@@ -64,7 +64,7 @@
     var pend = qList.filter(function (e) { return !(qState[e.date] && qState[e.date].bad); }).length;
     var later = el('button', 'ghost', '나중에'); later.type = 'button'; later.onclick = closeQ;
     var clr = el('button', 'ghost danger', qClrArmed ? '한 번 더 누르면 지워요' : '모두 지우기'); clr.type = 'button';
-    clr.onclick = function () { if (!qClrArmed) { qClrArmed = true; qPaint(); return; } Q.wipe(); qList = []; closeQ(); say('맡긴 기록을 이 폰에서 지웠어요'); };
+    clr.onclick = function () { if (!qClrArmed) { qClrArmed = true; qPaint(); return; } Q.wipe(); qList.forEach(function (x) { FLOW.drop(x.date); }); qList = []; closeQ(); say('맡긴 기록을 이 폰에서 지웠어요'); };
     var up = el('button', 'save', qBusy ? '올리는 중' : '올리기'); up.type = 'button'; up.disabled = qBusy || !pend; up.onclick = qUpload;
     var r = el('div', 'pair three'); r.appendChild(later); r.appendChild(clr); r.appendChild(up); bx.appendChild(r);
     later.disabled = qBusy; clr.disabled = qBusy;
@@ -81,13 +81,13 @@
         if (!qList.length) { closeQ(); init(D); buzz(15); say('맡겨 둔 기록 ' + done + '개를 올렸어요'); return; }
         qPaint(); if (done) { qSay(done + '개는 올렸어요'); } return;
       }
-      if (savedIn(D, e)) { done++; Q.drop(e.date).then(next); return; }
+      if (savedIn(D, e)) { done++; FLOW.free(e.date); Q.drop(e.date).then(next); return; }
       var why = qConflict(e);
       if (why) { qState[e.date] = { bad: true, text: why }; next(); return; }
-      var en = { date: e.date, values: e.values, seen: seenOf(e.base, e.values) }; if (typeof e.memo === 'string') { en.memo = memoClean(e.memo); }
+      var en = { date: e.date, values: e.values, seen: seenOf(e.base, e.values) }; if (typeof e.memo === 'string') { en.memo = memoClean(e.memo); } if (has(D, 'wrote') && e.at) { en.wrote = new Date(e.at + 9 * 3600000).toISOString().slice(0, 10); } /* 폰에 맡겼을 때 적은 날 */ var fw = FLOW.part(e.date); if (fw) { en.notes = fw; }
       call({ action: 'save', entry: en }).then(function (res) {
         if (res.ok) {
-          done++;
+          done++; if (!res.data || res.data.noted !== false) { FLOW.sent(fw, e.date); } else { FLOW.free(e.date); }
           var f = res.data && res.data.read; if (f && Array.isArray(f.options) && Array.isArray(f.assets)) { setD(f); }
           Q.drop(e.date).then(next); return;
         }
@@ -108,7 +108,7 @@
   }
   function qDrop(e, btn) {
     if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = '한 번 더 누르면 버려요'; return; }
-    Q.drop(e.date).then(function () { qList = qList.filter(function (x) { return x !== e; }); delete qState[e.date]; if (!qList.length) { closeQ(); say('맡긴 값을 버렸어요'); return; } qPaint(); });
+    FLOW.drop(e.date); Q.drop(e.date).then(function () { qList = qList.filter(function (x) { return x !== e; }); delete qState[e.date]; if (!qList.length) { closeQ(); say('맡긴 값을 버렸어요'); return; } qPaint(); });
   }
   document.addEventListener('keydown', function (e) { if (qOpen && !qBusy && e.key === 'Escape') { closeQ(); } });
 

@@ -3,7 +3,12 @@ import re
 from run import test, eq, ok
 
 def T(js): return js
-def click(a, js): a.js("(function(){var b=%s;if(!b)throw new Error('버튼 없음: %s');b.click()})()" % (js, js.replace("'", "")[:60]))
+def click(a, js):
+    if 'homeOld' in js or 'homeNew' in js: a.tap('#homeOld' if 'homeOld' in js else '#homeNew'); return # 화면 43: 시간 줄의 좌우 화살표
+    if js == I('homeGo'): a.tap('#homeGo'); return # 채워진 입력장 → '하나씩'
+    if js == I('nextBtn') and a.js("!document.getElementById('nextBtn')&&!!document.getElementById('ledOk')"): js = I('ledOk') # 입력장의 숫자판
+    if js == I('plcCmp'): js = "document.querySelector('#seg [data-v=\"cmp\"]')"
+    a.js("(function(){var b=%s;if(!b)throw new Error('버튼 없음: %s');b.click()})()" % (js, js.replace("'", "").replace('"', '')[:60]))
 def byText(root, t): return "[].filter.call(document.querySelectorAll('%s'),function(b){return b.textContent.trim().indexOf('%s')===0&&!b.disabled})[0]" % (root, t)
 def I(i): return "document.getElementById('%s')" % i
 def openq(a, q='dec'): a.open(q); a.tick(100)

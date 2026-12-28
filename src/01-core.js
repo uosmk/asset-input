@@ -8,7 +8,7 @@
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
-  var CLIENT_VERSION = 42;
+  var CLIENT_VERSION = 43;
   var cfg = window.APP_CONFIG || {};
   var D = null, cur = null, busy = false, confirmArmed = false, earlyArmed = false, mode = 'load', edited = false, updArmed = false;
   var fillBack = null, wantDate = null;
@@ -30,7 +30,7 @@
     if (S || keepN >= 2 || !LK || !tokenFresh() || !(window.crypto && crypto.subtle)) { next(); return; }
     keepN++; /* 서버가 열쇠를 자꾸 거절하면 되풀이하지 않고 구글 로그인만으로 열어요 */
     var sid = LK.newSid(), key = LK.newSid();
-    call({ action: 'session', newSid: sid, newPin: key }, 'google').then(function (res) {
+    call({ action: 'session', newSid: sid, newPin: key, dev: devKind() }, 'google').then(function (res) {
       if (res.ok && res.data && typeof res.data.exp === 'number') {
         S = { v: 1, sid: sid, exp: res.data.exp, bio: null, key: key, kk: 'pin', np: 1 };
         if (LK.write(S)) { useKey(); askPersist(); } else { S = null; call({ action: 'logout', sid: sid }, 'bare'); }
@@ -49,7 +49,7 @@
     busy: '잘못된 요청이 많아 10분 동안 잠겨 있어요. 잠시 뒤 다시 열어 주세요.',
     bad_request: '앱을 닫았다 다시 열어 주세요.',
     unknown_action: '서버가 아직 이 기능을 몰라요. 잠시 뒤 다시 해 주세요.',
-    write_off: '저장은 아직 꺼져 있어요.',
+    write_off: '저장을 멈춰 두었어요. 설정에서 다시 켤 수 있어요.',
     edit_off: '아직 준비 중이에요.',
     session_gone: '로그인 유지가 끝났어요. 구글로 다시 로그인해 주세요. 입력한 값은 그대로 있어요.',
     server: '서버에 문제가 생겼어요. 잠시 뒤 다시 해 주세요.',
@@ -57,12 +57,14 @@
     late: '서버 답이 늦어요. 다시 눌러 주세요.'
   };
 
+  var PAUSED = '저장을 멈춰 두었어요. 설정에서 다시 켤 수 있어요';
+
   /* 화면 30 금액 가리기: 금액 글자를 만드는 곳(fmt·signed·kr·short)에서 한꺼번에 가려요. 넣는 중인 화면은 보여야 해서 빼요. 이 폰에만 기억 */
   var hideOn = false; try { hideOn = localStorage.getItem('asset.hide') === '1'; } catch (x) { /* 저장소를 못 쓰면 이번만 */ }
   /* 화면 33: 점 대신 점선. 숫자가 있던 자리를 같은 글씨 크기로 채워요. 길이는 금액과 상관없이 늘 같아서 자릿수도 안 보여요 */
   var DASH = '–\u00a0–\u00a0–\u00a0–\u00a0–\u00a0–\u00a0–\u00a0–', DASH_S = '–\u00a0–\u00a0–\u00a0–';
   function hid() { return hideOn && (mode !== 'edit' || chartsOpen); }
-  function fmt(n) { if (hid() && typeof n === 'number') { return DASH; } return (n === null || n === undefined || isNaN(n)) ? '-' : Math.round(n).toLocaleString('ko-KR'); }
+  function fmt(n) { if (hid() && typeof n === 'number') { return DASH; } return (n === null || n === undefined || isNaN(n)) ? '-' : Math.round(n).toLocaleString('ko-KR').replace('-', '−'); }
   function signed(n) { if (hid() && n) { return DASH; } return (n === null || n === undefined || isNaN(n)) ? '' : (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(Math.round(n)).toLocaleString('ko-KR'); }
   function chgText(n) { return n === 0 ? '변화 없음' : signed(n); }
   function cls(n) { return n > 0 ? 'up' : n < 0 ? 'down' : ''; }
@@ -105,16 +107,11 @@
     if (r) { p.push(r.toLocaleString('ko-KR')); }
     return (n < 0 ? '−' : '') + p.join(' ') + (r ? '원' : ' 원');
   }
-  function parts(s) { var p = s.split('-'); return { y: +p[0], m: +p[1], d: +p[2] }; }
   function dlabel(s) { var p = parts(s); var w = new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay(); return p.m + '월 ' + p.d + '일 ' + WD[w] + '요일'; }
-  function dhead(s) { return dlabel(s).replace('요일', ''); } /* 22.10: 맨 위는 '12월 16일 수'로 짧게(옆에 '홈화면' 자리) */
+  function dnear(s) { var p = parts(s); return (D && D.today && p.y === parts(D.today).y ? '' : p.y % 100 + '년 ') + dshort(s); } /* 올해면 해를 빼요 */
   function dshort(s) { var p = parts(s); return p.m + '월 ' + p.d + '일'; }
-  function daysBetween(a, b) { var x = parts(a), y = parts(b); return Math.round((Date.UTC(y.y, y.m - 1, y.d) - Date.UTC(x.y, x.m - 1, x.d)) / 86400000); }
-  function monthsBetween(a, b) { var x = parts(a), y = parts(b); var m = (y.y - x.y) * 12 + (y.m - x.m); if (y.d < x.d && y.d !== new Date(Date.UTC(y.y, y.m, 0)).getUTCDate()) { m -= 1; } return Math.max(0, m); } /* 화면 39: 1월 31일 → 2월 28일처럼 말일이면 한 달로 */
-  function active(a, d) { return a.start !== '' && d >= a.start && (a.end === '' || d <= a.end); }
   /* A4: 만기(끝나는 날)까지 남은 날. 오늘부터 30일 안이면 0~30, 아니면 -1. 입력 단계·확인 줄·날짜판이 같은 값을 써요 */
   function soonDays(a) { if (!a || !a.end || !D || !D.today || !YMD.test(a.end)) { return -1; } var g = daysBetween(D.today, a.end); return g >= 0 && g <= 30 ? g : -1; }
-  function selfPart(a, v, d) { var r = (a.ratioDate && d >= a.ratioDate) ? a.ratio2 : a.ratio; if (v < 0) { return v * r; } return Math.max(0, v - a.excl) * r; }
   function readVal(el) { var t = el.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '').slice(0, 13); return t === '' ? null : Number(t); }
   function setVal(el, n) { el.value = (n === null || n === undefined) ? '' : Math.round(n).toLocaleString('ko-KR'); }
   function say(t, kind) { var m = $('msg'), was = m.textContent; m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = t || ''; if (stage === 'step' && !was !== !t) { fitScreen(); } } /* 22.9.3: 알림 한 줄이 생기거나 사라지면 숫자판이 가려지지 않게 다시 맞춰요 */
@@ -131,6 +128,19 @@
   function buzz(p) { if (!canBuzz() || pref('asset.buzz', 'on') !== 'on') { return; } try { navigator.vibrate(p); } catch (x) { /* 못 하면 조용히 */ } }
   var ROLL = /^([+−±]?)(\d{1,3}(?:,\d{3})*)$/;
   function rollNum(t) { var m = ROLL.exec(t || ''); if (!m) { return null; } var n = Number(m[2].replace(/,/g, '')); return { sign: m[1], n: m[1] === '−' ? -n : n }; }
+  /* 창 닫기: 열릴 때 온 길로 짧게 돌아가며 사라져요. 하는 일(눌림·읽어 주기·뒤로 가기)은 바로 끝나고, 모습만 0.22초 남아요.
+     잠글 때, 화면이 가려졌을 때, 움직임 줄이기가 켜졌을 때는 곧바로 없어져요 */
+  var BYE = {};
+  function byeNow(id) { var q = BYE[id]; if (!q) { return; } clearTimeout(q.t); delete BYE[id]; q.n.classList.remove('bye'); q.n.removeAttribute('inert'); q.b.style.removeProperty('transform'); if (q.done) { q.done(); } }
+  function shut(id, done, now) {
+    byeNow(id); var n = $(id), b = n.querySelector('.menuIn') || n; if (now || calm() || document.hidden || lockMode || n.classList.contains('hide')) { n.classList.add('hide'); if (done) { done(); } return; }
+    var m = getComputedStyle(b).transform; n.classList.add('hide', 'bye'); n.setAttribute('inert', ''); if (m && m !== 'none') { b.style.setProperty('transform', m); } BYE[id] = { n: n, b: b, done: done, t: setTimeout(function () { byeNow(id); }, 240) };
+  }
+  function unshut(id) { byeNow(id); $(id).classList.remove('hide'); }
+  /* 화면 바꾸기: 들어갈 때는 오른쪽에서, 돌아올 때는 왼쪽에서 살짝 밀려 들어와요. 처음 열 때(0)는 나타나기만 */
+  var swTm = 0;
+  function swapIn(d) { var a = $('app'); clearTimeout(swTm); a.removeAttribute('data-sw'); if (calm() || document.hidden || a.classList.contains('quiet')) { return; } void a.offsetWidth; a.setAttribute('data-sw', d); swTm = setTimeout(function () { a.removeAttribute('data-sw'); }, 340); }
+  function growFrom(box, h0) { /* 아래에서 올라온 창의 높이가 바뀔 때: 뚝 바뀌지 않고 이어져요 */ var d = box.offsetHeight - h0; if (d && h0 && !calm() && box.animate) { box.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2, .8, .2, 1)' }); } }
   function stopRoll(node) { if (node && node.__roll) { node.__roll.stop = true; if (node.__roll.live) { node.__roll.live.removeAttribute('aria-busy'); } node.__roll = null; } }
   function rollText(node, to, ms, from0) {
     if (!node) { return; }
@@ -138,16 +148,14 @@
     var a = rollNum(node.textContent), b = rollNum(to);
     if (!a && from0 && b) { a = { sign: b.sign, n: 0 }; }
     if (!a || !b || a.n === b.n || calm() || document.hidden || typeof requestAnimationFrame !== 'function') { node.textContent = to; return; }
-    var job = { stop: false }, t0 = 0, dur = ms || 520, live = node.closest ? node.closest('[aria-live]') : null;
+    var job = { stop: false }, dur = Math.min(520, ms || 420), old = node.textContent.replace(/[^0-9]/g, ''), live = node.closest ? node.closest('[aria-live]') : null, left = to.replace(/[^0-9]/g, '').length, turn = [];
     job.live = live; node.__roll = job; if (live) { live.setAttribute('aria-busy', 'true'); }
-    var put = function (v) { node.textContent = b.sign ? signed(v) : fmt(v); };
-    var step = function (t) {
-      if (job.stop) { return; }
-      if (!t0) { t0 = t; }
-      var q = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - q, 3);
-      if (q >= 1) { node.textContent = to; node.__roll = null; if (live) { live.removeAttribute('aria-busy'); } return; }
-      put(a.n + (b.n - a.n) * e);
-      requestAnimationFrame(step);
-    };
-    put(a.n); requestAnimationFrame(step);
+    if (!old) { old = ''; } node.textContent = '';
+    to.split('').forEach(function (c) {
+      if (!/[0-9]/.test(c)) { node.appendChild(document.createTextNode(c)); return; }
+      left--; var o = old.charAt(old.length - 1 - left) || '0'; if (o === c) { node.appendChild(document.createTextNode(c)); return; }
+      var s = el('span', 'od'); s.appendChild(el('i', '', c)); s.style.setProperty('--d', o); s.style.setProperty('--t', dur + 'ms'); node.appendChild(s); turn.push([s, c]);
+    });
+    void node.offsetWidth; turn.forEach(function (z) { z[0].style.setProperty('--d', z[1]); });
+    setTimeout(function () { if (job.stop) { return; } node.__roll = null; node.textContent = to; if (live) { live.removeAttribute('aria-busy'); } }, dur + 40);
   }

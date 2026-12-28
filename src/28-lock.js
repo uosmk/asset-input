@@ -23,11 +23,11 @@
   }
   function shake() { var d = $('dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
   var LOCK_TEXT = {
-    set: ['비밀번호 6자리를 정해 주세요', '', '잠금 없이 쓰기'],
-    set2: ['한 번 더 눌러 주세요', '', '처음부터'],
-    open: ['비밀번호를 눌러 주세요', '', '비밀번호를 잊었어요'],
-    off: ['잠금을 끄려면 비밀번호를 눌러 주세요', '', '취소'],
-    on: ['잠금을 켜려면 쓰던 비밀번호를 눌러 주세요', '', '취소'],
+    set: ['새 비밀번호 6자리', '', '잠금 없이 쓰기'],
+    set2: ['한 번 더', '', '처음부터'],
+    open: ['비밀번호', '', '잊었어요'],
+    off: ['비밀번호', '', '취소'],
+    on: ['쓰던 비밀번호', '', '취소'],
     offer: ['지문으로도 열까요?', '', '다음에']
   };
   function showLock(m, then, msg) {
@@ -36,7 +36,7 @@
     if (m === 'set') { pinFirst = ''; }
     var tx = LOCK_TEXT[m];
     $('lockT').textContent = tx[0];
-    $('lockP').textContent = tx[1];
+    $('lockP').textContent = tx[1] || lockDue(m);
     $('lockAlt').textContent = tx[2];
     $('pad').classList.toggle('hide', m === 'offer');
     $('dots').classList.toggle('hide', m === 'offer');
@@ -48,12 +48,12 @@
     lockSay(msg || '', msg ? 'bad' : '');
     drawDots();
     closeMenu(); if (popKind) { popClose(true); }
-    $('lock').classList.remove('hide'); $('app').setAttribute('aria-hidden', 'true'); $('charts').setAttribute('aria-hidden', 'true');
+    unshut('lock'); $('app').setAttribute('aria-hidden', 'true'); $('charts').setAttribute('aria-hidden', 'true');
     setTimeout(function () { (m === 'offer' ? $('lockYes') : $('lockIn')).focus({ preventScroll: true }); }, 30); /* 첫 숫자에 테두리가 생기지 않게 판 전체에 */
   }
   function hideLock() {
     bioStop(); lockMode = ''; pinBuf = '';
-    $('lock').classList.add('hide'); $('charts').removeAttribute('aria-hidden'); if (!chartsOpen) { $('app').removeAttribute('aria-hidden'); }
+    shut('lock'); $('charts').removeAttribute('aria-hidden'); if (!chartsOpen) { $('app').removeAttribute('aria-hidden'); }
     lastTouch = Date.now();
     var ae = document.activeElement; /* 잠금 판을 닫으면 손가락(포커스)이 갈 곳을 잃지 않게: 메뉴에서 왔으면 메뉴 버튼, 아니면 날짜 */
     if (!ae || ae === document.body || $('lock').contains(ae)) { var to = lockBack || $('dateBtn'); lockBack = null; if (to && to.offsetParent !== null) { try { to.focus(); } catch (x) {} } } else { lockBack = null; }
@@ -81,7 +81,7 @@
       lockBusy = true; lockSay('만드는 중');
       var sid = LK.newSid();
       LK.pinProof(pin, sid).then(function (p) {
-        return call({ action: 'session', newSid: sid, newPin: p }, 'google').then(function (res) {
+        return call({ action: 'session', newSid: sid, newPin: p, dev: devKind() }, 'google').then(function (res) {
           if (!res.ok) {
             lockBusy = false;
             if (res.error === 'unknown_action') { setupSkip = true; lockSay('서버가 아직 로그인 유지를 몰라요. 이번엔 그냥 열어요'); setTimeout(finishLock, 1400); return; }

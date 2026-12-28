@@ -501,7 +501,7 @@ use_fedcm_for_prompt:true
 });
 google.accounts.id.renderButton($('gbtn'),{theme:'outline',size:'large',text:'signin_with',shape:'rectangular',locale:'ko',width:260});
 gisReady=true;
-if(noAuto){google.accounts.id.disableAutoSelect();}else if(!S||pending){needLogin(pending,$('authP').textContent);}
+if(noAuto){google.accounts.id.disableAutoSelect();if(!S){showLogin($('authP').textContent);}} else if(!S||pending){needLogin(pending,$('authP').textContent);}
 }
 var AUTH_ERR=/^(not_allowed|no_token|session_gone|pin_wrong|bio_wrong|bio_off)$/;
 function call(body,how){
