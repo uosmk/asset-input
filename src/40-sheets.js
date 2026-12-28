@@ -23,10 +23,10 @@
   }
   function emptyGo(t) { /* 그래프가 비었을 때: 다음에 할 일 하나 */
     var n = $('plot').querySelector('.note'); if (!n || !/기록/.test(t) || !D || stale || nextPick() < 0) { return; }
-    var b = el('button', 'kb', '기록하기'); b.type = 'button'; b.onclick = function () { closeCharts(false); goInput(); }; n.appendChild(b);
+    var b = el('button', 'kb', '기록하기'); b.type = 'button'; b.onclick = function () { closeCharts(); goInput(); }; n.appendChild(b);
   }
   function futEta(gl, plan) { /* 목표 창도 홈과 같은 셈으로 말해요: 지금 값에 매달 넣는 돈(또는 적는 중인 '매달 모을 돈')만 더해서 */
-    if (!D || !trend || futLast() < 0) { return ''; } planTry = plan; var S = futStart(), t = futGoal(S, true, gl); planTry = undefined; return S.net >= gl ? '이미 넘었어요' : t === null ? '30년 넘게 걸려요' + (plan ? '' : '. 매달 모을 돈을 적어 보세요') : futYm(t) + '쯤 달성';
+    if (!D || !trend || futLast() < 0) { return ''; } planTry = plan; futNet = true; var S = futStart(), t = futGoal(S, true, gl); planTry = undefined; futNet = false; return S.net >= gl ? '이미 넘었어요' : t === null ? '30년 넘게 걸려요' + (plan ? '' : '. 매달 모을 돈을 적어 보세요') : futYm(t) + '쯤 달성';
   }
   $('mgBody').addEventListener('click', function (e) { /* 자산 줄 어디를 눌러도 고치기 */
     if (e.target.closest('button, a, input')) { return; } var r = e.target.closest('.mgRow'), b = r && r.querySelector('.mgB.go'); if (b && !b.disabled) { b.click(); }

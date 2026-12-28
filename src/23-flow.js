@@ -133,7 +133,6 @@
       box.appendChild(r);
     });
   }
-  function openParts(title, l) { popOpen('why', title, function (body) { partTable(body, l, null); }); }
   function openWhy(date, chg) {
     var again = function () { if (mode === 'done' && lastSave) { var o = $('sumS'), nb = sumStrip(date, chg); if (o && nb) { o.replaceWith(nb); } } openWhy(date, chg); };
     popOpen('why', '무엇이 바뀌었는지', function (body) { body.appendChild(el('p', 'popP whyD', dlong(date) + wroteText(date)));

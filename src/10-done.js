@@ -16,7 +16,7 @@
     showBal(r.net, r.total, r.chg, (pt2 === null || pt2 === undefined) ? null : r.total - pt2);
     var row3 = el('div', 'pair three');
     var undo = navBtn('되돌리기', 'ghost', 'undoBtn', null);
-    var back = icoBack(doneBack, '이 날짜 다시 고치기');
+    var back = navBtn('고치기', 'ghost', 'fixBtn', doneBack);
     var again = navBtn('홈화면', 'save', 'againBtn', doneHome); /* 화면 25: 처음으로 → 홈화면 */
     row3.className = 'pair three nav'; row3.appendChild(back); if (!r.noUndo) { row3.appendChild(undo); } else { row3.className = 'pair nav'; } row3.appendChild(again); /* 22.8.13: 이전은 화살표로 앞에 */
     $('btns').textContent = ''; $('btns').appendChild(row3);
@@ -48,15 +48,15 @@
       var a = x.a, k = x.k;
       if (!active(a, date) || rv[k] === null || rv[k] === undefined) { return; }
       var row = el('button', 'row rowB'), dn = el('span', 'n', ''); row.type = 'button'; dn.appendChild(aIco(a.name)); dn.appendChild(el('span', 'nt', nmOf(a.name))); row.appendChild(dn);
-      var pb = before ? num(before.vals[k]) : null, df = pb === null ? null : rv[k] - pb, vb = el('span', 'v', ''); vb.appendChild(el('span', 'va', hF(rv[k])));
+      var all = shareAt(a, date) === 0, now = mode === 'home' ? part(a, rv[k], date, all) : rv[k], pb = !before ? null : mode === 'home' ? part(a, num(before.vals[k]), before.date, all) : num(before.vals[k]), df = pb === null ? null : now - pb, tg = mode === 'home' ? shareTag(a, date) : '', vb = el('span', 'v', ''); if (tg) { dn.lastChild.appendChild(el('small', 'shr', tg)); if (all && !balTot) { row.classList.add('oth'); } } vb.appendChild(el('span', 'va', hF(now)));
       if (df) { vb.appendChild(el('span', 'vd ' + cls(df), hSH(df))); }
       else if (df === 0 && !(mode === 'home' && homeNow().live)) { var run = sameRun(k, rv[k], date) + 1; }
-      row.appendChild(vb); row.setAttribute('aria-label', nmOf(a.name) + ' ' + hF(rv[k]) + (mode === 'home' ? vU() : '원') + (df ? ', 지난번보다 ' + hS(df) : df === 0 && run === undefined ? '' : df === 0 ? ', ' + (run >= 3 ? run + '번째 같은 금액' : '지난번과 같아요') : '') + '. 누르면 이 자산 그래프');
-      row.dataset.a = a.name; row.onclick = function () { if (swiped()) { return; } openCharts('trend', a.name); };
+      row.appendChild(vb); row.setAttribute('aria-label', nmOf(a.name) + (tg ? ' ' + tg : '') + ' ' + hF(now) + (mode === 'home' ? vU() : '원') + (df ? ', 지난번보다 ' + hS(df) : df === 0 && run === undefined ? '' : df === 0 ? ', ' + (run >= 3 ? run + '번째 같은 금액' : '지난번과 같아요') : '') + '. 누르면 이 자산');
+      row.dataset.a = a.name; row.onclick = function () { if (swiped()) { return; } openCharts(a.name); };
       list.appendChild(row);
     });
     wrap.appendChild(list);
-    wantAt = date; /* B3: 그래프를 열면 이 날을 짚어요 */
+    wantAt = date; /* 통계를 열면 이 날부터 */
     box.appendChild(wrap);
   }
   function doneBack() { /* 방금 저장한 날짜의 확인 화면으로(값을 고쳐 다시 저장하면 덮어써요) */

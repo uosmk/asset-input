@@ -33,7 +33,7 @@
   function setD(data) { D = data; $('menuBtn').classList.toggle('bk', !!(data.backup && data.backup.err)); FLOW.take(data); PREFS.take(data); setTrend(data); remember(data); } /* 자료를 바꾸는 곳은 모두 여기로 */
   function loading(t) { mode = 'load'; stage = ''; $('rows').classList.remove('hide'); $('rows').textContent = ''; $('rows').appendChild(el('div', 'loading', t)); $('btns').textContent = ''; }
   function retryBtn() {
-    var b = el('button', 'ghost wide', '다시 불러오기'); b.type = 'button'; b.onclick = load;
+    var b = el('button', 'save', '다시 불러오기'); b.type = 'button'; b.id = 'retryB'; b.onclick = load;
     $('btns').textContent = ''; $('btns').appendChild(b);
   }
   /* 화면 28 바로 열기(사용자 12-16 "앱을 킬때마다 불러오는게 너무 느려. 바로 화면이 나오도록 개선하자"):
@@ -102,12 +102,12 @@
     if (!ns) { return false; }
     if (typeof oc.memoNew === 'string') { ns.memoNew = oc.memoNew; }
     cur = ns; setD(data); waitNoteOff(); paintDday();
-    $('homeBtn').disabled = !recList().length; if (chartsOpen) { animNext = false; draw(); } menuAgain();
+    $('homeBtn').disabled = !recList().length; if (chartsOpen) { draw(); } menuAgain();
     return true;
   }
   function applyFresh(data) { /* 손대지 않은 화면: 새 값으로 다시 그려요(보던 기록·날짜·자산 그대로). 다시 그릴 때 등장 움직임은 끄고(화면이 다시 튀지 않게), 바뀐 숫자만 촤르륵 */
     var app = $('app'); app.classList.add('quiet');
-    try { applyData(data); waitNoteOff(); if (chartsOpen) { animNext = false; draw(); } menuAgain(); }
+    try { applyData(data); waitNoteOff(); if (chartsOpen) { draw(); } menuAgain(); }
     finally { quietOff(app); }
   }
   function quietOff(app) {
@@ -135,7 +135,7 @@
     if (!pendFresh) { return true; }
     var d = pendFresh; pendFresh = null; clearTimeout(pendTm);
     if (mode === 'edit' && cur && curKey(D, cur.date) === curKey(d, cur.date) && swapUnder(d)) { return true; }
-    applyData(d); if (chartsOpen) { animNext = false; draw(); } menuAgain();
+    applyData(d); if (chartsOpen) { draw(); } menuAgain();
     say('시트 값이 바뀌었어요. 한 번 보고 저장해 주세요', 'warn');
     return false;
   }
@@ -167,16 +167,16 @@
           staleOn(false); offNote(); return;
         }
         if (shown && D && D.__cache && mode === 'edit' && edited && cur) { keepCarry = { date: cur.date, map: touchedMap(), at: Date.now() }; }
-        staleOn(false); if (shown) { closeCharts(false); closeDates(); popClose(true); D = null; mode = 'load'; stage = ''; steps = []; cur = null; $('chartBtn').disabled = true; $('homeBtn').disabled = true; showBal(null, null, null, null); }
+        staleOn(false); if (shown) { closeCharts(); closeDates(); popClose(true); D = null; mode = 'load'; stage = ''; steps = []; cur = null; $('chartBtn').disabled = true; $('homeBtn').disabled = true; showBal(null, null, null, null); }
         haOff(); $('rows').textContent = '';
-        setTitle('불러오지 못했어요', false);
+        setTitle('자산 기록', false);
         retryBtn();
         handleFail(res, load);
       });
     });
   }
   function init(data, carry) {
-    mode = 'edit'; selAt = -1; wantAt = ''; setD(data);
+    mode = 'edit'; wantAt = ''; setD(data);
     $('rows').classList.remove('hide'); /* 로그인 화면이 숨겨 둔 입력 칸을 다시 보여요 */
     $('chartBtn').disabled = false; $('homeBtn').disabled = !recList().length;
     /* 화면 25: 앱을 열면 홈화면(가장 최근 기록). 고치던 날짜로 돌아가야 할 때(되돌리기·이전·새 자료로 다시 그리기)와
@@ -193,7 +193,7 @@
       openDate(pick, carry || null);
     }
     if (!trendBase && !has(D, 'trend')) { setTimeout(function () { getTrend(); }, 400); } /* 서버 15까지: 그래프 숫자를 따로 받아요 */
-    if (goWant) { var gw = goWant; goWant = ''; if (gw === 'charts') { setTimeout(function () { openCharts('trend'); }, 60); } } /* A5: 홈 아이콘 길게 눌러 '그래프' */
+    if (goWant) { var gw = goWant; goWant = ''; if (gw === 'charts') { setTimeout(function () { openCharts(''); }, 60); } } /* A5: 홈 아이콘 길게 눌러 '그래프' */
   }
   /* A5 바로가기: ?go=charts(그래프) 또는 ?go=input(기록하기). 주소에서 바로 지워요(새로 고침해도 다시 열리지 않게) */
   var goWant = (function () { try { var m = /[?&]go=(charts|input)\b/.exec(location.search); if (!m) { return ''; } var u = location.pathname + location.search.replace(/([?&])go=(charts|input)&?/, '$1').replace(/[?&]$/, '') + location.hash; history.replaceState(history.state, '', u); return m[1]; } catch (x) { return ''; } })();

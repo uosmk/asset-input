@@ -1,56 +1,16 @@
-  /* 확인 화면: 모든 자산을 한눈에. 줄을 누르면 그 자산으로 가요 */
+  /* 모든 자산을 한눈에. 줄을 누르면 그 줄에 숫자판이 붙어요 */
   function showReview() {
     if (mode === 'edit' && stage === 'step') { swapIn('B'); }
-    stage = 'review'; typing = false; homeArmed = false; viaList = false; stepIn = false;
-    var r = totals(), box = $('rows'); box.textContent = '';
-    var wrap = el('div', 'rv');
-    if (!cur.recorded) { /* 화면 30: 한 줄 도구: 예상 금액 채우기 · 하나씩 넣기 */
-      var tl = el('div', 'rvT'), au = steps.filter(function (x) { return autoV(x) !== null; });
-      var bs = steps.filter(function (x) { return qtyCan(x) && !x.touched; })[0] || null; /* 비트코인도 넣어 둔 수량이 있으면 한 번에 */
-      if (au.length || bs) {
-        var ab = el('button', 'kb', au.length && bs ? '저절로 채우기' : bs ? '비트코인 시세로' : '매달 넣는 돈 채우기'); ab.type = 'button'; ab.id = 'autoAll'; if (au.length && bs) { ab.setAttribute('aria-label', '매달 넣는 돈과 비트코인 시세로 채우기'); }
-        ab.onclick = function () {
-          if (busy) { return; } steps.forEach(fillAuto); buzz(8); if (!bs) { showReview(); return; }
-          ab.disabled = true; ab.textContent = '시세 받는 중'; btcPrice().then(function (ok) { if (mode !== 'edit' || steps.indexOf(bs) < 0) { return; } if (ok) { qtyPut(bs); } if (stage === 'review') { showReview(); if (!ok) { say(btc.err, 'warn'); } } });
-        }; tl.appendChild(ab);
-      }
-      if (edited) { var nb = el('button', 'tbk', '초기화'); nb.type = 'button'; nb.id = 'draftNo'; nb.onclick = function () { if (busy) { return; } if (!nb.dataset.armed) { nb.dataset.armed = '1'; nb.textContent = '한 번 더'; return; } var i0 = optIndex(cur.date); edited = false; delete cur.memoNew; DRAFT.drop(cur.date); FLOW.drop(cur.date); steps = []; cur = null; buzz(8); say(''); wantReview = true; openDate(i0, null); }; tl.appendChild(nb); }
-      var ob = el('button', 'tbk', '하나씩'); ob.type = 'button'; ob.id = 'toStep'; ob.setAttribute('aria-label', '하나씩 넘기며 넣기'); ob.onclick = function () { if (busy) { return; } prefSet('asset.inMode', 'step'); buzz(6); stepIn = true; showStep(firstIdx()); }; tl.appendChild(ob);
-      wrap.appendChild(tl);
-    }
-    matRows(wrap); var some = steps.some(function (x) { return x.seen || (x.touched && !x.auto); }); /* 넣기 시작한 뒤에만 남은 지난 값을 가려요 */
-    /* 평소엔 안내 상자 없이: 바뀐 줄은 왼쪽 막대와 변화 금액이 알려 줘요(화면 22.7) */
-    steps.forEach(function (s, j) {
-      var f = jumpOf(s), diff = (s.v === null || s.prev === null) ? null : s.v - s.prev;
-      /* B4 지난 기록 고치기: 저장해 둔 값과 다르면 '이전 → 새'로. 변화 금액도 저장한 값 기준 */
-      var mod = cur.recorded && s.v !== s.saved && !(s.saved === null && s.opt && s.v === null);
-      if (mod && s.saved !== null && s.v !== null) { diff = s.v - s.saved; }
-      var b = el('button', 'rr' + (s.v === null ? (s.opt ? ' skip' : ' empty') : f ? ' flag' : mod ? ' chg mod' : diff ? ' chg' : ''));
-      b.type = 'button'; b.onclick = function () { ledPick(j); };
-      var nm = el('span', 'n', ''), sd = soonDays(s.a); nm.appendChild(aIco(s.a.name));
-      if (sd >= 0) { var dt = el('span', 'soon'); dt.setAttribute('aria-hidden', 'true'); nm.appendChild(dt); } /* A4: 입력 화면과 같은 점 */
-      nm.appendChild(document.createTextNode(nmOf(s.a.name))); b.appendChild(nm);
-      b.appendChild(el('span', 'v', s.v === null ? (s.opt ? '비워 둠' : '비어 있어요') : fmt(s.v)));
-      var sub = s.v === null ? '' : f ? f : mod ? '이전 ' + (s.saved === null ? '빈칸' : fmt(s.saved)) : '', quiet = !sub && s.v !== null && some && untold(s); /* 안 고친 줄은 옅게만. 몇 개인지는 저장 버튼 위에 */
-      b.appendChild(el('span', 's', sub));
-      b.appendChild(el('span', 'c ' + (diff ? cls(diff * s.g) : ''), diff === null || diff === 0 ? '' : sshort(diff))); /* 홈화면과 같은 짧은 표기. 정확한 금액은 눌러서 봐요 */
-      if (!cur.recorded && !s.touched && !diff && s.v !== null) { b.classList.add('asis'); if (quiet) { b.classList.add('idl'); } } /* 아직 안 건드린 지난번 값은 옅게 */
-      b.setAttribute('aria-label', s.a.name + (sd >= 0 ? (sd === 0 ? ', 오늘 끝나요' : ', ' + sd + '일 뒤 끝나요') : '') + ' ' + (s.v === null ? (s.opt ? '비워 둠' : '비어 있음') : fmt(s.v) + '원') + (mod ? ', 이전 ' + (s.saved === null ? '빈칸' : fmt(s.saved) + '원') + '에서 바꿈' : diff ? ', 지난번보다 ' + signed(diff) : '') + (f ? ', ' + f : quiet ? ', 안 고침' : '') + '. 누르면 고쳐요');
-      wrap.appendChild(b);
-    });
-    /* A3: 맨 아래 메모 한 줄 */
-    var mt = memoNow(), mb = el('button', 'rr memo' + (memoChanged() ? ' chg mod' : '')); mb.type = 'button'; mb.id = 'memoRow'; mb.onclick = openMemo;
+    stage = 'review'; typing = false; homeArmed = false; viaList = false; stepIn = false; LED = null; $('app').classList.remove('led'); $('hTop').hidden = true;
+    var box = $('rows'), wrap = el('div', 'rv'); box.textContent = ''; matRows(wrap);
+    steps.forEach(function (s, j) { var b = el('button', 'rr'); b.type = 'button'; b.onclick = function () { ledPick(j); }; ledFill(b, s, j); wrap.appendChild(b); });
+    /* 맨 아래 메모 한 줄 */
+    var mt = memoNow(), mb = el('button', 'rr memo' + (memoChanged() ? ' mod' : '')); mb.type = 'button'; mb.id = 'memoRow'; mb.onclick = openMemo;
     mb.appendChild(el('span', 'n', '메모')); mb.appendChild(el('span', 'v' + (mt ? '' : ' ph'), mt || '+'));
     mb.setAttribute('aria-label', mt ? '메모 ' + mt + '. 누르면 고쳐요' : '메모 없음. 누르면 한 줄 남겨요');
-    wrap.appendChild(mb);
-    box.appendChild(wrap); fitNames(box);
-    var btns = $('btns'); btns.textContent = '';
-    var row = el('div', 'pair nav');
-    row.appendChild(icoBack(goPrev, '홈화면으로')); /* 22.8.13: 이전은 작은 화살표 */
-    row.appendChild(navBtn('', 'save', 'save', onSave));
-    btns.appendChild(row);
-    ledReview(); paintReview();
-    syncGuard(); fitList(); preRead();
+    wrap.appendChild(mb); box.appendChild(wrap); fitNames(box);
+    var btns = $('btns'), row = el('div', 'one'); btns.textContent = ''; row.appendChild(navBtn('', 'save', 'save', onSave)); btns.appendChild(row);
+    paintReview(); ledTop(); syncGuard(); fitList(); preRead();
   }
   /* 지난 값 그대로인데 확인한 적도 없는 자산(한 번도 안 열었고, 원래 잘 안 바뀌는 자산도 아님) */
   function untold(s) { return !cur.recorded && s.v !== null && s.sheet === null && s.v === s.prev && !s.touched && !s.seen && s.same < 2; }
@@ -58,7 +18,7 @@
     if (stage !== 'review') { return; }
     var r = totals(); paintBal(r);
     var b = $('save');
-    b.textContent = saveLabel(); ledSave(b); b.disabled = busy; $('prevBtn').disabled = busy || !canHome();
+    b.textContent = saveLabel(); ledSave(b); b.disabled = busy;
     b.classList.toggle('warn', (confirmArmed || earlyArmed) && !busy);
     b.classList.toggle('dim', !busy && r.missing > 0);
   }
@@ -70,7 +30,7 @@
     var r = totals();
     if (r.missing) {
       var j = 0; steps.some(function (s, k) { if (s.v === null && !s.opt) { j = k; return true; } return false; });
-      if (stage === 'review') { viaList = true; } showStep(j);
+      if (stage !== 'review') { showReview(); } if (!LED || LED.j !== j) { ledPick(j); }
       say('비어 있는 자산 ' + r.missing + '개', 'warn'); return;
     }
     /* 화면 22: 저장한 날(지난 기록 포함)을 열고 아무것도 안 바꿨으면 시트에 다시 쓰지 않아요 */
@@ -91,14 +51,14 @@
     var early = ahead > 3, why = [];
     if (cur.over) { why.push(cur.over.map(dshort).join(', ') + ' 건너뜀'); } /* 거른 달은 빈 줄을 남기지 않고, 다음에 적을 줄에 이 날짜로 적어요 */
     r.flags = r.flags.filter(function (f) { return f.s.okV === undefined || f.s.okV !== f.s.v; }); /* 넣을 때 이미 확인한 값은 다시 묻지 않아요 */
-    if (!cur.recorded && !sameOk) { var un = steps.filter(untold).length; if (un && steps.some(function (x) { return x.touched && !x.auto; })) { why.push('안 고친 것 ' + un + '개'); } }
+    if (!cur.recorded && !sameOk) { var un = steps.filter(untold).length; if (un && steps.some(function (x) { return x.touched && !x.auto; })) { why.push(''); } /* 몇 개 남았는지는 단추에 있어요 */ }
     matLeft().forEach(function (m) { why.push(nmOf(m.a.name) + ' 만기 돈 빠짐'); });
     if (!cur.recorded && !sameOk && !r.changed && !steps.some(function (x) { return x.touched; })) { why.push('지난번과 같음'); }
     if (r.flags.length) { why.push('크게 바뀜: ' + r.flags.map(function (f) { return f.s.a.name; }).join(', ')); }
     if ((early || why.length) && !confirmArmed && !earlyArmed) { /* 남은 날은 머리의 D-며칠에 이미 있어요 */
       if (r.flags.length) { confirmArmed = true; } else { earlyArmed = true; }
       repaint();
-      say(why.join(' · '), 'warn'); return; /* 무엇을 누를지는 버튼 글자('그래도 저장')가 알려 줘요 */
+      say(why.filter(Boolean).join(' · '), 'warn'); return; /* 무엇을 누를지는 버튼 글자('그래도 저장')가 알려 줘요 */
     }
     var vals = {};
     steps.forEach(function (s) { vals[s.a.name] = rawV(s); });

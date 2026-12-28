@@ -4,7 +4,7 @@
   var coins = null;
   function coinStage(p, W, H, T, i) {
     var most = 0; T.dates.forEach(function (_, k) { most = Math.max(most, T.cats.reduce(function (s, c) { return s + (c.values[k] > 0 ? c.values[k] : 0); }, 0)); });
-    var tot = T.cats.reduce(function (s, c) { return s + (c.values[i] > 0 ? c.values[i] : 0); }, 0), names = (T.src || []).map(function (j) { return allA()[j]; }), keepOld = coins && coins.box.isConnected && coins.W === W && coins.H === H && !entering, again = !keepOld && coins && coins.box.isConnected && !entering; /* again: 폰을 돌리거나 창 크기가 바뀐 때. 다시 떨어뜨리지 않고 바로 자리를 잡아요 */
+    var tot = T.cats.reduce(function (s, c) { return s + (c.values[i] > 0 ? c.values[i] : 0); }, 0), names = (T.src || []).map(function (j) { return allA()[j]; }), keepOld = coins && coins.box.isConnected && coins.W === W && coins.H === H, again = !keepOld && coins && coins.box.isConnected; /* again: 폰을 돌리거나 창 크기가 바뀐 때. 다시 떨어뜨리지 않고 바로 자리를 잡아요 */
     if (!keepOld) { if (coins) { coins.stop(); } p.textContent = ''; coins = coinWorld(p, W, H); }
     var k = W * H * 0.46 / (most || 1);
     coins.set(T.cats.map(function (c, j) { var v = c.values[i] > 0 ? c.values[i] : 0; return { id: c.name, a: T.cats.length === names.length || j < T.cats.length - 1 ? names[j] : null, r: v ? Math.max(24, Math.min(Math.min(W, H) * 0.42, Math.sqrt(v * k / Math.PI))) : 0, pc: tot ? Math.round(v / tot * 100) : 0, v: v }; }), again);
@@ -61,8 +61,8 @@
           var b = B.filter(function (z) { return z.id === q.id; })[0]; if (!b && !q.r) { return; }
           if (!b) { var n = el('button', 'coin'); n.type = 'button'; n.appendChild(q.a ? aIco(q.a.name) : el('span', 'coinN', '그 밖')); if (q.a) { n.appendChild(el('span', 'coinN', q.id.replace(/\(.*\)$/, ''))); } n.appendChild(el('span', 'coinP', '')); box.appendChild(n);
             x = W * [0.32, 0.72, 0.5, 0.2, 0.85, 0.4, 0.62, 0.1][j % 8]; b = { id: q.id, a: q.a, el: n, x: x, y: fresh ? -q.r - 30 - j * 46 : -q.r, vx: 0, vy: 0, r: q.r, to: q.r, s: 0, sv: 0, d: 0 }; B.push(b); }
-          b.to = q.r; b.el.querySelector('.coinP').textContent = q.pc + '%'; b.el.setAttribute('aria-label', q.id + ' ' + vF(q.v) + vU() + ', ' + q.pc + '%. 누르면 이 자산 그래프');
+          b.to = q.r; b.el.querySelector('.coinP').textContent = q.pc + '%'; b.el.setAttribute('aria-label', q.id + ' ' + vF(q.v) + vU() + ', ' + q.pc + '%. 누르면 이 자산');
         }); wake(now);
       } };
   }
-  function coinOpen(a) { if (!a) { return; } buzz(8); oneA = a.name; view = 'trend'; selAt = -1; selA = -1; tipOn = false; animNext = true; draw(); $('whatK').focus(); }
+  function coinOpen(a) { if (!a) { return; } stGo(a.name); }

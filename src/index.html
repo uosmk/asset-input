@@ -23,56 +23,45 @@
 <body>
 <main class="app" id="app">
   <header class="top">
+    <button type="button" class="tool ico bkA" id="homeBtn" aria-label="홈화면으로" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="when">
       <h1><button type="button" class="dbtn" id="dateBtn" disabled><span id="title">자산 기록</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.2 8 10l4-3.8"/></svg></button></h1>
       <span class="dday" id="dday"></span>
     </div>
     <div class="tools">
-      <button type="button" class="tool ico" id="homeBtn" aria-label="홈화면" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10.4 12 4l8 6.4V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></button>
-      <button type="button" class="tool ico" id="chartBtn" aria-label="그래프" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v15a1 1 0 0 0 1 1h15"/><path d="M8 15l3.5-4 3 2.5L19 8"/></svg></button>
+      <button type="button" class="tool ico" id="chartBtn" aria-label="통계" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4v15a1 1 0 0 0 1 1h15"/><path d="M8 15l3.5-4 3 2.5L19 8"/></svg></button>
+      <button type="button" class="tool ico" id="hideBtn" aria-pressed="false" aria-label="금액 가리기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="eyeX" d="M4.5 4.5l15 15"/></svg></button>
       <button type="button" class="tool ico" id="menuBtn" aria-label="메뉴" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </header>
+  <div class="sumT" id="balW" hidden><div class="ntS"></div><b class="hv" id="bV"></b><span class="chg" id="bC"></span></div>
   <section class="auth hide" id="auth" aria-label="로그인">
+    <img class="lockLogo" src="icons/icon-192-v21.png" alt="" width="64" height="64">
     <p class="authMsg" id="authP"></p>
     <div class="gbtn" id="gbtn"></div>
   </section>
   <div class="rows" id="rows"><div class="loading">불러오는 중</div></div>
   <footer class="foot">
-    <div class="balW" id="balW"><button type="button" class="bal" id="bal">
-      <span class="bl"><span class="l"><span id="bL">순자산</span><svg class="swap" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v10M1.8 10.3 4 12.5l2.2-2.2M12 13.5v-10M9.8 5.7 12 3.5l2.2 2.2"/></svg></span><span class="chg" id="bC"></span></span>
-      <span class="bv"><b class="net" id="bV">-</b><span class="tot"><span id="bOL">총합</span> <b id="bO">-</b></span></span>
-    </button>
-    <button type="button" class="hideB curB" id="curBtn" aria-pressed="false" aria-label="달러로 보기"><span aria-hidden="true">$</span></button>
-    <button type="button" class="hideB" id="hideBtn" aria-pressed="false" aria-label="금액 가리기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="eyeX" d="M4.5 4.5l15 15"/></svg></button>
-    <button type="button" class="foldB" id="foldBtn" aria-controls="bal" aria-expanded="false" aria-label="순자산과 총합 펼치기"><span id="foldT"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.2 8 10l4-3.8"/></svg></button></div>
     <div id="btns"></div>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
   </footer>
 </main>
-<section class="sheet hide" id="charts" role="dialog" aria-modal="true" aria-label="그래프">
+<section class="sheet hide" id="charts" role="dialog" aria-modal="true" aria-label="통계">
   <header class="top">
-    <div class="when"><h1><button type="button" class="dbtn" id="whatK" aria-haspopup="dialog"><span id="whatT">순자산</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.2 8 10l4-3.8"/></svg></button></h1></div>
+    <button type="button" class="tool ico bkA" id="chartClose" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="when"><h1><button type="button" class="dbtn" id="whatK" aria-haspopup="dialog"><span id="whatT"></span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.2 8 10l4-3.8"/></svg></button></h1><span class="dday" id="stTag"></span></div>
     <div class="tools">
-      <button type="button" class="tool ico curT" id="curBtn2" aria-pressed="false" aria-label="달러로 보기"><span aria-hidden="true">$</span></button>
       <button type="button" class="tool ico" id="hideBtn2" aria-pressed="false" aria-label="금액 가리기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="eyeX" d="M4.5 4.5l15 15"/></svg></button>
       <button type="button" class="tool ico" id="chartMore" aria-label="더보기" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h.01M12 12h.01M19 12h.01" class="dots3"/></svg></button>
-      <button type="button" class="tool ico" id="chartClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
   </header>
-  <div class="hero" id="heroBox" aria-live="polite"><p class="hl" id="hL"></p><p class="hv" id="hV"></p><p class="hs" id="hS"></p><div class="step hide" id="stepBox" role="group" aria-label="기록 옮겨 보기">
-    <button type="button" class="stepB" id="stepPrev" aria-label="이전 기록"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg></button>
-    <button type="button" class="stepB" id="stepNext" aria-label="다음 기록"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
-  </div></div>
+  <div class="hero" id="heroBox" aria-live="polite"><div class="ntS"></div><p class="hv" id="hV"></p><p class="hs" id="hS"></p><button type="button" class="hPl" id="stNow" hidden>최근</button></div>
   <div class="plot" id="plot" tabindex="0" aria-describedby="plotHelp"></div>
-  <div class="ctl"><div class="rng" id="rng" role="group" aria-label="보는 기간"><button type="button" data-r="1" aria-pressed="false">1년</button><button type="button" data-r="3" aria-pressed="false">3년</button><button type="button" data-r="all" aria-pressed="true">전체</button></div><div class="rng hide" id="cmpP" role="group" aria-label="지금과 비교할 때"></div><div class="keys" id="keys"></div></div>
-  <ul class="mix" id="mix" hidden></ul>
-  <div class="seg" id="seg" role="tablist" aria-label="그래프 고르기">
-    <button type="button" role="tab" data-v="trend" aria-selected="true">추이</button>
-    <button type="button" role="tab" data-v="month" aria-selected="false" tabindex="-1">월 변화</button>
-    <button type="button" role="tab" data-v="mix" aria-selected="false" tabindex="-1">구성</button>
-    <button type="button" role="tab" data-v="cmp" aria-selected="false" tabindex="-1">분석</button>
-  </div>
+  <div class="ctl"><div class="rng" id="rng" role="group" aria-label="보는 기간"><button type="button" data-r="6" aria-pressed="false">6달</button><button type="button" data-r="12" aria-pressed="true">1년</button><button type="button" data-r="36" aria-pressed="false">3년</button><button type="button" data-r="all" aria-pressed="false">전체</button><button type="button" data-r="fut" aria-pressed="false">앞날</button></div>
+    <div class="knd" id="stKind" role="group" aria-label="그림 고르기"><button type="button" data-k="line" aria-pressed="true" aria-label="흐름"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.500 16.500 9 10l4 3.500 7.500-8"/></svg></button><button type="button" data-k="bar" aria-pressed="false" aria-label="달마다 바뀐 돈"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 19v-6M12 19V5M18 19v-9"/></svg></button><button type="button" data-k="coin" aria-pressed="false" aria-label="동전"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="14" r="5.500"/><circle cx="17" cy="8" r="3.500"/></svg></button></div></div>
+  <div class="stH" id="stTabs" role="tablist" aria-label="아래 목록"><button type="button" role="tab" data-v="chg" aria-selected="true">바뀐 돈</button><button type="button" role="tab" data-v="mix" aria-selected="false">비중</button><button type="button" class="stBy" id="stBy"></button></div>
+  <div class="stL" id="mix"></div>
+  <div id="stBtns"></div>
   <p class="sr" id="plotHelp">그래프를 짚거나 좌우 화살표를 누르면 그날 값이 위에 나와요.</p>
   <table class="sr" id="tbl"></table>
   <p class="cmsg" id="chartMsg" role="status" aria-live="polite"></p>
@@ -109,8 +98,8 @@
 </section>
 <section class="sheet mg hide" id="mg" role="dialog" aria-modal="true" aria-labelledby="mgT">
   <header class="top">
-    <div class="when"><h1 id="mgT">자산 관리</h1></div>
-    <div class="tools"><button type="button" class="xB" id="mgClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <button type="button" class="tool ico bkA" id="mgClose" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="when"><h1 id="mgT">자산</h1></div>
   </header>
   <div class="mgBody" id="mgBody"></div>
   <footer class="mgFoot">
@@ -167,8 +156,9 @@
     <p class="msg" id="menuMsg" role="status" aria-live="polite"></p>
   </div>
 </section>
-<section class="menu hide" id="dates" role="dialog" aria-modal="true" aria-labelledby="datesT">
+<section class="menu hide bot" id="dates" role="dialog" aria-modal="true" aria-labelledby="datesT">
   <div class="menuIn">
+    <i class="grab" aria-hidden="true"></i>
     <div class="menuHead"><h2 id="datesT">날짜</h2><button type="button" class="xB" id="datesClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="seg yrs" id="dateYears" role="tablist" aria-label="해 고르기"></div>
     <div class="dgrid" id="dateList" role="group"></div>

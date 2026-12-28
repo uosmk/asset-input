@@ -32,7 +32,7 @@
               popSay(res.error === 'unknown_action' ? '서버를 새 버전으로 올리면 목표 비율을 정할 수 있어요.' : failText(res), 'bad'); buzz([20, 60, 20]); return;
             }
             D.targets = res.data && res.data.targets && typeof res.data.targets === 'object' ? res.data.targets : o; remember(D); if (pendFresh) { pendFresh.targets = D.targets; } /* 화면 28 */
-            buzz(12); popClose(); animNext = false; draw();
+            buzz(12); popClose(); draw();
           });
         };
         if (!withLogin(run)) { tgBusy = false; popSay(''); }

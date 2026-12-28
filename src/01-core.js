@@ -8,10 +8,10 @@
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
-  var CLIENT_VERSION = 46;
+  var CLIENT_VERSION = 47;
   var cfg = window.APP_CONFIG || {};
   var D = null, cur = null, busy = false, confirmArmed = false, earlyArmed = false, mode = 'load', edited = false, updArmed = false;
-  var fillBack = null, wantDate = null;
+  var wantDate = null;
   var idToken = null, tokenExp = 0, pending = null, gisReady = false, gisTag = null;
   var LK = window.LockKit || null;
   var S = LK ? LK.read() : null;            /* 이 기기의 로그인 유지 기록(열쇠·만료·지문 등록) */
@@ -80,12 +80,10 @@
   function bad(n) { return n === null || n === undefined || isNaN(n); }
   function vF(n) { return !usd() || hid() || bad(n) ? fmt(n) : (Math.round(n / FX.r) < 0 ? '−' : '') + dol(n); }
   function vS(n) { if (!usd() || hid() || bad(n)) { return signed(n); } var q = Math.round(n / FX.r); return (q > 0 ? '+' : q < 0 ? '−' : '±') + dol(n); }
-  function vC(n) { return n === 0 ? '변화 없음' : vS(n); }
   function vH(n) { if (!usd() || hid() || bad(n) || !isFinite(n)) { return short(n); } var a = Math.abs(n) / FX.r; return a >= 999999.5 ? (n < 0 ? '−' : '') + '$' + (Math.round(a / 1e4) / 100).toLocaleString('en-US') + 'M' : vF(n); }
   function vSH(n) { return !usd() || hid() ? sshort(n) : (Math.round(n / FX.r) > 0 ? '+' : '') + vH(n); }
-  function vAx(n) { if (!usd() || hid()) { return short(n); } var a = Math.abs(n) / FX.r, g = n < 0 ? '−$' : '$', k = function (x) { return (Math.round(x * 10) / 10).toLocaleString('en-US'); }; return a < 0.5 ? '0' : a >= 1e6 ? g + k(a / 1e6) + 'M' : a >= 1e3 ? g + k(a / 1e3) + 'K' : g + Math.round(a); }
   function vU() { return usd() ? '' : '원'; }
-  function hF(n) { return mode === 'home' ? vF(n) : fmt(n); } function hS(n) { return mode === 'home' ? vS(n) : signed(n); } function hSH(n) { return mode === 'home' ? vSH(n) : sshort(n); } function hC(n) { return mode === 'home' ? vC(n) : chgText(n); }
+  function hF(n) { return mode === 'home' ? vF(n) : fmt(n); } function hS(n) { return mode === 'home' ? vS(n) : signed(n); } function hSH(n) { return mode === 'home' ? vSH(n) : sshort(n); }
   function fxGet(done) { /* 12시간 안에 받은 환율이 있으면 그대로. 못 받으면 지난번 환율이라도 */
     if (FX.r > 0 && Math.abs(Date.now() - FX.t) < 432e5) { done(true); return; } if (fxBusy) { return; } fxBusy = true;
     var fin = false, end = function (ok) { if (fin) { return; } fin = true; fxBusy = false; done(ok || FX.r > 0); };

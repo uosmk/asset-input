@@ -39,7 +39,6 @@
   function skips(x) { return !!x && x.still && !x.touched && x.v === x.prev && skipOn(); }
   function nextIdx(i) { for (var j = i + 1; j < steps.length; j++) { if (!skips(steps[j])) { return j; } } return -1; }
   function prevIdx(i) { for (var j = i - 1; j >= 0; j--) { if (!skips(steps[j])) { return j; } } return -1; }
-  function firstIdx() { var j = nextIdx(-1); return j < 0 ? 0 : j; }
   /* 화면 30 되돌리기: 값이 바뀌기 바로 앞 모습을 자산마다 쌓아 둬요(최대 20번) */
   function mark(s) { if (s.v === null) { return; } var h = s.hist, l = h[h.length - 1]; if (l && l.v === s.v) { return; } h.push({ v: s.v, t: s.touched }); if (h.length > 20) { h.shift(); } }
   function undoStep() {
@@ -50,14 +49,13 @@
     buzz(6); clearWarn(); paintStep();
   }
   var viaList = false, stepIn = false, sameOk = false; /* stepIn: 기록장에서 '하나씩'으로 들어옴(맨 앞의 이전 = 기록장) */ /* viaList: 목록에서 한 자산만 고치는 중(다음 = 목록으로). sameOk: '모두 같아요'를 이미 확인함 */
-  function listMode() { return pref('asset.inMode', 'step') === 'list' || !!(cur && cur.recorded); } /* 저장한 날을 고칠 땐 늘 목록부터 */
   function openDate(i, carry) { var was = mode === 'home' ? 'F' : mode === 'edit' && cur && D.options[i] && cur.date !== D.options[i].date ? (D.options[i].date > cur.date ? 'F' : 'B') : ''; openDate1(i, carry); if (was) { swapIn(was); } }
   function openDate1(i, carry) {
     if (carry && cur && D.options[i] && cur.date !== D.options[i].date) { DRAFT.flush(); }
     var dr = null; if (!carry) { DRAFT.flush(); dr = D.options[i] ? draftOf(D.options[i].date) : null; if (dr) { carry = dr.v; cur = null; } } /* 화면 39: 넣던 값이 있으면 이어서 */
     if (!(carry && cur && mode === 'edit' && D.options[i] && D.options[i].date === cur.date)) { matReset(); steps = []; }
     var olds = steps; if (mode === 'edit' && cur && D.options[i] && cur.date !== D.options[i].date) { FLOW.leave(cur.date, edited); } viaList = false; stepIn = false; sameOk = false;
-    cur = D.options[i]; at = 0; typing = false; confirmArmed = false; earlyArmed = false; offArmed = false; fillBack = null; mode = 'edit'; edited = false; homeArmed = false;
+    cur = D.options[i]; at = 0; typing = false; confirmArmed = false; earlyArmed = false; offArmed = false; mode = 'edit'; edited = false; homeArmed = false;
     if (cur) { delete cur.memoNew; } /* A3: 고치던 메모는 날짜를 다시 열면 버려요(저장한 메모가 기준) */
     var d = cur.date, prev = prevOf(cur), pvs = valsOf(prev), cvs = valsOf(cur);
     steps = [];
@@ -91,11 +89,10 @@
       steps.forEach(function (x) { var z = dr.mv && has(dr.mv, x.a.name) ? dr.mv[x.a.name] : null; if (z && z.m && z.m.v === x.v) { x.mv = z.m; x.hist = z.h || []; x.okV = z.o; } });
       wantReview = false; showReview();
       if (dr.rec !== !!cur.recorded || canon(dr.base) !== canon(baseOf(cur))) { say('그사이 시트 값이 바뀌었어요. 한 번 보고 저장해 주세요', 'warn'); }
-      matSoon(); return;
+      ledPrice(); ledFirst(); matSoon(); return;
     }
-    if (!cur.recorded && !cur.old) { wantReview = false; ledOpen(); return; }
-    if (wantReview || listMode()) { wantReview = false; showReview(); } else { showStep(firstIdx()); }
-    gapSoon();
+    if (!cur.recorded && !cur.old && !wantReview) { ledOpen(); return; }
+    wantReview = false; showReview(); if (ledAt) { ledFirst(); } gapSoon();
   }
   function rawV(s) { return s.v === null ? null : s.v * s.g || 0; } /* 시트에 적히는 값(빚은 음수) */
   function totals() {
@@ -171,7 +168,7 @@
       b.onclick = function () { goTo(j); };
       prog.appendChild(b);
     });
-    var lb = el('button', 'tbk', '목록'); lb.type = 'button'; lb.id = 'toList'; lb.setAttribute('aria-label', '목록, 골라 넣기'); lb.onclick = function () { if (busy || qtyHold()) { return; } if (!viaList) { prefSet('asset.inMode', 'list'); } buzz(6); showReview(); }; if (!viaList) { prog.appendChild(lb); } /* 화면 30 */
+    var lb = el('button', 'tbk', '목록'); lb.type = 'button'; lb.id = 'toList'; lb.setAttribute('aria-label', '목록, 골라 넣기'); lb.onclick = function () { if (busy || qtyHold()) { return; } buzz(6); showReview(); }; if (!viaList) { prog.appendChild(lb); } /* 화면 30 */
     prog.appendChild(el('span', 'pc sr', (at + 1) + '/' + steps.length)); /* 몇 번째인지는 막대가 보여 줘서 글자는 화면 읽기용으로만 */
     wrap.appendChild(prog);
     var card = el('div', 'card'); card.id = 'card';
@@ -455,7 +452,7 @@
   }
   function goPrev() {
     if (busy) { return; }
-    if (stage === 'review') { if (LED) { LED = null; showReview(); } else if (canHome()) { goHome(); } return; } /* 기록장의 이전은 늘 홈. 숫자판이 떠 있으면 숫자판부터 */
+    if (stage === 'review') { if (canHome()) { goHome(); } return; } /* 기록장의 이전은 늘 홈 */
     if (stage === 'step' && qtyHold()) { return; }
     if (stage === 'step' && viaList) { showReview(); return; }
     var pi = stage === 'step' ? prevIdx(at) : -1;

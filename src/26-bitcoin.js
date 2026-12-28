@@ -57,7 +57,7 @@
   function qtyStart(s) {
     opEnd(s); s.qm = true; s.qbase = s.v; s.qtch = s.touched; s.qty = ''; typing = false; buzz(6);
     if (s.ql && s.ql.v === s.v) { s.qty = satTo(s.ql.n); s.qbase = s.ql.base; s.qtch = s.ql.tch; } /* 방금 넣은 수량을 이어서 */
-    else if (QTY.get() && !s.touched && (!cur.recorded || QTY.won() === s.v)) { s.qty = satTo(QTY.get()); } /* 지난번 수량부터: 바뀐 만큼만 고쳐요 */
+    else if (QTY.get() && (!s.touched || s.auto) && (!cur.recorded || QTY.won() === s.v)) { s.qty = satTo(QTY.get()); } /* 지난번 수량부터: 바뀐 만큼만 고쳐요 */
     qtyPrice(s, false);
   }
   function qtyEnd(s) {

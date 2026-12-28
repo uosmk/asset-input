@@ -8,7 +8,7 @@
     goalOpen = true; guardLater(); goalBusy = false; goalClrArmed = false; goalBack = document.activeElement || null;
     var gl = goalNow();
     $('goalIn').value = gl === null ? '' : String(Math.round(gl / 10000));
-    $('planF').classList.toggle('hide', !has(D, 'plan')); $('planIn').value = planNow() === null ? '' : String(Math.round(planNow() / 10000)); $('planIn').placeholder = trend && futLast() >= 0 ? String(futMon0() / 1e4) : ''; /* 비워 두면 매달 넣는 돈(흐린 숫자)으로. 서버 22부터 */
+    $('planF').classList.toggle('hide', !has(D, 'plan')); $('planIn').value = planNow() === null ? '' : String(Math.round(planNow() / 10000)); $('planIn').placeholder = trend && futLast() >= 0 ? (futNet = true, String(futMon0() / 1e4)) : ''; futNet = false; /* 비워 두면 매달 넣는 돈(흐린 숫자)으로. 서버 22부터 */
     $('goalClr').classList.toggle('hide', gl === null); $('goalClr').textContent = '지우기';
     leftBack('goal', $('goalBox')); goalHint(); goalSay('');
     unshut('goalBox'); $('charts').setAttribute('aria-hidden', 'true');
@@ -41,7 +41,7 @@
           goalSay(res.error === 'unknown_action' ? '서버를 새 버전으로 올리면 목표를 정할 수 있어요.' : failText(res), 'bad'); buzz([20, 60, 20]); return;
         }
         D.goal = res.data && res.data.goal !== undefined ? res.data.goal : v; if (res.data && has(res.data, 'plan')) { D.plan = res.data.plan; } remember(D); if (pendFresh) { pendFresh.goal = D.goal; pendFresh.plan = D.plan; } /* 화면 28: 쥐고 있던 새 값에도 */
-        buzz(12); closeGoal(); animNext = false; draw();
+        buzz(12); closeGoal(); draw();
       });
     };
     if (!withLogin(run)) { goalBusy = false; goalSay(''); }

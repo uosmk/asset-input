@@ -9,7 +9,7 @@
   /* B8 화면 오류 기록: 오류 종류·화면 이름·앱 버전·기기 종류만(금액·날짜·이름 없음). 로그인한 주인만, 한 번 열 때 5개까지, 결과는 보지 않아요 */
   var errN = 0;
   function devKind() { var u = (navigator && navigator.userAgent) || ''; var k = /Android/i.test(u) ? 'android' : /iPhone|iPad|iPod/i.test(u) ? 'ios' : 'desktop'; try { if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) { k += ' app'; } } catch (x) {} return k; }
-  function errWhere() { return chartsOpen ? 'chart ' + (place === 'cmp' ? 'cmp' : view) : popKind ? 'pop ' + popKind : lockMode ? 'lock' : mgOpen ? 'manage' : (mode || 'none') + ' ' + (stage || 'none'); }
+  function errWhere() { return chartsOpen ? 'chart ' + (ST.a ? 'one' : stKind()) : popKind ? 'pop ' + popKind : lockMode ? 'lock' : mgOpen ? 'manage' : (mode || 'none') + ' ' + (stage || 'none'); }
   function errSend(kind) {
     if (errN >= 5 || !((S && proof) || tokenFresh())) { return; }
     errN++;

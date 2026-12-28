@@ -23,9 +23,9 @@
 .menu .menuHead { display: grid; grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); gap: 0; margin: 0 -8px; } .menu .menuHead h2 { grid-column: 2; grid-row: 1; text-align: center; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu .menuHead .xB { grid-column: 3; grid-row: 1; margin: 0; } .menu .menuHead .xB.bkB { grid-column: 1; }
 .xB { position: relative; } .xB:not(.bkB)::before { content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: var(--accent-soft); } .xB:not(.bkB) svg { position: relative; width: 18px; height: 18px; stroke-width: 2.4; color: var(--mute); }
-.menu:not(#pop.bot):not(#menu) { padding: var(--s1); } .menu:not(#pop.bot):not(#menu) .menuIn { margin-top: env(safe-area-inset-top); padding-top: var(--s1); border-radius: var(--r3); max-height: calc(100% - env(safe-area-inset-top)); }
+.menu:not(:is(#pop, #dates).bot):not(#menu) { padding: var(--s1); } .menu:not(:is(#pop, #dates).bot):not(#menu) .menuIn { margin-top: env(safe-area-inset-top); padding-top: var(--s1); border-radius: var(--r3); max-height: calc(100% - env(safe-area-inset-top)); }
 #menu { align-items: flex-end; } #menu .menuIn { position: relative; max-height: 94%; padding: var(--s1) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom)); border-radius: var(--r3) var(--r3) 0 0; box-shadow: 0 -12px 36px rgba(0, 0, 0, .22); }
-#menu .grab { display: block; } #menu .menuHead, #menu .grab { touch-action: none; } #menu .grab, #pop.bot .grab { width: 36px; height: 5px; margin-bottom: 0; }
+#menu .grab { display: block; } #menu .menuHead, #menu .grab { touch-action: none; } #menu .grab, :is(#pop, #dates).bot .grab { width: 36px; height: 5px; margin-bottom: 0; }
 /* 4. 여러 개 가운데 고르기: 나눠진 단추 하나 */
 #charts .ctl .rng, .unit { position: relative; display: flex; align-self: center; height: 48px; margin: 0; padding: 0 2px; box-shadow: none; border-radius: 0; } #charts .ctl .rng::before, .unit::before { content: ""; position: absolute; inset: 8px 0; border-radius: 9px; background: var(--accent-soft); }
 #charts .ctl .rng button, .unit button, .mg1 .thm button { position: relative; z-index: 0; height: 48px; min-width: 48px; margin: 0; padding: 0 10px; border: 0; border-radius: 0; background: transparent; color: var(--mute); font-size: 13px; font-weight: 600; }
@@ -47,7 +47,7 @@
 #app .hT { margin-top: 0; }
 .note .kb { display: block; margin: var(--s1) auto 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .menu:not(.hide):not(#pop.bot):not(#menu) .menuIn { animation: popIn .28s var(--spring) both; } #menu:not(.hide) .menuIn { animation: riseUp .35s var(--spring) both; } #menu .menuIn.held { animation: none; } #menu .menuIn.glide { transition: transform .3s var(--spring); }
+  .menu:not(.hide):not(:is(#pop, #dates).bot):not(#menu) .menuIn { animation: popIn .28s var(--spring) both; } #menu:not(.hide) .menuIn { animation: riseUp .35s var(--spring) both; } #menu .menuIn.held { animation: none; } #menu .menuIn.glide { transition: transform .3s var(--spring); }
   @keyframes popIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
   .unit button::before { transition: background-color .2s; } .xB:active { transform: scale(var(--press)); }
 }

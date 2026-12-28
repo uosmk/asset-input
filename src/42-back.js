@@ -5,15 +5,15 @@
   var bkN = (function () { var s = history.state; return s && typeof s.n === 'number' ? s.n : 0; })(), bkWait = 0, bkTm = 0;
   function depth() {
     var n = 0;
-    if (mode === 'edit' && cur && steps.length) { n = canHome() ? 1 : 0; if (stage === 'review') { n += LED ? 1 : 0; } else if (stage === 'step') { n += viaList || stepIn ? 1 : 0; if (!viaList) { for (var j = prevIdx(at); j >= 0; j = prevIdx(j)) { n++; } } } }
+    if (mode === 'edit' && cur && steps.length) { n = canHome() ? 1 : 0; if (stage === 'step') { n += viaList || stepIn ? 1 : 0; if (!viaList) { for (var j = prevIdx(at); j >= 0; j = prevIdx(j)) { n++; } } } }
     else if (mode === 'done' && lastSave) { n = 1; }
-    return n + (menuOpen ? { main: 1, set: 2, out: 3 }[menuP] || 1 : 0) + (qOpen ? 1 : 0) + (chartsOpen ? 1 : 0) + (mgOpen ? MG_LV[mgView] || 1 : 0) + (dsOpen ? 1 : 0) + (popKind ? 1 : 0) + (goalOpen ? 1 : 0);
+    return n + (menuOpen ? { main: 1, set: 2, out: 3 }[menuP] || 1 : 0) + (qOpen ? 1 : 0) + (chartsOpen ? ST.a && ST.via ? 2 : 1 : 0) + (mgOpen ? MG_LV[mgView] || 1 : 0) + (dsOpen ? 1 : 0) + (popKind ? 1 : 0) + (goalOpen ? 1 : 0);
   }
   function backOne() { /* 맨 위 한 겹. 닫지 않았으면 false */
     if (lockMode) { return false; }
-    if (goalOpen) { leaveGoal(); } else if (popKind) { popLeave(); } else if (dsOpen) { closeDates(function () { $('dateBtn').focus(); }); }
+    if (goalOpen) { leaveGoal(); } else if (popKind) { popLeave(); } else if (dsOpen) { closeDates(function () { (chartsOpen ? $('whatK') : $('dateBtn')).focus(); }); }
     else if (mgOpen) { if (mgBusy) { return false; } if (mgView === 'list') { closeMg(); } else { mgBack(); } }
-    else if (chartsOpen) { closeCharts(); } else if (qOpen) { closeQ(); } else if (menuOpen) { if (menuP === 'main') { closeMenu(); } else { menuUp(); } }
+    else if (chartsOpen) { stUp(); } else if (qOpen) { closeQ(); } else if (menuOpen) { if (menuP === 'main') { closeMenu(); } else { menuUp(); } }
     else if (busy) { return false; } else { goPrev(); }
     return true;
   }
