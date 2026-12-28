@@ -11,6 +11,7 @@ module.exports = {
   '02-store.js': [ /* 미리보기에만: 비트코인 수량을 미리 넣어 둔 폰 흉내 */
     ['return { load: K.load, get: function () { return v ? v.n : 0; }', 'return { load: K.load, get: function () { return v ? v.n : window.__pvQty || 0; }']
   ],
+  '05-load.js': [['    if (busy || popKind || dsOpen', '    if (homeHold() || busy || popKind || dsOpen']], /* 줄을 끄는 동안에는 새 값이 와도 기다려요 */
   '06-steps.js': [ /* 비트코인은 오늘 시세로 셈한 금액을 예상 값으로 */
     ['      /* 지난 기록(old)에서 원래 비어 있던 칸은', '      var lv = liveDay(); if (exp === null && !cur.recorded && !cur.old && lv && lv.k === k && d >= D.last.date) { exp = lv.vals[k]; }\n      /* 지난 기록(old)에서 원래 비어 있던 칸은'],
     ["chip('예상 ' + short(s.exp), s.exp, '매달 넣는 돈으로 계산한 예상 '", "chip((isBtc(s.a) ? '지금 ' : '예상 ') + short(s.exp), s.exp, (isBtc(s.a) ? '지금 시세로 셈한 금액 ' : '매달 넣는 돈으로 계산한 예상 ')"]
@@ -19,6 +20,7 @@ module.exports = {
     ["      var ob = el('button', 'tbk', '하나씩');", "      tl.appendChild(camBtn()); var ob = el('button', 'tbk', '하나씩');"]
   ],
   '10-done.js': [
+    ["      row.onclick = function () { if (swiped())", "      row.dataset.a = a.name; row.onclick = function () { if (swiped())"],
     ["var ss = mode === 'done' && typeof chg === 'number' ? sumStrip(date, chg) : null; if (ss)", "if (mode === 'done' && !(D.last && D.last.date > date)) { wrap.appendChild(towerBox(date, rv)); } var ss = mode === 'done' && typeof chg === 'number' ? sumStrip(date, chg) : null; if (ss)"],
     ["else if (df === 0) { var run", "else if (df === 0 && !(mode === 'home' && homeNow().live)) { var run"],
     ["df === 0 ? ', ' + (run >= 3", "df === 0 && run === undefined ? '' : df === 0 ? ', ' + (run >= 3"]

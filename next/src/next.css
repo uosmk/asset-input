@@ -54,3 +54,14 @@
 .phW { display: block; font-size: 13px; line-height: 1.45; font-weight: 600; color: var(--warn); } .gapI .mt:has(.phW) { white-space: normal; }
 @media (prefers-reduced-motion: no-preference) { .shot.scan::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--accent); animation: scan 1s ease-in-out both; } }
 @keyframes scan { from { transform: translateY(0); } to { transform: translateY(170px); } }
+/* 꾹 눌러 순서 바꾸기 */
+.dnl .rowB { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.dnl.moving .rowB { transition: none; } .dnl.fits { overflow: visible; }
+.dnl .rowB.lift, .dnl .rowB.settle { position: relative; z-index: 2; }
+.dnl .rowB.lift { border-color: transparent; border-radius: 12px; background: var(--field); box-shadow: 0 10px 28px rgba(0, 0, 0, .18), 0 0 0 1px var(--line); }
+:where(:root[data-dark]) .dnl .rowB.lift { box-shadow: 0 10px 28px rgba(0, 0, 0, .6), 0 0 0 1px var(--line); }
+@media (prefers-reduced-motion: no-preference) {
+  .dnl.moving .rowB:not(.lift) { transition: transform .34s var(--spring); }
+  .dnl.moving .rowB.lift { transition: box-shadow .2s, background-color .2s; }
+  .dnl .rowB.settle { transition: transform .38s var(--throw), box-shadow .26s, background-color .26s; }
+}
