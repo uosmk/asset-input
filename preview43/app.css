@@ -278,7 +278,7 @@ input.fi[type="date"]{appearance: none;-webkit-appearance: none;font-variant-num
 .bal:active,.mi:active:not(:disabled){transform: scale(var(--press));transition: transform .1s ease-out}
 .sheet:not(.hide){animation: rise .35s var(--spring) both}
 .lock:not(.hide) .lockIn{animation: rise .35s var(--spring) both}
-.menu:not(.hide){animation: fadeIn .18s ease-out both}
+.menu:not(.hide){animation: bgIn .22s ease-out both}
 .menu:not(.hide) .menuIn{animation: drop .35s var(--spring) both;transform-origin: top center}
 .toast{animation: pop .35s var(--spring) both}
 .mgEdit{animation: slideIn .35s var(--spring) both}
@@ -292,6 +292,8 @@ to{opacity: 1;transform: none}
 }
 @keyframes drop{from{opacity: 0;transform: translateY(-12px) scale(.96)}
 to{opacity: 1;transform: none}
+}
+@keyframes bgIn{from{background-color: transparent}
 }
 @keyframes fadeIn{from{opacity: 0}
 to{opacity: 1}
@@ -1487,9 +1489,11 @@ to{transform: translateY(170px)}
 }
 @keyframes byeLock{to{opacity: 0}
 }
-@keyframes swF{from{opacity: 0;transform: translateX(28px)}
+@keyframes swF{from{opacity: .12;transform: translateX(24px)}
 }
-@keyframes swB{from{opacity: 0;transform: translateX(-28px)}
+@keyframes swB{from{opacity: .12;transform: translateX(-24px)}
+}
+@keyframes swBtn{from{opacity: .45}
 }
 @keyframes padUp{from{opacity: 0;transform: translateY(40px)}
 }
@@ -1498,10 +1502,11 @@ to{transform: translateY(170px)}
 #menu.bye .menuIn,#pop.bot.bye .menuIn{animation: byeDown .22s cubic-bezier(.4,0,.8,.6) both}
 .sheet.bye{animation: byeSheet .2s ease-in both}
 .lock.bye{animation: byeLock .22s ease-out both}
-#app[data-sw="F"] :is(.rows,#btns),#mgBody[data-sw="F"],#menu .menuIn[data-sw="F"] > :not(.menuHead):not(.grab){animation: swF .32s var(--spring) backwards}
-#app[data-sw="B"] :is(.rows,#btns,.hT),#mgBody[data-sw="B"],#menu .menuIn[data-sw="B"] > :not(.menuHead):not(.grab){animation: swB .32s var(--spring) backwards}
+#app[data-sw="F"] .rows,#mgBody[data-sw="F"],#menu .menuIn[data-sw="F"] > :not(.menuHead):not(.grab){animation: swF .32s var(--spring) backwards}
+#app[data-sw="B"] :is(.rows,.hT),#mgBody[data-sw="B"],#menu .menuIn[data-sw="B"] > :not(.menuHead):not(.grab){animation: swB .32s var(--spring) backwards}
 #app[data-sw="0"] :is(.rows,#btns,.hT){animation: fadeIn .28s ease-out backwards}
 #app[data-sw] .when{animation: fadeIn .28s ease-out backwards}
+#app:is([data-sw="F"],[data-sw="B"]) #btns{animation: swBtn .28s ease-out backwards}
 #btns.up > *{animation: padUp .3s var(--spring) backwards}
 #hNow:not([hidden]){animation: fadeIn .2s ease-out}
 #dates:not(.hide) .menuIn{transform-origin: 64px 0}
