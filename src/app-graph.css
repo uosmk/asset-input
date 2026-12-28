@@ -192,3 +192,6 @@
   #app[data-sw="0"] :is(.rows, #btns, .hT) { animation: fadeIn .28s ease-out backwards; } #app[data-sw] .when { animation: fadeIn .28s ease-out backwards; } #app:is([data-sw="F"], [data-sw="B"]) #btns { animation: swBtn .28s ease-out backwards; } #btns.up > * { animation: padUp .3s var(--spring) backwards; } #hNow:not([hidden]) { animation: fadeIn .2s ease-out; }
   #dates:not(.hide) .menuIn { transform-origin: 64px 0; }
 }
+/* 창 안이 길면 가운데만 넘기고, 머리와 버튼은 제자리에 */
+.menu .menuIn, .menu .popB { scrollbar-width: none; } .menu .menuIn::-webkit-scrollbar, .menu .popB::-webkit-scrollbar { display: none; }
+#pop:not(.bot) .menuIn > :not(.popB) { flex: none; } #pop:not(.bot) .popB { overflow-y: auto; overscroll-behavior: contain; margin-left: calc(-1 * var(--s2)); margin-right: calc(-1 * var(--s2)); padding: 4px var(--s2); }
