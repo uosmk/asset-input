@@ -73,7 +73,7 @@
     });
     google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', shape: 'rectangular', locale: 'ko', width: 260 });
     gisReady = true;
-    if (noAuto) { google.accounts.id.disableAutoSelect(); } else if (!S || pending) { needLogin(pending, $('authP').textContent); }
+    if (noAuto) { google.accounts.id.disableAutoSelect(); if (!S) { showLogin($('authP').textContent); } } /* 로그아웃한 뒤 앱을 다시 열어도 버튼은 보여요 */ else if (!S || pending) { needLogin(pending, $('authP').textContent); }
   }
 
   /* ---------- 서버 부르기 ---------- */
