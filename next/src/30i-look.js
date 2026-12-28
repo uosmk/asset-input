@@ -104,7 +104,7 @@
   }
   function haEvPaint(off, mx, tb) { /* tb: 손잡이 글자가 점 아래에 있으면 그 아래 끝 */
     var h = HA, T = h.T; if (!h.ev || !h.ev.length) { return; } var y0 = 0; h.ev.forEach(function (q, i) { var y = haEk === 'b' ? 0 : haYv(q.v); if (haEk !== 'b') { q.g.setAttribute('transform', 'translate(' + q.x.toFixed(1) + ' ' + y.toFixed(1) + ')'); } if (!i) { y0 = y; } q.g.setAttribute('visibility', haEk !== 'b' && Math.abs(q.x + off - mx) < 10 ? 'hidden' : 'inherit'); });
-    var L = h.e0 + off, y = haEk === 'b' ? h.base - 16 : y0 + 21, x = Math.min(L - 4, h.W - (h.f > 0.5 ? 6 : 28) - h.ew); if (haEk !== 'b' && tb && x < tb.r + 6 && y - 10 < tb.b) { y = tb.b + 13; }
+    var L = h.e0 + off, y = haEk === 'b' ? h.base - 16 : y0 + 21, x = Math.min(L - 4, h.W - (h.f > 0.5 ? 6 : 28) - h.ew); if (haEk !== 'b' && tb && x < tb.r + 1 && y - 10 < tb.b) { x = tb.r + 1; }
     var near = mx > L - 14 && mx < h.e1 + off + 14; h.et.setAttribute('x', (x - off).toFixed(1)); h.et.setAttribute('y', Math.min(y, h.base - 6).toFixed(1)); h.et.setAttribute('visibility', near || h.m > T.evs[T.evs.length - 1].t || L > h.W - 20 ? 'hidden' : 'inherit');
   }
   function haMx() { var h = HA, xm = h.x(h.m); return (1 - h.f) * h.W * HA_X + h.f * (24 + xm); }
