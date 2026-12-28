@@ -1,12 +1,20 @@
 
   /* ---------- 기록 지키기 (화면 43, 서버 22) ----------
      저장 잠시 멈추기 · 백업에서 되살리기 · 표 파일로 받기 · 로그인한 기기 · 최근 문제. 모두 설정에서 열어요 */
-  function pauseSet(on) {
-    menuSay(on ? '멈추는 중' : '다시 켜는 중');
+  function openKeep() {
+    popOpen('keep', '기록 지키기', function (body) {
+      var v22 = has(D, 'paused'), bk = D.backup, row = function (text, fn, right) { var b = el(fn ? 'button' : 'div', 'mi' + (fn ? '' : ' bkR'), ''); if (fn) { b.type = 'button'; b.onclick = fn; } b.appendChild(el('span', 'mt', text)); if (right !== undefined) { b.appendChild(el('span', 'bkV', right)); } body.appendChild(b); return b; };
+      if (bk) { row('드라이브 백업', null, bk.err ? dshort(bk.err) + '부터 안 됨' : bk.last ? dlong(bk.last) : bk.wait ? '한 시간 안에' : '아직 없음').classList.toggle('bad', !!bk.err); }
+      if (v22) { row('백업에서 되살리기', openBoxes); } row('기록을 표 파일로 받기', openCsv); if (v22) { row('최근 문제', openProblems); }
+      if (v22) { var p = row('저장 잠시 멈추기', function () { pauseSet(p, !D.paused); }); p.id = 'mPause'; p.classList.add('wide'); p.setAttribute('role', 'switch'); p.appendChild(el('span', 'sw')); p.classList.toggle('on', D.paused); p.setAttribute('aria-checked', D.paused ? 'true' : 'false'); }
+    });
+  }
+  function pauseSet(b, on) {
+    popSay(on ? '멈추는 중' : '다시 켜는 중');
     withLogin(function () {
       call({ action: 'pause', on: on }).then(function (res) {
-        if (!res.ok) { menuSay(failText(res), 'bad'); return; }
-        D.paused = !!(res.data && res.data.paused); remember(D); buzz(12); fillMenu(); menuSay(D.paused ? '모든 기기에서 저장이 멈췄어요' : '다시 저장할 수 있어요'); if (mode === 'home') { showHome(homeK); }
+        if (!res.ok) { popSay(failText(res), 'bad'); return; }
+        D.paused = !!(res.data && res.data.paused); remember(D); buzz(12); if (popKind === 'keep') { swSet('mPause', D.paused); popSay(D.paused ? '모든 기기에서 저장이 멈췄어요' : '다시 저장할 수 있어요'); } if (mode === 'home') { showHome(homeK); }
       });
     });
   }
@@ -64,7 +72,7 @@
   function devName(d) { var t = /android/.test(d) ? '안드로이드' : /ios/.test(d) ? '아이폰' : /desktop/.test(d) ? '컴퓨터' : '알 수 없는 기기'; return t + (/app/.test(d) ? ' 앱' : ''); }
   function openDevices() {
     var had = freshDev.map(function (x) { return x.k; });
-    popOpen('dev', '로그인한 기기', function (body) {
+    outAllArmed = false; popOpen('dev', '로그인한 기기', function (body, btns) {
       ask(body, 'dev', { action: 'devices' }, has(D, 'paused'), openDevices, function (data) {
         if (freshDev.length) { freshDev = []; call({ action: 'seen' }); if (mode === 'home') { var b0 = $('devBtn'); if (b0) { b0.remove(); } } }
         var paint = function (l) {
@@ -78,6 +86,7 @@
             body.appendChild(r);
           });
           body.appendChild(el('p', 'popP devP', '모르는 기기가 있으면 로그아웃하고 구글 비밀번호도 바꿔 주세요'));
+          btns.textContent = ''; btns.appendChild(popBtn('모든 기기에서 로그아웃', 'kb', function () { outAll(popSay); }));
         };
         paint(Array.isArray(data.list) ? data.list : []);
       });

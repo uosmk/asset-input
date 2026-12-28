@@ -13,10 +13,9 @@
     $('mOrder').disabled = !D || mode === 'load' || stale;
     ['mYear', 'mMemos', 'mHist'].forEach(function (id) { $(id).disabled = !D || mode === 'load' || stale; });
     swSet('mSkip', skipOn());
-    var v22 = !!D && has(D, 'paused'); ['mPause', 'mBoxes', 'mDev', 'mProb'].forEach(function (id) { $(id).classList.toggle('hide', !v22); $(id).disabled = mode === 'load' || stale; }); swSet('mPause', v22 && D.paused); /* 서버 22부터 */
-    $('mCsv').disabled = !D || mode === 'load' || stale;
-    var bk = D && D.backup, bt = !bk ? '' : bk.err ? dshort(bk.err) + '부터 안 됨' : bk.last ? dlong(bk.last) : bk.wait ? '한 시간 안에' : '';
-    $('mBk').lastChild.textContent = bt; $('mBk').classList.toggle('hide', !bt); $('mBk').classList.toggle('bad', !!bk && !!bk.err); /* 서버 21: 드라이브 '자산관리 백업' 폴더의 마지막 사본 */
+    var v22 = !!D && has(D, 'paused'); $('mDev').classList.toggle('hide', !v22); $('mOutAll').classList.toggle('hide', v22); /* 서버 22부터 기기 목록. '모든 기기에서 로그아웃'은 그 안에 있어요 */
+    ['mBk', 'mDev'].forEach(function (id) { $(id).disabled = !D || mode === 'load' || stale; });
+    var bk = D && D.backup, bad1 = !!bk && !!bk.err; $('mBk').querySelector('.bkV').textContent = v22 && D.paused ? '저장 멈춤' : bad1 ? '백업 안 됨' : ''; $('mBk').classList.toggle('bad', bad1 || (v22 && D.paused));
     $('mBuzz').classList.toggle('hide', !canBuzz()); /* 진동이 없는 기기(아이폰 등)에서는 안 보여요 */
     swSet('mBuzz', pref('asset.buzz', 'on') === 'on');
     if (window.THEME) { [].forEach.call($('mTheme').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.dataset.m === THEME.mode() ? 'true' : 'false'); }); }
@@ -73,11 +72,8 @@
   $('mYear').onclick = function () { closeMenu(); openYear(); };
   $('mMemos').onclick = function () { closeMenu(); openMemos(); };
   $('mHist').onclick = function () { closeMenu(); openHist(); };
-  $('mPause').onclick = function () { pauseSet(!D.paused); };
-  $('mBoxes').onclick = function () { closeMenu(); openBoxes(); };
-  $('mCsv').onclick = function () { closeMenu(); openCsv(); };
+  $('mBk').onclick = function () { closeMenu(); openKeep(); };
   $('mDev').onclick = function () { closeMenu(); openDevices(); };
-  $('mProb').onclick = function () { closeMenu(); openProblems(); };
   $('mSkip').onclick = function () { var on = !skipOn(); prefSet('asset.skip', on ? null : 'off'); fillMenu(); buzz(8); if (stage === 'step') { showStep(at); } };
   /* 화면 30 메모 모아 보기: 최근 것부터. 누르면 그날 기록으로 */
   function openMemos() {
@@ -226,14 +222,15 @@
     var lose = loseText(); if (lose && !outArmed) { outArmed = true; menuSay(lose + '. 한 번 더 누르면 로그아웃', 'warn'); return; }
     signOutHere('로그아웃했어요. 다시 쓰려면 구글로 로그인해 주세요');
   };
-  $('mOutAll').onclick = function () {
-    if (!outAllArmed) { outAllArmed = true; menuSay('모든 기기가 로그아웃돼요.' + (loseText() ? ' ' + loseText() + '.' : '') + ' 한 번 더 누르면 진행', 'warn'); return; }
-    outAllArmed = false; menuSay('로그아웃하는 중');
+  function outAll(tell) { /* 설정(서버 21까지)과 기기 창에서 같이 써요 */
+    if (!outAllArmed) { outAllArmed = true; tell('모든 기기가 로그아웃돼요.' + (loseText() ? ' ' + loseText() + '.' : '') + ' 한 번 더 누르면 진행', 'warn'); return; }
+    outAllArmed = false; tell('로그아웃하는 중');
     withLogin(function () {
       call({ action: 'logoutAll' }).then(function (res) {
-        if (!res.ok) { menuSay(res.error === 'unknown_action' ? '서버가 아직 이 기능을 몰라요' : failText(res), 'bad'); return; }
-        signOutHere('모든 기기에서 로그아웃했어요(' + ((res.data && res.data.n) || 0) + '대). 다시 쓰려면 구글로 로그인해 주세요');
+        if (!res.ok) { tell(res.error === 'unknown_action' ? '서버가 아직 이 기능을 몰라요' : failText(res), 'bad'); return; }
+        popClose(true); signOutHere('모든 기기에서 로그아웃했어요(' + ((res.data && res.data.n) || 0) + '대). 다시 쓰려면 구글로 로그인해 주세요');
       });
     });
-  };
+  }
+  $('mOutAll').onclick = function () { outAll(menuSay); };
 

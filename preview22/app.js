@@ -51,7 +51,7 @@ var PAUSED='저장을 멈춰 두었어요. 설정에서 다시 켤 수 있어요
 var hideOn=false;try{hideOn=localStorage.getItem('asset.hide')==='1';}catch(x){}
 var DASH='–\u00a0–\u00a0–\u00a0–\u00a0–\u00a0–\u00a0–\u00a0–',DASH_S='–\u00a0–\u00a0–\u00a0–';
 function hid(){return hideOn&&(mode!=='edit'||chartsOpen);}
-function fmt(n){if(hid()&&typeof n==='number'){return DASH;}return(n===null||n===undefined||isNaN(n))?'-':Math.round(n).toLocaleString('ko-KR');}
+function fmt(n){if(hid()&&typeof n==='number'){return DASH;}return(n===null||n===undefined||isNaN(n))?'-':Math.round(n).toLocaleString('ko-KR').replace('-','−');}
 function signed(n){if(hid()&&n){return DASH;}return(n===null||n===undefined||isNaN(n))?'':(n>0?'+':n<0?'−':'±')+ Math.abs(Math.round(n)).toLocaleString('ko-KR');}
 function chgText(n){return n===0?'변화 없음':signed(n);}
 function cls(n){return n>0?'up':n<0?'down':'';}
@@ -2936,7 +2936,7 @@ build($('popBody'),$('popBtns'));
 guardLater();$('pop').classList.remove('hide');popUnder.setAttribute('aria-hidden','true');
 setTimeout(function(){if(!popKind){return;}var f=$('pop').querySelector('input')||$('popClose');if(f){try{f.focus();}catch(x){}}},30);
 }
-var BOT={rest:1,gap:1,why:1,ask:1,boxes:1,csv:1,dev:1,prob:1};
+var BOT={rest:1,gap:1,why:1,ask:1,keep:1,boxes:1,csv:1,dev:1,prob:1};
 (function(){
 var p=$('pop'),box=p.querySelector('.menuIn'),st=null,tm=0;
 var put=function(y){if(y){box.style.setProperty('transform','translateY(' + y.toFixed(1)+ 'px)');}else{box.style.removeProperty('transform');}};
@@ -3962,10 +3962,9 @@ $('mAssets').disabled=!D||mode==='load'||stale||!!D.__cache;
 $('mOrder').disabled=!D||mode==='load'||stale;
 ['mYear','mMemos','mHist'].forEach(function(id){$(id).disabled=!D||mode==='load'||stale;});
 swSet('mSkip',skipOn());
-var v22=!!D&&has(D,'paused');['mPause','mBoxes','mDev','mProb'].forEach(function(id){$(id).classList.toggle('hide',!v22);$(id).disabled=mode==='load'||stale;});swSet('mPause',v22&&D.paused);
-$('mCsv').disabled=!D||mode==='load'||stale;
-var bk=D&&D.backup,bt=!bk?'':bk.err?dshort(bk.err)+ '부터 안 됨':bk.last?dlong(bk.last):bk.wait?'한 시간 안에':'';
-$('mBk').lastChild.textContent=bt;$('mBk').classList.toggle('hide',!bt);$('mBk').classList.toggle('bad',!!bk&&!!bk.err);
+var v22=!!D&&has(D,'paused');$('mDev').classList.toggle('hide',!v22);$('mOutAll').classList.toggle('hide',v22);
+['mBk','mDev'].forEach(function(id){$(id).disabled=!D||mode==='load'||stale;});
+var bk=D&&D.backup,bad1=!!bk&&!!bk.err;$('mBk').querySelector('.bkV').textContent=v22&&D.paused?'저장 멈춤':bad1?'백업 안 됨':'';$('mBk').classList.toggle('bad',bad1||(v22&&D.paused));
 $('mBuzz').classList.toggle('hide',!canBuzz());
 swSet('mBuzz',pref('asset.buzz','on')==='on');
 if(window.THEME){[].forEach.call($('mTheme').querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',b.dataset.m===THEME.mode()?'true':'false');});}
@@ -4021,11 +4020,8 @@ $('mOrder').onclick=function(){closeMenu();openOrder();};
 $('mYear').onclick=function(){closeMenu();openYear();};
 $('mMemos').onclick=function(){closeMenu();openMemos();};
 $('mHist').onclick=function(){closeMenu();openHist();};
-$('mPause').onclick=function(){pauseSet(!D.paused);};
-$('mBoxes').onclick=function(){closeMenu();openBoxes();};
-$('mCsv').onclick=function(){closeMenu();openCsv();};
+$('mBk').onclick=function(){closeMenu();openKeep();};
 $('mDev').onclick=function(){closeMenu();openDevices();};
-$('mProb').onclick=function(){closeMenu();openProblems();};
 $('mSkip').onclick=function(){var on=!skipOn();prefSet('asset.skip',on?null:'off');fillMenu();buzz(8);if(stage==='step'){showStep(at);}};
 function openMemos(){
 if(!D){return;}
@@ -4167,22 +4163,31 @@ $('mOut').onclick=function(){
 var lose=loseText();if(lose&&!outArmed){outArmed=true;menuSay(lose + '. 한 번 더 누르면 로그아웃','warn');return;}
 signOutHere('로그아웃했어요. 다시 쓰려면 구글로 로그인해 주세요');
 };
-$('mOutAll').onclick=function(){
-if(!outAllArmed){outAllArmed=true;menuSay('모든 기기가 로그아웃돼요.' +(loseText()?' ' + loseText()+ '.':'')+ ' 한 번 더 누르면 진행','warn');return;}
-outAllArmed=false;menuSay('로그아웃하는 중');
+function outAll(tell){
+if(!outAllArmed){outAllArmed=true;tell('모든 기기가 로그아웃돼요.' +(loseText()?' ' + loseText()+ '.':'')+ ' 한 번 더 누르면 진행','warn');return;}
+outAllArmed=false;tell('로그아웃하는 중');
 withLogin(function(){
 call({action:'logoutAll'}).then(function(res){
-if(!res.ok){menuSay(res.error==='unknown_action'?'서버가 아직 이 기능을 몰라요':failText(res),'bad');return;}
-signOutHere('모든 기기에서 로그아웃했어요(' +((res.data&&res.data.n)||0)+ '대). 다시 쓰려면 구글로 로그인해 주세요');
+if(!res.ok){tell(res.error==='unknown_action'?'서버가 아직 이 기능을 몰라요':failText(res),'bad');return;}
+popClose(true);signOutHere('모든 기기에서 로그아웃했어요(' +((res.data&&res.data.n)||0)+ '대). 다시 쓰려면 구글로 로그인해 주세요');
 });
 });
-};
-function pauseSet(on){
-menuSay(on?'멈추는 중':'다시 켜는 중');
+}
+$('mOutAll').onclick=function(){outAll(menuSay);};
+function openKeep(){
+popOpen('keep','기록 지키기',function(body){
+var v22=has(D,'paused'),bk=D.backup,row=function(text,fn,right){var b=el(fn?'button':'div','mi' +(fn?'':' bkR'),'');if(fn){b.type='button';b.onclick=fn;}b.appendChild(el('span','mt',text));if(right!==undefined){b.appendChild(el('span','bkV',right));}body.appendChild(b);return b;};
+if(bk){row('드라이브 백업',null,bk.err?dshort(bk.err)+ '부터 안 됨':bk.last?dlong(bk.last):bk.wait?'한 시간 안에':'아직 없음').classList.toggle('bad',!!bk.err);}
+if(v22){row('백업에서 되살리기',openBoxes);}row('기록을 표 파일로 받기',openCsv);if(v22){row('최근 문제',openProblems);}
+if(v22){var p=row('저장 잠시 멈추기',function(){pauseSet(p,!D.paused);});p.id='mPause';p.classList.add('wide');p.setAttribute('role','switch');p.appendChild(el('span','sw'));p.classList.toggle('on',D.paused);p.setAttribute('aria-checked',D.paused?'true':'false');}
+});
+}
+function pauseSet(b,on){
+popSay(on?'멈추는 중':'다시 켜는 중');
 withLogin(function(){
 call({action:'pause',on:on}).then(function(res){
-if(!res.ok){menuSay(failText(res),'bad');return;}
-D.paused=!!(res.data&&res.data.paused);remember(D);buzz(12);fillMenu();menuSay(D.paused?'모든 기기에서 저장이 멈췄어요':'다시 저장할 수 있어요');if(mode==='home'){showHome(homeK);}
+if(!res.ok){popSay(failText(res),'bad');return;}
+D.paused=!!(res.data&&res.data.paused);remember(D);buzz(12);if(popKind==='keep'){swSet('mPause',D.paused);popSay(D.paused?'모든 기기에서 저장이 멈췄어요':'다시 저장할 수 있어요');}if(mode==='home'){showHome(homeK);}
 });
 });
 }
@@ -4235,7 +4240,7 @@ var freshDev=[];
 function devName(d){var t=/android/.test(d)?'안드로이드':/ios/.test(d)?'아이폰':/desktop/.test(d)?'컴퓨터':'알 수 없는 기기';return t +(/app/.test(d)?' 앱':'');}
 function openDevices(){
 var had=freshDev.map(function(x){return x.k;});
-popOpen('dev','로그인한 기기',function(body){
+outAllArmed=false;popOpen('dev','로그인한 기기',function(body,btns){
 ask(body,'dev',{action:'devices'},has(D,'paused'),openDevices,function(data){
 if(freshDev.length){freshDev=[];call({action:'seen'});if(mode==='home'){var b0=$('devBtn');if(b0){b0.remove();}}}
 var paint=function(l){
@@ -4249,6 +4254,7 @@ kb.setAttribute('aria-label',devName(x.dev)+ ' 로그아웃');r.appendChild(kb);
 body.appendChild(r);
 });
 body.appendChild(el('p','popP devP','모르는 기기가 있으면 로그아웃하고 구글 비밀번호도 바꿔 주세요'));
+btns.textContent='';btns.appendChild(popBtn('모든 기기에서 로그아웃','kb',function(){outAll(popSay);}));
 };
 paint(Array.isArray(data.list)?data.list:[]);
 });
