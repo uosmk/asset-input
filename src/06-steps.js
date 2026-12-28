@@ -124,7 +124,7 @@
       body.appendChild(el('p', 'popP', dshort(p.date) + ' 뒤에 넣은 것만 켜 주세요'));
       l.forEach(function (x) {
         var b = el('button', 'mi gapI on', ''); b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', 'true');
-        b.appendChild(aIco(x.a.name)); b.appendChild(el('span', 'mt', nmOf(x.a.name))); b.appendChild(el('span', 'gapV', '+' + kr(x.mon))); var w = el('span', 'sw'); w.setAttribute('aria-hidden', 'true'); b.appendChild(w);
+        b.appendChild(aIco(x.a.name)); b.appendChild(el('span', 'mt', nmOf(x.a.name))); b.appendChild(el('span', 'gapV', (x.g < 0 ? '' : '+') + kr(x.mon) + (x.g < 0 ? ' 갚음' : ''))); var w = el('span', 'sw'); w.setAttribute('aria-hidden', 'true'); b.appendChild(w);
         b.onclick = function () { on[x.a.name] = !on[x.a.name]; b.classList.toggle('on', on[x.a.name]); b.setAttribute('aria-checked', on[x.a.name] ? 'true' : 'false'); yes.disabled = !l.some(function (z) { return on[z.a.name]; }); buzz(6); };
         body.appendChild(b);
       });

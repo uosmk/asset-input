@@ -67,6 +67,10 @@
     });
   }
   if (q.indexOf('oldserver') < 0) { linkPrev(); } else { data.options.forEach(function (o) { o.prevTotal = sum(last); o.prevNet = netOf(last); o.prev = { date: LASTD, values: last }; }); }
+  if (!S21) { /* 고친 이력 보기: 종류마다 하나씩 */
+    var H0 = Date.parse(TODAY + 'T03:00:00Z'), D9 = 86400000;
+    hist = [{ at: H0 - 2 * D9, date: '2026-12-16', kind: 'save', ch: [['예금', 900000, 950000]], memo: ['성과급', ''], flow: [['비트코인', 500000, 300000]] }, { at: H0 - 4 * D9, date: TODAY, kind: 'goal', ch: [['목표 순자산', 40000000, 50000000]] }, { at: H0 - 5 * D9, date: TODAY, kind: 'targets', ch: [['투자', 20, 30], ['현금', 30, 20]] }, { at: H0 - 8 * D9, date: '2027-02-16', kind: 'asset', what: 'end', name: '공제회', ch: [['종료일', '', '2027-02-16']] }, { at: H0 - 9 * D9, date: TODAY, kind: 'asset', what: 'edit', name: '적금(8/15~)', ch: [['매달 넣는 돈', 200000, 300000]] }];
+  }
   data.manage = { on: q.indexOf('off') < 0, list: names.map(function (n, i) { return { name: n, cat: catOf[i], slot: i + 1, start: assets[i].start, end: assets[i].end, lastVal: LASTD, monthly: monthly[i] }; }), cats: cats, debtCats: S21 ? undefined : ['부채'], free: 23, cancel: null, maxName: 20 };
   if (q.indexOf('ended') < 0) { data.manage.list[2].end = '2027-02-16'; assets[2].end = '2027-02-16'; }
   if (q.indexOf('keep') >= 0) { try { (JSON.parse(localStorage.getItem('demo.kept') || '[]')).forEach(function (k) { data.options.forEach(function (o) { if (o.date === k.date) { o.recorded = true; o.fixed = true; o.values = k.values; if (o.date === data.next) { data.options.push({ date: AFTER, recorded: false, old: false, fixed: false, values: names.map(function () { return null; }), pvals: [null, null] }); data.next = AFTER; } } }); }); linkPrev(); } catch (e) {} }

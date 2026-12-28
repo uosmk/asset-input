@@ -112,7 +112,7 @@
     });
   }
   /* 이력 한 건 → 줄 [이름, 전, 뒤, 되돌릴 자산이면 true]. 처음 적은 기록의 금액은 고친 것이 아니라서 빼요. 새 종류를 더할 때는 HIST에 이름만 더하면 돼요 */
-  var HIST = { asset: '', goal: '목표', targets: '목표 비율', restore: '백업에서 되살림' }, HIST_AS = { add: '더함', end: '종료일', cancel: '추가 취소' };
+  var HIST = { asset: '', goal: '목표', targets: '목표 비율', restore: '백업에서 되살림' }, HIST_AS = { add: '더함', cancel: '추가 취소' };
   function histRows(h) {
     var won = function (v) { return v === null || v === undefined || v === '' ? '빈칸' : typeof v === 'number' ? vF(v) : String(v); }, pc = function (v) { return v === null ? '없음' : v + '%'; }, plain = function (v) { return v === '' || v === null ? '없음' : YMD.test(v) ? dlong(v) : typeof v === 'number' ? vF(v) : String(v); };
     if (h.kind === 'save') {

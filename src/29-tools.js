@@ -86,7 +86,7 @@
             body.appendChild(r);
           });
           body.appendChild(el('p', 'popP devP', '모르는 기기가 있으면 로그아웃하고 구글 비밀번호도 바꿔 주세요'));
-          btns.textContent = ''; btns.appendChild(popBtn('모든 기기에서 로그아웃', 'kb', function () { outAll(popSay); }));
+          btns.textContent = ''; btns.appendChild(popBtn('모든 기기에서 로그아웃', 'ghost', function () { outAll(popSay); }));
         };
         paint(Array.isArray(data.list) ? data.list : []);
       });
