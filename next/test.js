@@ -1,0 +1,60 @@
+/* 다음 버전 미리보기 시험(브라우저 없이): NODE_PATH=... node next/test.js  — 하는 일만 봐요. 모양·움직임은 눈으로 */
+'use strict';
+const path = require('path'); process.env.PV = path.join(__dirname, '../preview43');
+const boot = require('../tests/node/boot.js'); let pass = 0, fail = 0;
+const ok = (n, c, more) => { c ? pass++ : fail++; if (!c || process.env.V) { console.log((c ? '통과 | ' : '실패 | ') + n + (c ? '' : ' → ' + JSON.stringify(more))); } };
+const only = process.argv[2] || '', list = [], test = (n, f) => { if (n.includes(only)) { list.push([n, f]); } };
+const size = w => { ['clientWidth', 'offsetWidth'].forEach(k => Object.defineProperty(w.HTMLElement.prototype, k, { configurable: true, get() { return 328; } })); ['clientHeight', 'offsetHeight'].forEach(k => Object.defineProperty(w.HTMLElement.prototype, k, { configurable: true, get() { return 300; } })); };
+const home = async (q, o) => boot('fixp&' + (q || ''), Object.assign({ before: size }, o));
+const live = a => a.until(() => /시세로/.test(a.text('#dday')), '오늘');
+const charts = async a => { a.tap('#chartBtn'); await a.until(() => a.w.document.querySelector('#plot svg'), '그래프'); };
+
+test('홈: 시세가 오면 오늘 장으로, ‹는 12/16 기록 그대로', async () => {
+  const a = await home(); await live(a); ok('제목', /1월 1일/.test(a.text('#title')), a.text('#title'));
+  const row = () => a.by('.dn:not(.away) .rowB', '비트코인').textContent; ok('비트코인 = 수량×시세', row().includes('16,401,000') && row().includes('+48만'), row());
+  ok('다른 자산은 조용히', a.by('.dn .rowB', '통장').textContent === '통장(+외화)3,120,000', a.by('.dn .rowB', '통장').textContent); ok('다음 버튼은 끝', a.$('homeNew').disabled, 0);
+  a.tap('#homeOld'); await a.wait(50); ok('지난 기록', /12월 16일/.test(a.text('#title')) && row().includes('15,920,000'), [a.text('#title'), row()]); a.tap('#homeNew'); await a.wait(50); ok('다시 오늘', /1월 1일/.test(a.text('#title')), a.text('#title'));
+  ok('서버에 쓴 것 없음', !a.calls.some(c => /save|goal|notes|targets|asset/.test(c.action)), a.calls.map(c => c.action)); ok('오류 없음', !a.errs.length, a.errs); a.close();
+});
+test('홈: 시세를 못 받거나 수량이 없으면 지금 앱과 같음', async () => {
+  for (const [q, o] of [['pricefail', {}], ['', { before: w => { size(w); w.__pvQty = 0; } }]]) { const a = await home(q, o); if (o.before) { a.w.__pvQty = 0; } await a.wait(900); ok(q + ' 기록 그대로', /12월 16일/.test(a.text('#title')), a.text('#title')); ok('조용함', a.text('#msg') === '', a.text('#msg')); ok('오류 없음', !a.errs.length, a.errs); a.close(); }
+});
+test('시간 여행: ›로 앞날, ‹로 돌아오기, 합과 깃발', async () => {
+  const a = await home(); await live(a); await charts(a); const h = () => a.text('#hL') + '|' + a.text('#hV') + '|' + a.text('#hS');
+  ok('처음은 지금 그대로', /26년 12월 16일/.test(h()), h()); ok('앞날 점선', !!a.w.document.querySelector('.stub'), 0); ok('두 줄은 아직 없음', !a.$('futC'), 0);
+  a.tap('#stepNext'); await a.wait(60); ok('2월 1일 예상', /27년 2월 1일 예상/.test(h()), h()); ok('순자산 = 오늘 + 100만', /35,600,000/.test(h()), h()); ok('범위', /~.*사이/.test(h()), h()); ok('두 줄 나옴', a.$('futC') && !a.$('futC').hidden, 0);
+  ok('깃발', ['전역', '복학', '적금 만기'].every(t => a.text('#plot').includes(t)), a.text('#plot')); const g0 = a.text('.goalT'); ok('목표 때', /목표 5,000만 · \d+년 \d+월쯤/.test(g0), g0);
+  a.tap('#stepNext'); await a.wait(30); ok('만기 깃발 짚음', /2월 10일/.test(h()) && /적금/.test(h()), h());
+  a.set('#futM', 50); await a.wait(30); const g1 = a.text('.goalT'); ok('넣는 돈 줄이면 목표가 뒤로', g1 !== g0 && Number(/(\d+)년/.exec(g1)[1]) > Number(/(\d+)년/.exec(g0)[1]), [g0, g1]);
+  a.set('#futM', 0); a.set('#futB', -50); await a.wait(30); ok('안 닿음', /안 닿아요/.test(a.text('.goalT')), a.text('.goalT')); a.set('#futM', 100); a.set('#futB', 0); await a.wait(30); ok('되돌리면 처음과 같음', a.text('.goalT') === g0, a.text('.goalT'));
+  for (let i = 0; i < 3; i++) { a.tap('#stepPrev'); await a.wait(20); } await a.wait(60); ok('돌아옴', /26년 12월 16일/.test(h()) && a.$('futC').hidden && !!a.w.document.querySelector('.stub'), h());
+  ok('쓴 것 없음', !a.calls.some(c => /save|goal|notes/.test(c.action)), a.calls.map(c => c.action)); ok('오류 없음', !a.errs.length, a.errs); a.close();
+});
+test('시간 여행: 다른 탭·자산·분석·닫기에서 깨끗이 꺼짐', async () => {
+  const a = await home(); await live(a); await charts(a);
+  for (const go of [() => a.tap('[data-v="month"]'), () => a.tap('#plcCmp'), () => { a.tap('#chartClose'); a.tap('#chartBtn'); }]) { a.tap('#stepNext'); await a.wait(50); ok('앞날', !a.$('futC').hidden, 0); go(); await a.wait(80); ok('꺼짐', a.$('futC').hidden, 0); if (a.w.document.querySelector('#plcCmp[aria-pressed="true"]')) { a.tap('#plcSeen'); } a.tap('[data-v="trend"]'); await a.wait(50); }
+  for (const r of ['1', '3', 'all']) { a.tap('#stepNext'); await a.wait(40); a.tap('[data-r="' + r + '"]'); await a.wait(40); ok('기간 ' + r, /예상까지/.test(a.w.document.querySelector('#plot svg').getAttribute('aria-label')), 0); a.tap('#chartClose'); a.tap('#chartBtn'); await a.wait(40); }
+  ok('오류 없음', !a.errs.length, a.errs); a.close();
+});
+test('동전: 자산 수만큼, 누르면 그 자산', async () => {
+  const a = await home(); await live(a); await charts(a); a.tap('[data-v="mix"]'); await a.wait(50); a.tap(a.by('.kb', '동전')); await a.wait(80); const c = () => [...a.w.document.querySelectorAll('.coin')]; ok('일곱 개', c().length === 7, c().length);
+  const w = n => parseFloat(c().find(x => x.getAttribute('aria-label').startsWith(n)).style.width), b1 = w('비트코인'); ok('비트코인이 가장 큼', b1 === Math.max(...c().map(x => parseFloat(x.style.width))), b1); ok('누르는 크기 48 이상', c().every(x => parseFloat(x.style.width) >= 48), 0); ok('사진 저장 버튼 그대로', !!a.$('cardSave'), 0);
+  for (let i = 0; i < 8; i++) { a.tap('#stepPrev'); await a.wait(20); } ok('지난 날은 도약계좌가 작음', w('도약') < 100 && c().length <= 7, w('도약')); c().find(x => /도약/.test(x.textContent)).dispatchEvent(new a.w.MouseEvent('click', { bubbles: true, detail: 0 })); await a.wait(60); ok('그 자산 그래프', a.text('#whatT') === '도약계좌', a.text('#whatT')); ok('오류 없음', !a.errs.length, a.errs); a.close();
+});
+test('사진: 읽은 값은 넣기를 눌러야 들어가고, 저장은 따로', async () => {
+  const a = await home(); await live(a); a.tap('#homeGo'); await a.wait(600); if (a.$('gapNo')) { a.tap('#gapNo'); } await a.wait(60); a.tap('#toList'); await a.wait(60); a.tap('#camB'); await a.wait(60); a.tap('.shB'); await a.until(() => a.$('photoYes'), '읽음');
+  ok('흐릿한 줄은 꺼짐', a.w.document.querySelectorAll('.gapI.on').length === 3 && /3개 넣기/.test(a.text('#photoYes')), a.text('#photoYes')); ok('아직 안 들어감', !a.text('.rv').includes('2,700,000'), 0); a.tap('#photoYes'); await a.wait(60); ok('들어감', a.text('.rv').includes('2,700,000') && a.text('.rv').includes('8,000,000') && !a.text('.rv').includes('3,461,200'), a.text('.rv')); ok('저장은 안 함', !a.calls.some(c => c.action === 'save'), 0);
+  a.tap('#camB'); await a.wait(40); a.tap(a.by('.shB', '예시 은행') && [...a.w.document.querySelectorAll('.shB')][1]); await a.until(() => /읽지 못했어요/.test(a.text('#popBody')), '흐린 사진'); ok('오류 없음', !a.errs.length, a.errs); a.close();
+});
+test('저장 → 동전 쌓기와 구간 축하 → 오늘 장은 기록으로', async () => {
+  const a = await home(); await live(a); a.tap('#homeGo'); await a.wait(600); if (a.$('gapYes')) { a.tap('#gapYes'); } await a.wait(60); if (a.$('toList')) { a.tap('#toList'); } await a.wait(60); if (a.$('autoAll')) { a.tap('#autoAll'); await a.wait(40); } ok('비트코인도 시세로 채움', a.text('.rv').includes('16,401,000'), a.text('.rv'));
+  for (let i = 0; i < 4 && !/저장했어요/.test(a.text('#title')); i++) { if (a.$('save') && !a.$('save').disabled) { a.tap('#save'); } await a.wait(300); if (a.open('pop')) { const b = [...a.w.document.querySelectorAll('#popBtns button')].pop(); a.tap(b); await a.wait(60); } } await a.until(() => /저장했어요/.test(a.text('#title')), '저장');
+  ok('축하', /3,500만을 넘었어요/.test(a.text('#tower')) && /3,000만에서 \d+달 만에/.test(a.text('#tower')), a.text('#tower')); ok('동전 일곱', a.w.document.querySelectorAll('.towS .in').length === 7 && a.w.document.querySelectorAll('.towS .new').length === 1, 0);
+  a.tap('#againBtn'); await a.wait(300); ok('홈은 1월 1일 기록', /1월 1일/.test(a.text('#title')) && !/시세로/.test(a.text('#dday')), [a.text('#title'), a.text('#dday')]); ok('오류 없음', !a.errs.length, a.errs); a.close();
+});
+test('저장 칸이 섞이지 않음', async () => {
+  const { IDBFactory } = require('fake-indexeddb'), idb = new IDBFactory(), keys = new Set(), hook = w => { size(w); const S = w.Storage.prototype, f = S.setItem; S.setItem = function (k, v) { keys.add(k); return f.call(this, k, v); }; };
+  const a = await home('', { idb, before: hook }); await live(a); a.tap('#homeGo'); await a.wait(600); if (a.$('gapNo')) { a.tap('#gapNo'); } a.tap('#toList'); await a.wait(700); const db = (await idb.databases()).map(d => d.name);
+  ok('localStorage 이름', keys.size > 3 && [...keys].every(k => k.startsWith('pv43:')), [...keys]); ok('암호 상자 이름', db.length > 0 && db.every(n => n.startsWith('pv43:')), db); a.close();
+});
+(async () => { await Promise.all(list.map(async ([n, f]) => { try { await f(); } catch (e) { fail++; console.log('실패 | ' + n + ' → ' + e.message.slice(0, 300)); } })); console.log('다음 버전 시험: 통과 ' + pass + ' · 실패 ' + fail); process.exit(fail ? 1 : 0); })();
