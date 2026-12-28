@@ -172,3 +172,6 @@
 .mgBody > .mgList:first-child { margin-top: var(--s2); } .yrL li, .dayR, .orow, .orow:last-child, .tgL li { border-color: transparent; } .yrS { font-size: 15px; font-weight: 600; } .yrS.up { color: var(--plus); } .yrS.down { color: var(--minus); }
 #app .rv .rr .n, #app .rv .rr .v { font-weight: 600; } #app .rv .rr.memo > .v { color: var(--mute); }
 .kb { box-shadow: none; background-color: var(--accent-soft); font-weight: 600; } .kb[aria-pressed="true"] { background-color: var(--accent); } .ledB .kb { font-size: 14px; }
+/* 알림 한 줄: 홈과 숫자판에서는 버튼을 가리지 않게 버튼 바로 위에 */
+#app:has(.nav.home) .foot > .msg, #app.led .foot > .msg { position: absolute; left: 0; right: 0; top: auto; bottom: calc(100% - var(--s1)); transform: none; justify-content: center; padding: var(--s1); text-align: center; background: var(--paper); font-weight: 600; } #app:has(.nav.home) .foot > .msg:empty, #app.led .foot > .msg:empty { display: none; }
+.seg.yrs button { min-width: 0; flex: 1 1 0; padding: 0 var(--s1); }
