@@ -785,9 +785,9 @@ return null;
 }
 function paintDday(){
 var dd=$('dday'),d=cur.date;
-if(cur.old){var yy=parts(d).y;dd.textContent=(yy!==parts(D.today).y?yy + '년 기록 고치기':'지난 기록 고치기');dd.className='dday edit';}
-else if(cur.recorded){dd.textContent='저장한 날 · 덮어써요';dd.className='dday edit';}
-else{var g=daysBetween(D.today,d);dd.textContent=g>0?'D-' + g:g===0?'':(-g)+ '일 지났어요';dd.className=g<0?'dday late':'dday';}
+if(cur.old){dd.textContent='고치기';dd.className='dday edit';}
+else if(cur.recorded){dd.textContent='고치기';dd.className='dday edit';}
+else{var g=daysBetween(D.today,d);dd.textContent=g>0?'D-' + g:g===0?'':(-g)+ '일 지남';dd.className=g<0?'dday late':'dday';}
 }
 function skipOn(){return pref('asset.skip','on')==='on';}
 function sameRun(k,pv,d){
@@ -835,7 +835,7 @@ olds.forEach(function(o){if(o.a.name===a.name&&o.mv&&o.mv.v===s.v){s.mv=o.mv;s.h
 steps.push(s);
 });
 steps=ordSort(steps,function(x){return x.a.name;});
-setTitle(dhead(d),true);
+setTitle(dnear(d),true);
 paintDday();
 say(D.checks&&D.checks.length?'시트 점검: ' + D.checks.join(' / '):'','warn');
 if(!steps.length){stage='';$('rows').textContent='';$('rows').appendChild(el('div','loading','이 날짜에 넣을 자산이 없어요'));$('btns').textContent='';syncGuard();return;}
@@ -1661,7 +1661,7 @@ var ys=dsYears(),box=$('dateYears');box.textContent='';
 box.classList.toggle('hide',ys.length<2);
 $('dateList').setAttribute('role',ys.length<2?'group':'tabpanel');
 ys.forEach(function(y,j){
-var b=el('button','',y + '년');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-controls','dateList');b.dataset.y=y;
+var b=el('button','',y);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-controls','dateList');b.dataset.y=y;
 var on=y===dsYear;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;
 b.onclick=function(){dsYear=y;paintYears(true);paintDates();};
 b.onkeydown=function(e){
@@ -3414,7 +3414,7 @@ ys.slice(-4).forEach(function(q){var b=el('button','',String(q));b.type='button'
 body.appendChild(g);
 }
 body.appendChild(el('p','yrV ' + cls(r.chg),(r.chg===0?'±0':vS(r.chg))+ vU()));
-if(r.pct!==null){body.appendChild(el('p','yrS',(r.pct>=0?'+':'−')+ Math.abs(Math.round(r.pct*10)/ 10)+ '%'));}
+if(r.pct!==null){body.appendChild(el('p','yrS ' + cls(r.chg),(r.pct>=0?'+':'−')+ Math.abs(Math.round(r.pct*10)/ 10)+ '%'));}
 var dl=el('ul','yrL');
 var add=function(k,v,c){var li=el('li','');li.appendChild(el('span','k',k));li.appendChild(el('span','v' +(c?' ' + c:''),v));dl.appendChild(li);};
 if(r.sp){add('넣은 돈',vSH(r.dep),cls(r.dep));if(r.shr){add('몫 바뀜',vSH(r.shr),cls(r.shr));}add('시세·이자',r.mkt===0?'0':vSH(r.mkt),cls(r.mkt));}

@@ -1430,11 +1430,12 @@ to{transform: translateY(170px)}
 .dn.nop .pvC,.dn.nop > .ledH > :nth-child(2){display: none}
 .dn.nop > .ledH{grid-template-columns: minmax(0,1fr) auto}
 #app .rv.first .rr.empty > .v{color: var(--mute);font-size: 15px}
-#app:has(.nav.home) .top{align-items: center;margin-top: calc(-1 * var(--s1));padding-bottom: var(--s1)}
-#app:has(.nav.home) .tools{align-self: center;margin-top: 0}
-#app:has(.nav.home) .when{flex-direction: row;align-items: baseline;gap: var(--s1)}
-#app:has(.nav.home) .when h1{flex: none;font-size: 20px;font-weight: 700}
-#app:has(.nav.home) .dday{min-width: 0;min-height: 0;font-size: 13px;font-weight: 600;color: var(--mute)}
+#app .top{align-items: center;margin-top: calc(-1 * var(--s1));padding-bottom: var(--s1)}
+#app .tools{align-self: center;margin-top: 0}
+#app .when{flex-direction: row;align-items: baseline;gap: var(--s1)}
+#app .when h1{flex: none;font-size: 20px;font-weight: 700}
+#app .dday{min-width: 0;min-height: 0;font-size: 13px;font-weight: 600}
+#app:has(.nav.home) .dday{color: var(--mute)}
 #app .dday[data-s="est"]{color: var(--g-fut)}
 .hNv{font-weight: 700}
 .hA .dnl.two .rowB .n{font-weight: 600;color: var(--mute)}
@@ -1449,6 +1450,13 @@ to{transform: translateY(170px)}
 #charts[data-v="trend"] .hs.down{color: var(--minus)}
 #charts .hs{font-weight: 600}
 #app .rv .rr,.mgList .mgRow,.whR{border-top-color: transparent;border-bottom-color: transparent}
+.mgBody > .mgList:first-child{margin-top: var(--s2)}
+.yrL li,.dayR,.orow,.orow:last-child,.tgL li{border-color: transparent}
+.yrS{font-size: 15px;font-weight: 600}
+.yrS.up{color: var(--plus)}
+.yrS.down{color: var(--minus)}
+#app .rv .rr .n,#app .rv .rr .v{font-weight: 600}
+#app .rv .rr.memo > .v{color: var(--mute)}
 :root{--b: 40px;--r1: 10px;--r2: 14px;--r3: 20px;--grp: var(--field);--lift: #ffffff}
 :root:where([data-dark]){--lift: #3a3d43}
 :is(#app,.sheet,.menu,.lock) :is(.save,.ghost){position: relative;height: var(--b);min-height: 0;border-radius: var(--r1);font-size: 15px;font-weight: 700}
