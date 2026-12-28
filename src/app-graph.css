@@ -171,3 +171,4 @@
 #app .rv .rr, .mgList .mgRow, .whR { border-top-color: transparent; border-bottom-color: transparent; }
 .mgBody > .mgList:first-child { margin-top: var(--s2); } .yrL li, .dayR, .orow, .orow:last-child, .tgL li { border-color: transparent; } .yrS { font-size: 15px; font-weight: 600; } .yrS.up { color: var(--plus); } .yrS.down { color: var(--minus); }
 #app .rv .rr .n, #app .rv .rr .v { font-weight: 600; } #app .rv .rr.memo > .v { color: var(--mute); }
+.kb { box-shadow: none; background-color: var(--accent-soft); font-weight: 600; } .kb[aria-pressed="true"] { background-color: var(--accent); } .ledB .kb { font-size: 14px; }

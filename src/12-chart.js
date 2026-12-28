@@ -310,7 +310,7 @@
   function monthLabels(svg, f, pts) { /* pts = [{ x, y 해, m 달 }] 왼쪽부터 */
     var ms0 = []; pts.forEach(function (q) { var n = q.y * 12 + q.m; if (!ms0.length || ms0[ms0.length - 1].n !== n) { ms0.push({ x: q.x, y: q.y, m: q.m, n: n }); } });
     var last = ms0[ms0.length - 1], keep = ms0;
-    [1, 2, 3, 4, 6, 12, 24, 36, 60].some(function (st) { keep = ms0.filter(function (q) { return (last.n - q.n) % st === 0; }); return keep.every(function (q, j) { return !j || q.x - keep[j - 1].x >= 34; }); });
+    [1, 2, 3, 4, 6, 12, 24, 36, 60].some(function (st) { keep = ms0.filter(function (q) { return (last.n - q.n) % st === 0; }); return keep.every(function (q, j) { return !j || q.x - keep[j - 1].x >= 60; }); });
     var g = sv('g', { 'class': 'grid' }, svg), was = 0;
     keep.forEach(function (q) {
       var x = Math.min(q.x, f.W - 13); sv('text', { x: x.toFixed(1), y: f.H - 19, 'text-anchor': 'middle', 'class': 'tick mo' }, g).textContent = q.m + '월';

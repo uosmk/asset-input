@@ -1322,7 +1322,7 @@ if(busy){return;}steps.forEach(fillAuto);buzz(8);if(!bs){showReview();return;}
 ab.disabled=true;ab.textContent='시세 받는 중';btcPrice().then(function(ok){if(mode!=='edit'||steps.indexOf(bs)<0){return;}if(ok){qtyPut(bs);}if(stage==='review'){showReview();if(!ok){say(btc.err,'warn');}}});
 };tl.appendChild(ab);
 }
-if(edited){var nb=el('button','kb','처음부터');nb.type='button';nb.id='draftNo';nb.onclick=function(){if(busy){return;}if(!nb.dataset.armed){nb.dataset.armed='1';nb.textContent='한 번 더 누르면 비워요';return;}var i0=optIndex(cur.date);edited=false;delete cur.memoNew;DRAFT.drop(cur.date);FLOW.drop(cur.date);steps=[];cur=null;buzz(8);say('');wantReview=true;openDate(i0,null);};tl.appendChild(nb);}
+if(edited){var nb=el('button','tbk','처음부터');nb.type='button';nb.id='draftNo';nb.onclick=function(){if(busy){return;}if(!nb.dataset.armed){nb.dataset.armed='1';nb.textContent='한 번 더';return;}var i0=optIndex(cur.date);edited=false;delete cur.memoNew;DRAFT.drop(cur.date);FLOW.drop(cur.date);steps=[];cur=null;buzz(8);say('');wantReview=true;openDate(i0,null);};tl.appendChild(nb);}
 var ob=el('button','tbk','하나씩');ob.type='button';ob.id='toStep';ob.setAttribute('aria-label','하나씩 넘기며 넣기');ob.onclick=function(){if(busy){return;}prefSet('asset.inMode','step');buzz(6);showStep(firstIdx());};tl.appendChild(ob);
 wrap.appendChild(tl);
 }
@@ -2050,7 +2050,7 @@ function peakOf(T){var p=[];T.net.forEach(function(v,k){if(v!==null&&!T.est[k]){
 function monthLabels(svg,f,pts){
 var ms0=[];pts.forEach(function(q){var n=q.y*12 + q.m;if(!ms0.length||ms0[ms0.length - 1].n!==n){ms0.push({x:q.x,y:q.y,m:q.m,n:n});}});
 var last=ms0[ms0.length - 1],keep=ms0;
-[1,2,3,4,6,12,24,36,60].some(function(st){keep=ms0.filter(function(q){return(last.n - q.n)%st===0;});return keep.every(function(q,j){return!j||q.x - keep[j - 1].x>=34;});});
+[1,2,3,4,6,12,24,36,60].some(function(st){keep=ms0.filter(function(q){return(last.n - q.n)%st===0;});return keep.every(function(q,j){return!j||q.x - keep[j - 1].x>=60;});});
 var g=sv('g',{'class':'grid'},svg),was=0;
 keep.forEach(function(q){
 var x=Math.min(q.x,f.W - 13);sv('text',{x:x.toFixed(1),y:f.H - 19,'text-anchor':'middle','class':'tick mo'},g).textContent=q.m + '월';
