@@ -105,6 +105,8 @@ module.exports = {
   '30-assets.js': [['var hd = recList()[homeK];', 'var hd = homeList()[homeK];']],
   /* 가짜 값: 비트코인 수량과 시세, 다가오는 날, 만기 하나 */
   'demo.js': [
+    ["  if (q.indexOf('many') >= 0) {", "  var MANY = Number((/[?&]n=(\\d+)/.exec(location.search) || [])[1]) || (q.indexOf('many') >= 0 ? 15 : 7); /* ?n=10: 자산 수 바꿔 보기(7~20) */\n  if (MANY > 7) {"],
+    ["['빌려준 돈', 300000, 1]].forEach(", "['빌려준 돈', 300000, 1], ['퇴직연금', 2700000, 1], ['여행 통장', 640000, 1], ['경조사 통장', 410000, 1], ['주택 적금', 1200000, 1], ['적립 펀드', 860000, 1]].slice(0, MANY - 7).forEach("],
     ["var last = [3120000, 15420000,", "var last = [3120000, 15920000,"],
     ["  window.google = { accounts:", "  window.__pvQty = 11550000; /* 지어낸 수량(사토시) */\n  if (localStorage.getItem('asset.days') === null) { localStorage.setItem('asset.days', JSON.stringify([{ n: '전역', d: '2027-02-15' }, { n: '복학', d: '2027-03-02' }])); } /* 지어낸 날짜 */\n  window.google = { accounts:"],
     ["if (q.indexOf('ended') < 0) { data.manage.list[2].end = '2027-02-16'; assets[2].end = '2027-02-16'; }", "if (q.indexOf('ended') < 0) { data.manage.list[3].end = '2027-02-10'; assets[3].end = '2027-02-10'; }"],

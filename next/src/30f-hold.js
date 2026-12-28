@@ -16,7 +16,7 @@
     var drop = function () { clearTimeout(tm); tm = 0; w = null; };
     var lift = function () {
       var n = w.n, l = n.parentNode, k = w; tm = 0; w = null; if (mode !== 'home' || stale || busy || !l || !n.isConnected) { return; }
-      var rows = [].slice.call(l.children), at = seenAt(n); l.classList.add('moving'); rows.forEach(function (q) { q.classList.remove('settle'); if (q !== n) { go(q, 0, 0); } });
+      var rows = [].slice.call(l.querySelectorAll('.rowB')), at = seenAt(n); l.classList.add('moving'); rows.forEach(function (q) { q.classList.remove('settle'); if (q !== n) { go(q, 0, 0); } });
       d = holdD = { n: n, l: l, rows: rows, s: rows.map(xy), from: rows.indexOf(n), to: rows.indexOf(n), id: k.id, x0: k.x, y0: k.y, x: k.x, y: k.y, bx: at.x, by: at.y, t0: l.scrollTop, raf: 0 };
       if (l.scrollHeight <= l.clientHeight + 1) { l.classList.add('fits'); } n.classList.add('lift'); buzz(10); place(); d.raf = requestAnimationFrame(edge);
     };
@@ -37,7 +37,7 @@
       var o = stop(); if (!o || !o.l.isConnected) { return; } var n = o.n, at = seenAt(n), was = xy(n), to = keep ? o.to : o.from; o.l.classList.remove('moving'); /* 비키던 줄은 이미 새 자리에 보이니 움직임 없이 자리만 바꿔요 */
       if (to !== o.from) {
         o.rows.forEach(function (q) { if (q !== n) { go(q, 0, 0); } }); o.l.insertBefore(n, to > o.from ? o.rows[to].nextSibling : o.rows[to]); buzz(10);
-        holdSave([].map.call(o.l.children, function (q) { return q.dataset.a; }));
+        holdSave([].map.call(o.l.querySelectorAll('.rowB'), function (q) { return q.dataset.a; }));
       } else { o.rows.forEach(function (q) { if (q !== n) { go(q, 0, 0); } }); }
       var now = xy(n); go(n, was.x + at.x - now.x, was.y + at.y - now.y, true); void n.offsetWidth; n.classList.remove('lift'); n.classList.add('settle'); go(n, 0, 0);
       setTimeout(function () { if (!d || d.n !== n) { n.classList.remove('settle'); } if (!d || d.l !== o.l) { o.l.classList.remove('fits'); } }, 420);

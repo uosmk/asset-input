@@ -127,21 +127,26 @@
 .hSp svg { display: block; overflow: hidden; }
 #app[data-look="c"] .hSp, #app[data-look="c"] .hCs, #app[data-look="c"] .hRow { display: none; }
 .hNow { position: relative; height: 40px; }
-.haL { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; } .haL.est { stroke-dasharray: 1 6; }
-.haW { fill: var(--accent-soft); } .haB { fill: var(--accent-soft); } .haG { stroke: var(--mute); stroke-width: 1; stroke-dasharray: 2 4; opacity: .7; }
-.haM { stroke: var(--ink); stroke-width: 1; opacity: .35; } .haD { fill: var(--ink); stroke: var(--paper); stroke-width: 2.5; } .haD.est { fill: var(--paper); stroke: var(--ink); }
-.haE { fill: var(--mute); stroke: var(--mute); stroke-width: 1.2; } .haH { fill: var(--paper); stroke: var(--ink); stroke-width: 2; } .haS { stop-color: var(--paper); }
+.hSp { --g-net: #2a62d8; --g-fut: #8a55d0; --g-btc: #cf7212; } :root[data-dark] .hSp { --g-net: #5b8dee; --g-fut: #a074e6; --g-btc: #d07f22; }
+.haL { fill: none; stroke: var(--g-net); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .haL.glow { stroke-width: 11; opacity: .12; } .haL.est { stroke: var(--g-fut); stroke-width: 2.5; stroke-dasharray: .1 6.5; } .haL.k2 { stroke: var(--g-btc); stroke-width: 2.5; }
+.haA { fill: var(--g-net); fill-opacity: .3; } .haA.est, .haA.k3 { fill: var(--g-fut); fill-opacity: .14; } .haA.k2 { fill: var(--g-btc); fill-opacity: .3; } .haC { stroke: var(--g-net); stroke-linecap: round; } .haC.est { stroke: var(--g-fut); opacity: .45; }
+.haDim .haL { opacity: .3; } .haDim .haL.est { opacity: 1; } .haDim .haA { fill-opacity: .1; } .haDim .haC { opacity: .3; }
+.haB { fill: var(--g-fut); fill-opacity: .1; } .haG { stroke: var(--mute); stroke-width: 1; stroke-dasharray: 2 4; opacity: .7; } .haWh { stop-color: #fff; } .haK2 { stop-color: var(--ink); }
+.haD circle { fill: var(--g-net); stroke: var(--paper); stroke-width: 3; } .haD .haD2 { fill: var(--g-net); fill-opacity: .18; stroke: none; } .haD.est circle { fill: var(--paper); stroke: var(--g-fut); stroke-width: 3.5; } .haD.est .haD2 { fill: var(--g-fut); stroke: none; }
+.haE { fill: var(--g-fut); stroke: var(--g-fut); stroke-width: 1.2; } .haH { fill: var(--g-fut); stroke: var(--paper); stroke-width: 2; } .haH2 { fill: var(--g-fut); fill-opacity: .2; } .haS { stop-color: var(--paper); }
 .haT { font-size: 11px; font-weight: 650; fill: var(--mute); } .haV { font-size: 14px; font-weight: 750; fill: var(--ink); font-variant-numeric: tabular-nums; } .hSp .halo { stroke: var(--paper); stroke-width: 4; paint-order: stroke; stroke-linejoin: round; }
-.haO circle { fill: var(--mute); stroke: var(--paper); stroke-width: 1.5; }
+.haO circle { fill: var(--g-net); stroke: var(--paper); stroke-width: 2; } .haR { fill: none; stroke: var(--fieldLine); stroke-width: 1; } .haR.on { stroke: var(--mute); }
 .haK rect { fill: var(--ink); stroke: var(--paper); stroke-width: 2; } .haK path { fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .hSp .tick { font-size: 11px; font-weight: 600; fill: var(--mute); } .hSp .tick.yr { fill: var(--ink); font-weight: 700; }
 #app[data-look="a"]:has(.nav.home) .balW, #app[data-look="c"]:has(.nav.home) .balW { display: none; }
 #app[data-look="a"] .pair.nav.home { grid-template-columns: minmax(0, 1fr); } #app[data-look="a"] .pair.nav.home .ico { display: none; }
 #app[data-look="a"] .dn { padding-top: var(--s1); } #app.haFut .hNv, #app.haFut .hA .va { color: var(--mute); }
-.hA .dnl:not(.two) .rowB { grid-template-columns: minmax(0, 1fr) 56px minmax(104px, auto); column-gap: var(--s1); align-items: center; min-height: var(--rh, 48px); max-height: none; } .hA .dnl.two .rowB { min-height: var(--rh, 56px); }
-.hA .dnl.two .dB { display: none; } .hA .dnl .rowB .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hA .rowB .va { white-space: nowrap; }
-.dB { position: relative; height: 16px; } .dB::before { content: ""; position: absolute; left: var(--z, 0%); top: 0; bottom: 0; width: 1px; background: var(--fieldLine); } .dB i { position: absolute; top: 4px; height: 8px; min-width: 2px; border-radius: 0 3px 3px 0; background: var(--ink); } .dB.neg i { border-radius: 3px 0 0 3px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink); } .dB.none { visibility: hidden; }
-#app.haFut .dB i { opacity: .45; }
+.hA { --f1: 14px; --f2: 16px; --ic: 20px; } .hA .m2 { --f1: 13px; --f2: 15px; --ic: 18px; } .hA .m3 { --f1: 12px; --f2: 14px; --ic: 16px; } .hA > .dsp { display: none; }
+.hA .dnl.two { flex: 0 1 auto; grid-auto-rows: var(--rh, 48px); margin-top: 0; overflow-y: hidden; } .hA .dnl.two.long { overflow-y: auto; }
+.hA .dnl.two .row { position: relative; min-height: 0; max-height: none; height: var(--rh, 48px); padding-top: 0; padding-bottom: 0; gap: 0; line-height: 1.2; }
+.hA .dnl.two .rowB .n { min-width: 0; font-size: var(--f1); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hA .dnl.two .row .n .aic { width: var(--ic); height: var(--ic); margin-right: 6px; vertical-align: -4px; } .hA .dnl.two .rowB .v { font-size: var(--f2); line-height: 1.2; } .hA .dnl.two .rowB .va { white-space: nowrap; } .hA .dnl.two .m3 .vd { font-size: 12px; }
+.dB { position: absolute; right: 0; bottom: -1px; width: var(--w, 0%); min-width: 2px; height: 2px; border-radius: 1px; background: var(--plus); } .dB.down { background: var(--minus); } .dB.none { display: none; }
+.addR { display: flex; align-items: center; width: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--mute); font: inherit; font-size: 13px; font-weight: 650; text-align: left; } .hRow.low { display: none; }
 /* 저장한 뒤의 홈: 오른쪽 위에 동전, 아래에 되돌리기 */
 #app.haSv .hTl .tool { display: none; } .hTl .tow { width: 56px; height: 88px; margin: 0 var(--s1) 0 0; align-items: flex-end; } .hTl .towT { display: none; } .hTl .towS { width: 56px; height: calc(var(--n) * var(--p) + 4px); } .hTl .towS i { left: 6px; bottom: calc(var(--i) * var(--p)); width: 44px; height: 10px; transform: translateX(var(--x)); }
 #app[data-look="a"].haSv .hRow { visibility: hidden; }
