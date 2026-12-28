@@ -64,5 +64,5 @@
     b = el('button', 'tbk', '처음부터'); b.type = 'button'; b.id = 'draftNo'; b.setAttribute('aria-label', '적던 값 지우고 처음부터'); b.onclick = function () { if (busy) { return; } if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = '한 번 더'; return; } var i0 = optIndex(cur.date); edited = false; delete cur.memoNew; DRAFT.drop(cur.date); FLOW.drop(cur.date); steps = []; cur = null; buzz(8); say(''); openDate(i0, null); }; $('balW').appendChild(b);
   }
   function ledSave(b) { /* 저장 단추: 몇 개를 적었는지, 몇 개가 남았는지 */
-    if (busy || confirmArmed || earlyArmed || offArmed || cur.recorded || !b || !prevOf(cur)) { return; } var left = steps.filter(ledNeed).length, n = steps.filter(function (s) { return s.v !== null && s.prev !== null && s.v !== s.prev; }).length; b.classList.toggle('soft', left > 0); b.appendChild(el('span', 'bN', left ? left + '개 남음' : n ? n + '개 바뀜' : '모두 그대로'));
+    if (busy || confirmArmed || offArmed || cur.recorded || !b || !prevOf(cur)) { return; } var left = steps.filter(ledNeed).length; if (earlyArmed) { if (left) { b.appendChild(el('span', 'bN', left + '개 남음')); } return; } var n = steps.filter(function (s) { return s.v !== null && s.prev !== null && s.v !== s.prev; }).length; b.classList.toggle('soft', left > 0); b.appendChild(el('span', 'bN', left ? left + '개 남음' : n ? n + '개 바뀜' : '모두 그대로'));
   }

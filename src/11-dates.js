@@ -25,11 +25,12 @@
   function paintDates() {
     var list = $('dateList'), rl = recList(), sums = {}, was = null; list.textContent = ''; rl.forEach(function (o) { var v = sumBy(o.vals, o.date); sums[o.date] = [v, was === null ? null : v - was]; was = v; });
     list.setAttribute('aria-label', dsYear + '년 기록 날짜');
-    D.options.map(function (o, i) { return { o: o, i: i }; }).filter(function (x) { return x.o.date.slice(0, 4) === dsYear && (!chartsOpen || x.o.recorded); }).reverse().forEach(function (x) {
+    var pick = function (y) { return D.options.map(function (o, i) { return { o: o, i: i }; }).filter(function (x) { return x.o.date.slice(0, 4) === y && (!chartsOpen || x.o.recorded); }).reverse(); }, L = pick(dsYear), py = String(Number(dsYear) - 1), more = L.length < 4 ? pick(py).slice(0, 6) : [];
+    L.concat(more).forEach(function (x, j) { if (more.length && j === L.length) { var h = el('p', 'dyr', py); h.setAttribute('aria-hidden', 'true'); list.appendChild(h); } /* 해가 막 바뀌어 몇 줄 없으면 지난해 것도 조금 */
       var o = x.o, now = o.date === dsBase(), t = dsTag(o), late = !o.recorded && o.date < D.today, q = sums[o.date];
       var b = el('button', 'dc' + (o.recorded ? ' done' : late ? ' todo miss' : ' todo') + (now ? ' on' : '')); b.type = 'button'; b.appendChild(el('span', 'd1', dshort(o.date)));
       b.appendChild(el('span', 'dl ' + (q && q[1] && !hid() ? cls(q[1]) : ''), q && q[1] ? vSH(q[1]) : '')); b.appendChild(el('b', 'am', o.recorded ? (q ? vF(q[0]) : '') : t || '적기'));
-      b.setAttribute('aria-label', dsYear + '년 ' + dlabel(o.date) + ', ' + (o.recorded ? (q ? vF(q[0]) : '저장함') : t) + (now ? ', 지금 보는 날짜' : '')); if (now) { b.setAttribute('aria-current', 'date'); }
+      b.setAttribute('aria-label', o.date.slice(0, 4) + '년 ' + dlabel(o.date) + ', ' + (o.recorded ? (q ? vF(q[0]) : '저장함') : t) + (now ? ', 지금 보는 날짜' : '')); if (now) { b.setAttribute('aria-current', 'date'); }
       b.onclick = function () { pickDate(x.i); }; list.appendChild(b);
     });
   }

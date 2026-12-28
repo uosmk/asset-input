@@ -51,14 +51,14 @@
     var early = ahead > 3, why = [];
     if (cur.over) { why.push(cur.over.map(dshort).join(', ') + ' 건너뜀'); } /* 거른 달은 빈 줄을 남기지 않고, 다음에 적을 줄에 이 날짜로 적어요 */
     r.flags = r.flags.filter(function (f) { return f.s.okV === undefined || f.s.okV !== f.s.v; }); /* 넣을 때 이미 확인한 값은 다시 묻지 않아요 */
-    if (!cur.recorded && !sameOk) { var un = steps.filter(untold).length; if (un && steps.some(function (x) { return x.touched && !x.auto; })) { why.push('안 고친 것 ' + un + '개'); } }
+    if (!cur.recorded && !sameOk) { var un = steps.filter(untold).length; if (un && steps.some(function (x) { return x.touched && !x.auto; })) { why.push(''); } /* 몇 개 남았는지는 단추에 있어요 */ }
     matLeft().forEach(function (m) { why.push(nmOf(m.a.name) + ' 만기 돈 빠짐'); });
     if (!cur.recorded && !sameOk && !r.changed && !steps.some(function (x) { return x.touched; })) { why.push('지난번과 같음'); }
     if (r.flags.length) { why.push('크게 바뀜: ' + r.flags.map(function (f) { return f.s.a.name; }).join(', ')); }
     if ((early || why.length) && !confirmArmed && !earlyArmed) { /* 남은 날은 머리의 D-며칠에 이미 있어요 */
       if (r.flags.length) { confirmArmed = true; } else { earlyArmed = true; }
       repaint();
-      say(why.join(' · '), 'warn'); return; /* 무엇을 누를지는 버튼 글자('그래도 저장')가 알려 줘요 */
+      say(why.filter(Boolean).join(' · '), 'warn'); return; /* 무엇을 누를지는 버튼 글자('그래도 저장')가 알려 줘요 */
     }
     var vals = {};
     steps.forEach(function (s) { vals[s.a.name] = rawV(s); });

@@ -1359,14 +1359,14 @@ var ahead=settled?0:daysBetween(D.today,cur.date);
 var early=ahead>3,why=[];
 if(cur.over){why.push(cur.over.map(dshort).join(', ')+ ' 건너뜀');}
 r.flags=r.flags.filter(function(f){return f.s.okV===undefined||f.s.okV!==f.s.v;});
-if(!cur.recorded&&!sameOk){var un=steps.filter(untold).length;if(un&&steps.some(function(x){return x.touched&&!x.auto;})){why.push('안 고친 것 ' + un + '개');}}
+if(!cur.recorded&&!sameOk){var un=steps.filter(untold).length;if(un&&steps.some(function(x){return x.touched&&!x.auto;})){why.push('');}}
 matLeft().forEach(function(m){why.push(nmOf(m.a.name)+ ' 만기 돈 빠짐');});
 if(!cur.recorded&&!sameOk&&!r.changed&&!steps.some(function(x){return x.touched;})){why.push('지난번과 같음');}
 if(r.flags.length){why.push('크게 바뀜: ' + r.flags.map(function(f){return f.s.a.name;}).join(', '));}
 if((early||why.length)&&!confirmArmed&&!earlyArmed){
 if(r.flags.length){confirmArmed=true;}else{earlyArmed=true;}
 repaint();
-say(why.join(' · '),'warn');return;
+say(why.filter(Boolean).join(' · '),'warn');return;
 }
 var vals={};
 steps.forEach(function(s){vals[s.a.name]=rawV(s);});
@@ -1642,11 +1642,12 @@ if(focusIt){var f=box.querySelector('[aria-selected="true"]');if(f){f.focus();}}
 function paintDates(){
 var list=$('dateList'),rl=recList(),sums={},was=null;list.textContent='';rl.forEach(function(o){var v=sumBy(o.vals,o.date);sums[o.date]=[v,was===null?null:v - was];was=v;});
 list.setAttribute('aria-label',dsYear + '년 기록 날짜');
-D.options.map(function(o,i){return{o:o,i:i};}).filter(function(x){return x.o.date.slice(0,4)===dsYear&&(!chartsOpen||x.o.recorded);}).reverse().forEach(function(x){
+var pick=function(y){return D.options.map(function(o,i){return{o:o,i:i};}).filter(function(x){return x.o.date.slice(0,4)===y&&(!chartsOpen||x.o.recorded);}).reverse();},L=pick(dsYear),py=String(Number(dsYear)- 1),more=L.length<4?pick(py).slice(0,6):[];
+L.concat(more).forEach(function(x,j){if(more.length&&j===L.length){var h=el('p','dyr',py);h.setAttribute('aria-hidden','true');list.appendChild(h);}
 var o=x.o,now=o.date===dsBase(),t=dsTag(o),late=!o.recorded&&o.date<D.today,q=sums[o.date];
 var b=el('button','dc' +(o.recorded?' done':late?' todo miss':' todo')+(now?' on':''));b.type='button';b.appendChild(el('span','d1',dshort(o.date)));
 b.appendChild(el('span','dl ' +(q&&q[1]&&!hid()?cls(q[1]):''),q&&q[1]?vSH(q[1]):''));b.appendChild(el('b','am',o.recorded?(q?vF(q[0]):''):t||'적기'));
-b.setAttribute('aria-label',dsYear + '년 ' + dlabel(o.date)+ ', ' +(o.recorded?(q?vF(q[0]):'저장함'):t)+(now?', 지금 보는 날짜':''));if(now){b.setAttribute('aria-current','date');}
+b.setAttribute('aria-label',o.date.slice(0,4)+ '년 ' + dlabel(o.date)+ ', ' +(o.recorded?(q?vF(q[0]):'저장함'):t)+(now?', 지금 보는 날짜':''));if(now){b.setAttribute('aria-current','date');}
 b.onclick=function(){pickDate(x.i);};list.appendChild(b);
 });
 }
@@ -4511,7 +4512,7 @@ function ledTop(){ var b=$('draftNo'),on=stage==='review'&&!cur.recorded&&steps.
 b=el('button','tbk','처음부터');b.type='button';b.id='draftNo';b.setAttribute('aria-label','적던 값 지우고 처음부터');b.onclick=function(){if(busy){return;}if(!b.dataset.armed){b.dataset.armed='1';b.textContent='한 번 더';return;}var i0=optIndex(cur.date);edited=false;delete cur.memoNew;DRAFT.drop(cur.date);FLOW.drop(cur.date);steps=[];cur=null;buzz(8);say('');openDate(i0,null);};$('balW').appendChild(b);
 }
 function ledSave(b){
-if(busy||confirmArmed||earlyArmed||offArmed||cur.recorded||!b||!prevOf(cur)){return;}var left=steps.filter(ledNeed).length,n=steps.filter(function(s){return s.v!==null&&s.prev!==null&&s.v!==s.prev;}).length;b.classList.toggle('soft',left>0);b.appendChild(el('span','bN',left?left + '개 남음':n?n + '개 바뀜':'모두 그대로'));
+if(busy||confirmArmed||offArmed||cur.recorded||!b||!prevOf(cur)){return;}var left=steps.filter(ledNeed).length;if(earlyArmed){if(left){b.appendChild(el('span','bN',left + '개 남음'));}return;}var n=steps.filter(function(s){return s.v!==null&&s.prev!==null&&s.v!==s.prev;}).length;b.classList.toggle('soft',left>0);b.appendChild(el('span','bN',left?left + '개 남음':n?n + '개 바뀜':'모두 그대로'));
 }
 (function(){
 var p=$('menu'),box=p.querySelector('.menuIn'),st=null,tm=0,g=el('i','grab');g.setAttribute('aria-hidden','true');box.insertBefore(g,box.firstChild);
