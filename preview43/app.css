@@ -1518,7 +1518,9 @@ to{transform: translateY(170px)}
 #charts .ctl .kb:not([aria-pressed="true"]){background-color: transparent}
 #charts .ctl .kb{border-radius: 16px / 24px}
 #charts .ctl .keys{margin-right: 0}
-#charts .ctl .mixP{margin-right: calc(var(--s1) * -1)}
+#charts .ctl:has(.mixP){flex-wrap: wrap;gap: 0}
+#charts .ctl:has(.mixP) .keys{margin-left: auto}
+#charts .ctl .mixBy .mixP{padding: 0 4px}
 :root{--b: 40px;--r1: 10px;--r2: 14px;--r3: 20px;--grp: var(--field);--lift: #ffffff}
 :root:where([data-dark]){--lift: #3a3d43}
 :is(#app,.sheet,.menu,.lock) :is(.save,.ghost){position: relative;height: var(--b);min-height: 0;border-radius: var(--r1);font-size: 15px;font-weight: 700}
