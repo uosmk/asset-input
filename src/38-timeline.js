@@ -177,6 +177,10 @@
     var tw0 = i === l.length - 1 ? towerBox(r.date, l[i].vals) : null, tt = tw0 && tw0.classList.contains('fresh') ? tw0.querySelector('.towT') : null; haSv = { date: r.date, D: D, last: lastSave, btns: [].slice.call($('btns').children), tow: tw0, won: tt ? [tt.children[0].textContent, tt.children[1] ? tt.children[1].textContent : ''] : null, note: $('msg') ? $('msg').textContent : '' };
     if (HA && p) { HA.m = ms(p.date); HA.go = null; HA.g = null; } showHome(r.date); swapIn('B'); if (was !== null && was !== now && !hid() && !calm()) { var n = $('hNv'), to = vF(now); stopRoll(n); n.textContent = vF(was); rollText(n, to, 700); }
   }
+  function haOff() { /* 로그아웃하거나 로그인이 끊기면: 홈 위쪽의 순자산·그래프·읽어 주는 말까지 비우고 숨겨요. 다시 들어오면 haShow1이 새로 그려요 */
+    var t = $('hTop'), n = $('hNv'), tw0 = $('hTl').querySelector('.tow'); stopRoll(n); if (HA && HA.raf) { cancelAnimationFrame(HA.raf); } HA = null; haSv = null; LED = null; if (tw0) { tw0.remove(); } $('app').classList.remove('haSv', 'led');
+    n.textContent = ''; $('hWhy').textContent = ''; $('hWhy').removeAttribute('aria-label'); $('hSp').textContent = ''; $('hSp').removeAttribute('aria-valuetext'); t.hidden = true;
+  }
   function haSvShow(o) { /* 다른 날로 가거나 새 값을 받으면 끝나요 */
     var old = $('hTl').querySelector('.tow'); if (haSv && (haSv.date !== o.date || haSv.D !== D)) { haSv = null; } $('app').classList.toggle('haSv', !!haSv); if (!haSv) { if (old) { old.remove(); } return; }
     lastSave = haSv.last; if (haSv.tow && old !== haSv.tow) { if (old) { old.remove(); } $('hTl').appendChild(haSv.tow); } var b = $('btns'); b.textContent = ''; haSv.btns.forEach(function (n) { b.appendChild(n); }); var ok = $('againBtn'); if (ok) { ok.textContent = '확인'; ok.onclick = function () { haSv = null; showHome(o.date); }; } say(haSv.note);

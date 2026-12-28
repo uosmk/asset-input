@@ -45,14 +45,24 @@
     $('mClose').focus();
   }
   function closeMenu() { if (!menuOpen) { return; } menuOpen = false; shut('menu'); guardLater(); }
+  /* 로그아웃하면 닫혀 있는 창에 남은 금액까지 지워요. 글자 자리는 그대로 두어서 다시 들어오면 그 자리에 새로 적혀요 */
+  function sheetsOff() {
+    var won = /\d,\d{3}|\d\s*[만억]|\d{6}/, w; menuVals();
+    [].forEach.call(document.querySelectorAll('.sheet, .menu'), function (b) {
+      w = document.createTreeWalker(b, 4); while (w.nextNode()) { if (won.test(w.currentNode.data)) { w.currentNode.data = ''; } }
+      [].forEach.call(b.querySelectorAll('[aria-label], [aria-valuetext]'), function (n) { ['aria-label', 'aria-valuetext'].forEach(function (a) { if (won.test(n.getAttribute(a) || '')) { n.removeAttribute(a); } }); });
+      [].forEach.call(b.querySelectorAll('[data-s]'), function (n) { n.removeAttribute('data-s'); }); /* 바뀐 게 없으면 안 그리던 표시(금액이 들어 있어요) */
+      [].forEach.call(b.querySelectorAll('input:not([type=range]), textarea'), function (n) { n.value = ''; });
+    });
+  }
   function resetScreen() {
     LP = null; pendFresh = null; clearTimeout(pendTm); keepCarry = null; /* 화면 28: 받는 중이던 값은 버려요 */
     D = null; DRAFT.lock(); FLOW.lock(); QTY.lock(); cur = null; mode = 'load'; edited = false; trend = null; trendWait = null; trendBase = null; pendingPts = []; trendErr = '';
     steps = []; stage = ''; typing = false; lastSave = null; busy = false;
     closeCharts(false); closeMg(false); closeDates(); popClose(true); staleOn(false); wantAt = ''; jumpAt = '';
-    $('rows').textContent = ''; setTitle('자산 기록', false); $('dday').textContent = '';
+    haOff(); $('rows').textContent = ''; setTitle('자산 기록', false); $('dday').textContent = '';
     showBal(null, null, null, null);
-    $('chartBtn').disabled = true; $('homeBtn').disabled = true; $('btns').textContent = ''; say('');
+    $('chartBtn').disabled = true; $('homeBtn').disabled = true; $('btns').textContent = ''; say(''); sheetsOff();
   }
   function loseList() { /* 로그아웃하거나 지우면 되살릴 수 없는 것 */
     DRAFT.flush(); var n = Q.count(), o = [], q = QTY.get();

@@ -82,6 +82,7 @@
       var after = lp.after; lp.after = [];
       if (res.ok) { takeSess(res); if (D && D.__cache) { freshIn(res.data, lp.cj, after); } if (mode === 'home') { qCheck(); } return; }
       if (res.error === 'network') { if (after.length || mode === 'edit') { offNote(); } return; }
+      if (mode === 'home' && (res.error === 'session_gone' || (freeS() && res.error === 'pin_wrong'))) { closeMenu(); resetScreen(); handleFail(res, load); return; } /* 다른 폰에서 이 기기를 로그아웃시켰을 때: 보던 금액도 바로 치워요 */
       handleFail(res, function () { if (D) { delete D.__cache; SEEN.set(D, 1); refresh(); } });
     });
     return true;
@@ -167,8 +168,8 @@
           staleOn(false); offNote(); return;
         }
         if (shown && D && D.__cache && mode === 'edit' && edited && cur) { keepCarry = { date: cur.date, map: touchedMap(), at: Date.now() }; }
-        staleOn(false); if (shown) { closeCharts(false); closeDates(); popClose(true); D = null; mode = 'load'; stage = ''; steps = []; cur = null; $('chartBtn').disabled = true; $('homeBtn').disabled = true; }
-        $('rows').textContent = '';
+        staleOn(false); if (shown) { closeCharts(false); closeDates(); popClose(true); D = null; mode = 'load'; stage = ''; steps = []; cur = null; $('chartBtn').disabled = true; $('homeBtn').disabled = true; showBal(null, null, null, null); }
+        haOff(); $('rows').textContent = '';
         setTitle('불러오지 못했어요', false);
         retryBtn();
         handleFail(res, load);
