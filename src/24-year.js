@@ -41,8 +41,8 @@
           var r = r0 = ys.length ? yearSum(y) : null; body.textContent = ''; $('popT').textContent = r ? y + '년' : '돌아보기';
           if (!r) { body.appendChild(el('p', 'popP', '기록이 더 필요해요')); return; }
           if (ys.length > 1) {
-            var g = el('div', 'unit yrU'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', '해 고르기');
-            ys.slice(-4).forEach(function (q) { var b = el('button', '', String(q)); b.type = 'button'; b.setAttribute('aria-pressed', q === y ? 'true' : 'false'); b.onclick = function () { if (q === y) { return; } y = q; buzz(6); paint(); body.querySelector('[aria-pressed="true"]').focus(); }; g.appendChild(b); });
+            var sm = ys.slice(-4).map(yearSum), top = Math.max.apply(null, sm.map(function (q) { return Math.abs(q.chg); })) || 1, g = el('div', 'yrB'); /* 해마다 막대. 막대가 곧 해 고르기 */ g.setAttribute('role', 'group'); g.setAttribute('aria-label', '해 고르기');
+            sm.forEach(function (s) { var q = s.y, b = el('button', '', ''), h = el('i', s.chg < 0 ? 'm' : ''); b.type = 'button'; b.appendChild(el('span', 'v', vSH(s.chg))); h.style.height = hid() ? '8px' : Math.max(4, Math.round(Math.abs(s.chg) / top * 64)) + 'px'; b.appendChild(h); b.appendChild(el('span', 'y', String(q))); b.setAttribute('aria-pressed', q === y ? 'true' : 'false'); b.onclick = function () { if (q === y) { return; } y = q; buzz(6); paint(); body.querySelector('[aria-pressed="true"]').focus(); }; g.appendChild(b); });
             body.appendChild(g);
           }
           body.appendChild(el('p', 'yrV ' + cls(r.chg), r.chg === 0 ? '±0' : vS(r.chg)));

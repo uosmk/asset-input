@@ -1152,7 +1152,6 @@ to{transform: none}
 .hsV{margin-left: auto;font-weight: 650;font-variant-numeric: tabular-nums}
 .hsC .kb{margin-top: var(--s1)}
 .vd.run{font-weight: 600}
-.yrU{align-self: flex-start;width: max-content;max-width: 100%;margin-bottom: var(--s2)}
 div.bkR{pointer-events: none}
 .bkV{flex: none;color: var(--mute);font-size: 14px;font-variant-numeric: tabular-nums}
 .bkR.bad .bkV{color: var(--minus)}
@@ -1946,13 +1945,24 @@ to{stroke-dashoffset: 0}
 .gU span{position: absolute;right: var(--s2);top: 0;line-height: var(--tap);color: var(--mute);font-size: 14px;pointer-events: none}
 .gU .gin{padding-right: 64px}
 .mgV{flex: none;font-size: 16px;font-weight: var(--w2);font-variant-numeric: tabular-nums}
-.dayR .aic{width: 28px;height: 28px}
 .dayR .memT{display: grid;gap: 2px}
 .dayR .memT b{font-weight: var(--w3)}
 .dayR .memT .memD{font-size: 13px;font-weight: 500}
 .dN{flex: none;font-size: 16px;font-weight: var(--w2);font-variant-numeric: tabular-nums}
 .dN.off{color: var(--mute)}
-.dayR .mgB.dx{position: relative;width: 24px;min-width: 24px;margin-right: -4px}
-.dayR .mgB.dx::before{content: "";position: absolute;inset: 0 -8px}
+.dayR .mgB.dx{width: 40px;min-width: 40px}
 .dayR .mgB.dx::after{content: "×";font-size: 22px;line-height: 1}
-.dayR:not(:has(.dx)){padding-right: 28px}
+.dayR:not(:has(.dx)){padding-right: 48px}
+.yrB{display: flex;align-items: flex-end;gap: var(--s1);margin: var(--s1) 0 var(--s3)}
+.yrB button{flex: 1 1 0;display: grid;justify-items: center;gap: 4px;min-height: 48px;padding: 0;border: 0;background: none;color: var(--mute);font: inherit;font-size: 13px;font-weight: var(--w4);font-variant-numeric: tabular-nums}
+.yrB i{width: 100%;max-width: 72px;border-radius: 6px;background: var(--accent-soft)}
+.yrB i.m{background: var(--minus);opacity: .35}
+.yrB [aria-pressed="true"]{color: var(--ink)}
+.yrB [aria-pressed="true"] i{background: var(--accent)}
+.yrB [aria-pressed="true"] i.m{background: var(--minus);opacity: 1}
+.memC{flex: none;font-size: 15px;font-weight: var(--w2);font-variant-numeric: tabular-nums}
+.memC.up{color: var(--up)}
+.memC.down{color: var(--minus)}
+.memI .memD{width: auto;min-width: 96px}
+#pop[data-k="memos"] .memI:first-child{border-top: 0}
+#pop[data-k="hist"] .popB{padding-top: var(--s1)}

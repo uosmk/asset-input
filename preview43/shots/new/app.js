@@ -2834,8 +2834,8 @@ var paint=function(){
 var r=r0=ys.length?yearSum(y):null;body.textContent='';$('popT').textContent=r?y + '년':'돌아보기';
 if(!r){body.appendChild(el('p','popP','기록이 더 필요해요'));return;}
 if(ys.length>1){
-var g=el('div','unit yrU');g.setAttribute('role','group');g.setAttribute('aria-label','해 고르기');
-ys.slice(-4).forEach(function(q){var b=el('button','',String(q));b.type='button';b.setAttribute('aria-pressed',q===y?'true':'false');b.onclick=function(){if(q===y){return;}y=q;buzz(6);paint();body.querySelector('[aria-pressed="true"]').focus();};g.appendChild(b);});
+var sm=ys.slice(-4).map(yearSum),top=Math.max.apply(null,sm.map(function(q){return Math.abs(q.chg);}))||1,g=el('div','yrB'); g.setAttribute('role','group');g.setAttribute('aria-label','해 고르기');
+sm.forEach(function(s){var q=s.y,b=el('button','',''),h=el('i',s.chg<0?'m':'');b.type='button';b.appendChild(el('span','v',vSH(s.chg)));h.style.height=hid()?'8px':Math.max(4,Math.round(Math.abs(s.chg)/ top*64))+ 'px';b.appendChild(h);b.appendChild(el('span','y',String(q)));b.setAttribute('aria-pressed',q===y?'true':'false');b.onclick=function(){if(q===y){return;}y=q;buzz(6);paint();body.querySelector('[aria-pressed="true"]').focus();};g.appendChild(b);});
 body.appendChild(g);
 }
 body.appendChild(el('p','yrV ' + cls(r.chg),r.chg===0?'±0':vS(r.chg)));
@@ -3382,6 +3382,7 @@ var L=el('div','whL'),rl=recList().map(function(o){return o.date;});
 ds.forEach(function(d){
 var ok=rl.indexOf(d)>=0,b=el('button','mi memI','');b.type='button';b.disabled=!ok;
 b.appendChild(el('span','memD',dlong(d)));b.appendChild(el('span','memT',memoOf(d)));
+var k=trend?trend.dates.indexOf(d):-1,p=k>=0?prevFix(trend,k):-1,c=p>=0&&trend.net[k]!==null?trend.net[k]- trend.net[p]:0;if(c){b.appendChild(el('span','memC ' + cls(c),vSH(c)));}
 b.onclick=function(){if(mode==='edit'&&edited){if(!DRAFT.can()){popSay('적던 값을 먼저 저장해 주세요','warn');return;}DRAFT.flush();}popClose(true);say('');showHome(d);$('dateBtn').focus();};L.appendChild(b);
 });
 body.appendChild(L);
@@ -3434,9 +3435,9 @@ function openDays(){
 if(!D){return;}
 popOpen('days','만기·기념일',function(body,btns){
 var L=el('div','whL'),paint=function(){
-L.textContent='';var a=myDays(),row=function(n,d,ic){var r=el('div','dayR'),t=el('span','memT',''),q=daysBetween(D.today,d);if(ic){r.appendChild(aIco(ic));}t.appendChild(el('b','',n));t.appendChild(el('span','memD',dlong(d)));r.appendChild(t);r.appendChild(el('span','dN' +(q<0?' off':''),q===0?'오늘':q<0?'지남':q.toLocaleString('ko-KR')+ '일 뒤'));r.dataset.d=d;return r;};
+L.textContent='';var a=myDays(),row=function(n,d){var r=el('div','dayR'),t=el('span','memT',''),q=daysBetween(D.today,d);t.appendChild(el('b','',n));t.appendChild(el('span','memD',dlong(d)));r.appendChild(t);r.appendChild(el('span','dN' +(q<0?' off':''),q===0?'오늘':q<0?'지남':q.toLocaleString('ko-KR')+ '일 뒤'));r.dataset.d=d;return r;};
 a.forEach(function(x,j){var r=row(x.n,x.d),del=popBtn('','mgB dx',function(){a.splice(j,1);prefSet('asset.days',a.length?JSON.stringify(a):null);PREFS.mark('days');buzz(6);paint();popSay('');if(chartsOpen){draw();}});del.setAttribute('aria-label',x.n + ' 지우기');r.appendChild(del);L.appendChild(r);});
-D.assets.forEach(function(x){if(active(x,D.today)&&YMD.test(x.end||'')){L.appendChild(row(nmOf(x.name).replace(/\([^)]*\)$/,'')+ ' 만기',x.end,x.name));}});
+D.assets.forEach(function(x){if(active(x,D.today)&&YMD.test(x.end||'')){L.appendChild(row(nmOf(x.name).replace(/\([^)]*\)$/,'')+ ' 만기',x.end));}});
 [].slice.call(L.children).sort(function(x,y){return x.dataset.d<y.dataset.d?-1:1;}).forEach(function(r){L.appendChild(r);});
 };
 paint();body.appendChild(L);
