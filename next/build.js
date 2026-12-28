@@ -12,7 +12,7 @@ const old = fs.readdirSync(at('src')).filter(f => /^\d\d-.*\.js$/.test(f)).map(f
 const add = fs.readdirSync(at('next/src')).filter(f => /^\d\d[a-z]-.*\.js$/.test(f)).map(f => [f, read('next/src/' + f)]);
 const all = old.concat(add).sort((a, b) => a[0] < b[0] ? -1 : 1), note = '/* 자산 기록 다음 버전 미리보기 · next/build.js가 만들어요 */\n';
 let js = all.map(x => x[1]).join('\n'); js = swap(js, "(window.__pvIsolated ? 'pv22:' : '')", "'pv43:'", '저장 칸');
-const css = read('src/app.css') + '\n' + read('next/src/next.css'), demo = patched('demo.js', read('src/demo.js'));
+const css = read('src/app.css') + '\n' + read('next/src/next.css') + '\n' + read('next/src/ui.css') + '\n' + read('next/src/colors.css'), demo = patched('demo.js', read('src/demo.js'));
 const outJs = note + T.slimJs(js), outCss = note + T.slimCss(css);
 const tag = V + '.' + require('crypto').createHash('sha256').update(outJs + outCss + demo).digest('hex').slice(0, 6);
 const html = T.previewHtml(require('./html.js')(read('src/index.html')).replace(/\?v=\d+/g, '?v=' + V), V, tag).replace('화면 43 미리보기', '다음 버전 미리보기');

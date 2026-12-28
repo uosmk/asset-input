@@ -12,7 +12,7 @@ module.exports = {
     ['return { load: K.load, get: function () { return v ? v.n : 0; }', 'return { load: K.load, get: function () { return v ? v.n : window.__pvQty || 0; }']
   ],
   '05-load.js': [['    if (busy || popKind || dsOpen', '    if (homeHold() || busy || popKind || dsOpen']], /* 줄을 끄는 동안에는 새 값이 와도 기다려요 */
-  '27-fit.js': [["b.classList.remove('two'); if (b.querySelectorAll(", "b.classList.remove('two'); if (b.classList.contains('rv') && lookNow() !== '0') { return; } if (b.parentNode.classList.contains('hA') && b.children.length > 3) { b.classList.add('two'); fitNames(b); return; } if (b.querySelectorAll("]],
+  '27-fit.js': [["b.classList.remove('two'); if (b.querySelectorAll(", "b.classList.remove('two'); if (b.classList.contains('rv') && lookNow() !== '0') { return; } if (b.parentNode.classList.contains('hA') && haTwo()) { b.classList.add('two'); fitNames(b); return; } if (b.querySelectorAll("]],
   '06-steps.js': [
     ["    if (wantReview || listMode()) { wantReview = false; showReview(); } else { showStep(firstIdx()); }\n    gapSoon();", "    if (lookNow() !== '0' && !cur.recorded && !cur.old) { wantReview = false; ledOpen(); return; }\n    if (wantReview || listMode()) { wantReview = false; showReview(); } else { showStep(firstIdx()); }\n    gapSoon();"],
     ["if (wantReview || listMode() || to < 0)", "if (wantReview || listMode() || to < 0 || lookNow() !== '0')"], /* 비트코인은 오늘 시세로 셈한 금액을 예상 값으로 */
@@ -27,6 +27,7 @@ module.exports = {
     ["      var ob = el('button', 'tbk', '하나씩');", "      tl.appendChild(camBtn()); var ob = el('button', 'tbk', '하나씩');"]
   ],
   '10-done.js': [
+    ["    undo.onclick = function () { withLogin(doUndo); };\n    syncGuard(); fitList();\n", "    undo.onclick = function () { withLogin(doUndo); };\n    syncGuard(); fitList(); haSaved(r);\n"],
     ["      row.onclick = function () { if (swiped())", "      row.dataset.a = a.name; row.onclick = function () { if (swiped())"],
     ["var ss = mode === 'done' && typeof chg === 'number' ? sumStrip(date, chg) : null; if (ss)", "if (mode === 'done' && !(D.last && D.last.date > date)) { wrap.appendChild(towerBox(date, rv)); } var ss = mode === 'done' && typeof chg === 'number' ? sumStrip(date, chg) : null; if (ss)"],
     ["else if (df === 0) { var run", "else if (df === 0 && !(mode === 'home' && homeNow().live)) { var run"],
@@ -34,6 +35,7 @@ module.exports = {
   ],
   '11-dates.js': [['recList()[homeK] : null; return h', 'homeList()[homeK] : null; return h']],
   '12-chart.js': [
+    ["p.appendChild(el('p', 'note', t)); $('mix').hidden = true;", "p.appendChild(el('p', 'note', t)); emptyGo(t || ''); $('mix').hidden = true;"],
     ["    oneA = typeof asset === 'string' ? asset : '';", "    futOff(); futReset(); oneA = typeof asset === 'string' ? asset : '';"],
     ["    else { stopRoll(hv); hv.textContent = value; if (chartsOpen && was && was !== value && hv.classList) { hv.classList.remove('bump'); void hv.offsetWidth; hv.classList.add('bump'); } }", "    else if (was !== value) { if (chartsOpen && was && !tipOn && !futSlide) { rollText(hv, value, 320); } else { stopRoll(hv); hv.textContent = value; } } /* 손가락으로 밀 때는 바로, ‹ ›로 옮길 때는 바뀐 자리만 굴려요 */"]
   ],
@@ -73,6 +75,7 @@ module.exports = {
     ["n.id === 'rng' || n.tagName === 'BUTTON' || n.tagName === 'INPUT') { return; } }", "n.id === 'rng' || n.id === 'futC' || n.tagName === 'BUTTON' || n.tagName === 'INPUT') { return; } }"],
     ["if (n.id === 'seg' || n.id === 'rng' || n.id === 'plot' || n.tagName === 'BUTTON') { return; } }", "if (n.id === 'seg' || n.id === 'rng' || n.id === 'plot' || n.id === 'futC' || n.tagName === 'BUTTON') { return; } }"]
   ],
+  '13-goal.js': [["v === goalNow() ? goalEta(trend) : '';", "v === goalNow() ? futEta() : '';"]],
   '14-compare.js': [
     ["view === 'mix' ? '총합' : '순자산';", "view === 'mix' && mixAll ? '총합' : '순자산';"],
     ["rows = rows.concat(df.slice(0, window.innerHeight < 600 ? 1 : window.innerHeight <= 700 ? 2 : 3));", "var cn = window.innerHeight < 600 ? 1 : window.innerHeight <= 700 ? 2 : 3; if (df.length > cn + 1 && cn > 1 && window.innerHeight < 780) { cn--; } rows = rows.concat(df.slice(0, cn), restRow(df, cn));"],
@@ -91,6 +94,7 @@ module.exports = {
     ["    var n = recList().length, t = homeK + d;", "    var n = homeList().length, t = homeK + d;"],
     ["homeK >= recList().length - 1); };", "homeK >= homeList().length - 1); };"]
   ],
+  '28-lock.js': [["$('lockP').textContent = tx[1];", "$('lockP').textContent = tx[1] || lockDue(m);"]],
   '29-menu.js': [
     ["$('menuT').textContent = p === 'set' ? '설정' : '메뉴'; $('mBack').classList.toggle('hide', p !== 'set');", "$('menuT').textContent = p === 'set' ? '설정' : p === 'out' ? '로그아웃·지우기' : '메뉴'; $('mBack').classList.toggle('hide', p === 'main'); $('mBack').setAttribute('aria-label', p === 'out' ? '설정으로' : '메뉴로');"],
     ["  $('mBack').onclick = function () { menuPage('main', 'mSet'); };", "  function menuUp() { if (menuP === 'out') { menuPage('set', 'mAway'); } else { menuPage('main', 'mSet'); } }\n  $('mBack').onclick = menuUp; $('mAway').onclick = function () { buzz(4); menuPage('out', 'mBack'); };\n  $('mGoal').onclick = function () { closeMenu(); openGoal(); }; $('mDays').onclick = function () { closeMenu(); openDays(); };"],
@@ -101,9 +105,11 @@ module.exports = {
     ["popOpen('hist', '고친 이력'", "popOpen('hist', '고친 기록'"],
     ["popOpen('days', '표시할 날'", "popOpen('days', '만기·기념일 표시'"]
   ],
-  '30-assets.js': [['var hd = recList()[homeK];', 'var hd = homeList()[homeK];']],
+  '30-assets.js': [["mgBtn('고치기', 'mgB', ", "mgBtn('고치기', 'mgB go', "], ['var hd = recList()[homeK];', 'var hd = homeList()[homeK];']],
   /* 가짜 값: 비트코인 수량과 시세, 다가오는 날, 만기 하나 */
   'demo.js': [
+    ["  if (q.indexOf('many') >= 0) {", "  var MANY = Number((/[?&]n=(\\d+)/.exec(location.search) || [])[1]) || (q.indexOf('many') >= 0 ? 15 : 7); /* ?n=10: 자산 수 바꿔 보기(7~20) */\n  if (MANY > 7) {"],
+    ["['빌려준 돈', 300000, 1]].forEach(", "['빌려준 돈', 300000, 1], ['퇴직연금', 2700000, 1], ['여행 통장', 640000, 1], ['경조사 통장', 410000, 1], ['주택 적금', 1200000, 1], ['적립 펀드', 860000, 1]].slice(0, MANY - 7).forEach("],
     ["var last = [3120000, 15420000,", "var last = [3120000, 15920000,"],
     ["  window.google = { accounts:", "  window.__pvQty = 11550000; /* 지어낸 수량(사토시) */\n  if (localStorage.getItem('asset.days') === null) { localStorage.setItem('asset.days', JSON.stringify([{ n: '전역', d: '2027-02-15' }, { n: '복학', d: '2027-03-02' }])); } /* 지어낸 날짜 */\n  window.google = { accounts:"],
     ["if (q.indexOf('ended') < 0) { data.manage.list[2].end = '2027-02-16'; assets[2].end = '2027-02-16'; }", "if (q.indexOf('ended') < 0) { data.manage.list[3].end = '2027-02-10'; assets[3].end = '2027-02-10'; }"],

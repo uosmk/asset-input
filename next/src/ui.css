@@ -1,0 +1,55 @@
+/* ==========================================================================
+   모든 화면이 함께 쓰는 모양 (맨 뒤에 붙어서 앞의 것을 맞춰요)
+   둥글기·버튼 높이·묶음 색은 아래 값만 써요. 화면을 더할 때도 이 값과 이 이름들을 그대로 쓰면 같은 모양이 돼요.
+   보이는 버튼은 40, 손가락이 닿는 넓이는 48. 여백은 8·16·24 그대로.
+   ========================================================================== */
+:root { --b: 40px; --r1: 10px; --r2: 14px; --r3: 20px; --grp: var(--field); --lift: #ffffff; }
+:root:where([data-dark]) { --lift: #3a3d43; }
+/* 1. 버튼: 하는 일 하나만 진하게, 나머지는 옅은 바탕 */
+:is(#app, .sheet, .menu, .lock) :is(.save, .ghost) { position: relative; height: var(--b); min-height: 0; border-radius: var(--r1); font-size: 15px; font-weight: 700; }
+:is(#app, .sheet, .menu, .lock) :is(.save, .ghost)::before { content: ""; position: absolute; inset: -4px 0; }
+:is(#app, .sheet, .menu, .lock) .ghost:not(.ico):not(.warn) { border: 0; background: var(--accent-soft); }
+#app .pair.nav { align-items: center; } #app .save.two { flex-direction: row; gap: var(--s1); } #app .save.two .b1 { font-size: 15px; } #app .save.two .b2 { font-size: 12px; opacity: .75; }
+#app[data-look] .pair.nav.home { grid-template-columns: auto; justify-content: center; } #app #homeGo { width: auto; min-width: 176px; padding: 0 var(--s3); } #app #homeGo.rest { background: var(--accent-soft); color: var(--ink); }
+#app .pair.three.nav { grid-template-columns: var(--b) 1fr 1fr; }
+/* 2. 묶음 목록: 둥근 바탕 하나에 줄을 담고, 선은 글자가 시작하는 곳부터 */
+.mg1 { overflow: hidden; border-radius: var(--r2); background: var(--grp); }
+.mg1 .mi, .mg1 .thm { position: relative; gap: 12px; min-height: 48px; padding: 0 var(--s2); border-top: 0; font-size: 16px; font-weight: 600; } .mg1 .thm { gap: 0; }
+.mg1 > * + *::before { content: ""; position: absolute; left: var(--sep, 16px); right: 0; top: 0; height: 1px; background: var(--line); } .mg1.ic { --sep: 50px; } .mg1 > .hide + *::before { display: none; } .mg1 > :not(.hide) ~ .hide + *::before { display: block; }
+.mg1 .mi.new::after { right: 40px; } .mic { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mg1 .mr { margin-left: -4px; opacity: .55; } .mg1 .miV { font-size: 15px; font-weight: 500; } #menu .mgh { margin: 0 0 6px; padding: 0 var(--s2); font-size: 13px; font-weight: 600; }
+.mgrp + .mgrp, #menu .mgrp.far { margin-top: var(--s2); }
+/* 3. 창: 고르는 창은 아래에서 올라오는 시트, 글자를 치는 창은 자판에 안 가리게 위에 뜨는 판. 머리는 가운데 제목과 둥근 닫기 */
+.menu .menuHead { display: grid; grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); gap: 0; margin: 0 -8px; } .menu .menuHead h2 { grid-column: 2; grid-row: 1; text-align: center; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu .menuHead .xB { grid-column: 3; grid-row: 1; margin: 0; } .menu .menuHead .xB.bkB { grid-column: 1; }
+.xB { position: relative; } .xB:not(.bkB)::before { content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: var(--accent-soft); } .xB:not(.bkB) svg { position: relative; width: 18px; height: 18px; stroke-width: 2.4; color: var(--mute); }
+.menu:not(#pop.bot):not(#menu) { padding: var(--s1); } .menu:not(#pop.bot):not(#menu) .menuIn { margin-top: env(safe-area-inset-top); padding-top: var(--s1); border-radius: var(--r3); max-height: calc(100% - env(safe-area-inset-top)); }
+#menu { align-items: flex-end; } #menu .menuIn { position: relative; max-height: 94%; padding: var(--s1) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom)); border-radius: var(--r3) var(--r3) 0 0; box-shadow: 0 -12px 36px rgba(0, 0, 0, .22); }
+#menu .grab { display: block; } #menu .menuHead, #menu .grab { touch-action: none; } #menu .grab, #pop.bot .grab { width: 36px; height: 5px; margin-bottom: 0; }
+/* 4. 여러 개 가운데 고르기: 나눠진 단추 하나 */
+#charts .ctl .rng, .unit { position: relative; display: flex; align-self: center; height: 48px; margin: 0; padding: 0 2px; box-shadow: none; border-radius: 0; } #charts .ctl .rng::before, .unit::before { content: ""; position: absolute; inset: 8px 0; border-radius: 9px; background: var(--accent-soft); }
+#charts .ctl .rng button, .unit button, .mg1 .thm button { position: relative; z-index: 0; height: 48px; min-width: 48px; margin: 0; padding: 0 10px; border: 0; border-radius: 0; background: transparent; color: var(--mute); font-size: 13px; font-weight: 600; }
+#charts .ctl .rng button::before, .unit button::before, .mg1 .thm button::before { content: ""; position: absolute; z-index: -1; inset: 10px 0; border-radius: 7px; background: transparent; }
+:is(#charts .ctl .rng, .unit, .mg1 .thm) button[aria-pressed="true"] { background: transparent; color: var(--ink); font-weight: 700; } :is(#charts .ctl .rng, .unit, .mg1 .thm) button[aria-pressed="true"]::before { background: var(--lift); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+#charts .ctl .rng.hide { display: none; } .mg1 .thm button[aria-pressed="true"]::before { background: var(--accent-soft); box-shadow: none; }
+#charts .seg::before { border-radius: 9px; }
+#charts .ctl .kb { font-weight: 600; }
+/* 자산 목록: 줄 전체를 누르면 고치기. 단추 대신 꺾쇠 */
+.mgList { overflow: hidden; border-radius: var(--r2); background: var(--grp); } .mgH { margin: var(--s2) 0 6px; padding: 0 var(--s2); font-size: 13px; font-weight: 600; } .mgList .mgRow { position: relative; min-height: 56px; padding: 6px var(--s2); border-bottom: 0; gap: 12px; } .mgList .mgRow + .mgRow::before { content: ""; position: absolute; left: 56px; right: 0; top: 0; height: 1px; background: var(--line); }
+.mgList .mgRow .aic { flex: none; width: 28px; height: 28px; margin: 0; } .mgName .nm { font-size: 16px; font-weight: 600; } .mgB { height: var(--b); border: 0; background: var(--accent-soft); } .mgB.go { position: static; width: 8px; min-width: 8px; height: 8px; margin-right: 4px; padding: 0; border: solid var(--mute); border-width: 2px 2px 0 0; border-radius: 1px; background: transparent; font-size: 0; opacity: .55; transform: rotate(45deg); }
+.mgList .mgRow:has(> .mgB.go) { cursor: pointer; } .mgBody { scrollbar-width: none; } .mgBody::-webkit-scrollbar { display: none; } .mgFoot { border-top: 0; padding-top: var(--s1); }
+/* 5. 잠금: 둥근 숫자판 */
+#lock .pad { justify-items: center; gap: 12px 0; max-width: 300px; margin-left: auto; margin-right: auto; } #lock .pk { width: 72px; height: 72px; border-radius: 50%; font-size: 28px; font-weight: 500; background: var(--accent-soft); } #lock .pk.fn, #lock .pk:empty { background: transparent; font-size: 15px; font-weight: 600; } #lock .lockAlt { text-decoration: none; }
+@media (max-height: 700px) { #lock .pk { width: 60px; height: 60px; } #lock .pad { gap: 8px 0; } .mg1 .mi { min-height: 44px; } .mgrp + .mgrp, #menu .mgrp.far { margin-top: 12px; } }
+/* 6. 홈: 지금 있는 화면의 아이콘은 숨겨 위를 비워요 */
+#app .top #homeBtn[aria-current="page"] { display: none; } #app .top { padding-bottom: var(--s2); }
+.missB { border-radius: var(--r2); } #app.led .rr.memo { display: none; } .rr.pick .v { text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+#app .hT { margin-top: 0; }
+.note .kb { display: block; margin: var(--s1) auto 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .menu:not(.hide):not(#pop.bot):not(#menu) .menuIn { animation: popIn .28s var(--spring) both; } #menu:not(.hide) .menuIn { animation: riseUp .35s var(--spring) both; } #menu .menuIn.held { animation: none; } #menu .menuIn.glide { transition: transform .3s var(--spring); }
+  @keyframes popIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+  .unit button::before { transition: background-color .2s; } .xB:active { transform: scale(var(--press)); }
+}
+ .mg1 #pvN { justify-content: space-between; }
+ .hA .va.zero { color: var(--mute); }
