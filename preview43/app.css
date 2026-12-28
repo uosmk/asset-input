@@ -1459,6 +1459,9 @@ to{transform: translateY(170px)}
 .kb{box-shadow: none;background-color: var(--accent-soft);font-weight: 600}
 .kb[aria-pressed="true"]{background-color: var(--accent)}
 .ledB .kb{font-size: 14px}
+#app:has(.nav.home) .foot > .msg,#app.led .foot > .msg{position: absolute;left: 0;right: 0;top: auto;bottom: calc(100% - var(--s1));transform: none;justify-content: center;padding: var(--s1);text-align: center;background: var(--paper);font-weight: 600}
+#app:has(.nav.home) .foot > .msg:empty,#app.led .foot > .msg:empty{display: none}
+.seg.yrs button{min-width: 0;flex: 1 1 0;padding: 0 var(--s1)}
 :root{--b: 40px;--r1: 10px;--r2: 14px;--r3: 20px;--grp: var(--field);--lift: #ffffff}
 :root:where([data-dark]){--lift: #3a3d43}
 :is(#app,.sheet,.menu,.lock) :is(.save,.ghost){position: relative;height: var(--b);min-height: 0;border-radius: var(--r1);font-size: 15px;font-weight: 700}
