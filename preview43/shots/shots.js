@@ -27,7 +27,7 @@
         var f = document.createElement('div'); f.className = 'f'; f.innerHTML = '<p>' + s + ' · ' + v + '</p>'; var fr = document.createElement('iframe'); fr.width = W; fr.height = H; f.appendChild(fr); box.appendChild(f);
         Object.keys(localStorage).filter(function (k) { return k.indexOf('pv43:') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); if (sc.ls) { Object.keys(sc.ls).forEach(function (k) { localStorage.setItem('pv43:' + k, sc.ls[k]); }); }
         fr.src = (v + '/') + 'index.html?t=' + Date.now() + '&fast' + (sc.q ? '&' + sc.q : '') + (extra ? '&' + extra.replace(/~/g, '&') : '');
-        await new Promise(function (r) { fr.onload = r; }); await wait(sc.w0 || 900); await run(fr.contentWindow, sc.st || [], f.firstChild); await wait(sc.w1 || 700);
+        await new Promise(function (r) { fr.onload = r; }); await wait(sc.w0 || 900); await run(fr.contentWindow, sc.st || [], f.firstChild); var ae = fr.contentDocument.activeElement; if (ae && ae.blur && ae.tagName === 'BUTTON') { ae.blur(); } await wait(sc.w1 || 700);
       }
     }
     document.title = 'done'; var z = document.createElement('p'); z.textContent = '모두 띄움'; z.style.position = 'fixed'; z.style.right = '4px'; z.style.top = '0'; document.body.appendChild(z);

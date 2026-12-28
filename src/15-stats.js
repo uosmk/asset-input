@@ -35,6 +35,7 @@
   function openCharts(asset, from, to) { /* asset '' = 전체. from·to를 주면 그 두 날을 견줘요 */
     if (!D || chartsOpen || stale) { return; }
     ST.a = typeof asset === 'string' ? asset : ''; ST.via = false; ST.fd = typeof from === 'string' ? from : ''; ST.d = typeof to === 'string' ? to : ''; ST.tab = 'chg'; ST.vw = null; futReset(); if (ST.r === 'fut') { ST.r = '12'; } if (from) { ST.r = 'all'; ST.k = 'line'; }
+    if (ST.d && !from && recList().length && recList().pop().date === ST.d && !(HA && HA.T.S.live)) { ST.d = ''; } /* 맨 끝 기록에서 들어오면 '지금': 조금 뒤 시세가 와도 오늘을 따라가요 */
     if (!ST.d && wantAt && recList().length && wantAt !== homeList()[homeList().length - 1].date) { ST.d = wantAt; } /* 지난 날을 보던 홈에서 들어오면 그날 */
     stBack = document.activeElement || null; chartsOpen = true; unshut('charts'); $('app').setAttribute('aria-hidden', 'true'); guardLater(); $('chartClose').focus();
     if (trend) { draw('in'); return; }

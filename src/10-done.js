@@ -16,7 +16,7 @@
     showBal(r.net, r.total, r.chg, (pt2 === null || pt2 === undefined) ? null : r.total - pt2);
     var row3 = el('div', 'pair three');
     var undo = navBtn('되돌리기', 'ghost', 'undoBtn', null);
-    var back = icoBack(doneBack, '이 날짜 다시 고치기');
+    var back = navBtn('고치기', 'ghost', 'fixBtn', doneBack);
     var again = navBtn('홈화면', 'save', 'againBtn', doneHome); /* 화면 25: 처음으로 → 홈화면 */
     row3.className = 'pair three nav'; row3.appendChild(back); if (!r.noUndo) { row3.appendChild(undo); } else { row3.className = 'pair nav'; } row3.appendChild(again); /* 22.8.13: 이전은 화살표로 앞에 */
     $('btns').textContent = ''; $('btns').appendChild(row3);

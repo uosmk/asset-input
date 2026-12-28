@@ -81,7 +81,7 @@
   $('chartMore').onclick = function () {
     if (!trend || !ST.T) { return; }
     popOpen('more', '더보기', function (body) {
-      var L = el('div', 'whL'), add = function (t, v, fn) { var b = el('button', 'mi', ''); b.type = 'button'; b.appendChild(el('span', 'mt', t)); if (v) { b.appendChild(el('span', 'miV', v)); } b.onclick = function () { fn(b); }; L.appendChild(b); };
+      var L = el('div', 'mg1'), add = function (t, v, fn) { var b = el('button', 'mi', ''); b.type = 'button'; b.appendChild(el('span', 'mt', t)); if (v) { b.appendChild(el('span', 'miV', v)); } b.onclick = function () { fn(b); }; L.appendChild(b); };
       var P = stPos(ST.T), d = P.i === ST.T.live ? '' : ST.T.dates[P.i], oi = d && optAt(d) ? optIndex(d) : -1;
       if (oi >= 0) { add(dnear(d) + ' 기록 고치기', '', function () { popClose(true); editFromChart(oi); }); }
       add(usd() ? '원으로 보기' : '달러로 보기', '', function () { popClose(true); toggleCur(); });

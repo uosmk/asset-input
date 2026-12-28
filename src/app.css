@@ -1069,14 +1069,14 @@ html.fit3 body:has(.stp) .bal { margin-bottom: var(--s1); }
 .card .dl, .rowB .vd { font-size: 13px; } .rr > .c, .rr > .s { font-size: 13px; }
 /* 아래에서 올라오는 창 */
 .grab { display: none; flex: none; align-self: center; width: 32px; height: 4px; margin: 0 0 var(--s1); border-radius: 2px; background: var(--fieldLine); }
-#pop.bot { align-items: flex-end; }
-#pop.bot .menuIn { border-radius: 20px 20px 0 0; padding: var(--s1) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom)); box-shadow: 0 -12px 36px rgba(0, 0, 0, .22); overflow: visible; max-height: 92%; }
-#pop.bot .grab { display: block; } #pop.bot .menuHead { touch-action: none; } #pop.bot .grab { touch-action: none; }
-#pop.bot .menuIn::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 64px; background: var(--paper); } #pop.bot .menuIn { position: relative; }
-#pop.bot .popB { overflow: hidden; } #pop.bot .rsL, #pop.bot .whL { max-height: 56vh; max-height: 56dvh; }
+:is(#pop, #dates).bot { align-items: flex-end; }
+:is(#pop, #dates).bot .menuIn { border-radius: 20px 20px 0 0; padding: var(--s1) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom)); box-shadow: 0 -12px 36px rgba(0, 0, 0, .22); overflow: visible; max-height: 92%; }
+:is(#pop, #dates).bot .grab { display: block; } :is(#pop, #dates).bot .menuHead { touch-action: none; } :is(#pop, #dates).bot .grab { touch-action: none; }
+:is(#pop, #dates).bot .menuIn::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 64px; background: var(--paper); } :is(#pop, #dates).bot .menuIn { position: relative; }
+:is(#pop, #dates).bot .popB { overflow: hidden; } :is(#pop, #dates).bot .rsL, :is(#pop, #dates).bot .whL { max-height: 56vh; max-height: 56dvh; }
 @media (prefers-reduced-motion: no-preference) {
-  #pop.bot:not(.hide) .menuIn { animation: riseUp .35s var(--spring) both; }
-  #pop.bot .menuIn.held { animation: none; } #pop.bot .menuIn.glide { transition: transform .3s var(--spring); }
+  :is(#pop, #dates).bot:not(.hide) .menuIn { animation: riseUp .35s var(--spring) both; }
+  :is(#pop, #dates).bot .menuIn.held { animation: none; } :is(#pop, #dates).bot .menuIn.glide { transition: transform .3s var(--spring); }
 }
 @keyframes riseUp { from { transform: translateY(100%); } to { transform: none; } }
 /* 자산이 많을 때: 두 칸 */

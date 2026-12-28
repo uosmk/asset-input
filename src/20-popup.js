@@ -16,17 +16,17 @@
     popUnder = chartsOpen ? $('charts') : $('app');
     $('popT').textContent = title; $('popBody').textContent = ''; $('popBtns').textContent = ''; popSay('');
     $('popClose').hidden = kind === 'mat' || kind === 'gap'; /* 22.8.16: 확인 창은 '다시 볼게요'가 닫기라 머리 닫기는 숨겨요(버튼 수 줄이기) */
-    $('pop').classList.toggle('bot', has(BOT, kind)); $('pop').querySelector('.menuIn').style.removeProperty('transform'); $('pop').querySelector('.menuIn').classList.remove('held', 'glide');
+    $('pop').classList.toggle('bot', !has(TOP, kind)); $('pop').querySelector('.menuIn').style.removeProperty('transform'); $('pop').querySelector('.menuIn').classList.remove('held', 'glide');
     $('pop').setAttribute('data-k', kind); /* 22.9.2: 순서 창은 알림 한 줄 자리를 미리 잡아 버튼이 안 움직여요 */
     build($('popBody'), $('popBtns')); popKey = leftKey(kind, title); leftBack(popKey, $('popBody'));
     guardLater(); unshut('pop'); popUnder.setAttribute('aria-hidden', 'true');
     setTimeout(function () { if (!popKind) { return; } var f = $('pop').querySelector('input') || $('popClose'); if (f) { try { f.focus(); } catch (x) {} } }, 30);
   }
-  /* 화면 41: 글자를 치지 않는 창은 엄지가 닿는 아래에서 올라와요. 머리를 잡고 내리면 닫혀요(손가락을 1:1로 따라오고, 놓은 속도로 정해요).
+  /* 화면 41: 글자를 치지 않는 창은 모두 엄지가 닿는 아래에서 올라와요. 머리를 잡고 내리면 닫혀요(손가락을 1:1로 따라오고, 놓은 속도로 정해요).
      글자를 치는 창은 자판에 가리지 않게 위에 있어요 */
-  var BOT = { rest: 1, gap: 1, why: 1, ask: 1, keep: 1, boxes: 1, csv: 1, dev: 1, prob: 1 };
+  var TOP = { mat: 1, memo: 1, flow: 1, targets: 1, days: 1 };
   (function () {
-   [$('pop'), $('menu')].forEach(function (p) { var box = p.querySelector('.menuIn'), st = null, tm = 0;
+   [$('pop'), $('menu'), $('dates')].forEach(function (p) { var box = p.querySelector('.menuIn'), st = null, tm = 0;
     var put = function (y) { if (y) { box.style.setProperty('transform', 'translateY(' + y.toFixed(1) + 'px)'); } else { box.style.removeProperty('transform'); } };
     var nowY = function () { try { return new DOMMatrix(getComputedStyle(box).transform).m42 || 0; } catch (x) { return 0; } };
     p.addEventListener('pointerdown', function (e) {
@@ -43,7 +43,7 @@
       if (!st || e.pointerId !== st.id) { return; } var s = st; st = null; if (!s.on) { box.classList.remove('held'); return; }
       var a = s.l[0], z = s.l[s.l.length - 1], v = e.type === 'pointerup' && z[0] > a[0] && e.timeStamp - z[0] < 80 ? (z[1] - a[1]) / (z[0] - a[0]) : 0, y = nowY(), h = box.offsetHeight;
       box.classList.add('glide'); void box.offsetWidth;
-      if (e.type === 'pointerup' && y + v * 160 > h * 0.4) { box.classList.remove('glide'); if (p.id === 'menu') { closeMenu(); } else if (popKind) { popLeave(); } }
+      if (e.type === 'pointerup' && y + v * 160 > h * 0.4) { box.classList.remove('glide'); if (p.id === 'menu') { closeMenu(); } else if (p.id === 'dates') { $('datesClose').onclick(); } else if (popKind) { popLeave(); } }
       else { put(0); tm = setTimeout(function () { box.classList.remove('glide'); }, 380); /* held는 남겨 둬요. 떼면 올라오는 움직임이 다시 나와요 */ }
     };
     p.addEventListener('pointerup', end); p.addEventListener('pointercancel', end);
