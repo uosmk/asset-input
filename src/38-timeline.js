@@ -21,13 +21,16 @@
     var r = $('rows'), sp = $('hSp'), l = r.querySelector('.dn .dnl'), tot = r.clientHeight + sp.clientHeight, B = l ? [].slice.call(l.querySelectorAll('.rowB')) : [], n = B.length; if (!n || !r.clientHeight) { return; } l.classList.add('two');
     var ex = 0; [].forEach.call(l.parentNode.children, function (c) { if (c !== l && !c.classList.contains('dsp')) { ex += c.offsetHeight + 16; } });
     if (!haFold || haFold.n !== n || Math.abs(haFold.tot - tot) > 3 && !(HA && HA.g) && !fdMoving()) {
-      var av = tot - 12 - ex, R = Math.max(40, Math.min(60, Math.floor((av - 28) * 0.6 / 5))), ch = Math.max(96, av - Math.max(R * 5, Math.ceil(n / 2) * HA_ROW) - 1); haFold = { n: n, tot: tot, L: Math.max(120, Math.min(Math.max(R * 5, Math.ceil(n / 2) * HA_ROW), av - ch)), ch: ch, A: av }; sp.style.setProperty('--ch', ch + 'px');
+      var av = tot - 12 - ex, R = Math.max(40, Math.min(60, Math.floor((av - 28) * 0.6 / 5))), ch = Math.max(96, av - Math.max(R * 5, Math.ceil(n / 2) * HA_ROW) - 1); haFold = { cols: haFold ? haFold.cols : 0, n: n, tot: tot, L: Math.max(120, Math.min(Math.max(R * 5, Math.ceil(n / 2) * HA_ROW), av - ch)), ch: ch, A: av }; sp.style.setProperty('--ch', ch + 'px');
     }
-    var F = haFold, cols = l.children.length > 2 && l.children[2].offsetTop === l.children[0].offsetTop ? 3 : 2, N = Math.ceil(n / cols), h = Math.max(HA_ROW, Math.floor(F.L / Math.max(5, N) * 10) / 10), h1 = Math.max(h, Math.min(N < 3 ? 128 : FD_ROW, Math.floor(F.A / N * 10) / 10)), z = h < 40 ? [12, 14, 16] : h < 46 ? [13, 15, 18] : [14, 16, 20], S = Math.max(1, Math.min(1.46, 1 + (h1 / h - 1) * 0.72));
-    F.h = h; F.h1 = h1; F.z = z; F.S = S; F.cols = cols; F.long = h * N > F.L + 1; F.rows = l.children; var P = { '--rh0': h + 'px', '--rh1': h1 + 'px', '--f1': z[0] + 'px', '--f2': z[1] + 'px', '--ic': z[2] + 'px', '--k1': S.toFixed(4) }; Object.keys(P).forEach(function (k) { l.style.setProperty(k, P[k]); });
-    l.classList.toggle('long', F.long && FD.p < 1 || h1 * N > F.A + 1);
-    F.nm = B.map(function (b) { /* 긴 이름은 칸에 맞게 조금만 작게(12까지). 접은 때와 편 때를 따로 셈해요 */
-      var t = b.querySelector('.nt'), w = b.clientWidth, now = parseFloat(getComputedStyle(t).fontSize) || z[0], u = (t.scrollWidth + 1) / now, f = function (k) { return Math.max(12, Math.min(z[0] * k, (w - (z[2] + 6) * k) / u)); }, a = f(1), c = Math.max(a, f(S)); t.style.setProperty('--fo', a.toFixed(2) + 'px'); t.style.setProperty('--ff', c.toFixed(2) + 'px'); return a / c;
+    var F = haFold, wide = !$('app').classList.contains('hF') || !l.classList.contains('one'), cols = wide ? l.children.length > 2 && l.children[2].offsetTop === l.children[0].offsetTop ? 3 : 2 : F.cols || 2, N = Math.ceil(n / cols), h = Math.max(HA_ROW, Math.floor(F.L / Math.max(5, N) * 10) / 10), z = h < 40 ? [12, 14, 16] : h < 46 ? [13, 15, 18] : [14, 16, 20];
+    var one = F.A / n >= 30, h1 = one ? Math.min(112, Math.floor(F.A / n * 10) / 10) : Math.max(h, Math.min(N < 3 ? 128 : FD_ROW, Math.floor(F.A / N * 10) / 10)), S = Math.max(1, Math.min(1.46, 1 + (h1 / h - 1) * 0.72)), q = Math.min(1, (h1 - 30) / 34), e = Math.max(0, Math.min(1, (h1 - 64) / 32));
+    var y = one ? [14 + 2 * q + e, 15 + 3 * q + 1.5 * e, Math.round(20 + 8 * q + 4 * e), 8, 12 + q] : [z[0] * S, z[1] * S, z[2] * S, 6 * S, 12], tight = one && h1 < 44; /* 접은 줄: 이름, 금액, 그림, 그림 옆 여백, 바뀐 금액 */
+    FD.m = null; F.h = h; F.h1 = h1; F.one = one; F.cols = cols; F.long = h * N > F.L + 1; F.rows = l.children; var P = { '--rh0': h + 'px', '--rh1': h1 + 'px', '--f1': z[0] + 'px', '--f2': z[1] + 'px', '--ic': z[2] + 'px', '--v1': y[1].toFixed(2) + 'px', '--i1': y[2].toFixed(2) + 'px', '--g1': y[3].toFixed(2) + 'px', '--d1': y[4].toFixed(2) + 'px' }; Object.keys(P).forEach(function (k) { l.style.setProperty(k, P[k]); });
+    l.classList.toggle('one', one); l.classList.toggle('tight', tight); l.classList.toggle('long', F.long && FD.p < 1 || h1 * (one ? n : N) > F.A + 1); var W = l.clientWidth - 32, cw = (W - 16 * (cols - 1)) / cols;
+    B.forEach(function (b) { /* 긴 이름은 자리에 맞게 조금만 작게(12까지). 접은 때와 편 때를 따로 셈해요 */
+      var t = b.querySelector('.nt'), v = b.querySelector('.va').textContent, d = b.querySelector('.vd'), dw = d ? tw(d.textContent, y[4]) + 4 : 0, vw = tw(v, y[1]), now = parseFloat(getComputedStyle(t).fontSize) || z[0], u = (t.scrollWidth + 1) / now, a = Math.max(12, Math.min(z[0], (cw - z[2] - 6) / u)), r = one ? W - 16 - (tight ? vw + dw + 8 : Math.max(vw, dw)) : cw, c = Math.max(12, Math.min(y[0], (r - y[2] - y[3]) / u));
+      t.style.setProperty('--fo', a.toFixed(2) + 'px'); t.style.setProperty('--ff', (one ? c : Math.max(a, c)).toFixed(2) + 'px');
     });
   }
   function haRefit() { /* 아래 버튼이나 알림 줄이 늦게 자리 잡으면 한 번 더 */
@@ -127,9 +130,9 @@
     else if (pi < 0) { haCell('첫 기록', '첫 기록', '', '누르면 그래프'); }
     else { var df0 = net - T.net[pi]; haCell('지난번보다 ' + (df0 ? vSH(df0) : '그대로') + (q ? ', 넣은 돈 ' + (q.dep ? vSH(q.dep) : '없음') : ''), df0 ? hSH(df0) : '그대로', df0 && !hid() ? cls(df0) : '', now ? '누르면 그래프' : '누르면 무엇이 바뀌었는지'); }
     var v = haVals(T, k), pv = now ? haVals(T, T.last) : ah ? homeList().pop().vals : at > 0 ? haVals(T, T.rec[at - 1]) : null, A = allA(); if (!v) { return; }
-    [].forEach.call($('rows').querySelectorAll('.dn .rowB'), function (r) { /* 자산은 이름과 금액만. 얼마나 바뀌었는지는 숫자 아래 금액을 누르면 자산마다 */
+    [].forEach.call($('rows').querySelectorAll('.dn .rowB'), function (r) { /* 폈을 때는 이름과 금액만, 접은 한 줄에는 바뀐 금액도 */
       var i = -1; A.forEach(function (a, j) { if (a.name === r.dataset.a) { i = j; } }); var n = num(v[i]), was = pv ? num(pv[i]) : null, d = n === null || was === null ? 0 : n - was, a = r.querySelector('.va'), t = n === null ? '-' : hF(n), x = r.querySelector('.vd');
-      if (a.__roll) { stopRoll(a); } if (x) { x.remove(); } a.classList.toggle('zero', !n); a.textContent = t; r.setAttribute('aria-label', r.querySelector('.n').textContent + ' ' + (est && d ? '예상 ' : '') + t + (d ? (ah ? ', 지금보다 ' : ', 지난번보다 ') + hSH(d) : '') + '. 누르면 이 자산 그래프');
+      if (a.__roll) { stopRoll(a); } if (!x !== !d || !d) { if (x) { x.remove(); x = null; } FD.m = null; } a.classList.toggle('zero', !n); a.textContent = t; if (d) { if (!x) { x = el('span', 'vd'); a.parentNode.appendChild(x); FD.m = null; } x.className = 'vd ' + cls(d); x.textContent = hSH(d); } r.setAttribute('aria-label', r.querySelector('.n').textContent + ' ' + (est && d ? '예상 ' : '') + t + (d ? (ah ? ', 지금보다 ' : ', 지난번보다 ') + hSH(d) : '') + '. 누르면 이 자산 그래프');
     });
   }
   function haBars() { /* 짝이 비면 다음 칸은 '자산 추가' */

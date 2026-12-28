@@ -1,23 +1,41 @@
   /* ---------- 홈 그래프 접고 펴기 (사용자 12-28 "그래프를 접을 수도 있게하자. 앱을 나갔다 들어오면 접힌 상태이고, 접으면 밑의 자산들의 비율이 자연스럽게 화면을 채울거야. 애니메이션 매우 자연스럽게") ----------
      p 하나로 모두 정해져요(0 = 다 폄, 1 = 다 접음). 손가락이 끌면 p가 1:1로 따라가고, 놓으면 그 속도 그대로 스프링이 이어받아요. 어느 순간에 다시 잡아도 보이는 자리에서 이어져요.
      움직이는 동안 배치는 '접은 홈'으로 한 번만 잡아 두고, 그래프는 자리만 납작해지고(선 굵기·글자 그대로), 자산은 옮기고 고르게 키우기만 해요. 그래서 글자가 찌그러지거나 줄이 튀지 않아요.
+     접으면 예전 홈처럼 한 줄에 하나씩(12-28 "그래프를 접었을 때, 과거 홈화면 구성처럼 나오게 하자. 그리고 구성이 넘어가는 과정이 자연스럽게 하자"). 줄이 30px보다 낮아질 만큼 많으면 두 칸 그대로예요.
      앱을 나가면(다른 앱으로 가거나 화면이 꺼지면) 접힌 채로, 오늘로 돌아와요. 앱 안에서 다른 화면에 갔다 오는 것은 그대로예요. */
-  var FD_ROW = 160, FD = { p: 1, to: 1, go: null, v: 0, z: 1, g: null, raf: 0, ts: 0, sc: 0, fade: 0 };
+  var FD_ROW = 160, FD = { p: 1, to: 1, go: null, v: 0, z: 1, g: null, raf: 0, ts: 0, sc: 0, fade: 0, m: null, pt: 0 };
   function fdMoving() { return !!FD.g || FD.go !== null; }
   function fdShut() { return FD.p === 1 && !fdMoving(); }
   function fdH() { return haFold ? haFold.ch : 160; }
   function fdLook() { var b = $('hFold'); b.setAttribute('aria-expanded', FD.to === 0 ? 'true' : 'false'); }
   function fdPut(n, x, y, k) { n.style.setProperty('transform', 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + k.toFixed(4) + ')'); }
+  function fdEase(p, a, b) { var t = Math.max(0, Math.min(1, (p - a) / (b - a))); return t * t * (3 - 2 * t); }
+  function fdParts(r) { return [r.querySelector('.aic'), r.querySelector('.nt'), r.querySelector('.va'), r.querySelector('.vd')]; }
+  function fdClear(w) { [].forEach.call(w.querySelectorAll('.rowB .aic, .rowB .nt, .rowB .va, .rowB .vd, .addR span'), function (n) { n.style.removeProperty('transform'); n.style.removeProperty('opacity'); }); }
+  /* 같은 자산의 그림·이름·금액이 편 자리(두 칸)와 접은 자리(한 줄)에서 각각 어디인지 한 번에 재 둬요. 움직이는 동안은 배치를 건드리지 않고 이 두 자리 사이만 이어요 */
+  function fdMeas(w) {
+    var a = $('app'), on = a.classList.contains('hF'), w0 = w.style.getPropertyValue('transform'), out = [], see = function (k) {
+      var o = w.getBoundingClientRect(); [].forEach.call(haFold.rows, function (r, i) { var m = out[i] || (out[i] = { e: r.classList.contains('rowB') ? fdParts(r) : [r.firstChild] }); m[k] = m.e.map(function (n) { if (!n) { return null; } var c = n.getBoundingClientRect(); return { x: c.left - o.left, y: c.top - o.top + c.height / 2, w: c.width, f: parseFloat(getComputedStyle(n).fontSize) || 14 }; }); m.t = m.e[2] ? m.e[2].textContent : ''; });
+    };
+    w.style.removeProperty('transform'); fdClear(w); a.classList.remove('hF'); see('o'); a.classList.add('hF'); see('b'); a.classList.toggle('hF', on); if (w0) { w.style.setProperty('transform', w0); } return out;
+  }
+  /* 글자가 서로 지나가지 않게 순서를 둬요: 오른쪽 칸의 금액이 먼저 끝으로 비키고, 왼쪽 금액이 뒤따르고, 그 사이 벌어진 줄로 오른쪽 이름이 들어와요. 위아래는 손가락과 1:1 */
   function fdPaint() {
     var p = FD.p, mv = fdMoving(), a = $('app'), F = haFold, w = $('rows').querySelector('.dn'), pr = $('hPer'), fade = Math.max(0, Math.min(1, (0.6 - p) / 0.4)); a.classList.toggle('hF', p !== 0); a.classList.toggle('hF1', p === 1 && !mv); a.classList.toggle('hMv', mv);
     $('hFold').firstChild.style.setProperty('transform', 'rotate(' + (-180 * (1 - Math.max(0, Math.min(1, p)))).toFixed(1) + 'deg)');
     if (mv) { pr.style.setProperty('opacity', fade.toFixed(3)); $('hNow').style.setProperty('transform', 'translateX(' + ((pr.offsetWidth + 8) * Math.max(0, Math.min(1, p))).toFixed(1) + 'px)'); } else { pr.style.removeProperty('opacity'); $('hNow').style.removeProperty('transform'); }
     if (HA && HA.sz && mode === 'home') { haGeo(false); } if (!w || !F || !F.rows) { return; }
-    if (!mv) { w.style.removeProperty('transform'); [].forEach.call(w.querySelectorAll('.rowB .aic, .rowB .nt, .rowB .v, .addR span'), function (n) { n.style.removeProperty('transform'); }); return; }
-    w.style.setProperty('transform', 'translateY(' + (F.ch * (1 - p)).toFixed(2) + 'px)'); var k = 1 + (F.S - 1) * p, S = F.S, z = F.z;
-    [].forEach.call(F.rows, function (r, i) {
-      var j = Math.floor(i / F.cols) + 0.5, c1 = j * F.h1, c0 = j * F.h - FD.sc, c = c0 + (c1 - c0) * p, q = r.firstChild; if (!r.classList.contains('rowB')) { fdPut(q, 0, c - c1, k / S); return; }
-      var dn = c - c1 - 0.6 * z[1] * (k - S), m = F.nm[i] || 1; fdPut(q.firstChild, 0, dn, k / S); fdPut(q.lastChild, (z[2] + 6) * (k - S), dn, m + (1 - m) * p); fdPut(r.lastChild, 0, c - c1 + 0.5 * z[2] * (k - S), k / S);
+    var l = w.querySelector('.dnl'); if (!mv) { FD.m = null; w.style.removeProperty('transform'); if (l) { l.style.removeProperty('--ln'); } fdClear(w); return; }
+    a.classList.add('hF'); if (!FD.m || FD.m.length !== F.rows.length || !FD.m[0].e[0].isConnected) { FD.m = fdMeas(w); FD.pt = l.offsetTop - w.offsetTop; }
+    w.style.setProperty('transform', 'translateY(' + (F.ch * (1 - p)).toFixed(2) + 'px)'); l.style.setProperty('--ln', F.one ? fdEase(p, 0.7, 1).toFixed(3) : '0');
+    var one = F.one, t = Math.max(0, Math.min(1, p)), fn = one ? fdEase(p, 0.5, 1) : t, f0 = one ? fdEase(p, 0.4, 1) : t, f1 = one ? fdEase(p, 0, 0.62) : t, of = 1 - (one ? fdEase(p, 0.45, 0.82) : t), sc = FD.sc;
+    FD.m.forEach(function (m, i) {
+      var j = Math.floor(i / F.cols) + 0.5, c0 = j * F.h, c1 = (one ? i + 0.5 : j) * F.h1, y = c0 - sc + (c1 - c0 + sc) * p, b = m.b, o = m.o, pl = FD.pt;
+      if (m.e.length === 1) { fdPut(m.e[0], o[0].x - b[0].x, pl + y - b[0].y, 1); m.e[0].style.setProperty('opacity', one ? Math.max(0, 1 - p * 4).toFixed(3) : '1'); return; }
+      if (m.e[2].textContent !== m.t) { m.t = m.e[2].textContent; var nw = m.e[2].offsetWidth; b[2].x += one ? b[2].w - nw : 0; b[2].w = nw; }
+      var go = function (q, fx, k0) { var k = k0 + (1 - k0) * t, x = o[q].x + (b[q].x - o[q].x) * fx, yy = pl + y + (o[q].y - pl - c0) * of + (b[q].y - pl - c1) * (1 - of); fdPut(m.e[q], x - b[q].x, yy - b[q].y, k); return { r: x + b[q].w * k, y: yy }; };
+      go(0, i % F.cols ? fn : t, o[0].w / (b[0].w || 1) || 1); go(1, i % F.cols ? fn : t, o[1].f / b[1].f); var v = go(2, i % F.cols ? f1 : f0, o[2].f / b[2].f);
+      if (m.e[3]) { fdPut(m.e[3], v.r - (b[2].x + b[2].w), v.y - b[2].y, 1); m.e[3].style.setProperty('opacity', one ? fdEase(p, 0.8, 1).toFixed(3) : '0'); }
     });
   }
   function fdStart() { $('app').removeAttribute('data-sw'); /* 넘겨 둔 긴 목록은 넘긴 자리에서부터 */ var l = $('rows').querySelector('.dn .dnl'); if (!fdMoving()) { FD.sc = l && FD.p === 0 ? l.scrollTop : 0; } }
