@@ -81,7 +81,7 @@
     var st = [1, 3, 6, 12, 24, 60].filter(function (n) { return n * HA.pm >= 44; })[0] || 120, a = new Date(T.t0), n = a.getUTCFullYear() * 12 + a.getUTCMonth() + (a.getUTCDate() > 1 ? 1 : 0), z = new Date(T.t1), end = z.getUTCFullYear() * 12 + z.getUTCMonth(), d1 = '', d2 = '';
     for (; n <= end; n++) { var tx0 = x(Date.UTC(Math.floor(n / 12), n % 12, 1)); if (n % st) { if (HA.pm > 5) { d1 += 'M' + tx0.toFixed(1) + ',' + (base + 3) + 'v3'; } } else { d2 += 'M' + tx0.toFixed(1) + ',' + (base + 3) + 'v6'; txt(ru, n % 12 ? n % 12 + 1 + '월' : Math.floor(n / 12) % 100 + '년', tx0, H - 3, 'middle', 'tick' + (n % 12 ? '' : ' yr')); } }
     sv('path', { d: d1, 'class': 'haR' }, ru); sv('path', { d: d2, 'class': 'haR on' }, ru);
-    HA.gl = T.gl === null ? null : sv('line', { x1: 0, x2: W, y1: 0, y2: 0, 'class': 'haG' }, s); var g = pap(); haEvs(g, T, x, base, txt); HA.now = sv('g', { 'class': 'haO' }, g); sv('circle', { r: 4 }, HA.now); txt(HA.now, '오늘', 0, 19, 'middle', 'haT halo');
+    HA.gl = T.gl === null ? null : sv('line', { x1: 0, x2: W, y1: 0, y2: 0, 'class': 'haG' }, s); var g = pap(); haEvs(g, T, x, base, txt); HA.now = sv('g', { 'class': 'haO' }, g); sv('circle', { r: 4 }, HA.now); HA.nt = txt(HA.now, '오늘', 0, 19, 'middle', 'haT halo');
     HA.hx = null; HA.ht = null; if (T.gl !== null && T.hit !== null && T.hit > T.S.t) { HA.hx = x(T.hit); HA.hg = sv('g', {}, g); sv('circle', { r: 9, 'class': 'haH2' }, HA.hg); sv('circle', { r: 4.5, 'class': 'haH' }, HA.hg); HA.ht = txt(HA.hg, futYm(T.hit) + '쯤', 0, -14, 'middle', 'haT halo'); HA.hw = tw(HA.ht.textContent, 12) / 2; }
     var eg = G('haF', 1, 0, [[0, 1], [0.08, 0], [0.92, 0], [1, 1]], 'haS'); HA.ed = sv('rect', { x: 0, y: 0, width: W, height: base, fill: eg }, s); HA.gt = T.gl === null ? null : txt(s, '목표 ' + vH(T.gl), 16, 0, 'start', 'haT halo');
     var mk = HA.mk = sv('g', {}, s), mg = G('haM2', 0, 1, [[0, 0], [0.4, 0.5], [1, 0.5]], 'haK2'); sv('rect', { x: -0.75, y: 4, width: 1.5, height: base - 4, fill: mg }, mk); HA.dg = sv('g', { 'class': 'haD' }, mk); sv('circle', { r: 14, 'class': 'haD2' }, HA.dg); sv('circle', { r: 7 }, HA.dg);
@@ -107,6 +107,9 @@
     var L = h.e0 + off, y = haEk === 'b' ? h.base - 16 : y0 + 21, x = Math.min(L - 4, h.W - (h.f > 0.5 ? 6 : 28) - h.ew); if (haEk !== 'b' && tb && x < tb.r + 1 && y - 10 < tb.b) { x = tb.r + 1; }
     var near = mx > L - 14 && mx < h.e1 + off + 14; h.et.setAttribute('x', (x - off).toFixed(1)); h.et.setAttribute('y', Math.min(y, h.base - 6).toFixed(1)); h.et.setAttribute('visibility', near || h.m > T.evs[T.evs.length - 1].t || L > h.W - 20 ? 'hidden' : 'inherit');
   }
+  function haStop(T, t) { /* 설 날: 가장 가까운 달. 바로 곁에 만기나 전역 같은 날이 있으면 그날에 서요 */
+    var k = tlNear(T, t), b = k; if (T.nm[k] || k < T.n0) { return k; } T.ah.forEach(function (j) { if (T.nm[j] && Math.abs(T.t[j] - T.t[k]) * HA.px < 5 && (b === k || Math.abs(T.t[j] - t) < Math.abs(T.t[b] - t))) { b = j; } }); return b;
+  }
   function haMx() { var h = HA, xm = h.x(h.m); return (1 - h.f) * h.W * HA_X + h.f * (24 + xm); }
   function haPaint(rest) {
     var h = HA, T = h.T, mx = haMx(), off = mx - h.x(h.m), cv = tlY(T, Math.max(T.t0, Math.min(T.t1, h.m))), rv = h.rv === undefined ? 1 : h.rv; if (rest || calm()) { var q = haDom(); h.lo = q.lo; h.hi = q.hi; }
@@ -116,7 +119,7 @@
     h.ed.setAttribute('opacity', (1 - h.f).toFixed(2)); if (h.gt) { h.gt.setAttribute('visibility', gy < 22 || h.hx !== null && h.hx + off < 150 && h.hx + off > -40 ? 'hidden' : 'visible'); } h.now.setAttribute('transform', 'translate(' + h.x(T.S.t).toFixed(1) + ' ' + haYv(T.S.net).toFixed(1) + ')'); h.now.setAttribute('visibility', Math.abs(h.x(h.m) - h.x(T.S.t)) < 30 ? 'hidden' : 'visible');
     h.ar[0].setAttribute('opacity', h.m <= T.t0 + 1 ? 0.3 : 1); h.ar[1].setAttribute('opacity', h.m >= T.t1 - 1 ? 0.3 : 1);
     var k = h.go !== null && h.show ? h.k : tlNear(T, h.m), last = T.S.live ? T.ah[0] : T.last, tx = k === last ? '오늘' : (k >= T.n0 ? '약 ' : '') + vH(T.net[k]), w = tw(tx, 14) / 2 + 6, ty = dy - 18; if (T.nm[k] && k !== last) { tx = T.nm[k]; w = tw(tx, 14) / 2 + 6; } if (k === T.last && !T.S.live && T.dates[k] !== D.today) { tx = '지난 기록'; w = tw(tx, 14) / 2 + 6; }
-    if (gy > 0 && ty - 12 < gy && ty + 3 > gy - 20) { ty = dy + 32 < h.base - 14 ? dy + 32 : ty; } if (ty < 12) { ty = dy + 32; } h.tx.textContent = tx; h.tx.setAttribute('x', Math.max(w + 2, Math.min(h.W - w - 2, mx)).toFixed(1)); h.tx.setAttribute('y', ty.toFixed(1)); haEvPaint(off, mx, ty > dy ? { b: ty + 4, r: mx + w } : null); /* 금액이 점을 따라다녀요. 목표선과 부딪치면 점 아래로 */
+    if (gy > 0 && ty - 12 < gy && ty + 3 > gy - 20) { ty = dy + 32 < h.base - 14 ? dy + 32 : ty; } if (ty < 12) { ty = dy + 32; } h.tx.textContent = tx; h.tx.setAttribute('x', Math.max(w + 2, Math.min(h.W - w - 2, mx)).toFixed(1)); h.tx.setAttribute('y', ty.toFixed(1)); var nx = h.x(T.S.t) + off, ny = haYv(T.S.net) + 19; h.nt.setAttribute('visibility', Math.abs(nx - mx) < w + 14 && Math.abs(ny - ty) < 18 ? 'hidden' : 'inherit'); haEvPaint(off, mx, ty > dy ? { b: ty + 4, r: mx + w } : null); /* 금액이 점을 따라다녀요. 목표선과 부딪치면 점 아래로 */
     if (!rest && h.said !== undefined) { var bg = est ? '약 ' + vH(cv) : vF(Math.round(cv / 1e4) * 1e4); if (h.said !== k || h.moved) { $('hNv').textContent = bg; } h.moved = true; } /* 끄는 동안 큰 숫자가 선을 따라 흘러요. 서면 그날 기록의 값 그대로 */
     if (!rest && k === h.k && h.said === k) { return; } if (h.g && h.said !== undefined && k !== h.said) { buzz(3); } h.k = k; h.said = k; var keep = !rest && $('hNv').textContent; haSay(k); if (keep) { $('hNv').textContent = keep; }
   }
@@ -204,7 +207,7 @@
     var end = function (e, cancel) {
       if (pin && (e.pointerId === pin.a.id || e.pointerId === pin.b.id)) { pin = null; swAt = Date.now(); if (HA) { HA.g = null; var best = ['1', '3', 'all'].reduce(function (x, r) { return Math.abs(Math.log(haPm(r) / HA.pm)) < Math.abs(Math.log(haPm(x) / HA.pm)) ? r : x; }, '1'); haRange(best); } return; }
       if (!st || e.pointerId !== st.id) { return; } var q = st; st = null; if (!HA) { return; } HA.g = null;
-      if (q.on) { swAt = Date.now(); var f = q.v[0], dt = e.timeStamp - f[0], v = !cancel && dt > 8 && dt < 220 ? dir() * (e.clientX - f[1]) / dt * 1000 : 0, T = HA.T; haGo(tlNear(T, Math.max(T.t0, Math.min(T.t1, HA.m - v * 0.499 / HA.px))), -v / HA.px); return; }
+      if (q.on) { swAt = Date.now(); var f = q.v[0], dt = e.timeStamp - f[0], v = !cancel && dt > 8 && dt < 220 ? dir() * (e.clientX - f[1]) / dt * 1000 : 0, T = HA.T; haGo(haStop(T, Math.max(T.t0, Math.min(T.t1, HA.m - v * 0.499 / HA.px))), -v / HA.px); return; }
       if (q.sp && !cancel && Math.abs(e.clientX - q.x) <= 10 && Math.abs(e.clientY - q.y) <= 10) { buzz(6); var X = e.clientX - sp.getBoundingClientRect().left - haMx() + HA.x(HA.m), ev = null; (HA.ev || []).forEach(function (o) { if (X > o.x0 - 14 && X < o.x1 + 14 && o.ev.length > 1) { ev = o.ev.filter(function (z) { return z.t > HA.m + 1; })[0] || o.ev[0]; } }); /* 모인 점은 누를 때마다 다음 일로 */
         haGo(ev ? HA.T.t.indexOf(ev.t) : tlNear(HA.T, HA.m + (X - HA.x(HA.m)) / HA.px), 0); }
     };
