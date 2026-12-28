@@ -2500,7 +2500,7 @@ var mixAll=false;
 function mixHasPar(){return!!D&&allA().some(function(a){return a.ratio<1||a.excl>0||(a.ratioDate&&a.ratio2<1);});}
 function mixPart(a,v,d){return v===null||mixAll?v:selfPart(a,v,d);}
 function mixOrder(){
-var A=allA(),o=recList().pop(),v=o?A.map(function(a,k){var x=num(o.vals[k]);return x===null?0:mixPart(a,x,o.date);}):A.map(function(){return 0;}),t=RULES.topIdx(v,8);return t.keep.concat(t.rest);
+var A=allA(),o=recList().pop(),v=o?A.map(function(a,k){var x=num(o.vals[k]);return x===null?0:mixPart(a,x,o.date);}):A.map(function(){return 0;}),t=RULES.topIdx(v,8);return(t.rest.length?t.keep.reverse():t.keep).concat(t.rest);
 }
 function mixCats(){
 if(!trend||mixAll||!mixHasPar()){return trend;}var A=allA(),T=Object.assign({},trend);
