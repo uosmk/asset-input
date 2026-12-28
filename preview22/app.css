@@ -1073,6 +1073,7 @@ html.fit3 body:has(.stp) .bal{margin-bottom: var(--s1)}
 .sumS.four .sumC{flex-direction: row;align-items: baseline;justify-content: space-between;gap: var(--s1)}
 .sumS + .dsp{margin-top: var(--s1)}
 .whyB{order: 3;flex: none;align-self: flex-start;min-height: var(--tap);padding: 0;border: 0;background: transparent;color: var(--mute);font: inherit;font-size: 14px;font-weight: 650;text-decoration: underline;text-decoration-color: var(--fieldLine);text-underline-offset: 4px}
+#planF{margin-top: var(--s2)}
 .gapN{order: 3;flex: none;margin: var(--s1) 0 0;font-size: 13px;line-height: 1.45;font-weight: 600;color: var(--warn);word-break: keep-all}
 .sumS ~ .dnl{margin-top: var(--s2)}
 .whL{max-height: 52vh;max-height: 52dvh;overflow-y: auto;overscroll-behavior: contain}

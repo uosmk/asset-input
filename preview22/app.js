@@ -4056,7 +4056,7 @@ body.textContent='';var t=draw(res.data||{});if(t){say1(t);}
 });
 });
 }
-var HIST={asset:'',goal:'목표',targets:'목표 비율',restore:'백업에서 되살림'},HIST_AS={add:'더함',end:'종료일',cancel:'추가 취소'};
+var HIST={asset:'',goal:'목표',targets:'목표 비율',restore:'백업에서 되살림'},HIST_AS={add:'더함',cancel:'추가 취소'};
 function histRows(h){
 var won=function(v){return v===null||v===undefined||v===''?'빈칸':typeof v==='number'?vF(v):String(v);},pc=function(v){return v===null?'없음':v + '%';},plain=function(v){return v===''||v===null?'없음':YMD.test(v)?dlong(v):typeof v==='number'?vF(v):String(v);};
 if(h.kind==='save'){
