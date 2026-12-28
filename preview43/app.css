@@ -1461,7 +1461,7 @@ to{transform: translateY(170px)}
 #charts[data-place="see"][data-v="trend"][data-one=""] .hs{min-height: 1.45em}
 #charts .futR.fq{border-top: 0}
 #charts .seg{border-top: 0}
-#charts .mix .fact{border-top: 0}
+#charts[data-place="see"] .mix .fact{border-top: 0}
 #charts[data-v="trend"] .hs.up{color: var(--plus)}
 #charts[data-v="trend"] .hs.down{color: var(--minus)}
 #charts .hs{font-weight: 600}
@@ -1515,6 +1515,10 @@ to{transform: translateY(170px)}
 .menu .menuIn::-webkit-scrollbar,.menu .popB::-webkit-scrollbar{display: none}
 #pop:not(.bot) .menuIn > :not(.popB){flex: none}
 #pop:not(.bot) .popB{overflow-y: auto;overscroll-behavior: contain;margin-left: calc(-1 * var(--s2));margin-right: calc(-1 * var(--s2));padding: 4px var(--s2)}
+#charts .ctl .kb:not([aria-pressed="true"]){background-color: transparent}
+#charts .ctl .kb{border-radius: 16px / 24px}
+#charts .ctl .keys{margin-right: 0}
+#charts .ctl .mixP{margin-right: calc(var(--s1) * -1)}
 :root{--b: 40px;--r1: 10px;--r2: 14px;--r3: 20px;--grp: var(--field);--lift: #ffffff}
 :root:where([data-dark]){--lift: #3a3d43}
 :is(#app,.sheet,.menu,.lock) :is(.save,.ghost){position: relative;height: var(--b);min-height: 0;border-radius: var(--r1);font-size: 15px;font-weight: 700}
