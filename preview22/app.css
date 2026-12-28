@@ -1192,3 +1192,10 @@ to{transform: none}
 .rv.two .rr.idl:not(.memo):not(.mat) > .s{grid-area: c;text-align: right;padding-left: var(--s1)}
 @media (max-width: 340px){.rv.two .rr.idl:not(.memo):not(.mat) > .s{font-size: 12px;padding-left: 4px;letter-spacing: -0.02em}
 }
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px){.lockIn{max-width: 640px}
+.lockIn:has(.pad:not(.hide):not(:empty)){display: grid;grid-template-columns: minmax(0,1fr) minmax(0,1fr);grid-template-rows: 1fr auto auto auto auto auto 1fr;column-gap: var(--s3);justify-items: center}
+.lockIn > *{grid-column: 1}
+.lockIn > .lockLogo{align-self: end}
+.lockIn > .lockAlt{grid-row: 7;align-self: start}
+.lockIn > .pad{grid-column: 2;grid-row: 1 / -1;align-self: center;margin: 0}
+}
