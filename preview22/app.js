@@ -4274,7 +4274,7 @@ l.forEach(function(x){var t=new Date(x.at + 9*3600000).toISOString(),r=el('div',
 var mgOpen=false,mgView='list',mgBusy=false,mgEndFor='',mgCancelArmed=false,mgUndo=null;
 var mgForm=null,mgErrs={};
 var MG_LV={list:1,add:2,edit:2,check:3};
-var MG_SHARE=[{v:'1',t:'전부 내 것'},{v:'0.5',t:'반반'},{v:'0',t:'부모님 것'},{v:'pct',t:'직접 입력'}];
+var MG_SHARE=[{v:'1',t:'전부 내 것'},{v:'0.5',t:'반반'},{v:'0',t:'부모님 것'},{v:'pct',t:'직접'}];
 function mgCats(){var M=mgM();return M?M.cats.concat(Array.isArray(M.debtCats)?M.debtCats:[]):[];}
 function catDebt(c){return isDebt({name:'',cat:c});}
 function mgM(){return D&&D.manage&&Array.isArray(D.manage.list)?D.manage:null;}
@@ -4506,7 +4506,7 @@ return{f:f,err:e};
 function fName(body,self){
 var max=mgM().maxName||20,F=field(body,'이름','mgName','name'),nb=el('div','fiWrap');
 var name=document.createElement('input');name.type='text';name.id='mgName';name.className='fi';name.maxLength=max;name.autocomplete='off';name.setAttribute('enterkeyhint','done');name.spellcheck=false;
-name.value=mgForm.name;name.placeholder='예: 주택청약 2';
+name.value=mgForm.name;name.placeholder=catDebt(mgForm.cat)?'예: 학자금 대출':'예: 주택청약 2';
 var cnt=el('span','cnt');cnt.setAttribute('aria-hidden','true');
 var sync=function(){cnt.textContent=name.value.length + '/' + max;};
 name.addEventListener('input',function(){mgForm.name=name.value;sync();if(mgErrs.name){delete mgErrs.name;F.err.textContent='';name.removeAttribute('aria-invalid');}});
