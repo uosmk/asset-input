@@ -3100,7 +3100,7 @@ var t=j + d;if(t<0||t>=names.length){return;}
 buzz(6);commit(j,t);
 };
 var dg=null;
-var scroller=function(){for(var n=ol.parentNode;n&&n!==document.body;n=n.parentNode){if(n.classList&&n.classList.contains('menuIn')){return n;}}return null;};
+var scroller=function(){for(var n=ol.parentNode;n&&n!==document.body;n=n.parentNode){if(n.classList&&(n.classList.contains('popB')||n.classList.contains('menuIn'))){return n;}}return null;};
 var dragStart=function(e,j,li,gp){
 if(dg||(e.pointerType==='mouse'&&e.button!==0)||!e.isPrimary){return;}
 e.preventDefault();

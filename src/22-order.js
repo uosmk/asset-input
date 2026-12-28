@@ -73,7 +73,7 @@
          끄는 줄은 손가락을 그대로 따라오고, 나머지 줄은 빈자리를 만들며 부드럽게 비켜요. 놓으면 제자리로 스르륵 들어간 뒤 저장해요.
          창 위·아래 끝에 가까이 끌면 목록이 저절로 따라 움직여요. 움직임 줄이기 설정이면 비키는 움직임 없이 바로 바뀌어요 */
       var dg = null;
-      var scroller = function () { for (var n = ol.parentNode; n && n !== document.body; n = n.parentNode) { if (n.classList && n.classList.contains('menuIn')) { return n; } } return null; };
+      var scroller = function () { for (var n = ol.parentNode; n && n !== document.body; n = n.parentNode) { if (n.classList && (n.classList.contains('popB') || n.classList.contains('menuIn'))) { return n; } } return null; };
       var dragStart = function (e, j, li, gp) {
         if (dg || (e.pointerType === 'mouse' && e.button !== 0) || !e.isPrimary) { return; }
         e.preventDefault();
