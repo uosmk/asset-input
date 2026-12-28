@@ -75,7 +75,7 @@
       var m = sv('g', { mask: 'url(#haMk)' }, q), ga = grp(m), gl = grp(q);
       if (haG === 'c') { recs.forEach(function (k) { line(gl, 'M' + ux(T.t[k]) + ',0V' + T.net[k] / 1e4, 'haC').style.setProperty('stroke-width', Math.max(2, Math.min(14, HA.pm * 0.56)) + 'px'); }); T.ah.forEach(function (k) { if (!T.nm[k]) { line(gl, 'M' + ux(T.t[k]) + ',0V' + T.net[k] / 1e4, 'haC est').style.setProperty('stroke-width', Math.max(2, Math.min(14, HA.pm * 0.56)) + 'px'); } }); return; }
       if (haG === 'b') { var rest = P(recs, function (k) { return T.net[k] - btcOf(k); }), re = rest[rest.length - 1], fr = [re].concat(P(T.ah, function (k) { return T.net[k] - T.S.btc; })); sv('path', { d: area(rest), 'class': 'haA k1' }, ga); sv('path', { d: smooth(pn) + smooth(rest.slice().reverse()).replace(/^M/, 'L') + 'Z', 'class': 'haA k2' }, gl); sv('path', { d: area(fr), 'class': 'haA k3' }, ga); line(gl, smooth(rest), 'haL k1'); line(gl, smooth(pn), 'haL k2'); line(gl, smooth(fu), 'haL est'); return; }
-      sv('path', { d: area(pn), 'class': 'haA' }, ga); sv('path', { d: area(fu), 'class': 'haA est' }, ga); if (!i) { line(gl, smooth(pn), 'haL glow'); } line(gl, smooth(pn), 'haL'); line(gl, smooth(fu), 'haL est');
+      sv('path', { d: area(pn), 'class': 'haA' }, ga); if (!i) { line(gl, smooth(pn), 'haL glow'); } line(gl, smooth(pn), 'haL'); line(gl, smooth(fu), 'haL est');
     });
     /* 자: 달마다 짧은 금, 이름 있는 달은 긴 금 */
     var st = [1, 3, 6, 12, 24, 60].filter(function (n) { return n * HA.pm >= 44; })[0] || 120, a = new Date(T.t0), n = a.getUTCFullYear() * 12 + a.getUTCMonth() + (a.getUTCDate() > 1 ? 1 : 0), z = new Date(T.t1), end = z.getUTCFullYear() * 12 + z.getUTCMonth(), d1 = '', d2 = '';
@@ -126,7 +126,7 @@
     L.forEach(function (o) {
       var r = o.r, n = o.n, df = o.d, a = r.querySelector('.va'), d = r.querySelector('.vd'), b = r.querySelector('.dB'); if (a.__roll) { stopRoll(a); } a.textContent = n === null ? '-' : est && df ? '약 ' + vH(n) : hF(n);
       if (!d) { d = el('span', 'vd'); r.querySelector('.v').appendChild(d); } d.className = 'vd ' + (df ? cls(df) : ''); d.textContent = df ? hSH(df) : '';
-      if (b) { b.className = 'dB ' + (df && !hid() ? cls(df) : 'none'); b.style.setProperty('--w', (Math.abs(df) / (Math.max(hi, -lo) || 1) * 100).toFixed(1) + '%'); }
+      if (b) { b.className = 'dB ' + (df && !hid() ? cls(df) : 'none'); b.style.setProperty('--w', (Math.abs(df) / Math.max(hi, -lo, Math.abs(net) * 0.03, 1) * 100).toFixed(1) + '%'); }
     });
   }
   function haBars() { /* 자산마다 바뀐 만큼 아래 줄에 막대: 모두 같은 눈금이라 어느 자산이 움직였는지 바로 견줘져요. 열 개가 안 되면 다음 칸은 '자산 추가' */
@@ -236,7 +236,7 @@
   }
   function ledSave(b) { /* 저장 버튼 아래 줄: 그대로 두는 자산이 몇 개인지 저장 전에 알려요 */
     if (b) { b.classList.remove('two'); } if (lookV === '0' || busy || confirmArmed || earlyArmed || cur.recorded || !b) { return; } var n = 0, m = 0, x = 0; steps.forEach(function (s) { if (s.v === null) { x++; } else if (s.v === s.prev) { m++; } else { n++; } }); if (x || !prevOf(cur)) { return; }
-    b.textContent = ''; b.classList.add('two'); b.appendChild(el('span', 'b1', saveLabel())); b.appendChild(el('span', 'b2', m ? '바뀜 ' + n + ' · 지난번 그대로 ' + m : '모두 바뀜'));
+    b.textContent = ''; b.classList.add('two'); b.appendChild(el('span', 'b1', saveLabel())); b.appendChild(el('span', 'b2', m ? '바뀜 ' + n + ' · 그대로 ' + m : '모두 바뀜'));
   }
   function ledReview() { $('app').classList.remove('led'); LED = null; if (lookV === '0') { return; } $('hTop').hidden = true; [].forEach.call($('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)'), function (r, j) { var s = steps[j]; r.insertBefore(el('span', 'pvC', s.prev === null ? '' : fmt(s.prev)), r.querySelector(':scope > .v')); }); var p = prevOf(cur), t = $('rows').querySelector('.rvT'), h = ledHead(p ? dshort(p.date) : '', dshort(cur.date)), w = $('rows').querySelector('.rv'); w.classList.toggle('nop', !p || ($('app').clientWidth || 360) < 350); if (!p) { [].forEach.call(w.querySelectorAll('.rr.empty > .v'), function (v) { v.textContent = '적기'; }); w.classList.add('first'); } if (t) { t.parentNode.replaceChild(h, t); h.replaceChild(t, h.firstChild); } else { w.insertBefore(h, w.firstChild); } fitNames(w); }
 

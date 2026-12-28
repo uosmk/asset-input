@@ -7,7 +7,7 @@
   /* 기록하는 날(또는 지난 날)에 열면 아래 버튼이 진하게 '오늘 기록하기'로 바뀌고, 아닌 날에는 옅게 쉬어요. 같은 단추 하나라 화면은 그대로예요 */
   var dueSeen = false;
   function dueLook(go, pk, dr) {
-    var o = pk < 0 ? null : D.options[pk], n = o ? daysBetween(D.today, o.date) : 1, due = !!o && !o.recorded && n <= 0;
-    go.classList.toggle('rest', !due && !dr); if (!due) { return; } if (n === 0 && !dr) { var b1 = go.querySelector('.b1'), b2 = go.querySelector('.b2'); if (b1) { b1.textContent = '오늘 기록하기'; b2.textContent = dshort(o.date); } go.setAttribute('aria-label', '오늘 기록하기, ' + dlabel(o.date)); }
+    var o = pk < 0 ? null : D.options[pk], n = o ? daysBetween(D.today, o.date) : 1, due = !!o && !o.recorded && n <= 0; prefSet('asset.due', o && !o.recorded ? o.date : '');
+    go.classList.toggle('rest', !due && !dr); if (!due) { return; } if (n === 0 && !dr) { go.classList.remove('two'); go.textContent = '오늘 기록하기'; go.setAttribute('aria-label', '오늘 기록하기, ' + dlabel(o.date)); }
     if (!dueSeen && !calm()) { dueSeen = true; go.classList.add('call'); }
   }

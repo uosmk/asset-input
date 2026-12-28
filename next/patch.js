@@ -35,6 +35,7 @@ module.exports = {
   ],
   '11-dates.js': [['recList()[homeK] : null; return h', 'homeList()[homeK] : null; return h']],
   '12-chart.js': [
+    ["p.appendChild(el('p', 'note', t)); $('mix').hidden = true;", "p.appendChild(el('p', 'note', t)); emptyGo(t || ''); $('mix').hidden = true;"],
     ["    oneA = typeof asset === 'string' ? asset : '';", "    futOff(); futReset(); oneA = typeof asset === 'string' ? asset : '';"],
     ["    else { stopRoll(hv); hv.textContent = value; if (chartsOpen && was && was !== value && hv.classList) { hv.classList.remove('bump'); void hv.offsetWidth; hv.classList.add('bump'); } }", "    else if (was !== value) { if (chartsOpen && was && !tipOn && !futSlide) { rollText(hv, value, 320); } else { stopRoll(hv); hv.textContent = value; } } /* 손가락으로 밀 때는 바로, ‹ ›로 옮길 때는 바뀐 자리만 굴려요 */"]
   ],
@@ -92,6 +93,7 @@ module.exports = {
     ["    var n = recList().length, t = homeK + d;", "    var n = homeList().length, t = homeK + d;"],
     ["homeK >= recList().length - 1); };", "homeK >= homeList().length - 1); };"]
   ],
+  '28-lock.js': [["$('lockP').textContent = tx[1];", "$('lockP').textContent = tx[1] || lockDue(m);"]],
   '29-menu.js': [
     ["$('menuT').textContent = p === 'set' ? '설정' : '메뉴'; $('mBack').classList.toggle('hide', p !== 'set');", "$('menuT').textContent = p === 'set' ? '설정' : p === 'out' ? '로그아웃·지우기' : '메뉴'; $('mBack').classList.toggle('hide', p === 'main'); $('mBack').setAttribute('aria-label', p === 'out' ? '설정으로' : '메뉴로');"],
     ["  $('mBack').onclick = function () { menuPage('main', 'mSet'); };", "  function menuUp() { if (menuP === 'out') { menuPage('set', 'mAway'); } else { menuPage('main', 'mSet'); } }\n  $('mBack').onclick = menuUp; $('mAway').onclick = function () { buzz(4); menuPage('out', 'mBack'); };\n  $('mGoal').onclick = function () { closeMenu(); openGoal(); }; $('mDays').onclick = function () { closeMenu(); openDays(); };"],
