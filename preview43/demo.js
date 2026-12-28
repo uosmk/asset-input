@@ -334,7 +334,7 @@
   if (steps) {
     var list = decodeURIComponent(steps).split('~'), tries = 0, vis = function (b) { return b && !b.disabled && b.offsetParent !== null; };
     var next = function () {
-      var x = list[0]; if (!x) { return; }
+      var x = list[0]; if (!x) { if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); } return; }
       var all = [].slice.call(document.querySelectorAll('button')), b = x.indexOf('t:') === 0 ? all.filter(function (y) { return vis(y) && y.textContent.indexOf(x.slice(2)) >= 0; }).pop() : x.indexOf('k:') === 0 ? all.filter(function (y) { return vis(y) && y.closest('.kp') && y.textContent.trim() === x[2]; })[0] : x.indexOf('s:') === 0 ? [].slice.call(document.querySelectorAll(x.slice(2))).filter(vis)[0] : document.getElementById(x);
       if (vis(b)) { b.click(); tries = 0; if (x.indexOf('k:') === 0 && x.length > 3) { list[0] = 'k:' + x.slice(3); setTimeout(next, 60); return; } list.shift(); setTimeout(next, 700); return; }
       if (++tries < 40) { setTimeout(next, 150); } else { list.shift(); tries = 0; next(); }
