@@ -27,36 +27,59 @@ module.exports = {
   ],
   '11-dates.js': [['recList()[homeK] : null; return h', 'homeList()[homeK] : null; return h']],
   '12-chart.js': [
-    ["    oneA = typeof asset === 'string' ? asset : '';", "    futOff(); oneA = typeof asset === 'string' ? asset : '';"],
+    ["    oneA = typeof asset === 'string' ? asset : '';", "    futOff(); futReset(); oneA = typeof asset === 'string' ? asset : '';"],
     ["    else { stopRoll(hv); hv.textContent = value; if (chartsOpen && was && was !== value && hv.classList) { hv.classList.remove('bump'); void hv.offsetWidth; hv.classList.add('bump'); } }", "    else if (was !== value) { if (chartsOpen && was && !tipOn && !futSlide) { rollText(hv, value, 320); } else { stopRoll(hv); hv.textContent = value; } } /* 손가락으로 밀 때는 바로, ‹ ›로 옮길 때는 바뀐 자리만 굴려요 */"]
   ],
   '15-trend.js': [
-    ["  function drawTrend() {\n", "  function drawTrend() {\n    if (futOn()) { return drawFut(); }\n"],
-    ["evs.forEach(function (e) { t1 = Math.max(t1, e.t); }); axT1 = t1;", "evs.forEach(function (e) { t1 = Math.max(t1, e.t); }); var ahead = !cmp && !one && futCan(), lt = T.t[idx[idx.length - 1]]; if (ahead) { t1 = Math.max(t1, lt + (lt - t0) * 0.07); } axT1 = t1;"],
-    ["    gradient(svg);\n    if (fix.length > 1)", "    futFrom = ahead ? { t0: t0, t1: t1, a: sc.a, b: sc.b, x: x(idx[idx.length - 1]) } : null;\n    if (ahead) { futN = futEnd(); var fS = futStart(), fv = futVal(fS, t1 + (t1 - t0) * 0.02); sv('path', { d: 'M' + x(idx[idx.length - 1]).toFixed(1) + ',' + y(T.net[idx[idx.length - 1]]).toFixed(1) + 'L' + (f.W - 2) + ',' + y(fv.net).toFixed(1), 'class': 'ln net est stub' }, svg); } /* 앞날이 더 있다는 표시 */\n    gradient(svg);\n    if (fix.length > 1)"]
+    ["    shownT = T;\n    T.dates.forEach", "    if (!one && place === 'see' && tlOn()) { return tlDraw(); }\n    shownT = T;\n    T.dates.forEach"],
+    ["    var i = pick(idx), f = frame(); if (cmp)", "    if (one && !cmp && oneFlat(T, all)) { return oneNums(T, all); }\n    var i = pick(idx), f = frame(); if (cmp)"],
+    ["      memoLine(T, idx, i, one);", "      if (one) { oneFacts(T, all, i); } else { memoLine(T, idx, i, one); }"]
+  ],
+  '16-month.js': [
+    ["    $('mix').hidden = true;\n    return idx;", "    monFacts(T, idx);\n    return idx;"]
   ],
   '17-mix.js': [
+    ["    var cs = getComputedStyle(document.documentElement), cv", "    var cs = getComputedStyle($('charts')), cv"], /* 카드도 화면 그래프와 같은 색 */
     ["['card', '카드', '한 장 카드']", "['card', '동전', '자산별 동전']"],
     ["    var c = cardCanvas(W, H, Math.max(2, Math.min(4, window.devicePixelRatio || 1)), d, true); c.className = 'cardC' + (entering ? ' enter' : ''); c.style.setProperty('width', W + 'px'); c.style.setProperty('height', H + 'px');\n    c.setAttribute('role', 'img'); c.setAttribute('aria-label', d.date + ' 자산 구성. ' + d.a.map(function (q) { return q.n + ' ' + pct1(q.p); }).join(', ')); p.appendChild(c);\n", "    coinStage(p, W, H, T, i); /* 저장하는 사진은 지금의 카드 그대로예요 */\n"],
     ["    p.textContent = ''; var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(150, Math.min(Math.floor(p.clientHeight), Math.round(W * 1.7)));", "    var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(150, Math.floor(p.clientHeight));"]
   ],
   '18-touch.js': [
-    ["    var segI = ['trend', 'month', 'mix'].indexOf(view);", "    futOn(); var segI = ['trend', 'month', 'mix'].indexOf(view);"],
-    ["    $('stepPrev').setAttribute('aria-disabled'", "    if (!fut && futCan() && stepTo['1'] < 0) { stepTo['1'] = 'fut'; } if (fut && me <= trend.dates.length) { stepTo['-1'] = 'past'; } /* 앞날의 첫 점에서 ‹는 처음 그래프로 */\n    $('stepPrev').setAttribute('aria-disabled'"],
-    ["    var to = stepTo[String(d)]; if (!trend", "    var to = stepTo[String(d)]; if (futRaf) { return; } if (to === 'fut') { futEnter(); return; } if (to === 'past') { futExit(); return; } if (!trend"],
-    ["      var k = nearestAt(e.clientX), was = tipOn;", "      if (futScrub(e, e.pointerType !== 'mouse' || down)) { return; }\n      var k = nearestAt(e.clientX), was = tipOn;"],
-    ["      if (s0.on || !cancel) { later(1400); }", "      if (!cancel && s0.on && place === 'see') { futFlick(s0, e); }\n      if (s0.on || !cancel) { later(1400); }"],
-    ["    if (!trend || !shown.length || (view === 'trend' && cmpD)) { return; }", "    if (!trend || !shown.length || (view === 'trend' && cmpD)) { return; } if (fut) { futExit(); return; }"],
+    ["    var segI = ['trend', 'month', 'mix'].indexOf(view);", "    if (!tlOn()) { futOff(); } graphTint(); var tab = tabNow(), segI = VIEWS.indexOf(tab);"],
+    ["b.setAttribute('aria-selected', b.dataset.v === view ? 'true' : 'false'); b.tabIndex = b.dataset.v === view ? 0 : -1; });", "b.setAttribute('aria-selected', b.dataset.v === tab ? 'true' : 'false'); b.tabIndex = b.dataset.v === tab ? 0 : -1; });"],
+    ["    $('seg').classList.toggle('hide', place === 'cmp'); ['Seen', 'Cmp'].forEach(function (n) { var on = (n === 'Cmp') === (place === 'cmp'); $('plc' + n).setAttribute('aria-pressed', on ? 'true' : 'false'); });\n", ""],
+    ["    var to = stepTo[String(d)]; if (!trend || !(to >= 0)) { return; }", "    var to = stepTo[String(d)]; if (!trend || !(to >= 0)) { return; } if (tlOn()) { buzz(6); tlTo(shown[to]); return; }"],
+    ["    if (v === view) { return; }\n    view = v;", "    if (v === tabNow()) { return; }\n    if (v === 'cmp') { goPlace('cmp'); } else if (place === 'cmp') { seeView = v; goPlace('see'); } else { view = v;"],
+    ["animNext = true; tipOn = false; buzz(8); draw();\n    if (focusTab)", "animNext = true; tipOn = false; buzz(8); draw(); }\n    if (focusTab)"],
+    ["  var VIEWS = ['trend', 'month', 'mix'];", "  var VIEWS = ['trend', 'month', 'mix', 'cmp'];\n  function tabNow() { return place === 'cmp' ? 'cmp' : view; }"],
+    ["e.preventDefault(); var at = VIEWS.indexOf(view); goView(", "e.preventDefault(); var at = VIEWS.indexOf(tabNow()); goView("],
+    ["range = b.dataset.r; prefSet('asset.range', range); animNext = true;", "range = b.dataset.r; prefSet('asset.range', range); if (tlOn()) { buzz(8); tlRange(); return; } animNext = true;"],
+    ["    if (!trend || !shown.length || (view === 'trend' && cmpD)) { return; }", "    if (!trend || !shown.length || (view === 'trend' && cmpD)) { return; } if (tlOn()) { if (selAt !== futLast()) { buzz(6); tlHome(); } return; }"],
     ["n.id === 'rng' || n.tagName === 'BUTTON' || n.tagName === 'INPUT') { return; } }", "n.id === 'rng' || n.id === 'futC' || n.tagName === 'BUTTON' || n.tagName === 'INPUT') { return; } }"],
-    ["if (n.id === 'seg' || n.id === 'rng' || n.id === 'plot' || n.tagName === 'BUTTON') { return; } }", "if (n.id === 'seg' || n.id === 'rng' || n.id === 'plot' || n.id === 'futC' || n.tagName === 'BUTTON') { return; } }"],
-    ["range = b.dataset.r; prefSet('asset.range', range); animNext = true;", "range = b.dataset.r; prefSet('asset.range', range); animNext = !fut; if (fut) { futN = futEnd(); }"]
+    ["if (n.id === 'seg' || n.id === 'rng' || n.id === 'plot' || n.tagName === 'BUTTON') { return; } }", "if (n.id === 'seg' || n.id === 'rng' || n.id === 'plot' || n.id === 'futC' || n.tagName === 'BUTTON') { return; } }"]
   ],
+  '14-compare.js': [
+    ["far = shown.length && selGet() !== shown[shown.length - 1];", "far = shown.length && selGet() !== (tlOn() ? futLast() : shown[shown.length - 1]);"],
+    ["$('rng').classList.toggle('hide', place === 'cmp' || cardOn());", "$('rng').classList.toggle('hide', place === 'cmp' || cardOn() || $('charts').getAttribute('data-one') === 'flat');"]
+  ],
+  '19-picture.js': [["add('표시할 날'", "add('만기·기념일 표시'"], ["  $('plcSeen').onclick = function () { goPlace('see'); }; $('plcCmp').onclick = function () { goPlace('cmp'); };\n", ""]],
   '21-home.js': [
     ["  function showHome(k) {\n    var list = recList();", "  function homeNow() { return homeList()[homeK] || {}; }\n  function showHome(k) {\n    var list = homeList();"],
     ["$('dday').textContent = agoText(o.date);", "$('dday').textContent = o.live ? '오늘 시세로' : agoText(o.date);"],
     ["    syncGuard(); fitList();\n    return true;", "    syncGuard(); fitList(); livePull();\n    return true;"],
+    ["    var ms0 = missed()", "    dueLook(go, pk, dr);\n    var ms0 = missed()"],
     ["    var n = recList().length, t = homeK + d;", "    var n = homeList().length, t = homeK + d;"],
     ["homeK >= recList().length - 1); };", "homeK >= homeList().length - 1); };"]
+  ],
+  '29-menu.js': [
+    ["$('menuT').textContent = p === 'set' ? '설정' : '메뉴'; $('mBack').classList.toggle('hide', p !== 'set');", "$('menuT').textContent = p === 'set' ? '설정' : p === 'out' ? '로그아웃·지우기' : '메뉴'; $('mBack').classList.toggle('hide', p === 'main'); $('mBack').setAttribute('aria-label', p === 'out' ? '설정으로' : '메뉴로');"],
+    ["  $('mBack').onclick = function () { menuPage('main', 'mSet'); };", "  function menuUp() { if (menuP === 'out') { menuPage('set', 'mAway'); } else { menuPage('main', 'mSet'); } }\n  $('mBack').onclick = menuUp; $('mAway').onclick = function () { buzz(4); menuPage('out', 'mBack'); };\n  $('mGoal').onclick = function () { closeMenu(); openGoal(); }; $('mDays').onclick = function () { closeMenu(); openDays(); };"],
+    ["if (menuP === 'set') { menuPage('main', 'mSet'); return; }", "if (menuP !== 'main') { menuUp(); return; }"],
+    ["['mYear', 'mMemos', 'mHist'].forEach(", "menuVals(); ['mYear', 'mMemos', 'mHist', 'mGoal', 'mDays'].forEach("],
+    ["qn ? '맡긴 기록 ' + qn + '개 지우기' : '이 폰에 둔 값 지우기'", "qn ? '아직 안 올린 기록 ' + qn + '개 지우기' : '이 폰에 둔 값 지우기'"],
+    ["popOpen('memos', '메모 모아 보기'", "popOpen('memos', '적어 둔 메모'"],
+    ["popOpen('hist', '고친 이력'", "popOpen('hist', '고친 기록'"],
+    ["popOpen('days', '표시할 날'", "popOpen('days', '만기·기념일 표시'"]
   ],
   '30-assets.js': [['var hd = recList()[homeK];', 'var hd = homeList()[homeK];']],
   /* 가짜 값: 비트코인 수량과 시세, 다가오는 날, 만기 하나 */

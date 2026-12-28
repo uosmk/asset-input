@@ -16,7 +16,7 @@
     if (!D || !QTY.get() || !recList().length || D.today <= recList().pop().date) { return; }
     btcPrice().then(function (ok) {
       if (!ok || liveT === btc.t || !D) { return; } if (homeHold()) { setTimeout(livePull, 700); return; } liveT = btc.t;
-      if (chartsOpen) { if (view === 'trend' && !fut && !tipOn) { animNext = false; draw(); } }
+      if (chartsOpen) { if (view === 'trend' && !tipOn && !(TL && (TL.go || tlGrab))) { animNext = false; draw(); } }
       if (mode !== 'home' || stale || !atRest() || homeK < recList().length - 1) { return; }
       var find = function () { var i = $('rows').querySelector('.dn:not(.away) .rowB .ai-btc'); return i ? i.closest('.rowB').querySelector('.va') : null; };
       var a = find(), was = a ? a.textContent : '', app = $('app'); app.classList.add('quiet');
