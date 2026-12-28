@@ -1824,7 +1824,7 @@ to{opacity: 1;transform: none}
 #app .rv .rr > .v{font-size: 18px;font-weight: var(--w2);letter-spacing: -0.02em}
 #app .rv .rr > .c{font-size: 13px;font-weight: var(--w3)}
 #app .rv .rr > .s{font-size: 12px;font-weight: var(--w4)}
-#app .rv .rr.wait > .v{color: var(--mute);font-weight: var(--w4)}
+#app .rv .rr.wait > .v{color: var(--mute)}
 #app .rv .rr.empty > .v{color: var(--mute);font-size: 15px;font-weight: var(--w3)}
 #app .rv .rr.empty.pick > .v{font-size: 18px}
 #app .rv .rr.pick{background: transparent}

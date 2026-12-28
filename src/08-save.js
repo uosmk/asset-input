@@ -12,8 +12,8 @@
     var btns = $('btns'), row = el('div', 'one'); btns.textContent = ''; row.appendChild(navBtn('', 'save', 'save', onSave)); btns.appendChild(row);
     paintReview(); ledTop(); syncGuard(); fitList(); preRead();
   }
-  /* 지난 값 그대로인데 확인한 적도 없는 자산(한 번도 안 열었음) */
-  function untold(s) { return !cur.recorded && s.v !== null && s.sheet === null && s.v === s.prev && !s.touched && !s.seen; }
+  /* 지난 값 그대로인데 확인한 적도 없는 자산(한 번도 안 열었고, 원래 잘 안 바뀌는 자산도 아님) */
+  function untold(s) { return !cur.recorded && s.v !== null && s.sheet === null && s.v === s.prev && !s.touched && !s.seen && s.same < 2; }
   function paintReview() {
     if (stage !== 'review') { return; }
     var r = totals(); paintBal(r);

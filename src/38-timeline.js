@@ -9,7 +9,7 @@
      HA: T 자료 · m 손잡이의 시각 · k 가장 가까운 날 · pm 한 달의 폭 · f 전체로 본 정도(0~1) */
   /* 화면 48: 보는 기간은 1년·3년·전체 말고도 아래 띠에서 시작과 끝을 바로 정할 수 있어요(haR 'own', wa~wb). 그때는 전체처럼 종이가 가만히 있고 손잡이가 움직여요.
      왼쪽에 금액 눈금, 기록한 날마다 작은 점, 띠 아래에 시작·끝과 그 사이 바뀐 돈 */
-  var HA = null, HA_X = 0.62, HA_B = 28, HA_BD = 68, haBand = null, haPre = '1', haOwn = null, haFold = null, haSv = null, haBack = null, haR = (function () { var r = pref('asset.hR', '1'); return /^(1|3|all)$/.test(r) ? r : '1'; })();
+  var HA = null, HA_X = 0.62, HA_B = 28, HA_BD = 68, HA_L = 60, HA_R = 24, haBand = null, haPre = '1', haOwn = null, haFold = null, haSv = null, haBack = null, haR = (function () { var r = pref('asset.hR', '1'); return /^(1|3|all)$/.test(r) ? r : '1'; })();
   function haEnd(T) { var t = Math.max(T.hit0 === null ? 0 : T.hit0, nth1(T.S.t, 24)); return T.ah.filter(function (k) { return T.t[k] <= Math.min(nth1(T.S.t, 60), t + 190 * futMs); }); }
   function haVals(T, k) { /* 그날의 자산별 금액. 앞날은 매달 넣는 돈만 더한 예상 */
     if (k < T.n0) { var r = recList().filter(function (o) { return o.date === T.dates[k]; })[0]; return r ? r.vals : null; }
@@ -53,12 +53,12 @@
   function haA0(r) { return r === 'own' && haOwn ? haOwn[0] : HA.T.t0; } /* 종이가 가만히 있을 때 왼쪽 끝 */
   function haLim() { var T = HA.T; return haR === 'own' && haOwn ? [Math.max(T.t0, haOwn[0]), Math.min(T.t1, haOwn[1])] : [T.t0, T.t1]; }
   function haIn(k) { var l = haLim(), t = HA.T.t[k]; return t >= l[0] - futMs && t <= l[1] + futMs; }
-  function haView() { /* 지금 그림에 보이는 시작과 끝 */ var h = HA, mx = haMx(), p = 24 * h.f; return [h.m - (mx - p) / h.px, h.m + (h.W - mx - p) / h.px]; }
+  function haView() { /* 지금 그림에 보이는 시작과 끝 */ var h = HA, mx = haMx(); return [h.m - (mx - HA_L * h.f) / h.px, h.m + (h.W - mx - HA_R * h.f) / h.px]; }
   function haSet(a, b, end) { /* 띠에서 정한 기간 */
     if (!HA) { return; } var T = HA.T; if (haR !== 'own') { if (haR !== 'all' || !haBack) { haPre = haR === 'all' ? '1' : haR; } haR = 'own'; haBack = null; if (HA.f === 0) { HA.va = a; } HA.zm = null; } haOwn = [a, b]; HA.go = null; HA.m = Math.max(a, Math.min(b, HA.m)); HA.ez = true; haRPaint();
     if (end && a <= T.t0 + 15 * futMs && b >= T.t1 - 15 * futMs) { haRange('all'); haGo(haStop(T, HA.m), 0); return; } if (end) { buzz(6); haGo(haStop(T, HA.m), 0); } else { haKick(); }
   }
-  function haPm(r) { var T = HA.T, W = haW(), all = (W - 48) / Math.max(6, (T.t1 - T.t0) / futMs / MON); if (r === 'own' && haOwn) { return (W - 48) / Math.max(1, (haOwn[1] - haOwn[0]) / futMs / MON); } return r === 'all' || r === 'own' ? all : Math.max(all, W * HA_X / (r === '3' ? 37 : 13)); }
+  function haPm(r) { var T = HA.T, W = haW(), all = (W - HA_L - HA_R) / Math.max(6, (T.t1 - T.t0) / futMs / MON); if (r === 'own' && haOwn) { return (W - HA_L - HA_R) / Math.max(1, (haOwn[1] - haOwn[0]) / futMs / MON); } return r === 'all' || r === 'own' ? all : Math.max(all, W * HA_X / (r === '3' ? 37 : 13)); }
   function haRange(r, keep) { /* 보던 날은 그대로 두고 종이만 넓히고 좁혀요 */
     haR = r; if (!keep) { haBack = null; if (r !== 'own') { prefSet('asset.hR', r); } } haRPaint(); if (!HA) { return; } HA.ez = false; buzz(6); var a = HA.pm, f = HA.f, b = haPm(r), g = r === 'all' || r === 'own' ? 1 : 0, va = haA0(r); if (f === 0) { HA.va = va; } if (calm() || document.hidden) { HA.pm = b; HA.f = g; HA.va = va; haDraw(); haPaint(true); return; } HA.zm = { a: a, b: b, f: f, g: g, t: 0, va: HA.va, vb: va }; haKick();
   }
@@ -81,9 +81,9 @@
     /* 날짜: 글자가 붙지 않을 간격으로(1년이면 석 달마다). 해가 바뀌는 곳에만 옅은 세로 금 */
     var st = [1, 3, 6, 12, 24, 60].filter(function (n) { return n * HA.pm >= 52; })[0] || 120, a = new Date(T.t0), n = a.getUTCFullYear() * 12 + a.getUTCMonth() + (a.getUTCDate() > 1 ? 1 : 0), z = new Date(T.t1), end = z.getUTCFullYear() * 12 + z.getUTCMonth();
     HA.yl = pap(); HA.tk = []; for (; n <= end; n++) { var tx0 = x(Date.UTC(Math.floor(n / 12), n % 12, 1)); if (n % st === 0) { HA.tk.push({ x: tx0, n: txt(ru, n % 12 ? n % 12 + 1 + '월' : Math.floor(n / 12) % 100 + '년', tx0, H - 3, 'middle', 'tick' + (n % 12 ? '' : ' yr')) }); if (n % 12 === 0) { sv('line', { x1: tx0.toFixed(1), x2: tx0.toFixed(1), y1: 16, y2: base, 'class': 'haY' }, HA.yl); } } }
-    HA.gl = T.gl === null ? null : sv('line', { x1: 0, x2: W, y1: 0, y2: 0, 'class': 'haG' }, s); var g = pap(); HA.rd = HA.pm < 11 ? [] : T.rec.map(function (k) { return { x: x(T.t[k]), v: T.net[k], n: sv('circle', { r: 2.5, 'class': 'haR' }, g) }; }); haEvs(g, T, x, base, txt); HA.now = sv('g', { 'class': 'haO' }, g); sv('circle', { r: 4 }, HA.now); 
+    HA.gl = T.gl === null ? null : sv('line', { x1: HA_L, x2: W, y1: 0, y2: 0, 'class': 'haG' }, s); var g = pap(); HA.rd = HA.pm < 11 ? [] : T.rec.map(function (k) { return { x: x(T.t[k]), v: T.net[k], n: sv('circle', { r: 2.5, 'class': 'haR' }, g) }; }); haEvs(g, T, x, base, txt); HA.now = sv('g', { 'class': 'haO' }, g); sv('circle', { r: 4 }, HA.now); 
     HA.hx = null; if (T.gl !== null && T.hit !== null && T.hit > T.S.t) { HA.hx = x(T.hit); HA.hg = sv('g', {}, g); sv('circle', { r: 9, 'class': 'haH2' }, HA.hg); sv('circle', { r: 4.5, 'class': 'haH' }, HA.hg); }
-    var eg = G('haF', 1, 0, [[0, 1], [0.08, 0], [0.92, 0], [1, 1]], 'haS'); HA.ed = sv('rect', { x: 0, y: 0, width: W, height: base, fill: eg }, s); HA.gt = T.gl === null ? null : txt(s, '목표 ' + vH(T.gl), W - 16, 0, 'end', 'haT halo'); var yq = HA.yq = sv('g', {}, s); for (var yi = 0; yi < 6; yi++) { HA.yt.push({ l: sv('line', { x1: 0, x2: W, y1: 0, y2: 0, 'class': 'haY' }, HA.yg), t: txt(yq, '', 16, 0, 'start', 'haT halo') }); }
+    var eg = G('haF', 1, 0, [[0, 0], [0.92, 0], [1, 1]], 'haS'), el0 = G('haFl', 1, 0, [[0, 1], [0.62, 1], [1, 0]], 'haS'); HA.ed = sv('rect', { x: 0, y: 0, width: W, height: base, fill: eg }, s); HA.eL = sv('rect', { x: 0, y: 0, width: HA_L + 28, height: base, fill: el0 }, s); /* 왼쪽은 금액 눈금 자리 */ HA.gt = T.gl === null ? null : txt(s, '목표 ' + vH(T.gl), W - 16, 0, 'end', 'haT halo'); var yq = HA.yq = sv('g', {}, s); for (var yi = 0; yi < 6; yi++) { HA.yt.push({ l: sv('line', { x1: 0, x2: W, y1: 0, y2: 0, 'class': 'haY' }, HA.yg), t: txt(yq, '', 16, 0, 'start', 'haT halo') }); }
     var mk = HA.mk = sv('g', {}, s), mg = G('haM2', 0, 1, [[0, 0], [0.4, 0.5], [1, 0.5]], 'haK2'); HA.ml = sv('rect', { x: -0.75, y: 4, width: 1.5, height: base - 4, fill: mg }, mk); HA.dg = sv('g', { 'class': 'haD' }, mk); sv('circle', { r: 14, 'class': 'haD2' }, HA.dg); sv('circle', { r: 7 }, HA.dg);
     var h = HA.kh = sv('g', { 'class': 'haK' }, mk); sv('rect', { x: -20, y: -11, width: 40, height: 22, rx: 11 }, h); HA.ar = [sv('path', { d: 'M-7,-4l-4,4l4,4' }, h), sv('path', { d: 'M7,-4l4,4l-4,4' }, h)]; /* 손잡이: 양쪽 화살이 끌 수 있다는 표시. 끝에 닿으면 그쪽이 흐려져요 */
     HA.tx = txt(s, '', 0, 0, 'middle', 'haV halo'); HA.x = x; HA.W = W; HA.base = base; HA.px = px; HA.H = H; HA.sv = s; if (HA.hi === undefined) { var q = haDom(); HA.lo = q.lo; HA.hi = q.hi; }
@@ -106,14 +106,14 @@
   function haStop(T, t) { /* 설 날: 가장 가까운 달. 바로 곁에 만기나 전역 같은 날이 있으면 그날에 서요 */
     var lm = haLim(); t = Math.max(lm[0], Math.min(lm[1], t)); var k = tlNear(T, t), b = k; if (haR === 'own' && !haIn(k)) { var ok = T.idx.filter(haIn); if (ok.length) { k = b = ok.reduce(function (x, j) { return Math.abs(T.t[j] - t) < Math.abs(T.t[x] - t) ? j : x; }, ok[0]); } } if (T.nm[k] || k < T.n0) { return k; } T.ah.forEach(function (j) { if (T.nm[j] && haIn(j) && Math.abs(T.t[j] - T.t[k]) * HA.px < 5 && (b === k || Math.abs(T.t[j] - t) < Math.abs(T.t[b] - t))) { b = j; } }); return b;
   }
-  function haMx() { var h = HA; return (1 - h.f) * h.W * HA_X + h.f * (24 + (h.m - h.va) * h.px); }
+  function haMx() { var h = HA; return (1 - h.f) * h.W * HA_X + h.f * (HA_L + (h.m - h.va) * h.px); }
   function haGeo(rest) { /* 그림의 자리만. 끌기·접기 어느 쪽이든 이것 하나로 */
     var h = HA, T = h.T, mx = haMx(), off = mx - h.x(h.m), cv = tlY(T, Math.max(T.t0, Math.min(T.t1, h.m))); if (rest || calm()) { var q = haDom(); h.lo = q.lo; h.hi = q.hi; }
     h.q = Math.max(0, 1 - FD.p); var b = h.base * h.q, on = function (a, z) { return Math.max(0, Math.min(1, (h.q - a) / (z - a))).toFixed(3); };
-    h.sz.forEach(function (r) { r.setAttribute('height', b.toFixed(1)); }); h.ed.setAttribute('height', b.toFixed(1)); h.ml.setAttribute('height', Math.max(0, b - 4).toFixed(1)); h.kh.setAttribute('transform', 'translate(0 ' + b.toFixed(1) + ')'); h.kh.setAttribute('opacity', on(0.4, 0.75)); h.sv.setAttribute('opacity', on(0.02, 0.4));
+    h.sz.forEach(function (r) { r.setAttribute('height', b.toFixed(1)); }); h.ed.setAttribute('height', b.toFixed(1)); h.eL.setAttribute('height', b.toFixed(1)); h.ml.setAttribute('height', Math.max(0, b - 4).toFixed(1)); h.kh.setAttribute('transform', 'translate(0 ' + b.toFixed(1) + ')'); h.kh.setAttribute('opacity', on(0.4, 0.75)); h.sv.setAttribute('opacity', on(0.02, 0.4));
     h.ru.setAttribute('transform', 'translate(' + off.toFixed(2) + ' ' + ((h.H - 3) * (h.q - 1)).toFixed(1) + ')'); [h.ru, h.gt, h.tx].forEach(function (n) { if (n) { n.setAttribute('opacity', on(0.55, 0.9)); } });
     var dy = haYv(cv), my = -(h.base - 40) / (h.hi - h.lo) * 1e4 * h.q, mt = 'matrix(' + h.pm / 100 + ' 0 0 ' + my + ' ' + off.toFixed(2) + ' ' + haYv(0).toFixed(2) + ')', est = h.m > T.S.t + 1; h.mv.forEach(function (g) { g.setAttribute('transform', mt); }); h.px0.forEach(function (g) { g.setAttribute('transform', 'translate(' + off.toFixed(2) + ' 0)'); });
-    haAxis(on); (h.tk || []).forEach(function (q) { var z = q.x + off; q.n.setAttribute('visibility', z < 14 || z > h.W - 14 ? 'hidden' : 'inherit'); }); /* 끝에 걸려 잘린 날짜는 쉬어요 */ (h.rd || []).forEach(function (r) { r.n.setAttribute('cx', r.x.toFixed(1)); r.n.setAttribute('cy', haYv(r.v).toFixed(1)); });
+    haAxis(on); (h.tk || []).forEach(function (q) { var z = q.x + off; q.n.setAttribute('visibility', z < HA_L - 8 || z > h.W - 14 ? 'hidden' : 'inherit'); }); /* 끝에 걸려 잘린 날짜는 쉬어요 */ (h.rd || []).forEach(function (r) { r.n.setAttribute('cx', r.x.toFixed(1)); r.n.setAttribute('cy', haYv(r.v).toFixed(1)); });
     if (haBand) { var bx = $('hBd'); bx.style.setProperty('transform', 'translateY(' + ((h.H + HA_BD) * (h.q - 1)).toFixed(1) + 'px)'); bx.style.setProperty('opacity', on(0.7, 1)); if (haFold && haFold.bd && h.q > 0.5) { haBand.paint(); haCap(); } }
     h.cl.setAttribute('width', Math.max(0, mx).toFixed(2)); h.cr.setAttribute('x', mx.toFixed(2)); h.cr.setAttribute('width', Math.max(0, h.W - mx).toFixed(2)); h.mk.setAttribute('transform', 'translate(' + mx.toFixed(2) + ' 0)'); h.dg.setAttribute('transform', 'translate(0 ' + dy.toFixed(2) + ')'); h.dg.setAttribute('class', 'haD' + (est ? ' est' : ''));
     var gy = h.gl ? haYv(T.gl) : -99, g1 = h.gl ? h.q ? gy / h.q : 99 : -99; if (h.gl) { h.gl.setAttribute('transform', 'translate(0 ' + gy.toFixed(2) + ')'); h.gt.setAttribute('y', (gy - 9).toFixed(1)); } if (h.hg) { h.hg.setAttribute('transform', 'translate(' + h.hx.toFixed(1) + ' ' + gy.toFixed(1) + ')'); h.hg.setAttribute('visibility', g1 < 14 ? 'hidden' : 'inherit'); }
@@ -122,7 +122,7 @@
   }
   function haAxis(on) { /* 왼쪽 금액 눈금. 위아래 끝에 닿으면 쉬어요 */
     var h = HA, l = axList(h.lo, h.hi, 4); h.yg.setAttribute('opacity', on(0.55, 0.9)); h.yq.setAttribute('opacity', on(0.55, 0.9)); h.yl.setAttribute('opacity', on(0.55, 0.9));
-    h.yt.forEach(function (o, i) { var v = l[i], y = v === undefined ? -99 : haYv(v), off = y < 22 || y > h.base * h.q - 4, t = off ? '' : axSay(v); o.l.setAttribute('visibility', off ? 'hidden' : 'inherit'); o.l.setAttribute('transform', 'translate(0 ' + y.toFixed(1) + ')'); if (o.t.textContent !== t) { o.t.textContent = t; } o.t.setAttribute('y', (y - 5).toFixed(1)); });
+    h.yt.forEach(function (o, i) { var v = l[i], y = v === undefined ? -99 : haYv(v), off = y < 14 || y > h.base * h.q - 4, t = off ? '' : axSay(v); o.l.setAttribute('visibility', off ? 'hidden' : 'inherit'); o.l.setAttribute('transform', 'translate(0 ' + y.toFixed(1) + ')'); if (o.t.textContent !== t) { o.t.textContent = t; } o.t.setAttribute('y', (y + 4).toFixed(1)); });
   }
   function haCap() { /* 띠 아래: 시작, 그사이 바뀐 돈, 끝. 끝이 앞날이면 예상 */
     var h = HA, T = h.T, v = haBand && haR === 'own' && haOwn ? haOwn : haView(), a = Math.max(T.t0, v[0]), b = Math.min(T.t1, v[1]), x = tlY(T, a), d = tlY(T, b) - x, est = b > T.S.t + futMs, r = Math.round(d / 1e4) * 1e4, p = x > 0 && !hid() ? Math.round(Math.abs(d) / x * 100) : 0, C = $('hCap').children, put = function (n, t) { if (n.textContent !== t) { n.textContent = t; } };

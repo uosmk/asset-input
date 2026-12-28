@@ -49,7 +49,7 @@
   }
   function ledOk() { /* 다음: 크게 바뀐 값이면 한 번 멈추고, 아니면 적을 줄로 */
     var j = LED.j, s = steps[j]; if (s.touched && !s.auto && s.v !== null && jumpOf(s) && s.okV !== s.v && !LED.ask) { LED.ask = true; buzz([20, 60, 20]); ledPaint(j); ledKeys(); return; } if (LED.ask) { s.okV = s.v; }
-    s.seen = true; buzz(8); var n = ledNext(j); if (n < 0) { ledShut(); paintReview(); var b = $('save'); if (b) { b.focus({ preventScroll: true }); } return; } LED.ask = false; ledPick(n, true);
+    s.seen = true; buzz(8); var n = ledNext(j); if (n < 0) { ledShut(); paintReview(); var b = $('save'); if (b) { b.focus({ preventScroll: true }); } return; } LED.ask = false; ledPick(n, true); paintReview();
   }
   function ledPaint(j) { /* 그 줄만 다시 */ var r = ledRow(j), s = steps[j]; if (!r || !s) { return; } ledFill(r, s, j); }
   function ledFill(b, s, j) {

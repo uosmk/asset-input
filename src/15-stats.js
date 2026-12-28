@@ -122,45 +122,44 @@
       var w = t >= 1 ? to : { t0: m(a.t0, to.t0), t1: m(a.t1, to.t1), lo: m(a.lo, to.lo), hi: m(a.hi, to.hi), v: to.v.map(function (y, i) { return y === null || va[i] === null || va[i] === undefined ? y : m(va[i], y); }) }; w.key = key; ST.vw = w; stLine(ST.T, stPos(ST.T), w); if (t < 1) { ST.raf = requestAnimationFrame(step); }
     }; step(performance.now());
   }
-  var ST_P = 16, ST_T = 30, ST_B = 24;
+  var ST_P = 16, ST_L = 60, ST_T = 30, ST_B = 24; /* ST_L 왼쪽 금액 눈금 자리 */
   function stBox(label, cl) { var p = $('plot'), W = Math.max(240, p.clientWidth), H = Math.max(100, p.clientHeight), s = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': label, 'class': cl || '' }); p.textContent = ''; p.appendChild(s); return { s: s, W: W, H: H, b: H - ST_B }; }
   function stText(s, t, x, y, an, c) { var n = sv('text', { x: x.toFixed(1), y: y.toFixed(1), 'text-anchor': an, 'class': c }, s); n.textContent = t; return n; }
   function stLine(T, P, w, enter) {
     var fut = stFut(), a = ST.a ? nmOf(ST.a) : balTot ? '총합' : '순자산', S = T.see, B = stBox(a + ' 흐름, ' + dlong(T.dates[S[0]]) + '부터 ' + dlong(T.dates[S[S.length - 1]]) + '까지', enter ? 'enter' : ''), s = B.s, W = B.W, base = B.b;
-    var x = function (t) { return ST_P + (t - w.t0) / (w.t1 - w.t0) * (W - 2 * ST_P); }, y = function (v) { return ST_T + (1 - (v - w.lo) / (w.hi - w.lo)) * (base - ST_T - 6); }, pt = function (k) { return [x(T.t[k]), y(w.v[k])]; };
+    var x = function (t) { return ST_L + (t - w.t0) / (w.t1 - w.t0) * (W - ST_L - ST_P); }, y = function (v) { return ST_T + (1 - (v - w.lo) / (w.hi - w.lo)) * (base - ST_T - 6); }, pt = function (k) { return [x(T.t[k]), y(w.v[k])]; };
     var rec = fut ? (T.S.live ? T.rec.concat(T.ah[0]) : T.rec) : T.idx, vis = rec.filter(function (k, j) { return T.t[k] >= w.t0 - 1 || j + 1 < rec.length && T.t[rec[j + 1]] >= w.t0; }), L = vis.map(pt), xi = x(T.t[P.i]), xf = x(T.t[P.f]), df = sv('defs', {}, s);
     var g = sv('linearGradient', { id: 'stG', x1: 0, y1: 0, x2: 0, y2: 1 }, df); sv('stop', { offset: 0, 'class': 'gs0' }, g); sv('stop', { offset: 1, 'class': 'gs1' }, g);
     var clip = function (id, x1, x2) { sv('rect', { x: Math.min(x1, x2).toFixed(1), y: 0, width: Math.max(0.1, Math.abs(x2 - x1)).toFixed(1), height: B.H }, sv('clipPath', { id: id }, df)); return 'url(#' + id + ')'; };
-    stTicks(s, B, w, x); var ax = stGrid(s, B, w.lo, w.hi, y); var dl = smooth(L), y0 = y(w.v[P.f]);
+    stTicks(s, B, w, x); stGrid(s, B, w.lo, w.hi, y); var dl = smooth(L), y0 = y(w.v[P.f]);
     if (!fut && P.f !== P.i) { sv('line', { x1: xf.toFixed(1), x2: W, y1: y0.toFixed(1), y2: y0.toFixed(1), 'class': 'stB0' }, s); }
     if (fut) { stAhead(T, s, B, w, x, y, clip); }
-    var see = clip('stC', fut ? -4 : xf, fut ? W : xi), m = sv('g', { 'clip-path': see }, s); if (L.length > 1) { sv('path', { d: dl + 'L' + L[L.length - 1][0].toFixed(1) + ',' + base + 'L' + L[0][0].toFixed(1) + ',' + base + 'Z', 'class': 'stA' }, m); if (!fut) { sv('path', { d: dl, 'class': 'stL0' }, s); } sv('path', { d: dl, 'class': 'stL1' + (enter ? ' draw' : ''), pathLength: 1 }, sv('g', { 'clip-path': see }, s)); }
-    if (vis.length > 2 && (W - 2 * ST_P) / vis.length >= 11) { vis.forEach(function (k, j) { sv('circle', { cx: L[j][0].toFixed(1), cy: L[j][1].toFixed(1), r: 2.5, 'class': 'stR0' }, s); }); }
-    var occ = []; if (!fut && !enter && ST.raf === 0) { occ = stEnds(T, s, B, S, x, y, P); }
-    stGridSay(s, ax, occ.concat(fut || P.f === P.i ? [] : [[xf, y0]]));
+    var see = clip('stC', fut ? ST_L - 4 : xf, fut ? W : xi), m = sv('g', { 'clip-path': see }, s); if (L.length > 1) { sv('path', { d: dl + 'L' + L[L.length - 1][0].toFixed(1) + ',' + base + 'L' + L[0][0].toFixed(1) + ',' + base + 'Z', 'class': 'stA' }, m); if (!fut) { sv('path', { d: dl, 'class': 'stL0' }, sv('g', { 'clip-path': clip('stL', ST_L - 4, W) }, s)); } sv('path', { d: dl, 'class': 'stL1' + (enter ? ' draw' : ''), pathLength: 1 }, sv('g', { 'clip-path': see }, s)); }
+    if (vis.length > 2 && (W - ST_L - ST_P) / vis.length >= 11) { vis.forEach(function (k, j) { if (L[j][0] < ST_L - 2) { return; } sv('circle', { cx: L[j][0].toFixed(1), cy: L[j][1].toFixed(1), r: 2.5, 'class': 'stR0' }, s); }); }
+    if (!fut && !enter && ST.raf === 0) { stEnds(T, s, B, S, x, y, P); }
     if (!fut && P.f !== P.i) { sv('circle', { cx: xf.toFixed(1), cy: y0.toFixed(1), r: 4.5, 'class': 'stF' }, s); }
     var yi = y(w.v[P.i]), est = fut && P.i >= T.n0 && !(T.S.live && P.i === T.ah[0]), memo = ST.a ? '' : fut ? T.nm[P.i] || '' : memoOf(T.dates[P.i]), lab = ST.go ? (ST.a || memo ? dnear(T.dates[P.i]) + (memo ? ' ' + memo : '') : '') : memo;
-    if (ST.go || P.i !== P.last || fut) { sv('line', { x1: xi.toFixed(1), x2: xi.toFixed(1), y1: 20, y2: base, 'class': 'stM' + (ST.go ? ' on' : '') }, s); } if (ST.go === 'f') { sv('line', { x1: xf.toFixed(1), x2: xf.toFixed(1), y1: 20, y2: base, 'class': 'stM on' }, s); lab = ''; stText(s, dnear(T.dates[P.f]), Math.max(ST_P, Math.min(W - 80, xf)), 13, 'start', 'stX'); }
-    if (lab) { var lw = tw(lab, 12) / 2; stText(s, lab, Math.max(ST_P + lw, Math.min(W - ST_P - lw, xi)), 13, 'middle', 'stX'); }
+    if (ST.go || P.i !== P.last || fut) { sv('line', { x1: xi.toFixed(1), x2: xi.toFixed(1), y1: 20, y2: base, 'class': 'stM' + (ST.go ? ' on' : '') }, s); } if (ST.go === 'f') { sv('line', { x1: xf.toFixed(1), x2: xf.toFixed(1), y1: 20, y2: base, 'class': 'stM on' }, s); lab = ''; stText(s, dnear(T.dates[P.f]), Math.max(ST_L, Math.min(W - 80, xf)), 13, 'start', 'stX'); }
+    if (lab) { var lw = tw(lab, 12) / 2; stText(s, lab, Math.max(ST_L + lw, Math.min(W - ST_P - lw, xi)), 13, 'middle', 'stX'); }
     var d = sv('g', { 'class': 'stD' + (est ? ' est' : '') }, s); sv('circle', { cx: xi.toFixed(1), cy: yi.toFixed(1), r: 11, 'class': 'g' }, d); sv('circle', { cx: xi.toFixed(1), cy: yi.toFixed(1), r: 6 }, d);
     ST.xs = S.map(function (k) { return { k: k, x: x(T.t[k]) }; }); ST.xf = fut || P.f === P.i ? -99 : xf; ST.xi = xi;
   }
   function stEnds(T, s, B, S, x, y, P) { /* 이 기간의 가장 많을 때와 적을 때. 다른 글자나 고른 날과 겹치면 쉬어요 */
-    var occ = []; if (S.length < 5) { return occ; } var mx = S.reduce(function (b, k) { return T.v[k] > T.v[b] ? k : b; }, S[0]), mn = S.reduce(function (b, k) { return T.v[k] < T.v[b] ? k : b; }, S[0]); if (T.v[mx] === T.v[mn]) { return occ; }
-    [[mx, -10], [mn, 18]].forEach(function (z) { var X = x(T.t[z[0]]), Y = y(T.v[z[0]]) + z[1], t = vH(T.v[z[0]]), h = tw(t, 12) / 2; if (z[0] === P.i || Math.abs(X - x(T.t[P.i])) < h + 14 && Math.abs(Y - y(T.v[P.i])) < 26 || Y > B.b - 2) { return; } stText(s, t, Math.max(ST_P + h, Math.min(B.W - ST_P - h, X)), Y, 'middle', 'stE'); occ.push([X - h, Y]); }); return occ;
+    if (S.length < 5) { return; } var mx = S.reduce(function (b, k) { return T.v[k] > T.v[b] ? k : b; }, S[0]), mn = S.reduce(function (b, k) { return T.v[k] < T.v[b] ? k : b; }, S[0]); if (T.v[mx] === T.v[mn]) { return; }
+    [[mx, -10], [mn, 18]].forEach(function (z) { var X = x(T.t[z[0]]), Y = y(T.v[z[0]]) + z[1], t = vH(T.v[z[0]]), h = tw(t, 12) / 2; if (z[0] === P.i || Math.abs(X - x(T.t[P.i])) < h + 14 && Math.abs(Y - y(T.v[P.i])) < 26 || Y > B.b - 2) { return; } stText(s, t, Math.max(ST_L + h, Math.min(B.W - ST_P - h, X)), Y, 'middle', 'stE'); }); 
   }
   function stGrid(s, B, lo, hi, y) { /* 세로축: 옅은 가로 금과 왼쪽 금액 */
-    var g = sv('g', {}, s); return axList(lo, hi, 3.2).map(function (v) { return [v, y(v)]; }).filter(function (q) { return q[1] > 24 && q[1] < B.b - 3; }).map(function (q) { sv('line', { x1: 0, x2: B.W, y1: q[1].toFixed(1), y2: q[1].toFixed(1), 'class': 'haY' }, g); return q; });
+    var g = sv('g', {}, s); return axList(lo, hi, 3.2).map(function (v) { return [v, y(v)]; }).filter(function (q) { return q[1] > 20 && q[1] < B.b - 3; }).map(function (q) { sv('line', { x1: ST_L, x2: B.W, y1: q[1].toFixed(1), y2: q[1].toFixed(1), 'class': 'haY' }, g); var t = axSay(q[0]); if (t) { stText(g, t, ST_P, q[1] + 4, 'start', 'stY'); } return q; });
   }
-  function stGridSay(s, l, occ) { l.forEach(function (q) { var t = axSay(q[0]), Y = q[1] - 5; if (!t || occ.some(function (o) { return o[0] < ST_P + tw(t, 11) + 8 && Math.abs(o[1] - Y) < 14; })) { return; } stText(s, t, ST_P, Y, 'start', 'stY'); }); }
+
   function stTicks(s, B, w, x) { /* 아래 날짜: 글자가 붙지 않을 간격으로. 1월에는 해 */
     var pm = (x(MON * 86400000) - x(0)), st = [1, 2, 3, 6, 12, 24, 60].filter(function (n) { return n * pm >= 58; })[0] || 120, a = new Date(w.t0), n = a.getUTCFullYear() * 12 + a.getUTCMonth(), z = new Date(w.t1), e = z.getUTCFullYear() * 12 + z.getUTCMonth();
-    for (n = Math.ceil(n / st) * st; n <= e; n += st) { var X = x(Date.UTC(Math.floor(n / 12), n % 12, 1)); if (X < ST_P + 8 || X > B.W - ST_P - 6) { continue; } stText(s, n % 12 ? n % 12 + 1 + '월' : Math.floor(n / 12) % 100 + '년', X, B.H - 5, 'middle', 'tick' + (n % 12 ? '' : ' yr')); }
+    for (n = Math.ceil(n / st) * st; n <= e; n += st) { var X = x(Date.UTC(Math.floor(n / 12), n % 12, 1)); if (X < ST_L - 4 || X > B.W - ST_P - 6) { continue; } stText(s, n % 12 ? n % 12 + 1 + '월' : Math.floor(n / 12) % 100 + '년', X, B.H - 5, 'middle', 'tick' + (n % 12 ? '' : ' yr')); }
   }
   function stAhead(T, s, B, w, x, y, clip) { /* 앞날: 띠, 점선, 목표, 다가오는 날 */
     var P = function (f) { return T.ah.map(function (k) { return [x(T.t[k]), y(f(k))]; }); }, end = T.S.live ? T.ah[0] : T.last, e = [x(T.t[end]), y(w.v[end])], J = function (a) { return a.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join('L'); };
-    var g = sv('g', { 'clip-path': clip('stH0', 0, B.W) }, s); sv('path', { d: 'M' + J([e].concat(P(function (k) { return Math.min(T.hi[k], w.hi * 2); }), P(function (k) { return T.lo[k]; }).reverse())) + 'Z', 'class': 'futA' }, g);
-    if (T.gl !== null) { var gy = y(T.gl); sv('line', { x1: 0, x2: B.W, y1: gy.toFixed(1), y2: gy.toFixed(1), 'class': 'stGl' }, s); stText(s, '목표 ' + vH(T.gl), B.W - ST_P, gy - 7, 'end', 'stE'); }
+    var g = sv('g', { 'clip-path': clip('stH0', ST_L, B.W) }, s); sv('path', { d: 'M' + J([e].concat(P(function (k) { return Math.min(T.hi[k], w.hi * 2); }), P(function (k) { return T.lo[k]; }).reverse())) + 'Z', 'class': 'futA' }, g);
+    if (T.gl !== null) { var gy = y(T.gl); sv('line', { x1: ST_L, x2: B.W, y1: gy.toFixed(1), y2: gy.toFixed(1), 'class': 'stGl' }, s); stText(s, '목표 ' + vH(T.gl), B.W - ST_P, gy - 7, 'end', 'stE'); }
     if (futMoved()) { sv('path', { d: smooth([e].concat(T.ah.map(function (k) { return [x(T.t[k]), y(futVal(T.S, T.t[k], true).net)]; }))), 'class': 'stW' }, g); }
     sv('path', { d: smooth([e].concat(P(function (k) { return w.v[k]; }))), 'class': 'stL1 est' }, g);
     T.evs.forEach(function (v) { sv('circle', { cx: x(v.t).toFixed(1), cy: y(w.v[T.t.indexOf(v.t)]).toFixed(1), r: 4, 'class': 'stV' }, s); });
@@ -170,15 +169,15 @@
   /* ---- 그림: 달마다 바뀐 돈 ---- */
   function stBars(T, P, how) {
     ST.vw = null; var L = T.idx, S = T.see.filter(function (k) { return L.indexOf(k) > 0; }), B = stBox('기록마다 바뀐 돈, 막대 ' + S.length + '개', how === 'in' || how === 'r' || how === 'k' ? 'enter' : ''), s = B.s; if (!S.length) { $('plot').textContent = ''; $('plot').appendChild(el('p', 'note', '기록이 더 필요해요')); return; }
-    var d = {}, hi = 0, lo = 0; S.forEach(function (k) { d[k] = T.v[k] - T.v[L[L.indexOf(k) - 1]]; hi = Math.max(hi, d[k]); lo = Math.min(lo, d[k]); }); var top = ST_T, bot = B.b - 6, y = function (v) { return top + (hi - v) / (hi - lo || 1) * (bot - top); }, band = (B.W - 2 * ST_P) / S.length, bw = Math.max(2, Math.min(28, band * 0.66)), y0 = y(0);
-    sv('line', { x1: ST_P, x2: B.W - ST_P, y1: y0.toFixed(1), y2: y0.toFixed(1), 'class': 'stZ' }, s); var ax = stGrid(s, B, lo, hi, y).filter(function (q) { return q[0]; });
+    var d = {}, hi = 0, lo = 0; S.forEach(function (k) { d[k] = T.v[k] - T.v[L[L.indexOf(k) - 1]]; hi = Math.max(hi, d[k]); lo = Math.min(lo, d[k]); }); var top = ST_T, bot = B.b - 6, y = function (v) { return top + (hi - v) / (hi - lo || 1) * (bot - top); }, band = (B.W - ST_L - ST_P) / S.length, bw = Math.max(2, Math.min(28, band * 0.66)), y0 = y(0);
+    sv('line', { x1: ST_L, x2: B.W - ST_P, y1: y0.toFixed(1), y2: y0.toFixed(1), 'class': 'stZ' }, s); stGrid(s, B, lo, hi, y);
     var fx = S.filter(function (k) { return !T.est[k]; }), a0 = fx.length ? L[L.indexOf(fx[0]) - 1] : -1, z0 = fx[fx.length - 1], avg = fx.length > 2 ? perMonth(T.v[z0] - T.v[a0], daysBetween(T.dates[a0], T.dates[z0])) : null;
     ST.xs = S.map(function (k, j) {
-      var v = d[k], X = ST_P + band * (j + 0.5), Y = y(v), h = Math.max(1.5, Math.abs(Y - y0)), r = Math.min(4, bw / 2, h), u = v >= 0 ? -1 : 1, x1 = X - bw / 2, x2 = X + bw / 2, e = y0 + u * h;
+      var v = d[k], X = ST_L + band * (j + 0.5), Y = y(v), h = Math.max(1.5, Math.abs(Y - y0)), r = Math.min(4, bw / 2, h), u = v >= 0 ? -1 : 1, x1 = X - bw / 2, x2 = X + bw / 2, e = y0 + u * h;
       var b = sv('path', { d: 'M' + x1.toFixed(1) + ',' + y0.toFixed(1) + 'V' + (e - u * r).toFixed(1) + 'Q' + x1.toFixed(1) + ',' + e.toFixed(1) + ' ' + (x1 + r).toFixed(1) + ',' + e.toFixed(1) + 'H' + (x2 - r).toFixed(1) + 'Q' + x2.toFixed(1) + ',' + e.toFixed(1) + ' ' + x2.toFixed(1) + ',' + (e - u * r).toFixed(1) + 'V' + y0.toFixed(1) + 'Z', 'class': 'bar ' + (v >= 0 ? 'up' : 'down') + (k === P.i ? ' on' : '') }, s); if (b.style) { b.style.setProperty('--i', String(Math.max(0, j - S.length + 24))); } return { k: k, x: X };
     });
-    if (avg !== null && avg < hi && avg > lo) { var ya = y(avg); sv('line', { x1: ST_P, x2: B.W - ST_P, y1: ya.toFixed(1), y2: ya.toFixed(1), 'class': 'stGl' }, s); stText(s, '평균 ' + vSH(avg), ST_P, 13, 'start', 'stE'); }
-    stGridSay(s, ax, avg !== null && avg < hi && avg > lo ? [[ST_P, 13]] : []); var lastX = -99, was = 0; S.forEach(function (k, j) { var q = parts(T.dates[k]), X = ST.xs[j].x, yr = q.y !== was, t = yr ? q.y % 100 + '년' : q.m + '월'; if (X - lastX < 44 && !(yr && X - lastX >= 34) || X > B.W - 12) { return; } was = q.y; lastX = X; stText(s, t, X, B.H - 5, 'middle', 'tick' + (yr ? ' yr' : '')); });
+    if (avg !== null && avg < hi && avg > lo) { var ya = y(avg); sv('line', { x1: ST_L, x2: B.W - ST_P, y1: ya.toFixed(1), y2: ya.toFixed(1), 'class': 'stGl' }, s); stText(s, '평균 ' + vSH(avg), ST_L, 13, 'start', 'stE'); }
+    var lastX = -99, was = 0; S.forEach(function (k, j) { var q = parts(T.dates[k]), X = ST.xs[j].x, yr = q.y !== was, t = yr ? q.y % 100 + '년' : q.m + '월'; if (X - lastX < 44 && !(yr && X - lastX >= 34) || X > B.W - 12) { return; } was = q.y; lastX = X; stText(s, t, X, B.H - 5, 'middle', 'tick' + (yr ? ' yr' : '')); });
     ST.xf = -99;
   }
   /* ---- 그림: 동전 ---- */
