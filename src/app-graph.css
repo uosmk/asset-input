@@ -197,4 +197,4 @@
 #pop:not(.bot) .menuIn > :not(.popB) { flex: none; } #pop:not(.bot) .popB { overflow-y: auto; overscroll-behavior: contain; margin-left: calc(-1 * var(--s2)); margin-right: calc(-1 * var(--s2)); padding: 4px var(--s2); }
 /* 그래프 아래 고르는 알약: 고른 것만 옅게 칠하고, 오른쪽 끝선을 다른 글과 맞춤 */
 #charts .ctl .kb:not([aria-pressed="true"]) { background-color: transparent; } #charts .ctl .kb { border-radius: 16px / 24px; }
-#charts .ctl .keys { margin-right: 0; } #charts .ctl .mixP { margin-right: calc(var(--s1) * -1); }
+#charts .ctl .keys { margin-right: 0; } #charts .ctl:has(.mixP) { flex-wrap: wrap; gap: 0; } #charts .ctl:has(.mixP) .keys { margin-left: auto; } #charts .ctl .mixBy .mixP { padding: 0 4px; } /* 좁은 폰에서는 한 줄 더 */
