@@ -25,7 +25,7 @@
         var sc = (window.SC || {})[s] || { q: '', st: [] }; if (sc[v]) { sc = Object.assign({}, sc, sc[v]); }
         var f = document.createElement('div'); f.className = 'f'; f.innerHTML = '<p>' + s + ' · ' + v + '</p>'; var fr = document.createElement('iframe'); fr.width = W; fr.height = H; f.appendChild(fr); box.appendChild(f);
         Object.keys(localStorage).filter(function (k) { return k.indexOf('pv43:') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); if (sc.ls) { Object.keys(sc.ls).forEach(function (k) { localStorage.setItem('pv43:' + k, sc.ls[k]); }); }
-        fr.src = (v === 'old' ? 'old/' : '../') + 'index.html?fast' + (sc.q ? '&' + sc.q : '') + (extra ? '&' + extra.replace(/~/g, '&') : '');
+        fr.src = (v + '/') + 'index.html?fast' + (sc.q ? '&' + sc.q : '') + (extra ? '&' + extra.replace(/~/g, '&') : '');
         await new Promise(function (r) { fr.onload = r; }); await wait(sc.w0 || 900); await run(fr.contentWindow, sc.st || [], f.firstChild); await wait(sc.w1 || 700);
       }
     }

@@ -2,7 +2,7 @@
 
 (function(){
 'use strict';
-if(window.top!==window.self){document.body.textContent='';return;}
+
 var CLIENT_VERSION=46;
 var cfg=window.APP_CONFIG||{};
 var D=null,cur=null,busy=false,confirmArmed=false,earlyArmed=false,mode='load',edited=false,updArmed=false;
