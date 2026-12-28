@@ -8,7 +8,7 @@
     goalOpen = true; goalBusy = false; goalClrArmed = false; goalBack = document.activeElement || null;
     var gl = goalNow();
     $('goalIn').value = gl === null ? '' : String(Math.round(gl / 10000));
-    $('planF').classList.toggle('hide', !has(D, 'plan')); $('planIn').value = planNow() === null ? '' : String(Math.round(planNow() / 10000)); /* 서버 22부터 */
+    $('planF').classList.toggle('hide', !has(D, 'plan')); $('planIn').value = planNow() === null ? '' : String(Math.round(planNow() / 10000)); $('planIn').placeholder = trend && futLast() >= 0 ? String(futMon0() / 1e4) : ''; /* 비워 두면 매달 넣는 돈(흐린 숫자)으로. 서버 22부터 */
     $('goalClr').classList.toggle('hide', gl === null); $('goalClr').textContent = '지우기';
     goalHint(); goalSay('');
     $('goalBox').classList.remove('hide'); $('charts').setAttribute('aria-hidden', 'true');
