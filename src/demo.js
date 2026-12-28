@@ -251,7 +251,8 @@
     if (body.action === 'trend') {
       if (q.indexOf('oldserver') >= 0) { return reply({ ok: false, error: 'unknown_action' }, 600); }
       if (q.indexOf('bad') >= 0) { return reply({ ok: true, data: { dates: ['2026-11-16'], total: ['1'], net: [1], parent: [1], month: [1], cats: [] } }, 600); }
-      return reply({ ok: true, data: fakeTrend() }, 700);
+      var ft = fakeTrend(); if (q.indexOf('gap') >= 0) { ft.net[ft.net.length - 1] += 300000; } /* ?gap: 시트의 순자산이 앱의 셈과 다를 때 */
+      return reply({ ok: true, data: ft }, 700);
     }
     if (body.action === 'goal') {
       var gv = body.goal;
