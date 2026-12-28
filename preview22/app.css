@@ -1190,3 +1190,5 @@ to{transform: none}
 }
 .rv.two .rr.idl:not(.memo):not(.mat){grid-template-columns: auto minmax(0,1fr)}
 .rv.two .rr.idl:not(.memo):not(.mat) > .s{grid-area: c;text-align: right;padding-left: var(--s1)}
+@media (max-width: 340px){.rv.two .rr.idl:not(.memo):not(.mat) > .s{font-size: 12px;padding-left: 4px;letter-spacing: -0.02em}
+}
