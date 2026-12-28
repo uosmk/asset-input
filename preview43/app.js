@@ -5053,8 +5053,8 @@ var HA_ROW=36;
 function haFit(){
 var r=$('rows'),sp=$('hSp'),l=r.querySelector('.dn .dnl'),tot=r.clientHeight + sp.clientHeight,B=l?[].slice.call(l.querySelectorAll('.rowB')):[],n=B.length;if(!n||!r.clientHeight){return;}l.classList.add('two');
 var ex=0;[].forEach.call(l.parentNode.children,function(c){if(c!==l&&!c.classList.contains('dsp')){ex +=c.offsetHeight + 16;}});
-if(!haFold||Math.abs(haFold.tot - tot)>3&&!(HA&&HA.g)&&!fdMoving()){
-var av=tot - 12 - ex,R=Math.max(40,Math.min(60,Math.floor((av - 28)*0.6 / 5))),ch=Math.max(96,av - R*5 - 1);haFold={tot:tot,L:Math.max(120,Math.min(R*5,av - ch)),ch:ch,A:av};sp.style.setProperty('--ch',ch + 'px');
+if(!haFold||haFold.n!==n||Math.abs(haFold.tot - tot)>3&&!(HA&&HA.g)&&!fdMoving()){
+var av=tot - 12 - ex,R=Math.max(40,Math.min(60,Math.floor((av - 28)*0.6 / 5))),ch=Math.max(96,av - Math.max(R*5,Math.ceil(n / 2)*HA_ROW)- 1);haFold={n:n,tot:tot,L:Math.max(120,Math.min(Math.max(R*5,Math.ceil(n / 2)*HA_ROW),av - ch)),ch:ch,A:av};sp.style.setProperty('--ch',ch + 'px');
 }
 var F=haFold,cols=l.children.length>2&&l.children[2].offsetTop===l.children[0].offsetTop?3:2,N=Math.ceil(n / cols),h=Math.max(HA_ROW,Math.floor(F.L / Math.max(5,N)*10)/ 10),h1=Math.max(h,Math.min(N<3?128:FD_ROW,Math.floor(F.A / N*10)/ 10)),z=h<40?[12,14,16]:h<46?[13,15,18]:[14,16,20],S=Math.max(1,Math.min(1.46,1 +(h1 / h - 1)*0.72));
 F.h=h;F.h1=h1;F.z=z;F.S=S;F.cols=cols;F.long=h*N>F.L + 1;F.rows=l.children;var P={'--rh0':h + 'px','--rh1':h1 + 'px','--f1':z[0]+ 'px','--f2':z[1]+ 'px','--ic':z[2]+ 'px','--k1':S.toFixed(4)};Object.keys(P).forEach(function(k){l.style.setProperty(k,P[k]);});
