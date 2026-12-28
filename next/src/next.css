@@ -112,7 +112,7 @@
 .hN { min-width: 0; padding: 0; border: 0; background: transparent; text-align: left; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
 .hNl { font-size: 13px; font-weight: 650; color: var(--mute); }
 .hNv { font-size: clamp(30px, 10vw, 40px); line-height: 1.15; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
-.hCs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s1); margin-top: var(--s1); }
+.hCs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s2); margin-top: var(--s1); }
 .hCe { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; min-height: var(--tap); padding: 0; border: 0; background: transparent; color: var(--mute); font: inherit; font-size: 13px; line-height: 1.35; font-weight: 650; text-align: left; font-variant-numeric: tabular-nums; }
 .hCe span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hCe b { color: var(--ink); font-size: 15px; font-weight: 750; letter-spacing: -0.01em; }
 .hRow { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; height: 40px; }

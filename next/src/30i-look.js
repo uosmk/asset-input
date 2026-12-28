@@ -24,7 +24,7 @@
      - 1년·3년: 종이를 끌면 손잡이는 제자리, 종이가 1:1로 따라와요. 전체: 종이는 그대로, 손잡이가 손가락을 1:1로 따라가요
      - 앞날은 매달 넣는 돈만 더한 예상이라 끝자리까지 보이지 않고 '약 3,460만'처럼 적어요
      HA: T 자료 · m 손잡이의 시각 · k 가장 가까운 날 · pm 한 달의 폭 · f 전체로 본 정도(0~1) */
-  var HA = null, HA_X = 0.62, HA_B = 28, haFold = null, haSv = null, haR = (function () { var r = pref('asset.hR', '1'); return /^(1|3|all)$/.test(r) ? r : '1'; })();
+  var HA = null, HA_X = 0.62, HA_B = 28, haFold = null, haSv = null, haBack = null, haR = (function () { var r = pref('asset.hR', '1'); return /^(1|3|all)$/.test(r) ? r : '1'; })();
   function haEnd(T) { var t = Math.max(T.hit0 === null ? 0 : T.hit0, nth1(T.S.t, 24)); return T.ah.filter(function (k) { return T.t[k] <= Math.min(nth1(T.S.t, 60), t + 190 * futMs); }); }
   function haVals(T, k) { /* 그날의 자산별 금액. 앞날은 매달 넣는 돈만 더한 예상 */
     if (k < T.n0) { var r = recList().filter(function (o) { return o.date === T.dates[k]; })[0]; return r ? r.vals : null; }
@@ -50,15 +50,15 @@
   }
   function haW() { return Math.max(240, $('hSp').clientWidth); }
   function haPm(r) { var T = HA.T, W = haW(), all = (W - 48) / Math.max(6, (T.t1 - T.t0) / futMs / MON); return r === 'all' ? all : Math.max(all, W * HA_X / (r === '3' ? 37 : 13)); }
-  function haRange(r) { /* 보던 날은 그대로 두고 종이만 넓히고 좁혀요 */
-    haR = r; prefSet('asset.hR', r); haRPaint(); if (!HA) { return; } buzz(6); var a = HA.pm, f = HA.f, b = haPm(r), g = r === 'all' ? 1 : 0; if (calm() || document.hidden) { HA.pm = b; HA.f = g; haDraw(); haPaint(true); return; } HA.zm = { a: a, b: b, f: f, g: g, t: 0 }; haKick();
+  function haRange(r, keep) { /* 보던 날은 그대로 두고 종이만 넓히고 좁혀요 */
+    haR = r; if (!keep) { haBack = null; prefSet('asset.hR', r); } haRPaint(); if (!HA) { return; } buzz(6); var a = HA.pm, f = HA.f, b = haPm(r), g = r === 'all' ? 1 : 0; if (calm() || document.hidden) { HA.pm = b; HA.f = g; haDraw(); haPaint(true); return; } HA.zm = { a: a, b: b, f: f, g: g, t: 0 }; haKick();
   }
   function haRPaint() { [].forEach.call($('hRg').children, function (b) { b.setAttribute('aria-pressed', b.dataset.span === haR ? 'true' : 'false'); }); $('hSp').setAttribute('aria-label', '날짜 손잡이. 옆으로 끌면 지난 기록과 앞날'); }
   function haDraw() { /* 종이는 폭이 바뀔 때만 그리고, 끌 때는 통째로 옮기기만 해요 */
     var p = $('hSp'), T = HA.T, W = haW(), H = Math.max(96, p.clientHeight), base = H - HA_B, px = HA.pm / (MON * futMs), x = function (t) { return (t - T.t0) * px; }; p.textContent = '';
     var top = Math.max(T.gl !== null && T.gl < T.net[T.last] * 2.2 ? T.gl : 0, Math.max.apply(null, T.idx.map(function (k) { return T.net[k]; }))), y = function (v) { return 24 + (1 - Math.max(0, v) / top) * (base - 24); };
     var s = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'aria-hidden': 'true' }, p), df = sv('defs', {}, s), g1 = sv('linearGradient', { id: 'haF', x1: 0, y1: 0, x2: 1, y2: 0 }, df); [[0, 1], [0.08, 0], [0.92, 0], [1, 1]].forEach(function (q) { sv('stop', { offset: q[0], 'class': 'haS', 'stop-opacity': q[1] }, g1); });
-    var gy = T.gl !== null && T.gl <= top ? Math.round(y(T.gl)) + 0.5 : null, g = sv('g', { 'class': 'haP' }, s), P = function (a, key) { return a.map(function (k) { return [x(T.t[k]), y(Math.min(top * 1.15, T[key][k]))]; }); }, pn = P(T.S.live ? T.rec.concat(T.ah[0]) : T.rec, 'net'), e = pn[pn.length - 1];
+    var gy = T.gl !== null && T.gl <= top ? Math.round(y(T.gl)) + 0.5 : null, g = sv('g', { 'class': 'haP' }, s), P = function (a, key) { return a.map(function (k) { return [x(T.t[k]), y(T[key][k])]; }); }, pn = P(T.S.live ? T.rec.concat(T.ah[0]) : T.rec, 'net'), e = pn[pn.length - 1];
     var txt = function (q, tx, ax, ay, an, c) { var n = sv('text', { x: ax.toFixed(1), y: ay.toFixed(1), 'text-anchor': an, 'class': c }, q); n.textContent = tx; return n; };
     var up = [e].concat(P(T.ah, 'hi')), dn = P(T.ah, 'lo').reverse(); if (T.ah.length) { sv('path', { d: 'M' + up.concat(dn).map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join('L') + 'Z', 'class': 'haB' }, g); }
     sv('path', { d: smooth(pn) + 'L' + e[0] + ',' + base + 'L' + pn[0][0] + ',' + base + 'Z', 'class': 'haW' }, g); if (gy !== null) { sv('line', { x1: -W, x2: x(T.t1) + W, y1: gy, y2: gy, 'class': 'haG' }, g); }
@@ -110,7 +110,7 @@
   function haYear(T) { return tlNear(T, nth1(T.S.t, 12)); }
   function haAim() { /* 오른쪽 칸: 오늘을 볼 때는 목표에 닿는 날로, 다른 날을 볼 때는 오늘로 */
     var T = HA && HA.T; if (!T) { return; } buzz(6); var last = T.S.live ? T.ah[0] : T.last; if (HA.k !== last && !(haSv && haSv.date === T.dates[HA.k])) { haLast(); return; }
-    var t = T.gl === null || T.S.net >= T.gl ? nth1(T.S.t, 12) : T.hit !== null ? T.hit : T.t1, j = T.idx.filter(function (k) { return T.t[k] >= t - 1; })[0]; haGo(j === undefined ? T.idx[T.idx.length - 1] : j, 0);
+    var t = T.gl === null || T.S.net >= T.gl ? nth1(T.S.t, 12) : T.hit !== null ? T.hit : T.t1, j = T.idx.filter(function (k) { return T.t[k] >= t - 1; })[0]; haGo(j === undefined ? T.idx[T.idx.length - 1] : j, 0); if (haR !== 'all') { haBack = haR; haRange('all', true); } /* 여기서 거기까지 가는 길이 한눈에 */
   }
   function haWhy() { var T = HA && HA.T, k = HA ? HA.k : -1, at = T ? T.rec.indexOf(k) : -1; if (at > 0) { openWhy(T.dates[k], T.net[k] - T.net[T.rec[at - 1]]); } else { openCharts('trend'); } }
   function haGo(k, v) { var h = HA; h.k = k; h.show = !v; if (calm() || document.hidden) { h.m = h.T.t[k]; h.go = null; haRest(); return; } h.go = h.T.t[k]; h.v = v || 0; h.z = v ? 0.82 : 1; h.om = 6.283 / (0.36 + Math.min(0.34, Math.abs(h.go - h.m) * h.px / 1500)); haKick(); }
@@ -125,7 +125,7 @@
     var h = HA, T = h.T, k = h.k, d = T.dates[k], i = -1; h.go = null; homeList().forEach(function (o, j) { if (o.date === d) { i = j; } }); haPaint(true);
     if (i >= 0 && i !== homeK) { var app = $('app'); app.classList.add('quiet'); showHome(i); quietOff(app); }
   }
-  function haLast() { var T = HA.T; haGo(T.S.live ? T.ah[0] : T.last, 0); }
+  function haLast() { var T = HA.T; haGo(T.S.live ? T.ah[0] : T.last, 0); if (haBack) { var b = haBack; haBack = null; haRange(b, true); } }
   function haHint() { /* 처음 한 번만: 종이가 살짝 밀렸다 돌아와 끌 수 있다는 걸 보여요 */
     if (haHint.on || calm() || pref('asset.hSeen', '') === '1') { return; } haHint.on = true;
     setTimeout(function () { haHint.on = false; if (!HA || HA.go !== null || HA.g || mode !== 'home' || chartsOpen || popKind || document.hidden) { return; } prefSet('asset.hSeen', '1'); var h = HA; h.show = true; h.go = h.m; h.v = -560 / h.px; h.z = 0.7; h.om = 9; haKick(); }, 1200);
