@@ -3,7 +3,11 @@
          python3 tests/run.py 이어서      (이름에 그 글자가 든 시험만)
 필요한 것: pip install playwright, 크롬(또는 playwright install chromium)"""
 import functools, http.server, os, re, sys, threading, traceback
-from playwright.sync_api import sync_playwright
+JSDOM = os.environ.get('ENGINE') == 'jsdom'  # 브라우저 없이 하는 일만 봐요
+if JSDOM: from jsdom_page import Browser, Skip
+else:
+    from playwright.sync_api import sync_playwright
+    class Skip(Exception): pass
 
 ROOT = os.environ.get('APP_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 class H(http.server.SimpleHTTPRequestHandler):
@@ -19,6 +23,7 @@ def test(name):
 class App:
     def __init__(self, browser, w=360, h=740, clock=False, **kw):
         self.ctx = browser.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, is_mobile=True, has_touch=True, locale='ko-KR', timezone_id='Asia/Seoul', **kw)
+        if JSDOM and (clock or w != 360 or h != 740): raise Skip('시계·폭')
         self.errs = []; self.clock = clock; self.page = None
     def open(self, q='', home=True):
         if self.page: self.page.close()
@@ -74,13 +79,14 @@ sys.modules.setdefault("run", sys.modules[__name__])
 import cases  # noqa: E402,F401
 import main_cases  # noqa: E402,F401
 import new_cases  # noqa: E402,F401
-SET = {'처음': 'cases', '주요': 'main_cases', '새것': 'new_cases'}  # 묶음 이름으로도 돌릴 수 있어요
+import v42_cases  # noqa: E402,F401
+SET = {'처음': 'cases', '주요': 'main_cases', '새것': 'new_cases', '42': 'v42_cases'}  # 묶음 이름으로도 돌릴 수 있어요
 def main():
     pick = sys.argv[1] if len(sys.argv) > 1 else ''
-    good = bad = 0
-    with sync_playwright() as pw:
+    good = bad = 0; skip = []
+    with (__import__('contextlib').nullcontext() if JSDOM else sync_playwright()) as pw:
         exe = os.environ.get('CHROME')
-        b = pw.chromium.launch(**({'executable_path': exe} if exe else {}))
+        b = Browser() if JSDOM else pw.chromium.launch(**({'executable_path': exe} if exe else {}))
         for name, f in TESTS:
             if pick in SET and f.__module__ != SET[pick]: continue
             if pick not in name and pick not in SET: continue
@@ -88,15 +94,17 @@ def main():
             def make(**kw): a = App(b, **kw); apps.append(a); return a
             try:
                 f(make)
-                for a in apps: eq(a.errs, [], '화면 오류:')
+                for a in apps: eq(a.errs + (b.srv('errs', c=a.ctx.c) if JSDOM else []), [], '화면 오류:')
                 good += 1; print('통과  ' + name, flush=True)
+            except Skip as e: skip.append(name)
             except Exception as e:
                 bad += 1; print('실패  ' + name + '\n      ' + str(e).split('\n')[0][:300], flush=True)
                 if os.environ.get('TRACE'): traceback.print_exc()
                 if os.environ.get('SHOT') and apps and apps[-1].page: apps[-1].page.screenshot(path=os.environ['SHOT'])
             for a in apps: a.close()
         b.close()
-    print(f'합계: 통과 {good} / 실패 {bad}')
+    if skip: print('브라우저가 있어야 하는 시험: ' + ' · '.join(skip))
+    print(f'합계: 통과 {good} / 실패 {bad} / 건너뜀 {len(skip)}')
     sys.exit(1 if bad else 0)
 if __name__ == '__main__':
     sys.modules['run'] = sys.modules['__main__']

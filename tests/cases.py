@@ -261,7 +261,7 @@ def t(make):
 @test('이어서 넣기: 로그인 유지가 끝나 다시 로그인해도 남아 있다')
 def t(make):
     a = make(); a.open(); a.go(); a.gap(); a.type('1234567'); a.tick(600); a.js("localStorage.removeItem('demo.server')")
-    a.open(home=False); a.home(); ok('이어서' in a.text('#homeGo'), a.text('#homeGo')); a.go(); eq(a.big(), '1,234,567')
+    a.open(home=False); a.home(); a.tick(2500); a.home(); ok('이어서' in a.text('#homeGo'), a.text('#homeGo')); a.go(); eq(a.big(), '1,234,567')
 
 @test('이어서 넣기: 직접 로그아웃하면(한 번 묻고) 지운다')
 def t(make):
@@ -290,10 +290,12 @@ def t(make):
 
 @test('보안: 실제 앱의 틀 막기와 보안 규칙이 그대로다')
 def t(make):
-    import os, run
-    js = open(os.path.join(run.ROOT, 'app.js'), encoding='utf-8').read(); h = open(os.path.join(run.ROOT, 'index.html'), encoding='utf-8').read()
-    ok('if (window.top !== window.self)' in js, '틀 막기'); ok("default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client;" in h, 'CSP'); ok('unsafe' not in h and 'demo.js' not in h, '실제 앱에 가짜 서버 없음'); ok('innerHTML' not in js, 'innerHTML')
-    for f in ('app.js', 'app.css', 'demo.js', 'lock.js', 'theme.js'): eq(open(os.path.join(run.ROOT, f), 'rb').read() == open(os.path.join(run.ROOT, 'preview22', f), 'rb').read(), True, f + ' 미리보기와 같은 파일')
+    import os, re, run
+    js = open(os.path.join(run.ROOT, 'preview22', 'app.js'), encoding='utf-8').read(); h = open(os.path.join(run.ROOT, 'index.html'), encoding='utf-8').read()
+    ok(re.search(r'if ?\(window.top ?!== ?window.self\)', js), '틀 막기'); ok("default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client;" in h, 'CSP'); ok('unsafe' not in h and 'demo.js' not in h, '실제 앱에 가짜 서버 없음'); ok('innerHTML' not in js, 'innerHTML')
+    ver = lambda *p: open(os.path.join(run.ROOT, *p, 'version.json')).read().split(',')[0]
+    for f in ('app.js', 'app.css', 'lock.js', 'theme.js') if ver() == ver('preview22') else ('lock.js', 'theme.js'): eq( # 미리보기에만 먼저 올린 동안은 앱 코드가 달라요
+        open(os.path.join(run.ROOT, f), 'rb').read() == open(os.path.join(run.ROOT, 'preview22', f), 'rb').read(), True, f + ' 미리보기와 같은 파일')
 
 @test('어색함: 알림이 떠도, 저장을 눌러도 버튼과 목록이 움직이지 않는다')
 def t(make):

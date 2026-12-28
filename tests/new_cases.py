@@ -28,9 +28,13 @@ def t(make): a = make(); a.open(); go(a); nxt(a); a.type(10420000); click(a, I('
 @test('넣은 돈: 순자산 몫이 절반인 자산은 절반만 센다')
 def t(make):
     a = make(); a.open(); go(a); nxt(a); nxt(a); eq(a.name(), '공제회'); a.type(9800000); flow(a, 600000); a.fill(); saveAll(a); a.tick(400); eq(sums(a), ['+50만', '+30만', '+20만'])
-@test('넣은 돈: 서버로는 나가지 않는다')
+@test('넣은 돈: 시트 금액과 따로, 넣은 돈 장부로만 나간다')
 def t(make):
-    a = make(); a.open(); go(a); nxt(a); a.js("window.__sent=[];(function(f){window.fetch=function(u,o){if(o&&o.body)__sent.push(o.body);return f.apply(this,arguments)}})(window.fetch)"); a.type(16620000); flow(a, 777000); a.fill(); saveAll(a); ok('777000' not in a.js("__sent.join()"), '나갔음')
+    a = make(); a.open(); go(a); nxt(a); a.js("window.__sent=[];(function(f){window.fetch=function(u,o){if(o&&o.body)__sent.push(o.body);return f.apply(this,arguments)}})(window.fetch)"); a.type(16620000); flow(a, 777000); a.fill(); saveAll(a); s = [__import__('json').loads(x) for x in a.js('__sent')]; e = [x['entry'] for x in s if x['action'] == 'save'][0]
+    ok(777000 not in e['values'].values(), '금액 칸'); eq({v for x in s for n in [x.get('notes') or x.get('entry', {}).get('notes')] if n for d in n['flows'].values() for v in d.values()}, {777000}, '장부로')
+@test('넣은 돈: 옛 서버(20)에는 보내지 않고 폰에만 둔다')
+def t(make):
+    a = make(); a.open('s20'); go(a); nxt(a); a.js("window.__sent=[];(function(f){window.fetch=function(u,o){if(o&&o.body)__sent.push(o.body);return f.apply(this,arguments)}})(window.fetch)"); a.type(16620000); flow(a, 777000); a.fill(); saveAll(a); a.tick(1500); ok('777000' not in a.js("__sent.join()"), '나갔음')
 @test('넣은 돈: 잠금이 켜져 있으면 앱을 닫았다 열어도 남고, 폰에는 암호로만 있다')
 def t(make):
     a = make(); lock(a); go(a); nxt(a); a.type(16620000); flow(a, 777000); a.tick(900)
@@ -40,9 +44,9 @@ def t(make):
         if a.name() == '비트코인': break
         nxt(a)
     ok('77.7만' in a.text('#flowB') or '78만' in a.text('#flowB') or '777,000' in a.text('#flowB'), a.text('#flowB'))
-@test('넣은 돈: 로그아웃하면 지워진다고 알리고 지운다')
+@test('넣은 돈: 아직 서버에 못 보낸 것은 로그아웃하면 지워진다고 알리고 지운다')
 def t(make):
-    a = make(); lock(a); go(a); nxt(a); a.type(16620000); flow(a, 777000); a.fill(); saveAll(a); a.tick(600); click(a, I('againBtn')); a.tick(400); menu(a, 'mOut'); ok('넣은 돈' in a.js("document.getElementById('menuMsg').textContent"), a.js("document.getElementById('menuMsg').textContent")); click(a, I('mOut')); a.tick(1200); ok('asset-flow' not in a.js("indexedDB.databases().then(function(l){return l.map(function(x){return x.name}).join()})"), '남음')
+    a = make(); lock(a, '&s20'); go(a); nxt(a); a.type(16620000); flow(a, 777000); a.fill(); saveAll(a); a.tick(600); click(a, I('againBtn')); a.tick(400); menu(a, 'mOut'); ok('넣은 돈' in a.js("document.getElementById('menuMsg').textContent"), a.js("document.getElementById('menuMsg').textContent")); click(a, I('mOut')); a.tick(1200); ok('asset-flow' not in a.js("indexedDB.databases().then(function(l){return l.map(function(x){return x.name}).join()})"), '남음')
 @test('저장 뒤 한눈에: 금액 가리기를 켜면 숫자가 안 보인다')
 def t(make): a = make(); a.open(); click(a, I('hideBtn')); go(a); a.type(3220000); a.fill(); saveAll(a); a.tick(400); ok(not re.search(r'\d', ''.join(sums(a))), str(sums(a)))
 @test('마치기: 나머지 그대로에서 바로 저장된다')

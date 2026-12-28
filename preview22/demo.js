@@ -15,7 +15,7 @@
     disableAutoSelect: function () {}
   } } };
   /* 화면 39: 기본은 12/16까지 적고 오늘이 2027-01-01(첫 '1일 기록')인 때. ?dec면 예전처럼 오늘이 12/12, 12/16을 적을 차례 */
-  var JAN = q.indexOf('dec') < 0 && q.indexOf('oldserver') < 0, LASTD = JAN ? '2026-12-16' : '2026-11-16', TODAY = JAN ? '2027-01-01' : '2026-12-12', NEXTD = JAN ? '2027-01-01' : '2026-12-16', AFTER = JAN ? '2027-02-01' : '2027-01-01';
+  var JAN = q.indexOf('dec') < 0 && q.indexOf('oldserver') < 0, LASTD = JAN ? '2026-12-16' : '2026-11-16', SKIP = JAN && /[?&]skip(&|=|$)/.test(q), TODAY = SKIP ? '2027-03-01' : JAN ? '2027-01-01' : '2026-12-12', NEXTD = JAN ? '2027-01-01' : '2026-12-16', AFTER = JAN ? '2027-02-01' : '2027-01-01';
   var names = ['통장(+외화)', '비트코인', '공제회', '적금(8/15~)', '예금', '청약', '도약계좌'];
   var last = [3120000, 15420000, 8800000, 2400000, 950000, 4600000, 7300000];
   var monthly = [0, 0, 0, 300000, 0, 0, 700000];
@@ -25,12 +25,13 @@
   }
   var LONG = q.indexOf('long') >= 0 ? { '통장(+외화)': '생활비 통장(월급 들어오는 곳, 외화 포함)', '비트코인': '비트코인(업비트에 둔 것만)', '적금(8/15~)': '장병내일준비적금(8/15~27년 2월)' } : {}; /* ?long: 긴 이름 */
   var netOf = function (v) { return v.reduce(function (s, x, i) { return s + (x || 0) * ratios[i]; }, 0); };
-  var assets = names.map(function (n, i) { return { name: n, label: LONG[n] || n, ratio: ratios[i], excl: 0, ratioDate: '', ratio2: 0, start: '2025-01-16', end: i === 4 ? (q.indexOf('noend') >= 0 ? '2027-01-05' : JAN ? (q.indexOf('mat') >= 0 ? '2026-12-20' : '') : '2026-12-01') : '', monthly: monthly[i] }; });
+  var CATOF = ['현금', '투자', '군 관련', '적금·청약', '현금', '적금·청약', '적금·청약', '투자', '연금', '현금', '적금·청약', '투자', '현금', '기타', '기타'];
+  var assets = names.map(function (n, i) { return { name: n, label: LONG[n] || n, ratio: ratios[i], excl: 0, ratioDate: '', ratio2: 0, start: '2025-01-16', end: i === 4 ? (q.indexOf('noend') >= 0 ? '2027-01-05' : JAN ? (q.indexOf('mat') >= 0 ? '2026-12-20' : '') : '2026-12-01') : '', monthly: monthly[i], mons: [['', monthly[i]]], cat: CATOF[i] || '기타' }; }); /* ?skip: 1·2월을 거르고 3월 1일에 연 때 */
   var has = function (o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); };
   var sum = function (a) { return a.reduce(function (s, v) { return s + v; }, 0); };
   /* 서버 17 흉내: 앱 줄 전에 끝난 자산(past)과, 지난 기록 날짜를 모두(2024~2026) 보내요. ?oldserver면 예전처럼 12/16 하나만 */
-  var past = [{ name: '미기록(본인)', label: '미기록(본인) (종료)', ratio: 1, excl: 0, ratioDate: '', ratio2: 0, start: '2024-10-01', end: '2025-01-01', monthly: 0 },
-    { name: '미기록(부모님)', label: '미기록(부모님) (종료)', ratio: 0, excl: 0, ratioDate: '', ratio2: 0, start: '2024-10-01', end: '2025-01-01', monthly: 0 }];
+  var past = [{ name: '미기록(본인)', label: '미기록(본인) (종료)', ratio: 1, excl: 0, ratioDate: '', ratio2: 0, start: '2024-10-01', end: '2025-01-01', monthly: 0, cat: '기타' },
+    { name: '미기록(부모님)', label: '미기록(부모님) (종료)', ratio: 0, excl: 0, ratioDate: '', ratio2: 0, start: '2024-10-01', end: '2025-01-01', monthly: 0, cat: '기타' }];
   var pr = [1, 0];
   var netAll = function (o) { return netOf(o.values) + (o.pvals || []).reduce(function (s, x, i) { return s + (x || 0) * pr[i]; }, 0); };
   var sumAll = function (o) { return o.values.concat(o.pvals || []).reduce(function (s, x) { return s + (x || 0); }, 0); };
@@ -53,7 +54,7 @@
   if (q.indexOf('norec') >= 0) { data.options = data.options.filter(function (o) { return !o.recorded; }); data.last = null; } /* ?norec: 기록이 하나도 없을 때(홈화면 없이 입력부터) */
   /* 종목 관리 흉내(서버 버전 13처럼). ?off: 아직 꺼 둔 상태, ?addfail: 시트 쪽에서 거절 */
   var cats = ['현금', '투자', '적금·청약', '군 관련', '연금', '기타'];
-  var catOf = ['현금', '투자', '군 관련', '적금·청약', '현금', '적금·청약', '적금·청약', '투자', '연금', '현금', '적금·청약', '투자', '현금', '기타', '기타'];
+  var catOf = CATOF, OLD20 = /[?&]s20(&|=|$)/.test(q), hist = []; /* ?s20: 서버 20(지금 올라가 있는 서버)처럼 답하기 */
   /* 서버 16·17 흉내: 날짜마다 바로 앞 기록(prev·변화), 그래프 숫자(trend), 아직 날짜가 안 된 저장(pending) */
   function linkPrev() {
     data.options.forEach(function (o, i) {
@@ -64,7 +65,7 @@
     });
   }
   if (q.indexOf('oldserver') < 0) { linkPrev(); } else { data.options.forEach(function (o) { o.prevTotal = sum(last); o.prevNet = netOf(last); o.prev = { date: LASTD, values: last }; }); }
-  data.manage = { on: q.indexOf('off') < 0, list: names.map(function (n, i) { return { name: n, cat: catOf[i], slot: i + 1, start: assets[i].start, end: assets[i].end, lastVal: LASTD }; }), cats: cats, free: 23, cancel: null, maxName: 20 };
+  data.manage = { on: q.indexOf('off') < 0, list: names.map(function (n, i) { return { name: n, cat: catOf[i], slot: i + 1, start: assets[i].start, end: assets[i].end, lastVal: LASTD, monthly: monthly[i] }; }), cats: cats, free: 23, cancel: null, maxName: 20 };
   if (q.indexOf('ended') < 0) { data.manage.list[2].end = '2027-02-16'; assets[2].end = '2027-02-16'; }
   if (q.indexOf('keep') >= 0) { try { (JSON.parse(localStorage.getItem('demo.kept') || '[]')).forEach(function (k) { data.options.forEach(function (o) { if (o.date === k.date) { o.recorded = true; o.fixed = true; o.values = k.values; if (o.date === data.next) { data.options.push({ date: AFTER, recorded: false, old: false, fixed: false, values: names.map(function () { return null; }), pvals: [null, null] }); data.next = AFTER; } } }); }); linkPrev(); } catch (e) {} }
   var clone = function () { return JSON.parse(JSON.stringify(data)); };
@@ -79,11 +80,27 @@
     var r = clone();
     if (q.indexOf('oldserver') < 0) {
       r.trend = fakeTrend(); r.trendErr = ''; r.pending = pendingNow(); r.config.app.number = 18; r.goal = goalGet(); r.memos = memosGet(); r.targets = targetsGet();
+      if (OLD20) { r.assets.forEach(function (a) { delete a.mons; }); r.manage.list.forEach(function (a) { delete a.monthly; }); }
+      else { r.config.app.number = 21; r.skips = skipsNow(); var nb = notesGet(); r.flows = nb.flows; r.gaps = nb.gaps; r.backup = { last: q.indexOf('bkfail') >= 0 ? '' : '2027-01-02', err: q.indexOf('bkfail') >= 0 ? '2026-12-20' : '', wait: false }; }
       /* 시트처럼: 확정된 줄(날짜 전 저장도 '앱 저장'이면 확정)은 그래프 숫자에 바로 들어가요 */
       data.options.forEach(function (o) { var T = r.trend, e = T.dates[T.dates.length - 1]; if (o.recorded && o.fixed && o.date > e) { var t = sumAll(o), n = netAll(o); T.dates.push(o.date); T.total.push(t); T.net.push(n); T.parent.push(t - n); T.month.push(n - T.net[T.net.length - 2]); T.cats.forEach(function (c) { c.values.push(null); }); } });
     }
     else { r.options.forEach(function (o) { delete o.prev; }); }
     return sess ? { ok: true, data: r, sess: sess } : { ok: true, data: r };
+  }
+  /* 서버 21 흉내: 거른 달 건너뛰기, 넣은 돈 장부, 고친 이력 */
+  function nextM(d) { var y = +d.slice(0, 4), m = +d.slice(5, 7); if (m === 12) { y++; m = 0; } m++; return y + '-' + (m < 10 ? '0' : '') + m + '-01'; }
+  function skipsNow() { var out = [], over = [], d = data.next; while (d && (over = over.concat([d]), d = nextM(d)) <= data.today && out.length < 24) { out.push({ date: d, over: over, values: names.map(function () { return null; }), pvals: [null, null] }); } return out; }
+  function notesGet() { try { var o = JSON.parse(localStorage.getItem('demo.notes') || 'null'); if (o && o.flows) { return o; } } catch (e) {} return { flows: {}, gaps: {} }; }
+  function notesPut(n) { var o = notesGet(); Object.keys(n.flows || {}).forEach(function (d) { var m = o.flows[d] || {}; Object.keys(n.flows[d]).forEach(function (k) { if (n.flows[d][k] === null) { delete m[k]; } else { m[k] = n.flows[d][k]; } }); if (Object.keys(m).length) { o.flows[d] = m; } else { delete o.flows[d]; } }); Object.keys(n.gaps || {}).forEach(function (k) { o.gaps[k] = n.gaps[k]; }); localStorage.setItem('demo.notes', JSON.stringify(o)); return o; }
+  function mEdit(n, set) {
+    var i = names.indexOf(n), m = data.manage.list.filter(function (a) { return a.name === n; })[0]; if (i < 0 || !m) { return { ok: false, error: 'sheet', message: '그 자산을 찾지 못했어요. 앱을 닫았다 다시 열어 주세요.' }; }
+    var to = set.name || n, a = assets[i], ch = [], from = data.last ? new Date(Date.parse(data.last.date) + 86400000).toISOString().slice(0, 10) : '';
+    if (to !== n && names.indexOf(to) >= 0) { return { ok: false, error: 'sheet', message: '같은 이름이 이미 있어요. 다른 이름을 적어 주세요.' }; }
+    if (to !== n) { ch.push(['이름', n, to]); names[i] = to; a.name = a.label = m.name = to; var s = localStorage.getItem('demo.notes'); if (s) { localStorage.setItem('demo.notes', s.split(JSON.stringify(n)).join(JSON.stringify(to))); } }
+    if (set.cat) { ch.push(['분류', m.cat, set.cat]); m.cat = a.cat = catOf[i] = set.cat; }
+    if (set.monthly !== undefined) { ch.push(['매달 넣는 돈', a.monthly, set.monthly]); a.monthly = m.monthly = set.monthly; a.mons = a.mons.filter(function (x) { return x[0] !== from; }).concat([[from, set.monthly]]); }
+    hist.unshift({ at: Date.now(), date: data.last ? data.last.date : data.today, kind: 'asset', name: to, ch: ch }); var r = read(null).data; r.did = { name: n, now: to }; return { ok: true, data: r };
   }
   window.__pvSheet = data; /* 시험·미리보기 전용: 시트를 다른 곳에서 고친 흉내 */
   var undoBox = null;
@@ -92,9 +109,9 @@
   function mAdd(x) {
     if (q.indexOf('addfail') >= 0) { return { ok: false, error: 'sheet', message: '지금 시트 점검에 걸린 곳이 있어서 더하지 않았어요: 예시' }; }
     if (data.manage.list.some(function (a) { return nk(a.name) === nk(x.name); })) { return { ok: false, error: 'sheet', message: '같은 이름이 이미 있어요. 다른 이름을 적어 주세요.' }; }
-    var a = { name: x.name, ratio: x.ratio, excl: 0, ratioDate: '', ratio2: 0, start: x.start, end: '', monthly: 0 };
-    assets.push(a); names.push(x.name); valArrs().forEach(function (v) { v.push(null); });
-    data.manage.list.push({ name: x.name, cat: x.cat, slot: data.manage.list.length + 1, start: x.start, end: '', lastVal: '' });
+    var a = { name: x.name, ratio: x.ratio, excl: 0, ratioDate: '', ratio2: 0, start: x.start, end: '', monthly: x.monthly || 0, mons: [['', x.monthly || 0]], cat: x.cat, label: x.name };
+    catOf[names.length] = x.cat; assets.push(a); names.push(x.name); var lv = data.last ? data.last.values : null; valArrs().forEach(function (v) { v.push(v === lv && x.value !== undefined && x.start === data.last.date ? x.value : null); }); if (data.last && x.start === data.last.date && x.value === undefined && !OLD20) { mCancel(x.name); return { ok: false, error: 'sheet', message: '그날에 이미 기록이 있어요. 그날 금액도 함께 적어 주세요.' }; }
+    data.manage.list.push({ name: x.name, cat: x.cat, slot: data.manage.list.length + 1, start: x.start, end: '', lastVal: '', monthly: x.monthly || 0 });
     data.manage.cancel = x.name; data.manage.free -= 1;
     var r = clone(); r.did = { name: x.name, slot: data.manage.list.length }; return { ok: true, data: r };
   }
@@ -189,10 +206,12 @@
       return reply({ ok: true, data: { exp: srv[body.newSid].exp, days: 30 } }, 500);
     } else if (body.action === 'logoutAll') { var m = Object.keys(srv).length; srv = {}; keep(); return reply({ ok: true, data: { n: m } }); }
     if (body.action === 'load') { return reply(read(null), LOAD_MS); }
-    if (/^asset(Add|Cancel|End)$/.test(body.action)) {
+    if (body.action === 'hist' && !OLD20) { return reply({ ok: true, data: { hist: hist } }, 400); }
+    if (body.action === 'notes' && !OLD20) { window.__notes = (window.__notes || []).concat([body.notes]); return reply({ ok: true, data: notesPut(body.notes) }, 300); }
+    if (/^asset(Add|Cancel|End|Edit)$/.test(body.action) && !(OLD20 && body.action === 'assetEdit')) {
       if (!data.manage.on) { return reply({ ok: false, error: 'edit_off' }); }
       if (q.indexOf('drop') >= 0) { return reply({ ok: false, error: 'network' }, 900); }
-      return reply(body.action === 'assetAdd' ? mAdd(body.asset) : body.action === 'assetCancel' ? mCancel(body.name) : mEnd(body.name, body.date), 1200);
+      return reply(body.action === 'assetAdd' ? mAdd(body.asset) : body.action === 'assetCancel' ? mCancel(body.name) : body.action === 'assetEdit' ? mEdit(body.name, body.set) : mEnd(body.name, body.date), 1200);
     }
     if (body.action === 'trend') {
       if (q.indexOf('oldserver') >= 0) { return reply({ ok: false, error: 'unknown_action' }, 600); }
@@ -222,7 +241,14 @@
     if (body.action === 'save' && offNow) { window.__pvTried = true; return new Promise(function (r, j) { setTimeout(function () { j(new TypeError('Failed to fetch')); }, 900); }); }
     if (body.action === 'save') {
       var o = data.options.filter(function (x) { return x.date === body.entry.date; })[0];
+      if (!OLD20 && (!o || !o.recorded)) { var sk = skipsNow().filter(function (x) { return x.date === body.entry.date; })[0]; if (sk) { o = data.options.filter(function (x) { return x.date === data.next; })[0]; o.date = sk.date; data.next = sk.date; AFTER = nextM(sk.date); } } /* 거른 달: 다음에 적을 줄의 날짜를 바꿔요 */
       if (!o) { return reply({ ok: false, error: 'sheet', message: '기록 시트에 없는 날짜예요: ' + body.entry.date }); }
+      if (!OLD20 && body.entry.seen) { /* 앱이 본 값과 지금 시트가 다르면 쓰지 않아요. ?moved면 첫 저장 직전에 시트를 고친 흉내 */
+        if (/[?&]moved(&|=|$)/.test(q) && !window.__pvMoved) { window.__pvMoved = true; o.values = o.values.slice(); o.values[2] = 9100000; }
+        var mv = assets.map(function (a, i) { return { name: a.name, seen: body.entry.seen[a.name], now: o.values[i], sent: body.entry.values[a.name] }; }).filter(function (x) { return x.seen !== undefined && x.seen !== x.now && x.now !== x.sent; });
+        if (mv.length) { return reply({ ok: false, error: 'sheet', code: 'changed', info: mv, message: '앱을 보는 사이 시트에서 값이 바뀌어서 저장하지 않았어요.' }, 500); }
+      }
+      if (!OLD20 && body.entry.notes) { notesPut(body.entry.notes); }
       /* 서버 17처럼: 빈 값(null)은 지난 기록에서 원래 비어 있던 칸만 돼요. 그 칸은 그대로 둬요 */
       var pick = function (a, old) { if (!has(body.entry.values, a.name)) { return old; } var x = body.entry.values[a.name]; return x === null ? old : x; };
       var v = assets.map(function (a, i) { return pick(a, o.values[i]); });
@@ -230,6 +256,7 @@
       var ms0 = memosGet(), mPrev = has(ms0, o.date) ? ms0[o.date] : '';
       undoBox = { date: o.date, recorded: o.recorded, fixed: o.fixed, values: o.values.slice(), pvals: o.pvals ? o.pvals.slice() : undefined, memo: typeof body.entry.memo === 'string' ? mPrev : undefined };
       if (typeof body.entry.memo === 'string') { var mt = body.entry.memo.slice(0, 40); if (mt) { ms0[o.date] = mt; } else { delete ms0[o.date]; } memosPut(ms0); }
+      hist.unshift({ at: Date.now(), date: o.date, kind: 'save', over: [], ch: assets.map(function (a, i) { return [a.name, o.recorded ? o.values[i] : null, v[i]]; }).filter(function (x) { return x[1] !== x[2]; }) });
       var over = o.recorded; o.recorded = true; o.values = v.slice(); if (pv) { o.pvals = pv.slice(); }
       if (o.fixed === false) { o.fixed = data.instant || o.date <= data.today; }
       var t = sumAll(o), n = netAll(o);
