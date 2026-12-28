@@ -112,23 +112,39 @@
 .hN { min-width: 0; padding: 0; border: 0; background: transparent; text-align: left; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
 .hNl { font-size: 13px; font-weight: 650; color: var(--mute); }
 .hNv { font-size: clamp(30px, 10vw, 40px); line-height: 1.15; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
-.hNs { min-height: 18px; font-size: 13px; line-height: 18px; font-weight: 650; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hCs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s1); margin-top: var(--s1); }
+.hCe { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; min-height: var(--tap); padding: 0; border: 0; background: transparent; color: var(--mute); font: inherit; font-size: 13px; line-height: 1.35; font-weight: 650; text-align: left; font-variant-numeric: tabular-nums; }
+.hCe span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hCe b { color: var(--ink); font-size: 15px; font-weight: 750; letter-spacing: -0.01em; }
+.hRow { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; height: 40px; }
+.hRg { display: flex; margin-left: calc(-1 * var(--s1)); } .hRg button { position: relative; height: 40px; min-width: 48px; padding: 0 var(--s1); border: 0; background: transparent; color: var(--mute); font: inherit; font-size: 13px; font-weight: 650; }
+.hRg button::before, .hNow::before { content: ""; position: absolute; inset: -4px 0; } .hRg button[aria-pressed="true"] { color: var(--ink); font-weight: 750; }
+.hRg button[aria-pressed="true"]::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: 24px; height: 2px; margin-left: -12px; border-radius: 1px; background: currentColor; }
 .hTl { display: flex; align-self: start; margin: -8px -8px 0 0; }
 .hTl .tool.ico { display: grid; place-items: center; width: 40px; height: var(--tap); padding: 0; border: 0; border-radius: 20px; background: transparent; color: var(--ink); font-size: 18px; font-weight: 750; }
 .hTl .tool.ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .hTl .tool.ico:active { background: var(--accent-soft); }
-.hSp { grid-column: 1 / -1; height: clamp(88px, calc(100dvh - 548px), 208px); margin: var(--s1) calc(-1 * var(--s2)) 0; touch-action: pan-y; cursor: grab; outline-offset: -2px; }
+.hSp { grid-column: 1 / -1; height: 160px; margin: var(--s1) calc(-1 * var(--s2)) 0; touch-action: pan-y; cursor: grab; outline-offset: -2px; }
 .hSp svg { display: block; overflow: hidden; }
-#app[data-look="c"] .hSp { display: none; } #app[data-look="c"] .hNs:empty { display: none; }
-.hNow { position: absolute; right: 0; bottom: calc(100% - 96px); }
+#app[data-look="c"] .hSp, #app[data-look="c"] .hCs, #app[data-look="c"] .hRow { display: none; }
+.hNow { position: relative; height: 40px; }
 .haL { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; } .haL.est { stroke-dasharray: 1 6; }
 .haW { fill: var(--accent-soft); } .haB { fill: var(--accent-soft); } .haG { stroke: var(--mute); stroke-width: 1; stroke-dasharray: 2 4; opacity: .7; }
-.haM { stroke: var(--mute); stroke-width: 1; opacity: .5; } .haD { fill: var(--ink); stroke: var(--paper); stroke-width: 2.5; } .haD.est { fill: var(--paper); stroke: var(--ink); }
+.haM { stroke: var(--ink); stroke-width: 1; opacity: .35; } .haD { fill: var(--ink); stroke: var(--paper); stroke-width: 2.5; } .haD.est { fill: var(--paper); stroke: var(--ink); }
 .haE { fill: var(--mute); stroke: var(--mute); stroke-width: 1.2; } .haH { fill: var(--paper); stroke: var(--ink); stroke-width: 2; } .haS { stop-color: var(--paper); }
+.haT { font-size: 11px; font-weight: 650; fill: var(--mute); } .haV { font-size: 14px; font-weight: 750; fill: var(--ink); font-variant-numeric: tabular-nums; } .hSp .halo { stroke: var(--paper); stroke-width: 4; paint-order: stroke; stroke-linejoin: round; }
+.haO circle { fill: var(--mute); stroke: var(--paper); stroke-width: 1.5; }
+.haK rect { fill: var(--ink); stroke: var(--paper); stroke-width: 2; } .haK path { fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .hSp .tick { font-size: 11px; font-weight: 600; fill: var(--mute); } .hSp .tick.yr { fill: var(--ink); font-weight: 700; }
 #app[data-look="a"]:has(.nav.home) .balW, #app[data-look="c"]:has(.nav.home) .balW { display: none; }
 #app[data-look="a"] .pair.nav.home { grid-template-columns: minmax(0, 1fr); } #app[data-look="a"] .pair.nav.home .ico { display: none; }
-#app[data-look="a"] .dn { padding-top: var(--s1); } #app.haFut .hA .va { color: var(--mute); }
+#app[data-look="a"] .dn { padding-top: var(--s1); } #app.haFut .hNv, #app.haFut .hA .va { color: var(--mute); }
+.hA .dnl:not(.two) .rowB { grid-template-columns: minmax(0, 1fr) 56px minmax(104px, auto); column-gap: var(--s1); align-items: center; min-height: var(--rh, 48px); max-height: none; } .hA .dnl.two .rowB { min-height: var(--rh, 56px); }
+.hA .dnl.two .dB { display: none; } .hA .dnl .rowB .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hA .rowB .va { white-space: nowrap; }
+.dB { position: relative; height: 16px; } .dB::before { content: ""; position: absolute; left: var(--z, 0%); top: 0; bottom: 0; width: 1px; background: var(--fieldLine); } .dB i { position: absolute; top: 4px; height: 8px; min-width: 0; border-radius: 0 3px 3px 0; background: var(--ink); } .dB.neg i { border-radius: 3px 0 0 3px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink); } .dB.none { visibility: hidden; }
+#app.haFut .dB i { opacity: .45; }
+/* 저장한 뒤의 홈: 오른쪽 위에 동전, 아래에 되돌리기 */
+#app.haSv .hTl .tool { display: none; } .hTl .tow { width: 56px; height: 88px; margin: 0 var(--s1) 0 0; align-items: flex-end; } .hTl .towT { display: none; } .hTl .towS { width: 56px; height: calc(var(--n) * var(--p) + 4px); } .hTl .towS i { left: 6px; bottom: calc(var(--i) * var(--p)); width: 44px; height: 10px; transform: translateX(var(--x)); }
+#app[data-look="a"].haSv .hRow { visibility: hidden; }
 /* 기록장 */
 .ledH { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 84px 108px; column-gap: var(--s1); padding-bottom: var(--s1); font-size: 12px; font-weight: 650; color: var(--mute); text-align: right; }
 .pvC { font-size: 13px; font-weight: 600; color: var(--mute); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; align-self: center; }

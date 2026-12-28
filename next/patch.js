@@ -12,7 +12,7 @@ module.exports = {
     ['return { load: K.load, get: function () { return v ? v.n : 0; }', 'return { load: K.load, get: function () { return v ? v.n : window.__pvQty || 0; }']
   ],
   '05-load.js': [['    if (busy || popKind || dsOpen', '    if (homeHold() || busy || popKind || dsOpen']], /* 줄을 끄는 동안에는 새 값이 와도 기다려요 */
-  '27-fit.js': [["b.classList.remove('two'); if (b.querySelectorAll(", "b.classList.remove('two'); if (b.classList.contains('rv') && lookNow() !== '0') { return; } if (b.parentNode.classList.contains('hA') && b.children.length > 3) { b.classList.add('two'); fitNames(b); return; } if (b.querySelectorAll("]],
+  '27-fit.js': [["b.classList.remove('two'); if (b.querySelectorAll(", "b.classList.remove('two'); if (b.classList.contains('rv') && lookNow() !== '0') { return; } if (b.parentNode.classList.contains('hA') && haTwo()) { b.classList.add('two'); fitNames(b); return; } if (b.querySelectorAll("]],
   '06-steps.js': [
     ["    if (wantReview || listMode()) { wantReview = false; showReview(); } else { showStep(firstIdx()); }\n    gapSoon();", "    if (lookNow() !== '0' && !cur.recorded && !cur.old) { wantReview = false; ledOpen(); return; }\n    if (wantReview || listMode()) { wantReview = false; showReview(); } else { showStep(firstIdx()); }\n    gapSoon();"],
     ["if (wantReview || listMode() || to < 0)", "if (wantReview || listMode() || to < 0 || lookNow() !== '0')"], /* 비트코인은 오늘 시세로 셈한 금액을 예상 값으로 */
@@ -27,6 +27,7 @@ module.exports = {
     ["      var ob = el('button', 'tbk', '하나씩');", "      tl.appendChild(camBtn()); var ob = el('button', 'tbk', '하나씩');"]
   ],
   '10-done.js': [
+    ["    undo.onclick = function () { withLogin(doUndo); };\n    syncGuard(); fitList();\n", "    undo.onclick = function () { withLogin(doUndo); };\n    syncGuard(); fitList(); haSaved(r);\n"],
     ["      row.onclick = function () { if (swiped())", "      row.dataset.a = a.name; row.onclick = function () { if (swiped())"],
     ["var ss = mode === 'done' && typeof chg === 'number' ? sumStrip(date, chg) : null; if (ss)", "if (mode === 'done' && !(D.last && D.last.date > date)) { wrap.appendChild(towerBox(date, rv)); } var ss = mode === 'done' && typeof chg === 'number' ? sumStrip(date, chg) : null; if (ss)"],
     ["else if (df === 0) { var run", "else if (df === 0 && !(mode === 'home' && homeNow().live)) { var run"],
