@@ -1326,7 +1326,7 @@ to{transform: translateY(170px)}
 .hT{flex: none;position: relative;display: grid;grid-template-columns: minmax(0,1fr) auto;margin-top: calc(-1 * var(--s1))}
 .hN{min-width: 0;padding: 0;border: 0;background: transparent;text-align: left;display: flex;flex-direction: column;font-variant-numeric: tabular-nums}
 .hNv{font-size: clamp(30px,10vw,40px);line-height: 1.15;font-weight: 800;letter-spacing: -0.03em;white-space: nowrap}
-.hCe{grid-column: 1 / -1;justify-self: start;position: relative;z-index: 1;display: flex;align-items: baseline;gap: var(--s1);max-width: 100%;height: 24px;padding: 0;border: 0;background: transparent;color: var(--mute);font: inherit;font-size: 13px;line-height: 24px;font-weight: 650;text-align: left;white-space: nowrap;font-variant-numeric: tabular-nums}
+.hCe{grid-column: 1;justify-self: start;position: relative;z-index: 1;display: flex;align-items: baseline;gap: var(--s1);max-width: 100%;height: 24px;padding: 0;border: 0;background: transparent;color: var(--mute);font: inherit;font-size: 13px;line-height: 24px;font-weight: 650;text-align: left;white-space: nowrap;font-variant-numeric: tabular-nums}
 .hCe::before{content: "";position: absolute;inset: -8px -8px -16px}
 .hCe b{color: var(--mute);font-size: 16px;font-weight: 650;letter-spacing: -0.01em;font-variant-numeric: tabular-nums}
 .hCe b.up{color: var(--plus)}
@@ -1339,8 +1339,8 @@ to{transform: translateY(170px)}
 #hEye{display: none}
 #app .top:has(#homeBtn[aria-current="page"]) #hEye{display: grid}
 #app .top:has(#homeBtn[aria-current="page"]) #chartBtn{display: none}
-.hSp{grid-column: 1 / -1;height: 160px;margin: var(--s1) calc(-1 * var(--s2)) 0;touch-action: pan-y;cursor: grab;outline-offset: -2px}
-.hSp svg{display: block;overflow: hidden}
+.hSp{grid-column: 1 / -1;height: var(--ch,160px);margin: var(--s1) calc(-1 * var(--s2)) 0;overflow-x: clip;cursor: grab;outline-offset: -2px}
+.hSp svg{display: block;overflow: visible}
 .hSp{--g-btc: #cf7212}
 :root[data-dark] .hSp{--g-btc: #d07f22}
 .haL{fill: none;stroke: var(--g-net);stroke-width: 3;stroke-linecap: round;stroke-linejoin: round}
@@ -1377,17 +1377,31 @@ to{transform: translateY(170px)}
 #app:has(.nav.home) .balW{display: none}
 #app .dn{padding-top: var(--s1)}
 #app.haFut .hNv,#app.haFut .hA .va{color: var(--mute)}
-.hA{--f1: 14px;--f2: 16px;--ic: 20px}
-.hA .m2{--f1: 13px;--f2: 15px;--ic: 18px}
-.hA .m3{--f1: 12px;--f2: 14px;--ic: 16px}
 .hA > .dsp{display: none}
-.hA .dnl.two{flex: 0 1 auto;grid-auto-rows: var(--rh,48px);margin-top: 0;overflow-y: hidden}
-.hA .dnl.two.long{overflow-y: auto}
-.hA .dnl.two .row{position: relative;min-height: 0;max-height: none;height: var(--rh,48px);padding-top: 0;padding-bottom: 0;gap: 0;line-height: 1.2}
-.hA .dnl.two .rowB .n{min-width: 0;font-size: var(--f1);line-height: 1.25;overflow: hidden;text-overflow: ellipsis;white-space: nowrap}
-.hA .dnl.two .row .n .aic{width: var(--ic);height: var(--ic);margin-right: 6px;vertical-align: -4px}
-.hA .dnl.two .rowB .v{font-size: var(--f2);line-height: 1.2}
+.hA .dnl.two{--k: 1;--rh: var(--rh0,48px);flex: 0 0 auto;grid-auto-rows: var(--rh);margin-top: 0;overflow: hidden;touch-action: none}
+.hA .dnl.two.long{flex: 0 1 auto;overflow-y: auto;touch-action: pan-y}
+.hA .dnl.two:not(.long) .rowB{touch-action: none}
+#app.hF .hA .dnl.two{--k: var(--k1,1);--rh: var(--rh1,48px)}
+.hA .dnl.two .row{position: relative;min-height: 0;max-height: none;height: var(--rh);padding-top: 0;padding-bottom: 0;gap: 0;line-height: 1.2}
+.hA .dnl.two .rowB .n{display: flex;align-items: center;min-width: 0;height: calc(var(--ic) * var(--k))}
+.hA .dnl.two .row .n .aic{flex: none;width: calc(var(--ic) * var(--k));height: calc(var(--ic) * var(--k));margin: 0 calc(6px * var(--k)) 0 0;vertical-align: 0}
+.hA .nt{min-width: 0;font-size: var(--fo,var(--f1));line-height: 1.25;overflow: hidden;text-overflow: ellipsis;white-space: nowrap}
+#app.hF .hA .nt{font-size: var(--ff,var(--f1))}
+.hA .dnl.two .rowB .v{height: calc(1.2 * var(--f2) * var(--k));font-size: calc(var(--f2) * var(--k));line-height: 1.2}
 .hA .dnl.two .rowB .va{white-space: nowrap}
+.hT{touch-action: none}
+.hFd{position: relative;grid-column: 2;justify-self: end;width: 24px;height: 24px;padding: 0;border: 0;background: transparent;color: var(--mute)}
+.hFd::before{content: "";position: absolute;inset: -12px -12px -14px -14px}
+.hFd svg{display: block;width: 24px;height: 24px;fill: none;stroke: currentColor;stroke-width: 2;stroke-linecap: round;stroke-linejoin: round}
+.hFd[hidden],#app.haSv .hFd{display: none}
+#app.hF .hSp{height: 0}
+#app.hF1 .hSp{visibility: hidden}
+#app.hF1 #hPer{display: none}
+#app.hF:not(.hF1) #hPer{pointer-events: none}
+#app.hMv .hA .dnl.two{overflow: visible}
+.hA .aic,.hA .nt,.hA .v,.addR span{transform-origin: 0 50%}
+#app.hMv .rowB:active{background: transparent;opacity: 1;transform: none}
+#app.hFz .hA .dnl,#app.hFz .hSp svg{animation: fadeIn .15s ease-out}
 #app .hA .dnl.two .row{border: 0}
 .addR{display: flex;align-items: center;width: 100%;padding: 0;background: transparent;color: var(--mute);font: inherit;font-size: 22px;font-weight: 400;text-align: left}
 #app.haSv .hPl{display: none}
