@@ -18,9 +18,12 @@
 - 폰을 바꿔도 이어질 설정: `src/22-order.js`의 `PREFS.KEY`에 한 줄(서버도 같은 이름을 받아야 해요).
 
 ## 폴더
-- `src/01-kinds.js`, `src/01-rules.js`: 자산 종류 표와 셈 규칙. 넣은 돈·이자·몫 바뀜·목표 예상은 모두 여기서만 셈해요.
+- `src/01-kinds.js`, `src/01-rules.js`: 자산 종류 표와 셈 규칙. 넣은 돈·이자·몫 바뀜은 모두 여기서만 셈해요.
+- `src/32-future.js`: 앞날 셈(목표에 닿는 때, 예상 범위). 홈, 그래프, 목표 창이 모두 여기 것을 써요.
+- `src/38-timeline.js`: 홈의 시간 줄. `src/39-ledger.js`: 입력장. `src/99-start.js`는 늘 맨 뒤.
+- `src/app.css` 뒤에 `app-graph.css`, `app-ui.css`, `app-colors.css`를 이어 붙여요. 색은 `app-colors.css` 한곳에서 바꿔요.
 - `preview43/`: 가짜 이름·가짜 서버로 보는 미리보기. 폰 크기로 보려면 `size.html?s=800x360`.
-- `tests/`: 시험. 가짜 값만 써요. `python3 tests/run.py`(크롬 필요), 크롬이 없으면 앞에 `ENGINE=jsdom`.
+- `tests/`: 시험. 가짜 값만 써요. 화면 43은 `node tests/node/screen43.test.js`(브라우저 없이), 서버와 이어 붙인 시험은 `SRV=서버 폴더 node tests/node/e2e.test.js`. 예전 화면 시험은 `python3 tests/run.py`(크롬 필요), 크롬이 없으면 앞에 `ENGINE=jsdom`.
 - `test.html`: 증명 없는 요청이 거절되는지 보는 화면.
 - `manifest.webmanifest`, `icons/`, `fonts/`: 앱 이름, 아이콘, 글꼴.
 

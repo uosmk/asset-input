@@ -62,34 +62,6 @@
       L.forEach(function (x) { if (x.f > 0) { base += x.f; } gain += (x.v || 0) - (x.p || 0) - x.f; });
       return base > 0 ? { base: base, gain: gain, pct: gain / base * 100 } : null;
     },
-    /* 목표에 닿는 때. pts = [[시각, 순자산]] 확정 기록, saves = [{ m 매달(내 몫), s 시작, e 끝나는 때 또는 null }], plan = 매달 모을 돈(없으면 null)
-       최근 1년의 빠르기에서 끝났거나 끝날 적금을 빼며 앞으로 가요 */
-    eta: function (pts, goal, saves, plan) {
-      var DAY = 86400000, MO = 30.4375 * DAY, YR = 366 * DAY, n0 = pts.length; if (!n0) { return { k: '' }; }
-      var last = pts[n0 - 1], gap = goal - last[1]; if (gap <= 0) { return { k: 'done' }; }
-      var LIM = 50 * 365.25 * DAY; if (plan > 0) { var tp = gap / plan * MO; return tp > LIM ? { k: 'far', plan: true } : { k: 'ok', a: last[0] + tp, b: last[0] + tp, plan: true }; }
-      var w = pts.filter(function (q) { return last[0] - q[0] <= YR; }), n = w.length; if (n < 3 || last[0] - w[0][0] < 90 * DAY) { return { k: 'few' }; }
-      var mx = 0, my = 0, sxy = 0, sxx = 0; w.forEach(function (q) { mx += q[0] / n; my += q[1] / n; });
-      w.forEach(function (q) { var dx = q[0] - mx; sxy += dx * (q[1] - my); sxx += dx * dx; });
-      var sl = sxx > 0 ? sxy / sxx : 0; if (sl <= 0) { return { k: 'flat' }; }
-      var rss = 0; w.forEach(function (q) { var e = q[1] - (my + sl * (q[0] - mx)); rss += e * e; });
-      var se = n > 2 && sxx > 0 ? Math.sqrt(rss / (n - 2) / sxx) : 0, span = last[0] - w[0][0], cut = false, ends = [];
-      (saves || []).forEach(function (x) {
-        if (x.e === null || !(x.m > 0)) { return; }
-        if (x.e <= last[0]) { var on = Math.max(0, x.e - Math.max(x.s || 0, w[0][0])); if (on > 0) { sl -= x.m / MO * on / span; cut = true; } return; }
-        ends.push(x);
-      });
-      ends.sort(function (a, b) { return a.e - b.e; });
-      var reach = function (r) { /* 빠르기 r에서 시작해 적금이 끝날 때마다 줄이며 */
-        var t = last[0], left = gap, used = false;
-        for (var i = 0; i < ends.length; i++) { if (r > 0 && left / r <= ends[i].e - t) { break; } left -= r * (ends[i].e - t); t = ends[i].e; r -= ends[i].m / MO; used = true; }
-        return { t: r > 0 ? t + left / r : Infinity, cut: used };
-      };
-      if (sl <= 0 && cut) { return { k: 'stop', cut: true }; }
-      var mid = reach(sl); if (mid.cut) { cut = true; } if (mid.t === Infinity) { return { k: 'stop', cut: true }; }
-      if (mid.t - last[0] > LIM) { return { k: 'far', cut: cut }; }
-      var late = reach(sl - se).t; return { k: 'ok', a: reach(sl + se).t, b: late - last[0] > LIM ? Infinity : late, cut: cut };
-    },
     /* 자산이 max개를 넘으면 큰 순서로 max−1개만 이름을 보이고 나머지는 '그 밖'. 돌려주는 값은 자리 번호 */
     topIdx: function (vals, max) {
       var all = vals.map(function (_, i) { return i; }); if (vals.length <= max) { return { keep: all, rest: [] }; }

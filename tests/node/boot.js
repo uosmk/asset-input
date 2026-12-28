@@ -5,7 +5,7 @@
 const { JSDOM } = require('jsdom'), { IDBFactory } = require('fake-indexeddb'), fs = require('fs'), path = require('path');
 const PV = process.env.PV || path.join(__dirname, '../../preview43');
 module.exports = async function boot(q, opt) {
-  opt = opt || {}; const errs = [], calls = [], read = f => fs.readFileSync(path.join(PV, f), 'utf8');
+  opt = opt || {}; const errs = [], calls = [], read = f => fs.readFileSync(path.join(opt.pv || PV, f), 'utf8');
   const html = read('index.html').replace(/<script[^>]*><\/script>/g, '').replace(/<link[^>]*>/g, '').replace(/<meta http-equiv[^>]*>/, '');
   const d = new JSDOM(html, { url: 'https://x.test/asset-input/preview43/?fast&' + (q || ''), runScripts: 'outside-only', pretendToBeVisual: true }), w = d.window;
   w.addEventListener('error', e => errs.push(String(e.message))); process.removeAllListeners('unhandledRejection'); process.on('unhandledRejection', e => errs.push('약속 오류 ' + (e && e.stack || e)));

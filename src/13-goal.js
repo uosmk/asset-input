@@ -1,20 +1,6 @@
   /* 목표: 서버에 하나만 둬요(만 원 단위로 받아 원으로). 달성 예상은 확정 기록 최근 1년의 기울기로 */
   function goalNow() { var g = D ? num(D.goal) : null; return g !== null && g >= 10000 ? g : null; }
   function planNow() { var p = D ? num(D.plan) : null; return p !== null && p >= 10000 ? p : null; } /* 매달 모을 돈(서버 22) */
-  function goalSaves() { /* 매달 넣는 돈(내 몫)과 끝나는 때. 빚 갚는 돈은 통장에서 나가는 돈이라 세지 않아요 */
-    return allA().filter(function (a) { return a.monthly > 0 && !isDebt(a) && YMD.test(a.start || ''); }).map(function (a) { return { m: a.monthly * shareAt(a, D.today), s: ms(a.start), e: a.end && YMD.test(a.end) ? ms(a.end) : null }; });
-  }
-  function goalEta(T, plan) { /* 셈은 RULES.eta, 여기서는 말로만 */
-    var gl = goalNow(); if (gl === null || !T) { return ''; }
-    var pts = []; T.dates.forEach(function (_, k) { if (!T.est[k] && T.net[k] !== null) { pts.push([T.t[k], T.net[k]]); } });
-    var r = RULES.eta(pts, gl, goalSaves(), plan === undefined ? planNow() : plan), why = r.plan ? '정한 돈대로면 ' : r.cut ? '끝나는 적금을 빼면 ' : '이 속도면 ';
-    if (r.k === 'done') { return '이미 넘었어요'; } if (r.k === 'few') { return '기록이 더 쌓이면 예상해요'; } if (r.k === 'flat') { return '최근 1년은 늘지 않았어요'; }
-    if (r.k === 'stop') { return '적금이 끝나면 지금 속도로는 닿지 않아요. 매달 모을 돈을 적어 보세요'; } if (r.k === 'far') { return '50년 넘게 걸려요'; } if (r.k !== 'ok') { return ''; }
-    var ym = function (t) { var d = new Date(t + 9 * 3600000); return { y: d.getUTCFullYear() % 100, m: d.getUTCMonth() + 1 }; }; /* 한국 날짜로 */
-    var a = ym(r.a); if (r.b === Infinity) { return why + a.y + '년 ' + a.m + '월 이후'; } var b = ym(r.b);
-    if (a.y === b.y && a.m === b.m) { return why + a.y + '년 ' + a.m + '월쯤'; }
-    return why + a.y + '년 ' + a.m + '월~' + (a.y === b.y ? '' : b.y + '년 ') + b.m + '월쯤';
-  }
   var goalOpen = false, goalBusy = false, goalBack = null, goalClrArmed = false;
   function goalSay(t, kind) { var m = $('goalMsg'); m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = t || ''; }
   function openGoal() {

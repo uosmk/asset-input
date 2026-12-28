@@ -54,14 +54,6 @@ t('적금 자리수 실수', () => { const a = A({ monthly: 50 * W }); assert.st
 t('적어 둔 넣은 돈으로 설명되면 안 물어요', () => { const a = A({}); assert.strictEqual(J(a, 500 * W, 1000 * W, -500 * W), null); assert.strictEqual(J(a, 3000 * W, 1000 * W, 2000 * W), null); assert.strictEqual(J(A({ cat: '투자' }), 3000 * W, 1000 * W, 2000 * W), null); });
 t('빚은 크기로 봐요', () => { const a = A({ cat: '부채' }); assert.strictEqual(J(a, -500 * W, -100 * W), 'up'); assert.strictEqual(J(a, -90 * W, -100 * W), null); assert.strictEqual(J(a, 0, -100 * W), 'zero'); });
 t('0원과 처음 값', () => { assert.strictEqual(J(A({}), 0, 100 * W), 'zero'); assert.strictEqual(J(A({}), 0, 100 * W, -100 * W), null); assert.strictEqual(J(A({}), 5, null), null); });
-/* 6번 목표 */
-const MO = 30.4375 * 86400000, pts = k => Array.from({ length: 13 }, (_, i) => [i * MO, 1000 + i * k]);
-t('목표: 늘어난 빠르기 그대로', () => { const e = R.eta(pts(100), 2800, [], null); assert.strictEqual(e.k, 'ok'); assert(Math.abs(e.a / MO - 18) < 0.01); assert(!e.cut); });
-t('목표: 적금이 끝나면 늦어져요', () => { const e = R.eta(pts(100), 2800, [{ m: 50, s: 0, e: 14 * MO }], null); assert(e.cut); assert(Math.abs(e.a / MO - 22) < 0.01, String(e.a / MO)); });
-t('목표: 이미 끝난 적금은 빼요', () => { const e = R.eta(pts(100), 2800, [{ m: 50, s: -99 * MO, e: 12 * MO }], null); assert(Math.abs(e.a / MO - 24) < 0.01, String(e.a / MO)); });
-t('목표: 적금뿐이었으면 멈춤', () => { assert.strictEqual(R.eta(pts(100), 2800, [{ m: 100, s: 0, e: 12 * MO }], null).k, 'stop'); assert.strictEqual(R.eta(pts(100), 2800, [{ m: 100, s: 0, e: 14 * MO }], null).k, 'stop'); });
-t('목표: 매달 모을 돈을 정하면 그 돈으로', () => { const e = R.eta(pts(100), 2800, [], 60); assert(Math.abs(e.a / MO - 22) < 0.01); assert(e.plan); });
-t('목표: 그 밖의 답', () => { assert.strictEqual(R.eta(pts(100), 900, [], null).k, 'done'); assert.strictEqual(R.eta(pts(100).slice(0, 2), 9000, [], null).k, 'few'); assert.strictEqual(R.eta(pts(-1), 9000, [], null).k, 'flat'); assert.strictEqual(R.eta(pts(1), 90000, [], null).k, 'far'); assert.strictEqual(R.eta([], 1, [], null).k, ''); });
 /* 24·28번 */
 t('여덟 개를 넘으면 큰 일곱 개', () => { same(R.topIdx([1, 9, 3, 8, 2, 7, 6, 5, 4], 8), { keep: [1, 3, 5, 6, 7, 8, 2], rest: [4, 0] }); same(R.topIdx([1, 2], 8), { keep: [0, 1], rest: [] }); });
 t('넣은 돈에 견준 번 돈', () => { same(R.roi([{ p: 100, v: 130, f: 20 }, { p: 130, v: 120, f: -20 }]), { base: 120, gain: 20, pct: 20 / 120 * 100 }); assert.strictEqual(R.roi([]), null); });
