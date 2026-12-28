@@ -1583,6 +1583,7 @@ to{transform: translateY(170px)}
 .mgH{margin: var(--s2) 0 6px;padding: 0 var(--s2);font-size: 13px;font-weight: 600}
 .mgList .mgRow{position: relative;min-height: 56px;padding: 6px var(--s2);border-bottom: 0;gap: 12px}
 .mgList .mgRow + .mgRow::before{content: "";position: absolute;left: 56px;right: 0;top: 0;height: 1px;background: var(--line)}
+.mgList .mgRow .aic{flex: none;width: 28px;height: 28px;margin: 0}
 .mgName .nm{font-size: 16px;font-weight: 600}
 .mgB{height: var(--b);border: 0;background: var(--accent-soft)}
 .mgB.go{position: static;width: 8px;min-width: 8px;height: 8px;margin-right: 4px;padding: 0;border: solid var(--mute);border-width: 2px 2px 0 0;border-radius: 1px;background: transparent;font-size: 0;opacity: .55;transform: rotate(45deg)}
