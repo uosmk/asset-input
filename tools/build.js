@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const PV = 'preview43'; /* 가짜 값으로 보는 시험 화면 폴더 */
-const CSS = ['app.css', 'app-graph.css', 'app-ui.css', 'app-colors.css']; /* 이 차례로 이어 붙여요. 뒤의 것이 앞의 것을 덮어요 */
+const CSS = ['app.css', 'app-graph.css', 'app-ui.css', 'app-colors.css', 'app-next.css']; /* 이 차례로 이어 붙여요. 뒤의 것이 앞의 것을 덮어요 */
 const ROOT = path.join(__dirname, '..'), at = (...p) => path.join(ROOT, ...p), read = p => fs.readFileSync(at(p), 'utf8');
 
 /* 문자열·정규식 안은 그대로 두고 설명 글과 빈칸만 빼요 */
