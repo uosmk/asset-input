@@ -4,10 +4,10 @@
 .od i { font-style: normal; visibility: hidden; }
 .od::after { content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; white-space: pre; position: absolute; left: 0; top: 0; line-height: 1.2; transform: translateY(calc(var(--d) * -1.2em)); transition: transform var(--t, .4s) var(--spring); }
 /* 그래프 화면의 색: 한 색은 한 뜻. 다른 화면은 먹색 그대로예요(#charts 안에서만) */
-#charts { --g-net: #2a62d8; --g-par: #008f7e; --g-fut: #8a55d0; --g-btc: #cf7212; --g-down: #c4373a; --gn: var(--g-net); --peak: var(--ink);
-  --k-btc: #cf7212; --k-pig: #d8709c; --k-bank: #44579a; --k-book: #008f7e; --k-shield: #2f74c0; --k-house: #9178e2; --k-sprout: #4f8420; --k-chart: #1c86ad; --k-dollar: #2f8f4e; --k-wallet: #96612c; --k-gold: #a8870a; --k-umbrella: #b05ac0; --k-car: #c9532f; --k-heart: #c43f5c; --k-star: #8a8420; --k-etc: #8a8f97; }
-:root[data-dark] #charts { --g-net: #5b8dee; --g-par: #1fa196; --g-fut: #a074e6; --g-btc: #d07f22; --g-down: #e0565a;
-  --k-btc: #d07f22; --k-pig: #d977a0; --k-bank: #6379c8; --k-book: #1fa196; --k-shield: #3f86d6; --k-house: #9c86ec; --k-sprout: #5f9a28; --k-chart: #2f9cc6; --k-dollar: #3da562; --k-wallet: #b27a42; --k-gold: #b0922a; --k-umbrella: #bd6fcc; --k-car: #d8693f; --k-heart: #dc5f78; --k-star: #a09a38; --k-etc: #7d828a; }
+#charts { --g-btc: #cf7212; --g-down: #c4373a; --gn: var(--g-net); --peak: var(--ink);
+  --k-dollar: #2f8f4e; --k-wallet: #96612c; --k-gold: #a8870a; --k-car: #c9532f; --k-heart: #c43f5c; --k-star: #8a8420; --k-etc: #8a8f97; }
+:root[data-dark] #charts { --g-btc: #d07f22; --g-down: #e0565a;
+  --k-dollar: #3da562; --k-wallet: #b27a42; --k-gold: #b0922a; --k-car: #d8693f; --k-heart: #dc5f78; --k-star: #a09a38; --k-etc: #7d828a; }
 #charts .ln.net { stroke: var(--gn); } #charts .pt.net { fill: var(--gn); } #charts .pt.net.est, #charts .pt.est { fill: var(--paper); stroke: var(--gn); } #charts .glow.gn { fill: var(--gn); } #charts .gs0, #charts .gs1 { stop-color: var(--gn); }
 #charts .ln.tot { stroke: var(--g-par); stroke-opacity: 1; stroke-width: 1.5; } .parA { fill: var(--g-par); fill-opacity: .13; } .parT { fill: var(--ink); font-size: 12px; font-weight: 600; fill-opacity: .8; }
 .ln.fut { stroke: var(--g-fut); } .futA { fill: var(--g-fut); fill-opacity: .13; } .pt.fut { fill: var(--g-fut); } #charts .glow:has(~ .fut) { fill: var(--g-fut); } .ln.was { stroke: var(--mute); stroke-width: 1.5; stroke-dasharray: 2 4; }
@@ -127,7 +127,7 @@
 .hSp svg { display: block; overflow: hidden; }
 #app[data-look="c"] .hSp, #app[data-look="c"] .hCs, #app[data-look="c"] .hRow { display: none; }
 .hNow { position: relative; height: 40px; }
-.hSp { --g-net: #2a62d8; --g-fut: #8a55d0; --g-btc: #cf7212; } :root[data-dark] .hSp { --g-net: #5b8dee; --g-fut: #a074e6; --g-btc: #d07f22; }
+.hSp { --g-btc: #cf7212; } :root[data-dark] .hSp { --g-btc: #d07f22; }
 .haL { fill: none; stroke: var(--g-net); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .haL.glow { stroke-width: 11; opacity: .12; } .haL.est { stroke: var(--g-fut); stroke-width: 2.5; stroke-dasharray: .1 6.5; } .haL.k2 { stroke: var(--g-btc); stroke-width: 2.5; }
 .haA { fill: var(--g-net); fill-opacity: .3; } .haA.est, .haA.k3 { fill: var(--g-fut); fill-opacity: .14; } .haA.k2 { fill: var(--g-btc); fill-opacity: .3; } .haC { stroke: var(--g-net); stroke-linecap: round; } .haC.est { stroke: var(--g-fut); opacity: .45; }
 .haDim .haL { opacity: .3; } .haDim .haL.est { opacity: 1; } .haDim .haA { fill-opacity: .1; } .haDim .haC { opacity: .3; }
