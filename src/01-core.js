@@ -108,7 +108,6 @@
     return (n < 0 ? '−' : '') + p.join(' ') + (r ? '원' : ' 원');
   }
   function dlabel(s) { var p = parts(s); var w = new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay(); return p.m + '월 ' + p.d + '일 ' + WD[w] + '요일'; }
-  function dhead(s) { return dlabel(s).replace('요일', ''); } /* 22.10: 맨 위는 '12월 16일 수'로 짧게(옆에 '홈화면' 자리) */
   function dnear(s) { var p = parts(s); return (D && D.today && p.y === parts(D.today).y ? '' : p.y % 100 + '년 ') + dshort(s); } /* 올해면 해를 빼요 */
   function dshort(s) { var p = parts(s); return p.m + '월 ' + p.d + '일'; }
   /* A4: 만기(끝나는 날)까지 남은 날. 오늘부터 30일 안이면 0~30, 아니면 -1. 입력 단계·확인 줄·날짜판이 같은 값을 써요 */

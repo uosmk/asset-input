@@ -44,7 +44,7 @@ test('답이 끊긴 저장(시트엔 적힘) → 저장된 걸로 알아봄', as
 test('크게 늘면 더 넣은 돈을 묻고, 적은 돈은 서버에 남고, 새 폰에서도 같은 풀이', async () => {
   const { a, b, c } = await start('2027-01-01'); await go(a); await put(a, N7[1], 13000000); await review(a); let r = ''; for (let i = 0; i < 3 && r !== 'pop'; i++) { a.tap('#save'); await a.wait(60); r = a.open('pop') ? 'pop' : ''; }
   eq('물음', [r, a.text('#popT')], ['pop', '더 넣은 돈이 있나요?']); a.tap(a.by('#popBody button', '나코인')); await a.wait(60); a.set('#flowIn', '1500000'); a.tap('#flowOk'); await a.wait(60); a.tap('#askOk'); await a.wait(60); if (!saidOk(a)) { await save(a); }
-  eq('서버에 남음', b.props['flow:2027-01-01'], JSON.stringify({ 나코인: 1500000 })); const s1 = a.text('#hWhy'); eq('오류 없음', a.errs, []); a.close();
+  eq('서버에 남음', b.props['flow:2027-01-01'], JSON.stringify({ 나코인: 1500000 })); const s1 = a.$('hWhy').getAttribute('aria-label'); eq('오류 없음', a.errs, []); a.close();
   const n = await start('2027-01-01', { b }); n.a.tap('#chartBtn'); await n.a.wait(400); const D = c.storeRead_(); eq('새 폰에도 옴', D.flows, { '2027-01-01': { 나코인: 1500000 } }); has('저장 뒤 풀이에 넣은 돈', s1, '넣은 돈'); eq('오류 없음(새 폰)', n.a.errs, []); n.a.close();
 });
 const again = async a => { a.tap('#btns .nav button', '이 날짜 다시'); await a.wait(120); }; /* 저장한 뒤 화살표: 그 날짜 다시 고치기 */
@@ -57,7 +57,7 @@ const manage = async a => { a.tap('#menuBtn'); a.tap('#mAssets'); await a.wait(1
 test('자산 고치기: 이름·분류·매달 넣는 돈', async () => {
   const { a, b } = await start('2027-01-01'); const s0 = b.snap(); await manage(a); a.tap(a.w.document.querySelector('[aria-label="바청약 고치기"]'), '바청약 줄'); await a.wait(80);
   a.set('#mgName', '새청약'); a.set('#mgMon', '300000'); a.tap(a.by('#mgBtns button', '저장')); await a.until(() => /고쳤어요/.test(a.text('#mgMsg')), '고침');
-  const L = b.sheets['자산목록']; const row = [2, 3, 4, 5, 6, 7, 8].find(r => b.raw('자산목록', r, 1) === '새청약'); eq('시트 이름', row, 7); eq('바뀐 칸은 자산목록 두 칸뿐', diff(s0, b.snap()).map(k => k.replace(/,.*/, '')), ['자산목록!7', '자산목록!7']); has('목록', a.text('#mgBody'), '새청약'); has('매달', a.text('#mgBody'), '매달 30만');
+  const L = b.sheets['자산목록']; const row = [2, 3, 4, 5, 6, 7, 8].find(r => b.raw('자산목록', r, 1) === '새청약'); eq('시트 이름', row, 7); eq('바뀐 칸은 자산목록 두 칸뿐', diff(s0, b.snap()).map(k => k.replace(/,.*/, '')), ['자산목록!7', '자산목록!7']); has('목록', a.text('#mgBody'), '새청약'); has('매달', a.text('#mgBody'), '매달 +30만');
   a.tap('#mgClose'); await a.wait(80); await go(a); await put(a, '새청약', 19300000); eq('바뀐 이름으로 저장', [await save(a), b.raw('기록', 39, 9)], ['ok', 19300000]); eq('오류 없음', a.errs, []); a.close();
 });
 test('자산 더하기: 이미 적은 날부터면 그날 금액도, 그리고 취소하면 처음과 같음', async () => {

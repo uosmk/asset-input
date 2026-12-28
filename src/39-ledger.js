@@ -6,6 +6,7 @@
     var l = gapList(), p = prevOf(cur); if (l.length) { FLOW.gap(p.date + '>' + cur.date, l.map(function (x) { return x.a.name; })); l.forEach(function (x) { x.exp = Math.max(0, x.prev + x.mon * x.g); x.still = false; }); }
     LED = null; steps.forEach(fillAuto); edited = false; showReview(); matSoon();
   }
+  function pvOf(s) { return s.prev === null || s.v === s.prev ? '' : fmt(s.prev); } /* 바뀐 줄에만 지난번 금액. 그대로면 같은 숫자를 두 번 적지 않아요 */
   function ledRow(j) { return $('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)')[j]; }
   function ledPick(j) {
     if (busy || !steps[j]) { return; } var s = steps[j]; if (LED && LED.j !== j) { ledPaint(); } LED = { j: j, typed: false }; buzz(6); [].forEach.call($('rows').querySelectorAll('.rr.pick'), function (r) { r.classList.remove('pick'); }); ledRow(j).classList.add('pick');
@@ -23,10 +24,10 @@
     s.v = t === '' ? null : Number(t); s.touched = true; s.auto = false; LED.typed = true; edited = true; confirmArmed = false; earlyArmed = false; ledPaint();
   }
   function ledPaint() { /* 고친 줄만 */
-    var s = steps[LED.j], r = ledRow(LED.j), d = s.v === null || s.prev === null ? 0 : s.v - s.prev; if (!r) { return; } r.classList.remove('asis', 'idl', 'empty'); r.querySelector(':scope > .v').textContent = s.v === null ? '비어 있어요' : fmt(s.v); r.querySelector(':scope > .s').textContent = jumpOf(s) || ''; var c = r.querySelector(':scope > .c'); c.className = 'c ' + (d ? cls(d * s.g) : ''); c.textContent = d ? sshort(d) : ''; paintBal(totals());
+    var s = steps[LED.j], r = ledRow(LED.j), d = s.v === null || s.prev === null ? 0 : s.v - s.prev; if (!r) { return; } r.classList.remove('asis', 'idl', 'empty'); r.querySelector(':scope > .v').textContent = s.v === null ? '비어 있어요' : fmt(s.v); r.querySelector(':scope > .s').textContent = jumpOf(s) || ''; var c = r.querySelector(':scope > .c'); c.className = 'c ' + (d ? cls(d * s.g) : ''); c.textContent = d ? sshort(d) : ''; r.querySelector(':scope > .pvC').textContent = pvOf(s); paintBal(totals());
   }
   function ledSave(b) { /* 저장 버튼 아래 줄: 그대로 두는 자산이 몇 개인지 저장 전에 알려요 */
     if (b) { b.classList.remove('two'); } if (busy || confirmArmed || earlyArmed || cur.recorded || !b) { return; } var n = 0, m = 0, x = 0; steps.forEach(function (s) { if (s.v === null) { x++; } else if (s.v === s.prev) { m++; } else { n++; } }); if (x || !prevOf(cur)) { return; }
     b.textContent = ''; b.classList.add('two'); b.appendChild(el('span', 'b1', saveLabel())); b.appendChild(el('span', 'b2', n ? n + '개 바뀜' : '모두 그대로'));
   }
-  function ledReview() { $('app').classList.remove('led'); LED = null; $('hTop').hidden = true; [].forEach.call($('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)'), function (r, j) { var s = steps[j]; r.insertBefore(el('span', 'pvC', s.prev === null ? '' : fmt(s.prev)), r.querySelector(':scope > .v')); }); var p = prevOf(cur), t = $('rows').querySelector('.rvT'), h = ledHead(p ? '지난번' : '', '이번'), w = $('rows').querySelector('.rv'); w.classList.toggle('nop', !p || ($('app').clientWidth || 360) < 350); if (!p) { [].forEach.call(w.querySelectorAll('.rr.empty > .v'), function (v) { v.textContent = '적기'; }); w.classList.add('first'); } if (t) { t.parentNode.replaceChild(h, t); h.replaceChild(t, h.firstChild); } else { w.insertBefore(h, w.firstChild); } fitNames(w); }
+  function ledReview() { $('app').classList.remove('led'); LED = null; $('hTop').hidden = true; [].forEach.call($('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)'), function (r, j) { var s = steps[j]; r.insertBefore(el('span', 'pvC', pvOf(s)), r.querySelector(':scope > .v')); }); var p = prevOf(cur), t = $('rows').querySelector('.rvT'), h = ledHead(p ? '지난번' : '', '이번'), w = $('rows').querySelector('.rv'); w.classList.toggle('nop', !p || ($('app').clientWidth || 360) < 350); if (!p) { [].forEach.call(w.querySelectorAll('.rr.empty > .v'), function (v) { v.textContent = '적기'; }); w.classList.add('first'); } if (t) { t.parentNode.replaceChild(h, t); h.replaceChild(t, h.firstChild); } else { w.insertBefore(h, w.firstChild); } fitNames(w); }

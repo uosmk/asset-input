@@ -9,7 +9,7 @@
 :root[data-dark] #charts { --g-btc: #d07f22; --g-down: #e0565a;
   --k-dollar: #3da562; --k-wallet: #b27a42; --k-gold: #b0922a; --k-car: #d8693f; --k-heart: #dc5f78; --k-star: #a09a38; --k-etc: #7d828a; }
 #charts .ln.net { stroke: var(--gn); } #charts .pt.net { fill: var(--gn); } #charts .pt.net.est, #charts .pt.est { fill: var(--paper); stroke: var(--gn); } #charts .glow.gn { fill: var(--gn); } #charts .gs0, #charts .gs1 { stop-color: var(--gn); }
-#charts .ln.tot { stroke: var(--g-par); stroke-opacity: 1; stroke-width: 1.5; } .parA { fill: var(--g-par); fill-opacity: .13; } .parT { fill: var(--ink); font-size: 12px; font-weight: 600; fill-opacity: .8; }
+#charts .ln.tot { stroke: var(--g-par); stroke-opacity: 1; stroke-width: 1.5; } .parA { fill: var(--g-par); fill-opacity: .13; }
 .ln.fut { stroke: var(--g-fut); } .futA { fill: var(--g-fut); fill-opacity: .13; } .pt.fut { fill: var(--g-fut); } #charts .glow:has(~ .fut) { fill: var(--g-fut); } .ln.was { stroke: var(--mute); stroke-width: 1.5; stroke-dasharray: 2 4; }
 #charts .goal { stroke: var(--ink); stroke-opacity: .6; } #charts .goalT { fill: var(--ink); } .futG { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; } .futG.was { stroke: var(--mute); stroke-width: 1.5; }
 #charts .bar { opacity: .5; } #charts .bar.on { opacity: 1; } #charts .bar.up, #charts .bb.up { fill: var(--g-net); background: var(--g-net); } #charts .bar.down, #charts .bb.down { fill: var(--g-down); background: var(--g-down); } #charts .bar.up.est { color: var(--g-net); }
