@@ -11,7 +11,7 @@
   function graphTint() { /* 그리기 전에 색 이름표만 바꿔 달아요 */
     var c = $('charts'), one = oneA && view === 'trend' && place === 'see' && oneTrend(oneA); if (!c.style || !c.style.setProperty) { return; }
     c.setAttribute('data-one', !one ? '' : oneFlat(one) ? 'flat' : 'on'); if (oneA && view === 'trend') { c.style.setProperty('--gn', 'var(--k-' + assetKind(oneA) + ')'); } else { c.style.removeProperty('--gn'); }
-    if (view !== 'mix' || !trend) { return; } var A = allA(), l = mixBy === 'cat' ? kinds(trend.cats.map(function (q) { return catKind(q.name); })) : kinds(A.map(function (a) { return icoOf(a.name); }));
+    if (view !== 'mix' || !trend) { return; } var A = allA(), l = mixBy === 'cat' ? kinds(trend.cats.map(function (q) { return catKind(q.name); })) : kinds(mixOrder().map(function (j) { return icoOf(A[j].name); }));
     for (var i = 0; i < 8; i++) { c.style.setProperty('--c' + i, 'var(--k-' + (mixBy !== 'cat' && A.length > 8 && i === 7 ? 'etc' : l[i] || 'etc') + ')'); }
   }
   /* 단순한 자산: 금액이 거의 안 바뀌었거나 기록이 두 번뿐이면 그래프 대신 숫자만. 나머지도 그래프는 작게, 아래에 도움 되는 숫자 */

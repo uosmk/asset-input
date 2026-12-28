@@ -2,16 +2,17 @@
      0 지금 · a 시간 줄(홈에서 끌면 그날의 모든 금액이 함께 바뀜) · b 기록장(홈이 곧 입력장) · c 돈 지도(칸 크기 = 금액).
      고른 값은 이 폰의 미리보기 칸에만 남아요. 저장·보안·셈은 모두 지금 것을 그대로 불러 써요 */
   var LOOKS = [['0', '지금'], ['a', '시간 줄'], ['b', '기록장'], ['c', '돈 지도']], lookV = (function () { var m = /[?&]h=([0abc])/.exec(location.search); if (m) { prefSet('asset.look', m[1]); return m[1]; } var p = pref('asset.look', 'a'); return /^[0abc]$/.test(p) ? p : 'a'; })();
+  function lookFold() { return lookV !== 'b' || window.innerHeight < 700; }
   function lookNow() { return lookV; }
   function dueIdx() { if (!D) { return -1; } var pk = nextPick(), o = pk < 0 ? null : D.options[pk]; return o && !o.recorded && o.date <= D.today ? pk : -1; }
-  function lookSet(v) { if (v === lookV) { return; } if (mode === 'edit' && edited && DRAFT.can()) { DRAFT.flush(); } lookV = v; prefSet('asset.look', v); buzz(8); HA = null; edited = false; cur = null; pickPaint(); balFold = v !== 'b'; paintFold(); init(D); }
+  function lookSet(v) { if (v === lookV) { return; } if (mode === 'edit' && edited && DRAFT.can()) { DRAFT.flush(); } lookV = v; prefSet('asset.look', v); buzz(8); HA = null; edited = false; cur = null; pickPaint(); balFold = lookFold(); paintFold(); init(D); }
   function pickPaint() {
     var a = $('app'); a.setAttribute('data-look', lookV); if (/[?&]nopick/.test(location.search)) { return; } var p = $('pvPick');
     if (!p) { p = el('div', 'pvP'); p.id = 'pvPick'; p.setAttribute('role', 'group'); p.setAttribute('aria-label', '미리보기 홈화면 고르기'); LOOKS.forEach(function (l) { var b = el('button', '', l[1]); b.type = 'button'; b.dataset.h = l[0]; b.onclick = function () { lookSet(l[0]); }; p.appendChild(b); }); a.insertBefore(p, a.firstChild); }
     [].forEach.call(p.children, function (b) { b.setAttribute('aria-pressed', b.dataset.h === lookV ? 'true' : 'false'); });
   }
   function lookBefore(k) { /* 기록장: 기록하는 날에는 홈이 곧 그날 장 */
-    if (lookV !== 'b' || ledSkip || (k !== undefined && k !== -1)) { return false; } var i = dueIdx(); if (i < 0) { return false; } openDate(i, null); livePull(); return true;
+    if (lookV !== 'b' || ledSkip || (k !== undefined && k !== -1)) { return false; } var i = dueIdx(); if (i < 0) { return false; } ledHome = true; openDate(i, null); ledHome = false; livePull(); return true;
   }
   function lookAfter(o, list) { /* 홈화면이 다 그려진 뒤 방향에 맞게 */
     var w = $('rows').querySelector('.dn:not(.away)'); if (!w) { return; } if (lookV !== 'a') { $('hTop').hidden = lookV !== 'c'; }
@@ -36,7 +37,7 @@
     var p = $('hSp'), T = HA.T, W = Math.max(240, p.clientWidth), H = Math.max(96, p.clientHeight), b = 22, px = HA_M / (MON * futMs), x = function (t) { return (t - T.t0) * px; }; p.textContent = '';
     var top = Math.max(T.gl !== null && T.gl < T.net[T.last] * 2.2 ? T.gl : 0, Math.max.apply(null, T.idx.map(function (k) { return T.net[k]; }))) * 1.12, y = function (v) { return 8 + (1 - Math.max(0, v) / top) * (H - b - 8); };
     var s = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'aria-hidden': 'true' }, p), df = sv('defs', {}, s), g1 = sv('linearGradient', { id: 'haF', x1: 0, y1: 0, x2: 1, y2: 0 }, df); [[0, 1], [0.1, 0], [0.86, 0], [1, 1]].forEach(function (q) { sv('stop', { offset: q[0], 'class': 'haS', 'stop-opacity': q[1] }, g1); });
-    var g = sv('g', { 'class': 'haP' }, s), P = function (a, key) { return a.map(function (k) { return [x(T.t[k]), y(T[key][k])]; }); }, pn = P(T.rec, 'net'), e = pn[pn.length - 1], base = H - b;
+    var g = sv('g', { 'class': 'haP' }, s), P = function (a, key) { return a.map(function (k) { return [x(T.t[k]), y(T[key][k])]; }); }, pn = P(T.S.live ? T.rec.concat(T.ah[0]) : T.rec, 'net'), e = pn[pn.length - 1], base = H - b;
     if (T.gl !== null && y(T.gl) > 4) { sv('line', { x1: -W, x2: x(T.t1) + W, y1: y(T.gl), y2: y(T.gl), 'class': 'haG' }, g); }
     var up = [e].concat(P(T.ah, 'hi')), dn = P(T.ah, 'lo').reverse(); if (T.ah.length) { sv('path', { d: 'M' + up.concat(dn).map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join('L') + 'Z', 'class': 'haB' }, g); }
     sv('path', { d: smooth(pn) + 'L' + e[0] + ',' + base + 'L' + pn[0][0] + ',' + base + 'Z', 'class': 'haW' }, g); sv('path', { d: smooth(pn), 'class': 'haL' }, g); sv('path', { d: smooth([e].concat(P(T.ah, 'net'))), 'class': 'haL est' }, g);
@@ -53,7 +54,7 @@
   function haSay(k) { /* 제목·큰 숫자·자산 줄을 그날 것으로. 줄은 새로 만들지 않고 글자만 바꿔요 */
     var h = HA, T = h.T, q = tlSay(T, k), ah = k >= T.n0, now = ah && T.S.live && T.t[k] === T.S.t, lastI = T.S.live ? T.ah[0] : T.last, p = parts(T.dates[k]);
     $('title').textContent = (p.y === parts(D.today).y ? '' : p.y % 100 + '년 ') + dhead(T.dates[k]); $('dday').textContent = now ? '오늘 시세로' : ah ? (T.nm[k] ? T.nm[k] + ' · ' : '') + '예상' : agoText(T.dates[k]);
-    $('hSp').setAttribute('aria-valuetext', q.l + ' ' + q.v); $('hNv').textContent = q.v; $('hNs').textContent = q.a; $('hNg').textContent = q.b; $('hNow').hidden = k === lastI; $('app').classList.toggle('haFut', ah && !now);
+    $('hSp').setAttribute('aria-valuetext', q.l + ' ' + q.v); $('hNv').textContent = q.v; $('hNs').textContent = now ? '지난번 ' + hSH(T.net[k] - T.net[T.last]) : q.a; $('hNg').textContent = q.b; $('hNow').hidden = k === lastI; $('app').classList.toggle('haFut', ah && !now);
     var v = haVals(T, k), at = T.rec.indexOf(k), pv = now ? haVals(T, T.last) : ah ? homeList().pop().vals : at > 0 ? haVals(T, T.rec[at - 1]) : null, A = allA(); if (!v) { return; }
     [].forEach.call($('rows').querySelectorAll('.dn:not(.away) .rowB'), function (r) {
       var i = -1; A.forEach(function (a, j) { if (a.name === r.dataset.a) { i = j; } }); var n = num(v[i]), was = pv ? num(pv[i]) : null, a = r.querySelector('.va'), d = r.querySelector('.vd'), df = n === null || was === null ? 0 : n - was; if (a.__roll) { stopRoll(a); } a.textContent = n === null ? '-' : hF(n);
@@ -94,21 +95,21 @@
     };
     window.addEventListener('pointerup', function (e) { end(e, false); }); window.addEventListener('pointercancel', function (e) { end(e, true); });
     window.addEventListener('resize', function () { if (HA && mode === 'home' && lookV === 'a' && HA.at !== sp.clientWidth + 'x' + sp.clientHeight) { haDraw(); haPaint(true); } });
-    pickPaint(); balFold = lookV !== 'b'; paintFold();
+    pickPaint(); balFold = lookFold(); paintFold();
   })();
 
   /* ----- b 기록장 ----- */
-  var ledSkip = false, LED = null;
+  var ledSkip = false, ledHome = false, LED = null;
   function ledHead(a, b) { var h = el('div', 'ledH'); h.appendChild(el('span', '', '')); h.appendChild(el('span', '', a)); h.appendChild(el('span', '', b)); return h; }
   function ledPage(w, o, list) { /* 지난 장: 앞 기록과 나란히 */
-    var p = list[homeK - 1] || null, l = w.querySelector('.dnl'), A = allA(); w.insertBefore(ledHead(p ? dshort(p.date) : '', o.live ? '오늘 시세' : dshort(o.date)), l);
+    var p = list[homeK - 1] || null, l = w.querySelector('.dnl'), A = allA(); w.classList.toggle('nop', !p || ($('app').clientWidth || 360) < 350); w.insertBefore(ledHead(p ? dshort(p.date) : '', o.live ? '오늘 시세' : dshort(o.date)), l);
     [].forEach.call(l.children, function (r) { var i = -1; A.forEach(function (a, j) { if (a.name === r.dataset.a) { i = j; } }); var v = p ? num(p.vals[i]) : null; r.insertBefore(el('span', 'pvC', v === null ? '' : hF(v)), r.lastChild); });
     var nw = $('homeNew'); if (nw && homeK === list.length - 1 && nextPick() >= 0) { nw.disabled = false; nw.setAttribute('aria-label', '다음 장, 새로 적기'); nw.onclick = goInput; }
   }
   /* 새 입력장(세 방향이 함께 써요): 열자마자 매달 넣는 돈과 오늘 시세가 채워져 있고, 다른 것만 그 자리에서 고쳐 저장해요 */
   function ledOpen() {
     var l = gapList(), p = prevOf(cur); if (l.length) { FLOW.gap(p.date + '>' + cur.date, l.map(function (x) { return x.a.name; })); l.forEach(function (x) { x.exp = x.prev + x.mon; x.still = false; }); }
-    LED = null; steps.forEach(fillAuto); edited = false; sameOk = true; showReview(); matSoon();
+    LED = null; steps.forEach(fillAuto); edited = false; sameOk = true; showReview(); if (!ledHome) { matSoon(); } /* 홈으로 열린 장에서는 창을 먼저 띄우지 않아요. 만기 줄은 목록에 있어요 */
   }
   function ledRow(j) { return $('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)')[j]; }
   function ledPick(j) {
@@ -121,15 +122,19 @@
     var ok = navBtn('확인', 'save', 'ledOk', function () { buzz(8); LED = null; showReview(); }); box.appendChild(bar); box.appendChild(pad); box.appendChild(ok); $('app').classList.add('led'); var r = ledRow(j); if (r && r.scrollIntoView) { try { r.scrollIntoView({ block: 'nearest' }); } catch (x) {} }
   }
   function ledGap(s, on) { var p = prevOf(cur); if (!p || !(s.mon > 0) || monthsBetween(p.date, cur.date) > 0) { return; } var key = p.date + '>' + cur.date, n = (GP[key] || []).filter(function (x) { return x !== s.a.name; }); if (on) { n.push(s.a.name); } FLOW.gap(key, n); }
-  function ledPut(v) { var s = steps[LED.j]; mark(s); s.v = v; s.touched = true; s.seen = true; LED.typed = false; edited = true; confirmArmed = false; earlyArmed = false; ledPaint(); }
+  function ledPut(v) { var s = steps[LED.j]; mark(s); s.v = v; s.touched = true; LED.typed = false; edited = true; confirmArmed = false; earlyArmed = false; ledPaint(); }
   function ledKey(q) {
     var s = steps[LED.j], t = LED.typed && s.v ? String(s.v) : ''; if (!LED.typed) { mark(s); } if (q === 'del') { t = (LED.typed ? t : String(s.v === null ? '' : s.v)).slice(0, -1); } else if (q === 'man') { if (!t || t.length > 9) { return; } t += '0000'; } else { if (t.length > 12) { return; } t += q; }
-    s.v = t === '' ? null : Number(t); s.touched = true; s.seen = true; LED.typed = true; edited = true; confirmArmed = false; earlyArmed = false; ledPaint();
+    s.v = t === '' ? null : Number(t); s.touched = true; LED.typed = true; edited = true; confirmArmed = false; earlyArmed = false; ledPaint();
   }
   function ledPaint() { /* 고친 줄만 */
-    var s = steps[LED.j], r = ledRow(LED.j), d = s.v === null || s.prev === null ? 0 : s.v - s.prev; if (!r) { return; } r.classList.remove('asis', 'idl', 'empty'); r.querySelector('.v').textContent = s.v === null ? '비어 있어요' : fmt(s.v); r.querySelector('.s').textContent = bigJump(s.v, s.prev, s.a.name) || ''; var c = r.querySelector('.c'); c.className = 'c ' + (d ? cls(d) : ''); c.textContent = d ? sshort(d) : ''; paintBal(totals());
+    var s = steps[LED.j], r = ledRow(LED.j), d = s.v === null || s.prev === null ? 0 : s.v - s.prev; if (!r) { return; } r.classList.remove('asis', 'idl', 'empty'); r.querySelector(':scope > .v').textContent = s.v === null ? '비어 있어요' : fmt(s.v); r.querySelector(':scope > .s').textContent = bigJump(s.v, s.prev, s.a.name) || ''; var c = r.querySelector(':scope > .c'); c.className = 'c ' + (d ? cls(d) : ''); c.textContent = d ? sshort(d) : ''; paintBal(totals());
   }
-  function ledReview() { $('app').classList.remove('led'); LED = null; if (lookV === '0') { return; } $('hTop').hidden = true; [].forEach.call($('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)'), function (r, j) { var s = steps[j]; r.insertBefore(el('span', 'pvC', s.prev === null ? '' : fmt(s.prev)), r.querySelector('.v')); }); var p = prevOf(cur), t = $('rows').querySelector('.rvT'), h = ledHead(p ? dshort(p.date) : '', dshort(cur.date)), w = $('rows').querySelector('.rv'); w.insertBefore(h, t ? t.nextSibling : w.firstChild); }
+  function ledSave(b) { /* 저장 버튼 아래 줄: 그대로 두는 자산이 몇 개인지 저장 전에 알려요 */
+    if (b) { b.classList.remove('two'); } if (lookV === '0' || busy || confirmArmed || earlyArmed || cur.recorded || !b) { return; } var n = 0, m = 0, x = 0; steps.forEach(function (s) { if (s.v === null) { x++; } else if (s.v === s.prev) { m++; } else { n++; } }); if (x || !prevOf(cur)) { return; }
+    b.textContent = ''; b.classList.add('two'); b.appendChild(el('span', 'b1', saveLabel())); b.appendChild(el('span', 'b2', m ? '바뀜 ' + n + ' · 지난번 그대로 ' + m : '모두 바뀜'));
+  }
+  function ledReview() { $('app').classList.remove('led'); LED = null; if (lookV === '0') { return; } $('hTop').hidden = true; [].forEach.call($('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)'), function (r, j) { var s = steps[j]; r.insertBefore(el('span', 'pvC', s.prev === null ? '' : fmt(s.prev)), r.querySelector(':scope > .v')); }); var p = prevOf(cur), t = $('rows').querySelector('.rvT'), h = ledHead(p ? dshort(p.date) : '', dshort(cur.date)), w = $('rows').querySelector('.rv'); w.classList.toggle('nop', !p || ($('app').clientWidth || 360) < 350); if (!p) { [].forEach.call(w.querySelectorAll('.rr.empty > .v'), function (v) { v.textContent = '적기'; }); w.classList.add('first'); } if (t) { t.parentNode.replaceChild(h, t); h.replaceChild(t, h.firstChild); } else { w.insertBefore(h, w.firstChild); } fitNames(w); }
 
   /* ----- c 돈 지도 ----- */
   function mapTiles(vs, W, H) { /* 넓이 = 금액. 되도록 네모반듯하게(squarify) */
@@ -145,14 +150,14 @@
     A.forEach(function (a, i) { var v = num(o.vals[i]); if (v !== null && v > 0 && active(a, o.date)) { it.push({ a: a, v: v, d: p && num(p.vals[i]) !== null ? v - num(p.vals[i]) : 0 }); } }); it.sort(function (x, y) { return y.v - x.v; });
     w.insertBefore(m, l); var W = Math.max(240, m.clientWidth), H = Math.max(200, m.clientHeight), R = mapTiles(it.map(function (x) { return x.v; }), W, H), tot = it.reduce(function (s, x) { return s + x.v; }, 0), was = mapAt, now = {};
     it.forEach(function (x, i) {
-      var r = R[i], b = el('button', 'tile' + (r.w < 96 || r.h < 76 ? ' s' : '') + (r.w < 66 || r.h < 60 ? ' xs' : '')), put = function (z) { ['left', 'top', 'width', 'height'].forEach(function (k, n) { b.style.setProperty(k, [z.x + 2, z.y + 2, z.w - 4, z.h - 4][n].toFixed(1) + 'px'); }); }; b.type = 'button';
+      var r = R[i], b = el('button', 'tile' + (r.w < 96 || r.h < 100 ? ' s' : '') + (r.w < 66 || r.h < 76 ? ' xs' : '') + (r.w >= 108 && r.h < 76 ? ' w' : '')), put = function (z) { ['left', 'top', 'width', 'height'].forEach(function (k, n) { b.style.setProperty(k, [z.x + 2, z.y + 2, z.w - 4, z.h - 4][n].toFixed(1) + 'px'); }); }; b.type = 'button';
       b.appendChild(aIco(x.a.name)); b.appendChild(el('span', 'tN', nmOf(x.a.name).replace(/\([^)]*\)$/, ''))); b.appendChild(el('b', 'tV', vH(x.v))); b.appendChild(el('span', 'tD ' + (x.d ? cls(x.d) : ''), x.d ? hSH(x.d) : '')); b.setAttribute('aria-label', nmOf(x.a.name) + ' ' + hF(x.v) + vU() + ', 전체의 ' + Math.round(x.v / tot * 100) + '%' + (x.d ? ', 지난번보다 ' + hS(x.d) : '') + '. 누르면 자세히');
       now[x.a.name] = r; if (was && was[x.a.name] && !calm()) { put(was[x.a.name]); void b.offsetWidth; requestAnimationFrame(function () { put(r); }); } else { put(r); }
       b.onclick = function () { if (swiped()) { return; } mapOpen(m, x, tot, r, W, H, b); }; m.appendChild(b);
     }); mapAt = now;
   }
   function mapOpen(m, x, tot, r, W, H, from) { /* 칸이 지도만큼 커지며 그 자산 이야기를 보여요 */
-    buzz(6); var c = el('div', 'tile big'), T = null, put = function (z) { ['left', 'top', 'width', 'height'].forEach(function (k, n) { c.style.setProperty(k, [z.x + 2, z.y + 2, z.w - 4, z.h - 4][n].toFixed(1) + 'px'); }); }, close = function () { buzz(4); put(r); c.classList.remove('on'); setTimeout(function () { c.remove(); if (from.isConnected) { from.focus(); } }, calm() ? 0 : 280); };
+    buzz(6); var c = el('div', 'tile open'), T = null, put = function (z) { ['left', 'top', 'width', 'height'].forEach(function (k, n) { c.style.setProperty(k, [z.x + 2, z.y + 2, z.w - 4, z.h - 4][n].toFixed(1) + 'px'); }); }, close = function () { buzz(4); put(r); c.classList.remove('on'); setTimeout(function () { c.remove(); if (from.isConnected) { from.focus(); } }, calm() ? 0 : 280); };
     var hd = el('div', 'tH'); hd.appendChild(aIco(x.a.name)); hd.appendChild(el('b', '', nmOf(x.a.name))); var cb = el('button', 'xB', ''); cb.type = 'button'; cb.setAttribute('aria-label', '닫기'); cb.appendChild($('mClose').firstChild.cloneNode(true)); cb.onclick = close; hd.appendChild(cb); c.appendChild(hd); c.appendChild(el('b', 'tBv', hF(x.v)));
     c.appendChild(el('p', 'tBs', [x.d ? '지난번보다 ' + hSH(x.d) : '지난번과 같음', '전체의 ' + Math.round(x.v / tot * 1000) / 10 + '%', monAt(x.a, D.today) > 0 && !x.a.end ? '매달 ' + vH(monAt(x.a, D.today)) : x.a.end && x.a.end >= D.today ? '만기 ' + dlong(x.a.end) : ''].filter(Boolean).join(' · ')));
     T = oneTrend(x.a.name); if (T && !oneFlat(T)) { var g = sv('svg', { viewBox: '0 0 300 120', preserveAspectRatio: 'none', 'aria-hidden': 'true', 'class': 'tG' }, c), P = [], mx = Math.max.apply(null, T.net.map(function (v) { return v || 0; })) || 1, t0 = T.t[0], t1 = T.t[T.t.length - 1]; T.net.forEach(function (v, i) { if (v !== null) { P.push([(T.t[i] - t0) / (t1 - t0 || 1) * 300, 116 - v / mx * 108]); } }); sv('path', { d: smooth(P), 'class': 'haL', 'vector-effect': 'non-scaling-stroke' }, g); }

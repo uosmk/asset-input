@@ -12,14 +12,16 @@ module.exports = {
     ['return { load: K.load, get: function () { return v ? v.n : 0; }', 'return { load: K.load, get: function () { return v ? v.n : window.__pvQty || 0; }']
   ],
   '05-load.js': [['    if (busy || popKind || dsOpen', '    if (homeHold() || busy || popKind || dsOpen']], /* 줄을 끄는 동안에는 새 값이 와도 기다려요 */
-  '27-fit.js': [["b.classList.remove('two'); if (b.querySelectorAll(", "b.classList.remove('two'); if (b.parentNode.classList.contains('hA') && b.children.length > 3) { b.classList.add('two'); fitNames(b); return; } if (b.querySelectorAll("]],
+  '27-fit.js': [["b.classList.remove('two'); if (b.querySelectorAll(", "b.classList.remove('two'); if (b.classList.contains('rv') && lookNow() !== '0') { return; } if (b.parentNode.classList.contains('hA') && b.children.length > 3) { b.classList.add('two'); fitNames(b); return; } if (b.querySelectorAll("]],
   '06-steps.js': [
     ["    if (wantReview || listMode()) { wantReview = false; showReview(); } else { showStep(firstIdx()); }\n    gapSoon();", "    if (lookNow() !== '0' && !cur.recorded && !cur.old) { wantReview = false; ledOpen(); return; }\n    if (wantReview || listMode()) { wantReview = false; showReview(); } else { showStep(firstIdx()); }\n    gapSoon();"],
     ["if (wantReview || listMode() || to < 0)", "if (wantReview || listMode() || to < 0 || lookNow() !== '0')"], /* 비트코인은 오늘 시세로 셈한 금액을 예상 값으로 */
     ['      /* 지난 기록(old)에서 원래 비어 있던 칸은', '      var lv = liveDay(); if (exp === null && !cur.recorded && !cur.old && lv && lv.k === k && d >= D.last.date) { exp = lv.vals[k]; }\n      /* 지난 기록(old)에서 원래 비어 있던 칸은'],
     ["chip('예상 ' + short(s.exp), s.exp, '매달 넣는 돈으로 계산한 예상 '", "chip((isBtc(s.a) ? '지금 ' : '예상 ') + short(s.exp), s.exp, (isBtc(s.a) ? '지금 시세로 셈한 금액 ' : '매달 넣는 돈으로 계산한 예상 ')"]
   ],
+  '24-year.js': [["      list.appendChild(li);\n    });", "      if (r.all) { li.setAttribute('role', 'button'); li.tabIndex = 0; li.children[1].appendChild(chevIcon()); li.onclick = function () { buzz(6); openRest(r.all); }; li.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRest(r.all); } }; }\n      list.appendChild(li);\n    });"]],
   '08-save.js': [
+    ["    b.textContent = saveLabel(); b.disabled = busy; $('prevBtn')", "    b.textContent = saveLabel(); ledSave(b); b.disabled = busy; $('prevBtn')"],
     ["b.onclick = function () { editOne(j); };", "b.onclick = function () { if (lookNow() !== '0') { ledPick(j); } else { editOne(j); } };"],
     ["    paintReview();\n    syncGuard(); fitList(); preRead();", "    ledReview(); paintReview();\n    syncGuard(); fitList(); preRead();"],
     ["      var ob = el('button', 'tbk', '하나씩');", "      tl.appendChild(camBtn()); var ob = el('button', 'tbk', '하나씩');"]
@@ -44,6 +46,13 @@ module.exports = {
     ["    $('mix').hidden = true;\n    return idx;", "    monFacts(T, idx);\n    return idx;"]
   ],
   '17-mix.js': [
+    ["nmOf(d.a[0].n) : '총합'", "nmOf(d.a[0].n) : mixAll ? '총합' : '순자산'"],
+    ["    A.slice(0, keep).forEach(function (a) { T.cats.push({ name: nmOf(a.name), values: [] }); });", "    var O = T.src = mixOrder(); O.slice(0, keep).forEach(function (j) { T.cats.push({ name: nmOf(A[j].name), values: [] }); });"],
+    ["T.cats[k].values.push(num(v[k])); }", "T.cats[k].values.push(mixPart(A[O[k]], num(v[O[k]]), o.date)); }"],
+    ["var x = num(v[q]); if (x !== null) { r += x;", "var x = mixPart(A[O[q]], num(v[O[q]]), o.date); if (x !== null) { r += x;"],
+    ["    return g;\n  }\n  /* 화면 35", "    if (mixHasPar()) { g.appendChild(mixParBtn()); }\n    return g;\n  }\n  /* 화면 35"],
+    ["trend.cats.forEach(function (q) { var v = q.values[ti];", "mixCats().cats.forEach(function (q) { var v = q.values[ti];"],
+    ["var T = curA ? assetTrend() : trend, C", "var T = curA ? assetTrend() : mixCats(), C"],
     ["    var cs = getComputedStyle(document.documentElement), cv", "    var cs = getComputedStyle($('charts')), cv"], /* 카드도 화면 그래프와 같은 색 */
     ["['card', '카드', '한 장 카드']", "['card', '동전', '자산별 동전']"],
     ["    var c = cardCanvas(W, H, Math.max(2, Math.min(4, window.devicePixelRatio || 1)), d, true); c.className = 'cardC' + (entering ? ' enter' : ''); c.style.setProperty('width', W + 'px'); c.style.setProperty('height', H + 'px');\n    c.setAttribute('role', 'img'); c.setAttribute('aria-label', d.date + ' 자산 구성. ' + d.a.map(function (q) { return q.n + ' ' + pct1(q.p); }).join(', ')); p.appendChild(c);\n", "    coinStage(p, W, H, T, i); /* 저장하는 사진은 지금의 카드 그대로예요 */\n"],
@@ -65,13 +74,15 @@ module.exports = {
     ["if (n.id === 'seg' || n.id === 'rng' || n.id === 'plot' || n.tagName === 'BUTTON') { return; } }", "if (n.id === 'seg' || n.id === 'rng' || n.id === 'plot' || n.id === 'futC' || n.tagName === 'BUTTON') { return; } }"]
   ],
   '14-compare.js': [
+    ["view === 'mix' ? '총합' : '순자산';", "view === 'mix' && mixAll ? '총합' : '순자산';"],
+    ["rows = rows.concat(df.slice(0, window.innerHeight < 600 ? 1 : window.innerHeight <= 700 ? 2 : 3));", "var cn = window.innerHeight < 600 ? 1 : window.innerHeight <= 700 ? 2 : 3; if (df.length > cn + 1 && cn > 1 && window.innerHeight < 780) { cn--; } rows = rows.concat(df.slice(0, cn), restRow(df, cn));"],
     ["    if (!one) { return; }\n    var dn", "    var sm = hi === all[all.length - 1] ? sameAs(T, all) : null; if (sm && !sm.none) { add('지금과 같던 때', '', sameText(sm).replace('과 같음', '')); } /* 추이의 가로점선이 하던 말을 여기로 */\n    if (!one) { return; }\n    var dn"],
     ["far = shown.length && selGet() !== shown[shown.length - 1];", "far = shown.length && selGet() !== (tlOn() ? futLast() : shown[shown.length - 1]);"],
     ["$('rng').classList.toggle('hide', place === 'cmp' || cardOn());", "$('rng').classList.toggle('hide', place === 'cmp' || cardOn() || $('charts').getAttribute('data-one') === 'flat');"]
   ],
   '19-picture.js': [["add('표시할 날'", "add('만기·기념일 표시'"], ["  $('plcSeen').onclick = function () { goPlace('see'); }; $('plcCmp').onclick = function () { goPlace('cmp'); };\n", ""]],
   '21-home.js': [
-    ["    syncGuard(); fitList();\n    return true;", "    syncGuard(); fitList(); lookAfter(o, list); livePull();\n    return true;"],
+    ["    syncGuard(); fitList();\n    return true;", "    syncGuard(); lookAfter(o, list); fitList(); livePull();\n    return true;"],
     ["    say(''); showHome();\n", "    say(''); ledSkip = true; showHome(); ledSkip = false;\n"],
     ["if (mode !== 'home' || !e.isPrimary || e.pointerType === 'mouse') { st = null; return; }", "if (mode !== 'home' || lookNow() === 'a' || !e.isPrimary || e.pointerType === 'mouse') { st = null; return; }"],
     ["  function showHome(k) {\n    var list = recList();", "  function homeNow() { return homeList()[homeK] || {}; }\n  function showHome(k) {\n    if (lookBefore(k)) { return true; } var list = homeList();"],

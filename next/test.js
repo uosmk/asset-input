@@ -72,7 +72,7 @@ test('기록하는 날: 버튼이 진하게, 아닌 날은 옅게', async () => 
   const b = await home('dec'); await b.wait(500); ok('기록하는 날이 아니면 옅게', b.$('homeGo').classList.contains('rest') && /입력하기/.test(b.text('#homeGo')), b.text('#homeGo')); ok('오류 없음', !b.errs.length, b.errs); b.close();
 });
 test('동전: 자산 수만큼, 누르면 그 자산', async () => {
-  const a = await home(); await live(a); await charts(a); a.tap('#seg [data-v="mix"]'); await a.wait(50); a.tap(a.by('.kb', '동전')); await a.wait(80); const c = () => [...a.w.document.querySelectorAll('.coin')]; ok('일곱 개', c().length === 7, c().length);
+  const a = await home(); await live(a); await charts(a); a.tap('#seg [data-v="mix"]'); await a.wait(50); a.tap(a.by('.kb', '동전')); await a.wait(80); const c = () => [...a.w.document.querySelectorAll('.coin')]; ok('내 몫이 있는 여섯 개', c().length === 6, c().length);
   const w = n => parseFloat(c().find(x => x.getAttribute('aria-label').startsWith(n)).style.width), b1 = w('비트코인'); ok('비트코인이 가장 큼', b1 === Math.max(...c().map(x => parseFloat(x.style.width))), b1); ok('누르는 크기 48 이상', c().every(x => parseFloat(x.style.width) >= 48), 0); ok('사진 저장 버튼 그대로', !!a.$('cardSave'), 0);
   for (let i = 0; i < 8; i++) { a.tap('#stepPrev'); await a.wait(20); } ok('지난 날은 도약계좌가 작음', w('도약') < 100 && c().length <= 7, w('도약')); c().find(x => /도약/.test(x.textContent)).dispatchEvent(new a.w.MouseEvent('click', { bubbles: true, detail: 0 })); await a.wait(60); ok('그 자산 그래프', a.text('#whatT') === '도약계좌', a.text('#whatT')); ok('오류 없음', !a.errs.length, a.errs); a.close();
 });
@@ -118,5 +118,33 @@ test('저장 칸이 섞이지 않음', async () => {
   const { IDBFactory } = require('fake-indexeddb'), idb = new IDBFactory(), keys = new Set(), hook = w => { size(w); const S = w.Storage.prototype, f = S.setItem; S.setItem = function (k, v) { keys.add(k); return f.call(this, k, v); }; };
   const a = await home('', { idb, before: hook }); await live(a); a.tap('#homeGo'); await a.wait(600); if (a.$('gapNo')) { a.tap('#gapNo'); } a.tap('#toList'); await a.wait(700); const db = (await idb.databases()).map(d => d.name);
   ok('localStorage 이름', keys.size > 3 && [...keys].every(k => k.startsWith('pv43:')), [...keys]); ok('암호 상자 이름', db.length > 0 && db.every(n => n.startsWith('pv43:')), db); a.close();
+});
+const rowsNow = a => [...a.w.document.querySelectorAll('.dn:not(.away) .rowB')].map(r => r.textContent), wrote = a => a.calls.filter(c => /save|goal|notes|targets|asset/.test(c.action));
+test('홈 시간 줄: 끌면 날짜와 자산이 함께, 기록한 날엔 그 기록', async () => {
+  const a = await home('h=a'); await live(a); const T = () => a.text('#title'), sp = a.$('hSp'); ok('순자산', /34,/.test(a.text('#hNv')) && !a.$('hTop').hidden, a.text('#hNv'));
+  fire(a, 'pointerdown', sp, 230, 60); fire(a, 'pointermove', sp, 215, 60); fire(a, 'pointermove', sp, 100, 60); await a.wait(80); ok('끄는 동안 앞날', a.text('#dday').includes('예상') && !a.$('hNow').hidden, [T(), a.text('#dday')]); await a.wait(120); fire(a, 'pointermove', sp, 100, 60); fire(a, 'pointerup', sp, 100, 60); await a.wait(60);
+  ok('적금은 끝나는 날까지만', rowsNow(a).some(t => /^적금.*2,(400|700),000/.test(t)) && rowsNow(a).some(t => /도약계좌(8|9|1\d),\d00,000/.test(t)), [T(), rowsNow(a)]); a.tap('#hNow'); await a.wait(60); ok('오늘로', /1월 1일/.test(T()) && a.$('hNow').hidden, T());
+  fire(a, 'pointerdown', sp, 60, 60); fire(a, 'pointermove', sp, 75, 60); fire(a, 'pointermove', sp, 190, 60); await a.wait(150); fire(a, 'pointermove', sp, 190, 60); fire(a, 'pointercancel', sp, 190, 60); await a.wait(80); ok('지난 기록', /26년 \d+월 16일/.test(T()) && /전$/.test(a.text('#dday')), [T(), a.text('#dday')]);
+  sp.dispatchEvent(new a.w.KeyboardEvent('keydown', { key: 'End', bubbles: true })); await a.wait(60); ok('글쇠로 끝까지', /예상/.test(a.text('#dday')) && /목표보다/.test(a.text('#hNg')), [T(), a.text('#hNg')]); const r0 = rowsNow(a)[0]; fire(a, 'pointerdown', a.$('rows'), 100, 400); fire(a, 'pointermove', a.$('rows'), 102, 440); fire(a, 'pointerup', a.$('rows'), 102, 440); ok('위아래는 그대로', rowsNow(a)[0] === r0, 0);
+  await a.wait(500); a.tap(a.by('.dn .rowB', '비트코인')); await a.wait(80); ok('자산을 누르면 그래프', a.open('charts'), 0); ok('쓴 것 없음', !wrote(a).length, wrote(a)); ok('오류 없음', !a.errs.length, a.errs); a.close();
+});
+test('홈 기록장: 채워진 채 열리고, 그 자리에서 고쳐 한 번에 저장', async () => {
+  const a = await home('h=b', { raw: true }); await a.until(() => a.$('save'), '기록장'); await a.until(() => a.text('.rv').includes('16,401,000'), '시세'); const row = n => a.by('.rv .rr', n), bt = () => a.text('#save');
+  ok('매달 넣는 돈도 채움', /2,700,000/.test(row('적금').textContent) && /8,000,000/.test(row('도약').textContent), row('적금').textContent); ok('그대로인 자산 수', /바뀜 3 · 지난번 그대로 4/.test(bt()), bt()); ok('아직 안 씀', !wrote(a).length, wrote(a));
+  a.tap(row('통장')); ok('숫자판', a.w.document.querySelectorAll('.ledK .pk').length === 12, 0); a.type(3500000); await a.wait(20); ok('그 자리에서', /3,500,000/.test(row('통장').textContent) && /\+38만/.test(row('통장').textContent), row('통장').textContent); a.tap('#ledPrev'); ok('지난번 그대로', /3,120,0003,120,000/.test(row('통장').textContent), row('통장').textContent); a.type(3500000);
+  a.tap(row('예금')); a.type(9500000); a.tap('#ledOk'); await a.wait(20); ok('바뀜 5', /바뀜 5/.test(bt()), bt()); a.tap('#save'); await a.wait(60); ok('열 배는 한 번 더 물음', !a.calls.some(c => c.action === 'save'), a.calls.map(c => c.action)); a.tap(row('예금')); a.type(950000); a.tap('#ledOk'); await a.wait(20);
+  a.tap('#save'); await a.wait(80); if (a.open('pop')) { a.tap([...a.w.document.querySelectorAll('#popBtns button')].pop()); } await a.until(() => a.calls.some(c => c.action === 'save'), '저장'); const c = a.calls.find(x => x.action === 'save'); ok('보낸 값', JSON.stringify(c).includes('3500000') && JSON.stringify(c).includes('16401000'), c); await a.until(() => !a.$('save'), '저장 뒤'); ok('저장 뒤 화면', !a.$('save'), a.text('#rows')); ok('오류 없음', !a.errs.length, a.errs); a.close();
+});
+test('홈 돈 지도: 칸이 넓이대로, 누르면 커짐. 방향 바꾸기', async () => {
+  const a = await home('h=c'); await live(a); const t = [...a.w.document.querySelectorAll('.tile')]; ok('자산 일곱 칸, 큰 것부터', t.length === 7 && t[0].textContent.startsWith('비트코인'), t.map(x => x.textContent)); const ar = x => parseFloat(x.style.width) * parseFloat(x.style.height); ok('넓이 비율', Math.abs(ar(t[0]) / ar(t[1]) - 16.4 / 8.8) < 0.15, ar(t[0]) / ar(t[1])); ok('넘치지 않음', t.every(x => parseFloat(x.style.left) + parseFloat(x.style.width) <= 328 && parseFloat(x.style.top) + parseFloat(x.style.height) <= 300), 0);
+  a.tap(t[0]); await a.wait(40); ok('자세히', /전체의 3\d/.test(a.text('.tile.open')), a.text('.tile.open')); a.tap('.tile.open .xB'); await a.wait(40); ok('닫힘', !a.w.document.querySelector('.tile.open'), 0); a.tap('#homeOld'); await a.wait(60); ok('지난 기록', /12월 16일/.test(a.text('#title')), a.text('#title'));
+  for (const h of ['0', 'a', 'b', 'c', 'a']) { a.tap('.pvP [data-h="' + h + '"]'); await a.wait(120); ok('방향 ' + h, a.$('app').getAttribute('data-look') === h && !!a.w.document.querySelector(h === 'b' ? '.rv' : '.dn'), a.text('#rows').slice(0, 80)); } ok('쓴 것 없음', !wrote(a).length, wrote(a)); ok('오류 없음', !a.errs.length, a.errs); a.close();
+});
+test('세 방향에서 다른 흐름: 빠진 기록·기록 없음·기록하는 날 아님', async () => {
+  for (const h of ['a', 'b', 'c']) for (const q of ['dec', 'norec', 'missing', 'pricefail', 'many', 'long']) { const a = await home('h=' + h + '&' + q, { raw: true }); await a.wait(1500); ok(h + ' ' + q, a.text('#rows').length > 20 && !a.errs.length, [a.text('#rows').slice(0, 60), a.errs]); a.close(); }
+});
+test('구성은 내 돈 기준, 누르면 부모님 몫까지', async () => {
+  const a = await home(); await live(a); await charts(a); a.tap('#seg [data-v="mix"]'); await a.wait(60); const v = () => a.text('#hV'), n = a.text('#hV'); for (const m of ['분류', '자산', '동전']) { a.tap(a.by('.mixBy button', m)); await a.wait(60); ok(m + ' 내 몫', v() === '34,090,000', v()); a.tap('.mixP'); await a.wait(60); ok(m + ' 총합', v() === '43,090,000', v()); a.tap('.mixP'); await a.wait(40); }
+  a.tap('#seg [data-v="cmp"]'); await a.wait(40); a.tap(a.by('#charts button', '1년')); await a.wait(40); const r = [...a.w.document.querySelectorAll('#mix .bx.as, #mix .bx.rest')]; ok('나머지까지', r.some(x => /나머지/.test(x.textContent)), a.text('#mix')); a.tap(r.pop()); await a.wait(40); ok('모두 보기', a.open('pop') && a.w.document.querySelectorAll('.restL').length > 3, a.text('#pop')); ok('오류 없음', !a.errs.length, a.errs); a.close();
 });
 (async () => { await Promise.all(list.map(async ([n, f]) => { try { await f(); } catch (e) { fail++; console.log('실패 | ' + n + ' → ' + e.message.slice(0, 300)); } })); console.log('다음 버전 시험: 통과 ' + pass + ' · 실패 ' + fail); process.exit(fail ? 1 : 0); })();
