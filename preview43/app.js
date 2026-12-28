@@ -192,32 +192,6 @@ if(!L.length){return null;}var base=L[0].p||0,gain=0;
 L.forEach(function(x){if(x.f>0){base +=x.f;}gain +=(x.v||0)-(x.p||0)- x.f;});
 return base>0?{base:base,gain:gain,pct:gain / base*100}:null;
 },
-eta:function(pts,goal,saves,plan){
-var DAY=86400000,MO=30.4375*DAY,YR=366*DAY,n0=pts.length;if(!n0){return{k:''};}
-var last=pts[n0 - 1],gap=goal - last[1];if(gap<=0){return{k:'done'};}
-var LIM=50*365.25*DAY;if(plan>0){var tp=gap / plan*MO;return tp>LIM?{k:'far',plan:true}:{k:'ok',a:last[0]+ tp,b:last[0]+ tp,plan:true};}
-var w=pts.filter(function(q){return last[0]- q[0]<=YR;}),n=w.length;if(n<3||last[0]- w[0][0]<90*DAY){return{k:'few'};}
-var mx=0,my=0,sxy=0,sxx=0;w.forEach(function(q){mx +=q[0]/ n;my +=q[1]/ n;});
-w.forEach(function(q){var dx=q[0]- mx;sxy +=dx*(q[1]- my);sxx +=dx*dx;});
-var sl=sxx>0?sxy / sxx:0;if(sl<=0){return{k:'flat'};}
-var rss=0;w.forEach(function(q){var e=q[1]-(my + sl*(q[0]- mx));rss +=e*e;});
-var se=n>2&&sxx>0?Math.sqrt(rss /(n - 2)/ sxx):0,span=last[0]- w[0][0],cut=false,ends=[];
-(saves||[]).forEach(function(x){
-if(x.e===null||!(x.m>0)){return;}
-if(x.e<=last[0]){var on=Math.max(0,x.e - Math.max(x.s||0,w[0][0]));if(on>0){sl -=x.m / MO*on / span;cut=true;}return;}
-ends.push(x);
-});
-ends.sort(function(a,b){return a.e - b.e;});
-var reach=function(r){
-var t=last[0],left=gap,used=false;
-for(var i=0;i<ends.length;i++){if(r>0&&left / r<=ends[i].e - t){break;}left -=r*(ends[i].e - t);t=ends[i].e;r -=ends[i].m / MO;used=true;}
-return{t:r>0?t + left / r:Infinity,cut:used};
-};
-if(sl<=0&&cut){return{k:'stop',cut:true};}
-var mid=reach(sl);if(mid.cut){cut=true;}if(mid.t===Infinity){return{k:'stop',cut:true};}
-if(mid.t - last[0]>LIM){return{k:'far',cut:cut};}
-var late=reach(sl - se).t;return{k:'ok',a:reach(sl + se).t,b:late - last[0]>LIM?Infinity:late,cut:cut};
-},
 topIdx:function(vals,max){
 var all=vals.map(function(_,i){return i;});if(vals.length<=max){return{keep:all,rest:[]};}
 var by=all.slice().sort(function(a,b){return Math.max(0,vals[b]||0)- Math.max(0,vals[a]||0)||a - b;});
@@ -2094,20 +2068,6 @@ return best;
 }
 function goalNow(){var g=D?num(D.goal):null;return g!==null&&g>=10000?g:null;}
 function planNow(){var p=D?num(D.plan):null;return p!==null&&p>=10000?p:null;}
-function goalSaves(){
-return allA().filter(function(a){return a.monthly>0&&!isDebt(a)&&YMD.test(a.start||'');}).map(function(a){return{m:a.monthly*shareAt(a,D.today),s:ms(a.start),e:a.end&&YMD.test(a.end)?ms(a.end):null};});
-}
-function goalEta(T,plan){
-var gl=goalNow();if(gl===null||!T){return '';}
-var pts=[];T.dates.forEach(function(_,k){if(!T.est[k]&&T.net[k]!==null){pts.push([T.t[k],T.net[k]]);}});
-var r=RULES.eta(pts,gl,goalSaves(),plan===undefined?planNow():plan),why=r.plan?'정한 돈대로면 ':r.cut?'끝나는 적금을 빼면 ':'이 속도면 ';
-if(r.k==='done'){return '이미 넘었어요';}if(r.k==='few'){return '기록이 더 쌓이면 예상해요';}if(r.k==='flat'){return '최근 1년은 늘지 않았어요';}
-if(r.k==='stop'){return '적금이 끝나면 지금 속도로는 닿지 않아요. 매달 모을 돈을 적어 보세요';}if(r.k==='far'){return '50년 넘게 걸려요';}if(r.k!=='ok'){return '';}
-var ym=function(t){var d=new Date(t + 9*3600000);return{y:d.getUTCFullYear()%100,m:d.getUTCMonth()+ 1};};
-var a=ym(r.a);if(r.b===Infinity){return why + a.y + '년 ' + a.m + '월 이후';}var b=ym(r.b);
-if(a.y===b.y&&a.m===b.m){return why + a.y + '년 ' + a.m + '월쯤';}
-return why + a.y + '년 ' + a.m + '월~' +(a.y===b.y?'':b.y + '년 ')+ b.m + '월쯤';
-}
 var goalOpen=false,goalBusy=false,goalBack=null,goalClrArmed=false;
 function goalSay(t,kind){var m=$('goalMsg');m.className='msg' +(kind?' ' + kind:'');m.textContent=t||'';}
 function openGoal(){
@@ -5321,7 +5281,7 @@ var n=$('plot').querySelector('.note');if(!n||!/기록/.test(t)||!D||stale||next
 var b=el('button','kb','기록하기');b.type='button';b.onclick=function(){closeCharts(false);goInput();};n.appendChild(b);
 }
 function futEta(gl,plan){
-if(!D||!trend||futLast()<0){return '';}planTry=plan;var S=futStart(),t=futGoal(S,true,gl),w=plan?'정한 돈대로면 ':'이대로면 ';planTry=undefined;return S.net>=gl?'이미 넘었어요':t===null?w + '30년 넘게 걸려요':w + futYm(t)+ '쯤';
+if(!D||!trend||futLast()<0){return '';}planTry=plan;var S=futStart(),t=futGoal(S,true,gl),w=plan?'정한 돈대로면 ':'이대로면 ';planTry=undefined;return S.net>=gl?'이미 넘었어요':t===null?w + '30년 넘게 걸려요' +(plan?'':'. 매달 모을 돈을 적어 보세요'):w + futYm(t)+ '쯤';
 }
 $('mgBody').addEventListener('click',function(e){
 if(e.target.closest('button, a, input')){return;}var r=e.target.closest('.mgRow'),b=r&&r.querySelector('.mgB.go');if(b&&!b.disabled){b.click();}

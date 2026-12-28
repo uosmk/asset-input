@@ -8,12 +8,13 @@
   var th = /[?&](dark|light)(&|=|$)/.exec(q); if (th && window.THEME) { window.THEME.force(th[1]); } /* 화면 모드 흉내: ?dark · ?light (미리보기 전용, 저장 안 함) */
   var b64 = function (o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_'); };
   var token = 'demo.' + b64({ exp: Math.floor(Date.now() / 1000) + 3600, email: 'demo@example.com' }) + '.sig';
-  (function () { /* 미리보기에만 있는 줄: 가짜 자산 수를 바꿔 보기(설정 맨 아래) */
+  var pvRow = function () { /* 미리보기에만 있는 줄: 가짜 자산 수를 바꿔 보기(설정 맨 아래) */
     var far = document.querySelector('.mgrp.onS.far'), g = document.createElement('div'), h = document.createElement('p'), box = document.createElement('div'), row = document.createElement('div'); if (!far) { return; }
     g.className = far.className.replace(' far', ''); g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', 'mhN'); h.className = 'mgh'; h.id = 'mhN'; h.textContent = '미리보기: 가짜 자산 수'; box.className = 'mg1'; row.className = 'thm'; row.id = 'pvN'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', '가짜 자산 수');
     ['7', '10', '12', '14'].forEach(function (n) { var b = document.createElement('button'); b.type = 'button'; b.dataset.n = n; b.textContent = n + '개'; b.setAttribute('aria-pressed', String(MANY) === n ? 'true' : 'false'); b.onclick = function () { location.search = '?n=' + n; }; row.appendChild(b); });
     box.appendChild(row); g.appendChild(h); g.appendChild(box); far.parentNode.insertBefore(g, far);
-  })();
+  };
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', pvRow); } else { pvRow(); }
   window.__pvQty = 11550000; /* 지어낸 수량(사토시) */
   if (localStorage.getItem('asset.days') === null) { localStorage.setItem('asset.days', JSON.stringify([{ n: '전역', d: '2027-02-15' }, { n: '복학', d: '2027-03-02' }])); } /* 지어낸 날짜 */
   window.google = { accounts: { id: {
