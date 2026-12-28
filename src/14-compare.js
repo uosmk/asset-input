@@ -8,6 +8,7 @@
   }
   function oneRoi(name, i0, i1) { /* 기록 i0 뒤부터 i1까지. 통장·빚은 번 돈이 없어서 보이지 않아요 */
     var k = -1, a = null; allA().forEach(function (x, j) { if (x.name === name && k < 0) { k = j; a = x; } }); if (!a || kindOf(a).all) { return null; }
+    var told = isWild(a) || a.monthly > 0 || (a.mons || []).some(function (m) { return m[1] > 0; }) || Object.keys(FL).some(function (d) { return has(FL[d], name); }); if (!told) { return null; } /* 넣은 돈을 모르는 자산은 늘어난 만큼이 다 번 돈처럼 보여서 비율을 내지 않아요 */
     var ops = recOps(), L = []; for (var j = i0 + 1; j <= i1; j++) { var p = num(valsOf(ops[j - 1])[k]), v = num(valsOf(ops[j])[k]); if (p === null && v === null) { continue; } if (!L.length && !(p > 0) && v === null) { continue; } L.push({ p: p, v: v, f: flowOf(a, p, v, ops[j - 1].date, ops[j].date) }); }
     return RULES.roi(L);
   }

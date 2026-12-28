@@ -251,7 +251,7 @@
     name.setAttribute('aria-describedby', F.err.id); return name;
   }
   function fCat(body, was) { /* 분류 칸 */
-    var cats = mgCats(), C = field(body, '분류', '', 'cat'); if (was && cats.indexOf(was) < 0) { cats = [was].concat(cats); }
+    var cats = mgCats(), C = field(body, '분류', '', 'cat'); if (was) { cats = cats.filter(function (c) { return catDebt(c) === catDebt(was); }); /* 빚과 다른 분류는 시트 값의 부호가 달라서 서로 바꿀 수 없어요 */ if (cats.indexOf(was) < 0) { cats = [was].concat(cats); } }
     C.f.appendChild(chips('분류', cats.map(function (c) { return { v: c, t: c }; }), mgForm.cat, function (v) { mgForm.cat = v; delete mgErrs.cat; mgRender(false); var p = body.querySelector('[aria-label="분류"] [aria-pressed="true"]'); if (p) { p.focus(); } }));
     if (was && mgForm.cat !== was) { C.f.appendChild(el('p', 'fh', '지난 그래프도 새 분류로 바뀌어요')); }
     if (!was && catDebt(mgForm.cat)) { C.f.appendChild(el('p', 'fh', '남은 빚을 그대로 적으면 순자산에서 빠져요')); }

@@ -5,7 +5,7 @@
   function mixHasPar() { return !!D && allA().some(function (a) { return a.ratio < 1 || a.excl > 0 || (a.ratioDate && a.ratio2 < 1); }); }
   function mixPart(a, v, d) { return v === null || mixAll ? v : selfPart(a, v, d); }
   function mixOrder() { /* 이름을 줄 순서: 여덟 개까지는 시트 순서, 넘으면 최근 금액이 큰 것부터(끝난 자산이 앞자리를 차지하지 않게) */
-    var A = allA(), o = recList().pop(), v = o ? A.map(function (a, k) { var x = num(o.vals[k]); return x === null ? 0 : mixPart(a, x, o.date); }) : A.map(function () { return 0; }), t = RULES.topIdx(v, 8); return t.keep.concat(t.rest);
+    var A = allA(), o = recList().pop(), v = o ? A.map(function (a, k) { var x = num(o.vals[k]); return x === null ? 0 : mixPart(a, x, o.date); }) : A.map(function () { return 0; }), t = RULES.topIdx(v, 8); return (t.rest.length ? t.keep.reverse() : t.keep).concat(t.rest); /* 목록은 쌓인 순서대로 위에서부터라, 큰 자산이 먼저 보이게 뒤집어요 */
   }
   function mixCats() { /* 분류별: 시트의 분류 합에서 내 몫이 아닌 만큼을 빼요 */
     if (!trend || mixAll || !mixHasPar()) { return trend; } var A = allA(), T = Object.assign({}, trend);
