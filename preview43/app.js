@@ -2138,6 +2138,7 @@ var mx=peakOf(T),mn=all.reduce(function(b,k){return T.net[k]<T.net[b]?k:b;},all[
 var ds=function(k){var p=parts(T.dates[k]);return(p.y%100)+ '년 ' + p.m + '월';},o=optAt(T.dates[hi]),tot=o?recSum(valsOf(o),o.date).tot:0;
 var add=function(n,m,v,c){var li=el('li','np two st');li.appendChild(el('span','nm',n));li.lastChild.appendChild(el('span','stD',m));li.appendChild(el('span','am' +(c?' ' + c:''),v));list.appendChild(li);};
 var dx=T.net[hi]- T.net[mx];add('최고점보다',ds(mx),dx?vSH(dx):'지금이 최고',dx?cls(dx):'');var pd=el('i','mk pkD');pd.setAttribute('aria-hidden','true');list.lastChild.firstChild.insertBefore(pd,list.lastChild.firstChild.firstChild);
+var sm=hi===all[all.length - 1]?sameAs(T,all):null;if(sm&&!sm.none){add('지금과 같던 때','',sameText(sm).replace('과 같음',''));}
 if(!one){return;}
 var dn=T.net[hi]- T.net[mn];add('최저점보다',ds(mn),dn?vSH(dn):'지금이 최저',cls(dn));if(tot>0){add('총합에서 차지하는 몫','',(Math.round(T.net[hi]/ tot*1000)/ 10).toLocaleString('ko-KR')+ '%');}
 }
@@ -4308,6 +4309,7 @@ function futMoved(){return futWon!==null||futPct!==0;}
 function nth1(t,n){var d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+ n,1);}
 function futVal(S,t,base){
 var a=new Date(S.t),b=new Date(t),m=Math.max(0,(b.getUTCFullYear()- a.getUTCFullYear())*12 + b.getUTCMonth()- a.getUTCMonth()),y=Math.max(0,t - S.t)/(365.25*futMs);
+m +=Math.min(b.getUTCDate()- 1,Math.max(0,t - S.t)/ futMs)/ 30.4;
 var put=(base?futMon0():futMon())*m,g=S.btc*(1 +(base?0:futPct)*Math.min(1,y)),w=0.5*Math.sqrt(y),rest=S.net - S.btc;
 return{net:rest + put + g,lo:rest + put*0.8 + g*Math.exp(-w),hi:rest + put*1.2 + g*Math.exp(w)};
 }
@@ -4412,7 +4414,7 @@ if(T.gl!==null){
 b=v>=T.gl?'목표보다 ' + vSH(v - T.gl):'목표까지 ' + vH(T.gl - v);var ch=ahead?tlShift(T):'';
 b +=ch?' · ' + ch:v<T.gl&&v>0&&!hid()?' · ' + Math.floor(v / T.gl*100)+ '%':'';
 }
-futSlide=quick;setHero(dlong(T.dates[k])+(now?' 오늘':ahead?' 예상':estTag(k,T))+(T.nm[k]?' · ' + T.nm[k]:''),vF(ahead&&!now?Math.round(v / 1e5)*1e5:v),[a,b]);futSlide=false;
+futSlide=quick;setHero(dlong(T.dates[k])+(now?' 오늘':ahead?' 예상':estTag(k,T))+(T.nm[k]?' · ' + T.nm[k]:!ahead&&memoOf(T.dates[k])?' · ' + memoOf(T.dates[k]):''),vF(ahead&&!now?Math.round(v / 1e5)*1e5:v),[a,b]);futSlide=false;
 }
 function tlShift(T){
 if(!futMoved()){return '';}if(T.hit===null){return '30년 안엔 안 닿아요';}if(T.hit0===null){return futYm(T.hit)+ '에 닿아요';}
@@ -4462,7 +4464,10 @@ var gt='목표 ' + vH(gl)+(s.open>0.5&&T.S.net<gl?T.hit===null?'':' · ' + futYm
 }
 if(both&&xl>f.l + 96&&xl<f.W + 60){
 var ex=Math.min(xl,f.W - 34),ty=yt - 9;if(Math.abs(ty -(gy - 7))<15||(gy>ty - 13&&gy<ty + 4)){ty=Math.max(gy + 16,ty);}if(ty<yt - 4||ty<yn - 20){put('총합 ' + vH(T.total[T.last]),ex,ty,'end','end sub halo');}
-if(yn - yt>26){put('부모님 몫',ex - 10,(yn + yt)/ 2 + 4,'end','parT');}
+for(var px=ex - 8;!moving&&px>f.l + 72;px -=10){
+var hi=-1e9,lo=1e9;for(var j=0;j<=4;j++){var tt=s.L +(px - 56 + 14*j - f.l)/(f.W - f.l)*s.sp;hi=Math.max(hi,y(curveAt(T.cT,tt)));lo=Math.min(lo,y(curveAt(T.cA,tt)));}
+if(lo - hi>=20){put('부모님 몫',px,(hi + lo)/ 2 + 4,'end','parT');break;}
+}
 }
 if(futMoved()&&s.m>T.S.t){var d=futVal(T.S,s.m).net - futVal(T.S,s.m,true).net;if(Math.abs(d)>=5e4){var tx='지금대로보다 ' + vSH(Math.round(d / 1e4)*1e4),l=mx - tw(tx,13)- 14>f.l,by=d>0?my - 14:my + 24;put(tx,l?mx - 12:mx + 12,Math.max(16,Math.min(f.H - f.b - 8,by)),l?'end':'start','end halo');}}
 }

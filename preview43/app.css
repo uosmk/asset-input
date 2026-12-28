@@ -1231,7 +1231,7 @@ to{transform: none}
 #charts[data-v="month"] .ln.tot{stroke: var(--gray);stroke-width: 2}
 #charts .pt.tot{fill: var(--gray)}
 #charts .mix li.sp + li.sp .mk.flat{background: var(--g-btc)}
-.tlM{stroke: var(--ink);stroke-width: 1;stroke-opacity: .4}
+.tlM{stroke: var(--ink);stroke-width: 1;stroke-opacity: .32}
 #charts.reading .tlM{stroke-width: 2;stroke-opacity: .9}
 #charts[data-v="trend"][data-place="see"][data-one=""] .plot{cursor: grab}
 .tlF0{stop-color: var(--paper);stop-opacity: 0}

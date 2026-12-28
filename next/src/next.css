@@ -16,7 +16,7 @@
 #charts[data-v="month"] .ln.net { stroke: var(--g-btc); } #charts[data-v="month"] .pt.net { fill: var(--g-btc); } #charts[data-v="month"] .ln.tot { stroke: var(--gray); stroke-width: 2; } #charts .pt.tot { fill: var(--gray); }
 #charts .mix li.sp + li.sp .mk.flat { background: var(--g-btc); }
 /* 끌어서 보는 시간 줄 */
-.tlM { stroke: var(--ink); stroke-width: 1; stroke-opacity: .4; } #charts.reading .tlM { stroke-width: 2; stroke-opacity: .9; } #charts[data-v="trend"][data-place="see"][data-one=""] .plot { cursor: grab; }
+.tlM { stroke: var(--ink); stroke-width: 1; stroke-opacity: .32; } #charts.reading .tlM { stroke-width: 2; stroke-opacity: .9; } #charts[data-v="trend"][data-place="see"][data-one=""] .plot { cursor: grab; }
 .tlF0 { stop-color: var(--paper); stop-opacity: 0; } .tlF1 { stop-color: var(--paper); stop-opacity: 1; } .tick.yr { fill: var(--ink); font-weight: 650; }
 .futL { stroke: var(--mute); stroke-width: 1.5; stroke-opacity: .7; } .futT { fill: var(--mute); }
 .futL.on { stroke: var(--ink); stroke-opacity: 1; } .futT.on, .evT.on { fill: var(--ink); }

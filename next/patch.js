@@ -59,6 +59,7 @@ module.exports = {
     ["if (n.id === 'seg' || n.id === 'rng' || n.id === 'plot' || n.tagName === 'BUTTON') { return; } }", "if (n.id === 'seg' || n.id === 'rng' || n.id === 'plot' || n.id === 'futC' || n.tagName === 'BUTTON') { return; } }"]
   ],
   '14-compare.js': [
+    ["    if (!one) { return; }\n    var dn", "    var sm = hi === all[all.length - 1] ? sameAs(T, all) : null; if (sm && !sm.none) { add('지금과 같던 때', '', sameText(sm).replace('과 같음', '')); } /* 추이의 가로점선이 하던 말을 여기로 */\n    if (!one) { return; }\n    var dn"],
     ["far = shown.length && selGet() !== shown[shown.length - 1];", "far = shown.length && selGet() !== (tlOn() ? futLast() : shown[shown.length - 1]);"],
     ["$('rng').classList.toggle('hide', place === 'cmp' || cardOn());", "$('rng').classList.toggle('hide', place === 'cmp' || cardOn() || $('charts').getAttribute('data-one') === 'flat');"]
   ],

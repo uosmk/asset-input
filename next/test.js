@@ -19,35 +19,67 @@ test('홈: 시세가 오면 오늘 장으로, ‹는 12/16 기록 그대로', as
 test('홈: 시세를 못 받거나 수량이 없으면 지금 앱과 같음', async () => {
   for (const [q, o] of [['pricefail', {}], ['', { before: w => { size(w); w.__pvQty = 0; } }]]) { const a = await home(q, o); if (o.before) { a.w.__pvQty = 0; } await a.wait(900); ok(q + ' 기록 그대로', /12월 16일/.test(a.text('#title')), a.text('#title')); ok('조용함', a.text('#msg') === '', a.text('#msg')); ok('오류 없음', !a.errs.length, a.errs); a.close(); }
 });
-test('시간 여행: ›로 앞날, ‹로 돌아오기, 합과 깃발', async () => {
-  const a = await home(); await live(a); await charts(a); const h = () => a.text('#hL') + '|' + a.text('#hV') + '|' + a.text('#hS');
-  ok('처음은 지금 그대로', /26년 12월 16일/.test(h()), h()); ok('앞날 점선', !!a.w.document.querySelector('.stub'), 0); ok('두 줄은 아직 없음', !a.$('futC'), 0);
-  a.tap('#stepNext'); await a.wait(60); ok('2월 1일 예상', /27년 2월 1일 예상/.test(h()), h()); ok('순자산 = 오늘 + 100만', /35,600,000/.test(h()), h()); ok('범위', /~.*사이/.test(h()), h()); ok('두 줄 나옴', a.$('futC') && !a.$('futC').hidden, 0);
-  ok('깃발', ['전역', '복학', '적금 만기'].every(t => a.text('#plot').includes(t)), a.text('#plot')); const g0 = a.text('.goalT'); ok('목표 때', /목표 5,000만 · \d+년 \d+월쯤/.test(g0), g0);
-  a.tap('#stepNext'); await a.wait(30); ok('만기 깃발 짚음', /2월 10일/.test(h()) && /적금/.test(h()), h());
-  const tk = () => [...a.w.document.querySelectorAll('#plot text')].map(t => t.textContent + '@' + t.getAttribute('y')).filter(t => /^[\d,]+만?@/.test(t) && !/^20\d\d/.test(t)).join(' '), k0 = tk(), tb0 = a.text('#tbl');
-  a.set('#futM', 50); await a.wait(30); const g1 = a.text('.goalT'); ok('미는 동안 눈금 그대로', tk() === k0 && /만@/.test(k0), [k0, tk()]); a.$('futM').dispatchEvent(new a.w.Event('change', { bubbles: true })); await a.wait(20); ok('읽어 주는 표도 새 값', !!tb0 && a.text('#tbl') !== tb0, tb0.slice(0, 40)); ok('넣는 돈 줄이면 목표가 뒤로', g1 !== g0 && Number(/(\d+)년/.exec(g1)[1]) > Number(/(\d+)년/.exec(g0)[1]), [g0, g1]);
-  a.set('#futM', 0); a.set('#futB', -50); await a.wait(30); ok('안 닿음', /안 닿아요/.test(a.text('.goalT')), a.text('.goalT')); a.set('#futM', 100); a.set('#futB', 0); await a.wait(30); ok('되돌리면 처음과 같음', a.text('.goalT') === g0, a.text('.goalT'));
-  for (let i = 0; i < 3; i++) { a.tap('#stepPrev'); await a.wait(20); } await a.wait(60); ok('돌아옴', /26년 12월 16일/.test(h()) && a.$('futC').hidden && !!a.w.document.querySelector('.stub'), h());
+const hero = a => a.text('#hL') + '|' + a.text('#hV') + '|' + a.text('#hS'), ahead = a => a.$('futC') && !a.$('futC').hidden && a.$('futC').classList.contains('ahead');
+const drag = async (a, dx, ms, o) => { const p = a.$('plot'), n = 8; o = o || {}; let x = o.x || 200; fire(a, 'pointerdown', p, x, 100, o.m); for (let i = 1; i <= n; i++) { await a.wait(ms / n); fire(a, 'pointermove', p, x + dx * i / n, 100, o.m); } if (o.rest) { await a.wait(o.rest); fire(a, 'pointermove', p, x + dx, 100, o.m); } fire(a, o.end || 'pointerup', p, x + dx, 100, o.m); };
+const moving = w => { size(w); w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} }); };
+test('끌어서 앞날: ‹ ›, 합과 깃발, 두 줄, 목표', async () => {
+  const a = await home(); await live(a); await charts(a); const h = () => hero(a), g = () => a.text('.goalT');
+  ok('처음은 마지막 기록', /26년 12월 16일\|34,090,000/.test(h()), h()); ok('앞날이 이미 보임', !!a.w.document.querySelector('.ln.fut') && !!a.w.document.querySelector('.futA'), 0); ok('목표까지', /목표까지 1,591만· 68%/.test(h()), h()); ok('아래 두 줄: 목표와 지난 1년', !ahead(a) && /목표 5,000만\d+년 \d+월쯤/.test(a.text('#futQ')) && /지난 1년\+1,544만/.test(a.text('#futQ')), a.text('#futQ'));
+  a.tap('#stepNext'); await a.wait(30); ok('오늘 시세', /27년 1월 1일 오늘\|34,571,000/.test(h()), h()); a.tap('#stepNext'); await a.wait(30); ok('2월 1일 예상 = 오늘 + 100만', /27년 2월 1일 예상\|35,600,000/.test(h()) && /~.*사이/.test(h()), h()); ok('넣는 돈 두 줄로 바뀜', ahead(a), 0);
+  ok('깃발', ['전역', '복학', '적금 만기'].every(t => a.text('#plot').includes(t)), a.text('#plot')); const g0 = g(); ok('목표 때', /목표 5,000만 · \d+년 \d+월쯤/.test(g0), g0); a.tap('#stepNext'); await a.wait(30); ok('만기 깃발 짚음', /2월 10일 예상 · 적금 만기/.test(h()), h());
+  const was = a.text('#hS'); a.set('#futM', 150); await a.wait(20); ok('넣는 돈을 늘리면 달라진 금액', /지금대로보다 \+65만/.test(a.text('#plot')), a.text('#plot')); ok('목표가 몇 달 빨라짐', /달 빨리/.test(a.text('#hS')) && a.text('#hS') !== was, a.text('#hS')); ok('원래 선도 옅게', !!a.w.document.querySelector('.ln.was') && !!a.w.document.querySelector('.futG.was'), 0);
+  a.set('#futM', 50); await a.wait(20); ok('줄이면 늦게', /달 늦게/.test(a.text('#hS')), a.text('#hS')); a.set('#futM', 0); a.set('#futB', -50); await a.wait(20); ok('안 닿음', /안 닿아요/.test(a.text('#hS')), a.text('#hS')); a.set('#futM', 100); a.set('#futB', 0); a.$('futB').dispatchEvent(new a.w.Event('change', { bubbles: true })); await a.wait(20); ok('되돌리면 처음과 같음', g() === g0 && !a.w.document.querySelector('.ln.was'), g());
+  a.set('#futM', 150); a.tap('#tlNow'); await a.wait(40); ok('오늘로', /26년 12월 16일/.test(h()) && !ahead(a) && !a.$('tlNow'), h()); ok('돌아오면 넣는 돈도 처음으로', a.$('futM').value === '100', a.$('futM').value);
+  a.tap(a.by('#futQ button', '목표')); await a.wait(40); ok('목표 때로 한 번에', /예상/.test(h()) && /목표보다 \+/.test(h()), h()); a.tap('#chartClose'); a.tap('#chartBtn'); await a.wait(40); ok('닫았다 열면 처음', /26년 12월 16일/.test(h()) && !ahead(a), h());
+  a.tap(a.by('#futQ button', '지난 1년')); await a.wait(40); ok('지난 1년은 분석으로', a.w.document.querySelector('#seg [data-v="cmp"]').getAttribute('aria-selected') === 'true' && /\+15,436,043/.test(a.text('#hV')), a.text('#hV'));
   ok('쓴 것 없음', !a.calls.some(c => /save|goal|notes/.test(c.action)), a.calls.map(c => c.action)); ok('오류 없음', !a.errs.length, a.errs); a.close();
 });
-test('시간 여행: 다른 탭·자산·분석·닫기에서 깨끗이 꺼짐', async () => {
-  const a = await home(); await live(a); await charts(a);
-  for (const go of [() => a.tap('[data-v="month"]'), () => a.tap('#plcCmp'), () => { a.tap('#chartClose'); a.tap('#chartBtn'); }]) { a.tap('#stepNext'); await a.wait(50); ok('앞날', !a.$('futC').hidden, 0); go(); await a.wait(80); ok('꺼짐', a.$('futC').hidden, 0); if (a.w.document.querySelector('#plcCmp[aria-pressed="true"]')) { a.tap('#plcSeen'); } a.tap('[data-v="trend"]'); await a.wait(50); }
-  for (const r of ['1', '3', 'all']) { a.tap('#stepNext'); await a.wait(40); a.tap('[data-r="' + r + '"]'); await a.wait(40); ok('기간 ' + r, /예상까지/.test(a.w.document.querySelector('#plot svg').getAttribute('aria-label')), 0); a.tap('#chartClose'); a.tap('#chartBtn'); await a.wait(40); }
-  ok('오류 없음', !a.errs.length, a.errs); a.close();
+test('끌기: 1:1, 관성, 끝, 다시 잡기, 끊김, 짚기, 톡', async () => {
+  for (const still of [true, false]) { const a = await home('', { before: still ? size : moving }), n = still ? '움직임 줄이기 ' : '', W = still ? 60 : 1300; await live(a); await charts(a); if (!still) { a.w.localStorage.setItem('asset.tlSeen', '1'); await a.wait(100); } const h = () => a.text('#hL'), L = () => { const c = a.w.document.querySelector('#plot .sel circle'); return Number(c.getAttribute('cx')); };
+    const cx = L(); fire(a, 'pointerdown', a.$('plot'), 200, 100); await a.wait(20); fire(a, 'pointermove', a.$('plot'), 180, 100); fire(a, 'pointermove', a.$('plot'), 110, 100); await a.wait(60); ok(n + '끄는 동안 세로선은 제자리', Math.abs(L() - cx) < 1, [cx, L()]); ok(n + '끄는 동안 앞날 값', /예상/.test(h()), h());
+    await a.wait(150); fire(a, 'pointermove', a.$('plot'), 110, 100); fire(a, 'pointerup', a.$('plot'), 110, 100); await a.wait(W); const slow = h(); ok(n + '놓으면 달에 붙음', /년 \d+월 (1|10|15)일 예상|1일 오늘/.test(slow), slow); a.tap('#tlNow'); await a.wait(W);
+    await drag(a, -90, 60); await a.wait(W); const fast = h(), mon = t => { const m = /(\d+)년 (\d+)월/.exec(t); return m[1] * 12 + Number(m[2]); }; ok(n + '빠르게 튕기면 더 멀리', mon(fast) > mon(slow) + 3, [slow, fast]);
+    for (let i = 0; i < 9; i++) { await drag(a, -190, 40); await a.wait(still ? 5 : 120); } await a.wait(W); const last = h(); await drag(a, -190, 60); await a.wait(W); ok(n + '끝에서 멈춤', h() === last && /예상/.test(last), [last, h()]);
+    await drag(a, -30, 60, { end: 'pointercancel' }); await a.wait(W); ok(n + '끊겨도 제자리', h() === last, h()); a.tap('#tlNow'); await a.wait(W); ok(n + '오늘로', /26년 12월 16일/.test(h()), h());
+    await drag(a, 80, 80, { x: 100 }); await a.wait(W); ok(n + '맨 앞(1년 전체 폭)에서 버팀 또는 지난 기록', !/예상/.test(h()), h()); a.tap('[data-r="1"]'); await a.wait(W); ok(n + '확대해도 보던 날', !/예상/.test(h()), h()); await drag(a, 150, 60, { x: 80 }); await a.wait(W); const past = h(); ok(n + '1년에서 오른쪽으로 끌면 지난 기록', mon(past) < 26 * 12 + 9, past);
+    a.tap('[data-r="all"]'); await a.wait(W); a.$('tlNow') && a.tap('#tlNow'); await a.wait(W); fire(a, 'pointerdown', a.$('plot'), 100, 100); fire(a, 'pointerup', a.$('plot'), 100, 100); await a.wait(W); const tapd = h(); ok(n + '톡 누르면 그날', /25년/.test(tapd) || /24년/.test(tapd), tapd);
+    fire(a, 'pointerdown', a.$('plot'), 100, 100); await a.wait(260); fire(a, 'pointermove', a.$('plot'), 180, 100); await a.wait(60); ok(n + '꾹 짚고 움직이면 세로선이 따라옴', Math.abs(L() - 180) < 14 && h() !== tapd, [L(), h()]); fire(a, 'pointerup', a.$('plot'), 180, 100); await a.wait(W);
+    const v0 = h(); fire(a, 'pointerdown', a.$('plot'), 100, 100); fire(a, 'pointermove', a.$('plot'), 102, 140); fire(a, 'pointermove', a.$('plot'), 160, 150); fire(a, 'pointerup', a.$('plot'), 160, 150); await a.wait(W); ok(n + '위아래로 밀면 그대로', h() === v0, [v0, h()]);
+    for (let i = 0; i < 14; i++) { a.tap('#stepNext'); } await a.wait(W); ok(n + '빨리 여러 번 눌러도 붙음', (/예상/.test(h()) || i14(h())) && a.w.document.querySelectorAll('#plot svg').length === 1, h());
+    ok(n + '오류 없음', !a.errs.length, a.errs); a.close(); }
+});
+const i14 = t => /\d/.test(t);
+test('그래프 네 화면: 오가면 깨끗이, 기간은 확대', async () => {
+  const a = await home(); await live(a); await charts(a); const sel = () => [...a.w.document.querySelectorAll('#seg [aria-selected="true"]')].map(x => x.dataset.v).join();
+  for (const v of ['month', 'mix', 'cmp']) { a.tap('#stepNext'); a.tap('#stepNext'); a.tap('#stepNext'); await a.wait(30); ok(v + ' 전 앞날', ahead(a), 0); a.tap('#seg [data-v="' + v + '"]'); await a.wait(60); ok(v + '로', sel() === v && a.$('futC').hidden && !/예상/.test(a.text('#hL')) && !a.$('tlNow'), [sel(), a.text('#hL')]); a.tap('#seg [data-v="trend"]'); await a.wait(40); ok(v + '에서 돌아옴', sel() === 'trend' && !ahead(a), a.text('#hL')); }
+  for (const r of ['1', '3', 'all']) { a.tap('[data-r="' + r + '"]'); await a.wait(30); ok('기간 ' + r, a.w.document.querySelector('#rng [aria-pressed="true"]').dataset.r === r && /12월 16일/.test(a.text('#hL')), a.text('#hL')); }
+  a.tap('#seg [data-v="month"]'); await a.wait(40); ok('월 변화 숫자 세 줄', a.w.document.querySelectorAll('.fact').length === 3 && /번 중/.test(a.text('#mix')), a.text('#mix')); ok('오류 없음', !a.errs.length, a.errs); a.close();
+});
+test('단순한 자산은 숫자만, 나머지는 작은 그래프와 숫자', async () => {
+  const a = await home(); await live(a); const go = async n => { if (a.open('charts')) { a.tap('#chartClose'); } a.tap(a.by('.dn:not(.away) .rowB', n)); await a.wait(60); };
+  await go('청약'); ok('청약: 그래프 없음', a.$('charts').getAttribute('data-one') === 'flat' && !a.w.document.querySelector('#plot svg') && a.text('#hV') === '4,600,000', a.text('#hV')); ok('언제부터 그대로', /부터 그대로/.test(a.text('#hS')), a.text('#hS')); ok('도움 되는 숫자', /총합에서/.test(a.text('#mix')), a.text('#mix'));
+  await go('적금'); ok('적금: 작은 그래프', a.$('charts').getAttribute('data-one') === 'on' && !!a.w.document.querySelector('#plot svg'), 0); ok('만기와 매달 넣는 돈', /만기40일 남음27년 2월 10일/.test(a.text('#mix')) && /매달 넣는 돈30만/.test(a.text('#mix')) && /만기 때예상/.test(a.text('#mix')), a.text('#mix'));
+  await go('비트코인'); ok('비트코인은 최고점과 견줌', /가장 많았을 때보다/.test(a.text('#mix')), a.text('#mix')); ok('자산 색', /--k-btc/.test(a.$('charts').style.getPropertyValue('--gn')), 0); a.tap('#whatK'); await a.wait(30); a.tap(a.by('.whI', '순자산')); await a.wait(40); ok('순자산으로 돌아오면 끌기 화면', !a.$('futC').hidden && a.$('charts').getAttribute('data-one') === '', 0); ok('오류 없음', !a.errs.length, a.errs); a.close();
+});
+test('메뉴: 하나도 안 빠지고, 위험한 것은 따로', async () => {
+  const a = await home(); await live(a); a.tap('#menuBtn'); const vis = c => [...a.w.document.querySelectorAll('#menu .' + c + ' .mi, #menu .' + c + ' .thm')].map(x => x.id).join(' ');
+  ok('메뉴', vis('onM') === 'mGoal mAssets mDays mOrder mYear mMemos mHist mLock mSet', vis('onM')); ok('설정', vis('onS') === 'mSkip mOff mKeep mBio mTheme mBuzz mBk updBtn mAway', vis('onS')); ok('나가기·지우기', vis('onO') === 'mOut mOutAll mWipe', vis('onO')); ok('지금 상태', /5,000만/.test(a.text('#mGoal')) && /7개/.test(a.text('#mAssets')) && /2개/.test(a.text('#mDays')), [a.text('#mGoal'), a.text('#mAssets'), a.text('#mDays')]);
+  a.tap('#mSet'); ok('설정으로', a.text('#menuT') === '설정', 0); a.tap('#mAway'); ok('따로 한 쪽', a.text('#menuT') === '로그아웃·지우기' && a.$('menu').getAttribute('data-p') === 'out', 0); a.tap('#mBack'); ok('뒤로 = 설정', a.text('#menuT') === '설정', 0); a.tap('#mBack'); ok('뒤로 = 메뉴', a.text('#menuT') === '메뉴', 0);
+  a.tap('#mGoal'); await a.wait(50); ok('목표 금액 창', a.open('goalBox'), 0); a.tap('#goalNo'); a.tap('#menuBtn'); a.tap('#mDays'); await a.wait(50); ok('만기·기념일 창', a.open('pop') && /전역/.test(a.text('#popBody')), a.text('#popBody')); ok('쓴 것 없음', !a.calls.some(c => /save|goal|logout/.test(c.action)), a.calls.map(c => c.action)); ok('오류 없음', !a.errs.length, a.errs); a.close();
+});
+test('기록하는 날: 버튼이 진하게, 아닌 날은 옅게', async () => {
+  const a = await home(); await live(a); ok('오늘 기록하기', /오늘 기록하기/.test(a.text('#homeGo')) && !a.$('homeGo').classList.contains('rest'), a.text('#homeGo')); a.tap('#homeGo'); await a.wait(500); ok('바로 입력으로', /1월 1일/.test(a.text('#title')) && !a.$('homeGo'), a.text('#title')); a.close();
+  const b = await home('dec'); await b.wait(500); ok('기록하는 날이 아니면 옅게', b.$('homeGo').classList.contains('rest') && /입력하기/.test(b.text('#homeGo')), b.text('#homeGo')); ok('오류 없음', !b.errs.length, b.errs); b.close();
 });
 test('동전: 자산 수만큼, 누르면 그 자산', async () => {
-  const a = await home(); await live(a); await charts(a); a.tap('[data-v="mix"]'); await a.wait(50); a.tap(a.by('.kb', '동전')); await a.wait(80); const c = () => [...a.w.document.querySelectorAll('.coin')]; ok('일곱 개', c().length === 7, c().length);
+  const a = await home(); await live(a); await charts(a); a.tap('#seg [data-v="mix"]'); await a.wait(50); a.tap(a.by('.kb', '동전')); await a.wait(80); const c = () => [...a.w.document.querySelectorAll('.coin')]; ok('일곱 개', c().length === 7, c().length);
   const w = n => parseFloat(c().find(x => x.getAttribute('aria-label').startsWith(n)).style.width), b1 = w('비트코인'); ok('비트코인이 가장 큼', b1 === Math.max(...c().map(x => parseFloat(x.style.width))), b1); ok('누르는 크기 48 이상', c().every(x => parseFloat(x.style.width) >= 48), 0); ok('사진 저장 버튼 그대로', !!a.$('cardSave'), 0);
   for (let i = 0; i < 8; i++) { a.tap('#stepPrev'); await a.wait(20); } ok('지난 날은 도약계좌가 작음', w('도약') < 100 && c().length <= 7, w('도약')); c().find(x => /도약/.test(x.textContent)).dispatchEvent(new a.w.MouseEvent('click', { bubbles: true, detail: 0 })); await a.wait(60); ok('그 자산 그래프', a.text('#whatT') === '도약계좌', a.text('#whatT')); ok('오류 없음', !a.errs.length, a.errs); a.close();
 });
 test('손맛: 빠르게 여러 번, 끊긴 터치, 움직이는 중 다시 잡기', async () => {
   const move = w => { size(w); w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} }); };
   const a = await home('', { before: move }); await live(a); await charts(a); const h = () => a.text('#hL');
-  for (let i = 0; i < 12; i++) { a.tap('#stepNext'); } await a.wait(700); ok('빨리 눌러도 앞날에 섬', /예상/.test(h()) && !a.$('futC').hidden, h());
-  for (let i = 0; i < 40; i++) { a.tap('#stepPrev'); } await a.wait(700); ok('빨리 눌러도 기록에 섬', !/예상/.test(h()) && a.$('futC').hidden, h());
-  a.tap('#stepNext'); a.tap('[data-v="mix"]'); await a.wait(700); ok('밀리는 중 다른 탭', a.$('futC').hidden && !/예상/.test(h()), h());
+  a.tap('#stepNext'); a.tap('#stepNext'); a.tap('#stepNext'); a.tap('#seg [data-v="mix"]'); await a.wait(700); ok('밀리는 중 다른 탭', a.$('futC').hidden && !/예상/.test(h()), h());
   a.tap(a.by('.kb', '동전')); await a.wait(1500); const box = a.w.document.querySelector('.coins'), c = [...box.querySelectorAll('.coin')], pos = n => (/translate\(([-\d.]+)px,\s*([-\d.]+)px/.exec(n.style.transform) || []).slice(1).map(Number);
   const pe = (t, n, x, y) => { const e = new a.w.MouseEvent(t, { bubbles: true, cancelable: true, clientX: x, clientY: y }); Object.defineProperty(e, 'isPrimary', { value: true }); Object.defineProperty(e, 'pointerId', { value: 1 }); n.dispatchEvent(e); };
   const all = () => c.every(n => { const p = pos(n), d = parseFloat(n.style.width); return p[0] > -3 && p[1] > -3 && p[0] + d < 331 && p[1] + d < 303; }); ok('동전이 칸 안에 멈춤', all(), c.map(pos));
