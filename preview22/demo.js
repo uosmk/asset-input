@@ -169,6 +169,7 @@
     });
     T.cats = T.cats.filter(function (c) { return c.values.some(function (v) { return v; }); });
     if (q.indexOf('xss') >= 0 && T.cats.length) { T.cats[0].name = '<img src=x onerror=alert(1)>'; }
+    if (q.indexOf('gap') >= 0) { T.net[T.net.length - 1] += 300000; } /* ?gap: 시트의 순자산이 앱의 셈과 다를 때 */
     return T;
   }
   /* 목표 흉내(서버 17 'goal'): 이 브라우저의 따로 칸에만. 처음엔 5,000만 원으로 보여 줘요 */
@@ -239,7 +240,7 @@
       if (body.action === 'devices') { return reply({ ok: true, data: { list: devs(body.sid), max: 5 } }, 400); }
       if (body.action === 'kick') { boxPut('kicked', box('kicked', []).concat([body.k])); return reply({ ok: true, data: { n: 1, list: devs(body.sid) } }, 500); }
       if (body.action === 'seen') { boxPut('seen', true); return reply({ ok: true }, 100); }
-      if (body.action === 'problems') { return reply({ ok: true, data: { list: q.indexOf('noprob') >= 0 ? [] : [{ kind: 'network', where: 'save', ver: '42', dev: 'android-app', at: Date.now() - 86400000 }, { kind: 'server', where: 'server', ver: '22', dev: '', at: Date.now() - 5 * 86400000 }] } }, 400); }
+      if (body.action === 'problems') { return reply({ ok: true, data: { list: q.indexOf('noprob') >= 0 ? [] : [{ kind: 'TypeError', where: 'chart trend', ver: '42', dev: 'android-app', at: Date.now() - 86400000 }, { kind: 'server', where: 'server', ver: '22', dev: '', at: Date.now() - 5 * 86400000 }] } }, 400); }
     }
     if (body.action === 'hist' && !OLD20) { return reply({ ok: true, data: { hist: hist } }, 400); }
     if (body.action === 'notes' && !OLD20) { window.__notes = (window.__notes || []).concat([body.notes]); return reply({ ok: true, data: notesPut(body.notes) }, 300); }
@@ -251,8 +252,7 @@
     if (body.action === 'trend') {
       if (q.indexOf('oldserver') >= 0) { return reply({ ok: false, error: 'unknown_action' }, 600); }
       if (q.indexOf('bad') >= 0) { return reply({ ok: true, data: { dates: ['2026-11-16'], total: ['1'], net: [1], parent: [1], month: [1], cats: [] } }, 600); }
-      var ft = fakeTrend(); if (q.indexOf('gap') >= 0) { ft.net[ft.net.length - 1] += 300000; } /* ?gap: 시트의 순자산이 앱의 셈과 다를 때 */
-      return reply({ ok: true, data: ft }, 700);
+      return reply({ ok: true, data: fakeTrend() }, 700);
     }
     if (body.action === 'goal') {
       var gv = body.goal;

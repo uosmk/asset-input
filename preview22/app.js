@@ -4261,11 +4261,13 @@ paint(Array.isArray(data.list)?data.list:[]);
 });
 });
 }
+var PROB_AT=[['chart','그래프'],['pop','작은 창'],['lock','잠금 화면'],['manage','자산 관리'],['home','홈화면'],['step','금액 입력'],['review','저장 전 확인'],['done','저장 완료']];
+function probAt(w){var f=PROB_AT.filter(function(p){return String(w||'').indexOf(p[0])>=0;})[0];return f?f[1]:'앱';}
 function openProblems(){
 popOpen('prob','최근 문제',function(body){
 ask(body,'prob',{action:'problems'},has(D,'paused'),openProblems,function(data){
 var l=Array.isArray(data.list)?data.list:[];if(!l.length){return '문제가 없었어요';}
-l.forEach(function(x){var t=new Date(x.at + 9*3600000).toISOString(),r=el('div','hsR');r.appendChild(el('span','hsN',dshort(t.slice(0,10))+ ' ' + t.slice(11,16)));r.appendChild(el('span','hsV',(x.kind==='server'?'서버 문제':'화면 문제 ' + x.kind)+(x.where&&x.where!=='server'?' · ' + x.where:'')+(x.ver?' · ' + x.ver:'')));body.appendChild(r);});
+l.forEach(function(x){var t=new Date(x.at + 9*3600000).toISOString(),r=el('div','hsR');r.appendChild(el('span','hsN',dshort(t.slice(0,10))+ ' ' + t.slice(11,16)));r.appendChild(el('span','hsV',(x.kind==='server'?'서버':probAt(x.where)+ ' · ' + x.kind)+(x.ver?' · ' + x.ver:'')));body.appendChild(r);});
 });
 });
 }
