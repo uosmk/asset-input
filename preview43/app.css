@@ -1966,3 +1966,4 @@ to{stroke-dashoffset: 0}
 .memI .memD{width: auto;min-width: 96px}
 #pop[data-k="memos"] .memI:first-child{border-top: 0}
 #pop[data-k="hist"] .popB{padding-top: var(--s1)}
+:root[data-dark] :is(input,textarea){color-scheme: dark}
