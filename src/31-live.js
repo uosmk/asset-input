@@ -12,6 +12,7 @@
     return { date: D.today, vals: v, live: true, k: k };
   }
   function homeList() { var l = recList(), o = liveDay(); if (o) { l.push(o); } return l; }
+  function quietHome(k) { /* 숫자만 새로 맞출 때: 움직임 없이, 떠 있던 알림은 그대로 */ var a = $('app'), m = $('msg'), t = m.textContent, c = m.className; a.classList.add('quiet'); showHome(k); quietOff(a); if (t && !m.textContent) { m.textContent = t; m.className = c; } }
   function livePull() { /* 시세가 오면 '오늘'로 바꾸고 비트코인 숫자만 굴려요. 지난 기록을 보고 있으면 건드리지 않아요 */
     if (!D || !QTY.get() || !recList().length || D.today <= recList().pop().date) { return; }
     btcPrice().then(function (ok) {
@@ -20,8 +21,7 @@
       if (mode === 'edit' && stage === 'review' && !edited && !LED && !busy && !popKind && cur && !cur.recorded) { openDate(optIndex(cur.date), null); return; } /* 입력장이 열려 있으면 비트코인 줄도 오늘 시세로 */
       if (mode !== 'home' || stale || !atRest() || homeK < recList().length - 1) { return; }
       var find = function () { var i = $('rows').querySelector('.dn .rowB .ai-btc'); return i ? i.closest('.rowB').querySelector('.va') : null; };
-      var a = find(), was = a ? a.textContent : '', app = $('app'); app.classList.add('quiet');
-      showHome(-1); quietOff(app); var b = find(); if (b && was && was !== b.textContent) { var to = b.textContent; b.textContent = was; rollText(b, to, 520); }
+      var a = find(), was = a ? a.textContent : ''; quietHome(-1); var b = find(); if (b && was && was !== b.textContent) { var to = b.textContent; b.textContent = was; rollText(b, to, 520); }
     });
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && mode === 'home') { livePull(); } });

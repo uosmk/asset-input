@@ -159,8 +159,8 @@
   }
   function haRest() { /* 기록한 날에 서면 그 기록을 정식으로 다시 그려요(그날 있던 자산과 메모까지) */
     var h = HA, T = h.T, k = h.k, d = T.dates[k], i = -1; h.go = null; homeList().forEach(function (o, j) { if (o.date === d) { i = j; } }); haPaint(true);
-    if (i < 0 && homeK !== homeList().length - 1) { var ap = $('app'), m = h.m; ap.classList.add('quiet'); showHome(-1); quietOff(ap); HA.m = m; HA.go = null; HA.end = false; HA.k = k; haPaint(true); return; } /* 앞날은 지금 있는 자산으로. 끝난 자산 줄은 빼요 */
-    if (i >= 0 && i !== homeK) { var app = $('app'); app.classList.add('quiet'); showHome(i); quietOff(app); }
+    if (i < 0 && homeK !== homeList().length - 1) { var m = h.m; quietHome(-1); HA.m = m; HA.go = null; HA.end = false; HA.k = k; haPaint(true); return; } /* 앞날은 지금 있는 자산으로. 끝난 자산 줄은 빼요 */
+    if (i >= 0 && i !== homeK) { quietHome(i); }
   }
   function haLast() { var T = HA.T; haGo(T.S.live ? T.ah[0] : T.last, 0); if (haBack) { var b = haBack; haBack = null; haRange(b, true); } }
   function haHint() { /* 처음 한 번만: 종이가 살짝 밀렸다 돌아와 끌 수 있다는 걸 보여요 */

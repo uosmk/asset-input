@@ -4588,6 +4588,7 @@ var v=l.vals.slice();v[k]=Math.round(QTY.get()*btc.p / 1e8);
 return{date:D.today,vals:v,live:true,k:k};
 }
 function homeList(){var l=recList(),o=liveDay();if(o){l.push(o);}return l;}
+function quietHome(k){ var a=$('app'),m=$('msg'),t=m.textContent,c=m.className;a.classList.add('quiet');showHome(k);quietOff(a);if(t&&!m.textContent){m.textContent=t;m.className=c;}}
 function livePull(){
 if(!D||!QTY.get()||!recList().length||D.today<=recList().pop().date){return;}
 btcPrice().then(function(ok){
@@ -4596,8 +4597,7 @@ if(chartsOpen){if(view==='trend'&&!tipOn&&!(TL&&(TL.go||tlGrab))){animNext=false
 if(mode==='edit'&&stage==='review'&&!edited&&!LED&&!busy&&!popKind&&cur&&!cur.recorded){openDate(optIndex(cur.date),null);return;}
 if(mode!=='home'||stale||!atRest()||homeK<recList().length - 1){return;}
 var find=function(){var i=$('rows').querySelector('.dn .rowB .ai-btc');return i?i.closest('.rowB').querySelector('.va'):null;};
-var a=find(),was=a?a.textContent:'',app=$('app');app.classList.add('quiet');
-showHome(-1);quietOff(app);var b=find();if(b&&was&&was!==b.textContent){var to=b.textContent;b.textContent=was;rollText(b,to,520);}
+var a=find(),was=a?a.textContent:'';quietHome(-1);var b=find();if(b&&was&&was!==b.textContent){var to=b.textContent;b.textContent=was;rollText(b,to,520);}
 });
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&mode==='home'){livePull();}});
@@ -5187,8 +5187,8 @@ haPaint(false);if(h.go!==null||h.zm||!set||h.end){h.raf=requestAnimationFrame(ha
 }
 function haRest(){
 var h=HA,T=h.T,k=h.k,d=T.dates[k],i=-1;h.go=null;homeList().forEach(function(o,j){if(o.date===d){i=j;}});haPaint(true);
-if(i<0&&homeK!==homeList().length - 1){var ap=$('app'),m=h.m;ap.classList.add('quiet');showHome(-1);quietOff(ap);HA.m=m;HA.go=null;HA.end=false;HA.k=k;haPaint(true);return;}
-if(i>=0&&i!==homeK){var app=$('app');app.classList.add('quiet');showHome(i);quietOff(app);}
+if(i<0&&homeK!==homeList().length - 1){var m=h.m;quietHome(-1);HA.m=m;HA.go=null;HA.end=false;HA.k=k;haPaint(true);return;}
+if(i>=0&&i!==homeK){quietHome(i);}
 }
 function haLast(){var T=HA.T;haGo(T.S.live?T.ah[0]:T.last,0);if(haBack){var b=haBack;haBack=null;haRange(b,true);}}
 function haHint(){
