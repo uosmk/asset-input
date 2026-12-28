@@ -13,7 +13,7 @@
     T.cats = trend.cats.map(function (c) { return { name: c.name, values: c.values.slice() }; });
     trend.dates.forEach(function (d, i) { var o = optAt(d); if (!o) { return; } var v = valsOf(o); A.forEach(function (a, k) { var x = num(v[k]); if (x === null) { return; } var off = x - selfPart(a, x, d); if (off) { T.cats.forEach(function (c) { if (c.name === a.cat && c.values[i] !== null) { c.values[i] = Math.max(0, c.values[i] - off); } }); } }); }); return T;
   }
-  function mixParBtn() { var b = el('button', 'kb mixP', '부모님 몫'); b.type = 'button'; b.setAttribute('aria-pressed', mixAll ? 'true' : 'false'); b.setAttribute('aria-label', '부모님 몫까지 보기'); b.onclick = function () { mixAll = !mixAll; animNext = true; buzz(8); draw(); }; return b; }
+  function mixParBtn() { var b = el('button', 'kb mixP', '부모님'); b.type = 'button'; b.setAttribute('aria-pressed', mixAll ? 'true' : 'false'); b.setAttribute('aria-label', '부모님 몫까지 보기'); b.onclick = function () { mixAll = !mixAll; animNext = true; buzz(8); draw(); }; return b; }
   function restRow(df, n) { /* 분석: 다 못 보인 자산은 '나머지'로 묶어 합이 맞게. 누르면 모두 */
     var r = df.slice(n); if (!r.length) { return []; } if (r.length === 1) { return r; }
     return [{ k: 'rest', name: '나머지 ' + r.length + '개', d: r.reduce(function (s, x) { return s + x.d; }, 0), all: df }];

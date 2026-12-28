@@ -19,7 +19,7 @@ module.exports = {
     ['      /* 지난 기록(old)에서 원래 비어 있던 칸은', '      var lv = liveDay(); if (exp === null && !cur.recorded && !cur.old && lv && lv.k === k && d >= D.last.date) { exp = lv.vals[k]; }\n      /* 지난 기록(old)에서 원래 비어 있던 칸은'],
     ["chip('예상 ' + short(s.exp), s.exp, '매달 넣는 돈으로 계산한 예상 '", "chip((isBtc(s.a) ? '지금 ' : '예상 ') + short(s.exp), s.exp, (isBtc(s.a) ? '지금 시세로 셈한 금액 ' : '매달 넣는 돈으로 계산한 예상 ')"]
   ],
-  '24-year.js': [["      list.appendChild(li);\n    });", "      if (r.all) { li.setAttribute('role', 'button'); li.tabIndex = 0; li.lastChild.appendChild(chevIcon()); li.onclick = function () { buzz(6); openRest(r.all); }; li.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRest(r.all); } }; }\n      list.appendChild(li);\n    });"]],
+  '24-year.js': [["      list.appendChild(li);\n    });", "      if (r.all) { li.setAttribute('role', 'button'); li.tabIndex = 0; li.children[1].appendChild(chevIcon()); li.onclick = function () { buzz(6); openRest(r.all); }; li.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRest(r.all); } }; }\n      list.appendChild(li);\n    });"]],
   '08-save.js': [
     ["    b.textContent = saveLabel(); b.disabled = busy; $('prevBtn')", "    b.textContent = saveLabel(); ledSave(b); b.disabled = busy; $('prevBtn')"],
     ["b.onclick = function () { editOne(j); };", "b.onclick = function () { if (lookNow() !== '0') { ledPick(j); } else { editOne(j); } };"],
@@ -46,6 +46,7 @@ module.exports = {
     ["    $('mix').hidden = true;\n    return idx;", "    monFacts(T, idx);\n    return idx;"]
   ],
   '17-mix.js': [
+    ["nmOf(d.a[0].n) : '총합'", "nmOf(d.a[0].n) : mixAll ? '총합' : '순자산'"],
     ["    A.slice(0, keep).forEach(function (a) { T.cats.push({ name: nmOf(a.name), values: [] }); });", "    var O = T.src = mixOrder(); O.slice(0, keep).forEach(function (j) { T.cats.push({ name: nmOf(A[j].name), values: [] }); });"],
     ["T.cats[k].values.push(num(v[k])); }", "T.cats[k].values.push(mixPart(A[O[k]], num(v[O[k]]), o.date)); }"],
     ["var x = num(v[q]); if (x !== null) { r += x;", "var x = mixPart(A[O[q]], num(v[O[q]]), o.date); if (x !== null) { r += x;"],
@@ -73,7 +74,8 @@ module.exports = {
     ["if (n.id === 'seg' || n.id === 'rng' || n.id === 'plot' || n.tagName === 'BUTTON') { return; } }", "if (n.id === 'seg' || n.id === 'rng' || n.id === 'plot' || n.id === 'futC' || n.tagName === 'BUTTON') { return; } }"]
   ],
   '14-compare.js': [
-    ["rows = rows.concat(df.slice(0, window.innerHeight < 600 ? 1 : window.innerHeight <= 700 ? 2 : 3));", "var cn = window.innerHeight < 600 ? 1 : window.innerHeight <= 700 ? 2 : 3; rows = rows.concat(df.slice(0, cn), restRow(df, cn));"],
+    ["view === 'mix' ? '총합' : '순자산';", "view === 'mix' && mixAll ? '총합' : '순자산';"],
+    ["rows = rows.concat(df.slice(0, window.innerHeight < 600 ? 1 : window.innerHeight <= 700 ? 2 : 3));", "var cn = window.innerHeight < 600 ? 1 : window.innerHeight <= 700 ? 2 : 3; if (df.length > cn + 1 && cn > 1 && window.innerHeight < 780) { cn--; } rows = rows.concat(df.slice(0, cn), restRow(df, cn));"],
     ["    if (!one) { return; }\n    var dn", "    var sm = hi === all[all.length - 1] ? sameAs(T, all) : null; if (sm && !sm.none) { add('지금과 같던 때', '', sameText(sm).replace('과 같음', '')); } /* 추이의 가로점선이 하던 말을 여기로 */\n    if (!one) { return; }\n    var dn"],
     ["far = shown.length && selGet() !== shown[shown.length - 1];", "far = shown.length && selGet() !== (tlOn() ? futLast() : shown[shown.length - 1]);"],
     ["$('rng').classList.toggle('hide', place === 'cmp' || cardOn());", "$('rng').classList.toggle('hide', place === 'cmp' || cardOn() || $('charts').getAttribute('data-one') === 'flat');"]

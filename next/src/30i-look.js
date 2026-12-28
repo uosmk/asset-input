@@ -102,7 +102,7 @@
   var ledSkip = false, LED = null;
   function ledHead(a, b) { var h = el('div', 'ledH'); h.appendChild(el('span', '', '')); h.appendChild(el('span', '', a)); h.appendChild(el('span', '', b)); return h; }
   function ledPage(w, o, list) { /* 지난 장: 앞 기록과 나란히 */
-    var p = list[homeK - 1] || null, l = w.querySelector('.dnl'), A = allA(); w.insertBefore(ledHead(p ? dshort(p.date) : '', o.live ? '오늘 시세' : dshort(o.date)), l);
+    var p = list[homeK - 1] || null, l = w.querySelector('.dnl'), A = allA(); w.classList.toggle('nop', !p || ($('app').clientWidth || 360) < 350); w.insertBefore(ledHead(p ? dshort(p.date) : '', o.live ? '오늘 시세' : dshort(o.date)), l);
     [].forEach.call(l.children, function (r) { var i = -1; A.forEach(function (a, j) { if (a.name === r.dataset.a) { i = j; } }); var v = p ? num(p.vals[i]) : null; r.insertBefore(el('span', 'pvC', v === null ? '' : hF(v)), r.lastChild); });
     var nw = $('homeNew'); if (nw && homeK === list.length - 1 && nextPick() >= 0) { nw.disabled = false; nw.setAttribute('aria-label', '다음 장, 새로 적기'); nw.onclick = goInput; }
   }
@@ -131,10 +131,10 @@
     var s = steps[LED.j], r = ledRow(LED.j), d = s.v === null || s.prev === null ? 0 : s.v - s.prev; if (!r) { return; } r.classList.remove('asis', 'idl', 'empty'); r.querySelector(':scope > .v').textContent = s.v === null ? '비어 있어요' : fmt(s.v); r.querySelector(':scope > .s').textContent = bigJump(s.v, s.prev, s.a.name) || ''; var c = r.querySelector(':scope > .c'); c.className = 'c ' + (d ? cls(d) : ''); c.textContent = d ? sshort(d) : ''; paintBal(totals());
   }
   function ledSave(b) { /* 저장 버튼 아래 줄: 그대로 두는 자산이 몇 개인지 저장 전에 알려요 */
-    if (b) { b.classList.remove('two'); } if (lookV === '0' || busy || confirmArmed || earlyArmed || cur.recorded || !b) { return; } var n = 0, m = 0; steps.forEach(function (s) { if (s.v === null) { return; } if (s.v === s.prev) { m++; } else { n++; } });
+    if (b) { b.classList.remove('two'); } if (lookV === '0' || busy || confirmArmed || earlyArmed || cur.recorded || !b) { return; } var n = 0, m = 0, x = 0; steps.forEach(function (s) { if (s.v === null) { x++; } else if (s.v === s.prev) { m++; } else { n++; } }); if (x || !prevOf(cur)) { return; }
     b.textContent = ''; b.classList.add('two'); b.appendChild(el('span', 'b1', saveLabel())); b.appendChild(el('span', 'b2', m ? '바뀜 ' + n + ' · 지난번 그대로 ' + m : '모두 바뀜'));
   }
-  function ledReview() { $('app').classList.remove('led'); LED = null; if (lookV === '0') { return; } $('hTop').hidden = true; [].forEach.call($('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)'), function (r, j) { var s = steps[j]; r.insertBefore(el('span', 'pvC', s.prev === null ? '' : fmt(s.prev)), r.querySelector('.v')); }); var p = prevOf(cur), t = $('rows').querySelector('.rvT'), h = ledHead(p ? dshort(p.date) : '', dshort(cur.date)), w = $('rows').querySelector('.rv'); if (t) { t.parentNode.replaceChild(h, t); h.replaceChild(t, h.firstChild); } else { w.insertBefore(h, w.firstChild); } }
+  function ledReview() { $('app').classList.remove('led'); LED = null; if (lookV === '0') { return; } $('hTop').hidden = true; [].forEach.call($('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)'), function (r, j) { var s = steps[j]; r.insertBefore(el('span', 'pvC', s.prev === null ? '' : fmt(s.prev)), r.querySelector(':scope > .v')); }); var p = prevOf(cur), t = $('rows').querySelector('.rvT'), h = ledHead(p ? dshort(p.date) : '', dshort(cur.date)), w = $('rows').querySelector('.rv'); w.classList.toggle('nop', !p || ($('app').clientWidth || 360) < 350); if (!p) { [].forEach.call(w.querySelectorAll('.rr.empty > .v'), function (v) { v.textContent = '적기'; }); w.classList.add('first'); } if (t) { t.parentNode.replaceChild(h, t); h.replaceChild(t, h.firstChild); } else { w.insertBefore(h, w.firstChild); } }
 
   /* ----- c 돈 지도 ----- */
   function mapTiles(vs, W, H) { /* 넓이 = 금액. 되도록 네모반듯하게(squarify) */

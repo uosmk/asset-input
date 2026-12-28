@@ -1463,3 +1463,11 @@ to{transform: translateY(170px)}
 .tile.w{flex-direction: row;gap: var(--s1)}
 .tile.w .tN{display: block}
 .tile.w .tV{font-size: 14px}
+.bx.rest .chev{width: 14px;height: 14px;margin-left: 4px;vertical-align: -2px;fill: none;stroke: currentColor;stroke-width: 2}
+.bx.rest{cursor: pointer}
+.rv.nop .pvC,.rv.nop > .ledH > :nth-child(2){display: none}
+#app:not([data-look="0"]) .rv.nop .rr:not(.memo):not(.mat){grid-template-columns: minmax(0,1fr) auto;grid-template-areas: "n v" "s c"}
+.rv.nop > .ledH{grid-template-columns: minmax(0,1fr) auto}
+.dn.nop .pvC,.dn.nop > .ledH > :nth-child(2){display: none}
+.dn.nop.hB .dnl .rowB,.dn.nop > .ledH{grid-template-columns: minmax(0,1fr) auto}
+#app .rv.first .rr.empty > .v{color: var(--mute);font-size: 15px}
