@@ -166,3 +166,4 @@
 .rv.nop .pvC, .rv.nop > .ledH > :nth-child(2) { display: none; } #app:not([data-look="0"]) .rv.nop .rr:not(.memo):not(.mat) { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n v" "s c"; } .rv.nop > .ledH { grid-template-columns: minmax(0, 1fr) auto; }
 .dn.nop .pvC, .dn.nop > .ledH > :nth-child(2) { display: none; } .dn.nop.hB .dnl .rowB, .dn.nop > .ledH { grid-template-columns: minmax(0, 1fr) auto; }
 #app .rv.first .rr.empty > .v { color: var(--mute); font-size: 15px; }
+.hB .dnl { margin-top: 0; }

@@ -1471,3 +1471,4 @@ to{transform: translateY(170px)}
 .dn.nop .pvC,.dn.nop > .ledH > :nth-child(2){display: none}
 .dn.nop.hB .dnl .rowB,.dn.nop > .ledH{grid-template-columns: minmax(0,1fr) auto}
 #app .rv.first .rr.empty > .v{color: var(--mute);font-size: 15px}
+.hB .dnl{margin-top: 0}
