@@ -293,7 +293,7 @@
       var pv = o.pvals ? past.map(function (a, i) { return pick(a, o.pvals[i]); }) : undefined;
       var ms0 = memosGet(), mPrev = has(ms0, o.date) ? ms0[o.date] : '';
       undoBox = { date: o.date, recorded: o.recorded, fixed: o.fixed, values: o.values.slice(), pvals: o.pvals ? o.pvals.slice() : undefined, memo: typeof body.entry.memo === 'string' ? mPrev : undefined };
-      undoBox.notes = nb0; undoBox.wrote = box('wrote', {}); var wd = body.entry.wrote || data.today; if (!S21 && !o.recorded && wd !== o.date) { var wo = Object.assign({}, undoBox.wrote); wo[o.date] = wd; boxPut('wrote', wo); }
+      undoBox.last = data.last; undoBox.notes = nb0; undoBox.wrote = box('wrote', {}); var wd = body.entry.wrote || data.today; if (!S21 && !o.recorded && wd !== o.date) { var wo = Object.assign({}, undoBox.wrote); wo[o.date] = wd; boxPut('wrote', wo); }
       if (typeof body.entry.memo === 'string') { var mt = body.entry.memo.slice(0, 40); if (mt) { ms0[o.date] = mt; } else { delete ms0[o.date]; } memosPut(ms0); }
       hist.unshift({ at: Date.now(), date: o.date, kind: 'save', over: [], memo: !S21 && typeof body.entry.memo === 'string' && body.entry.memo !== mPrev ? [mPrev, body.entry.memo] : undefined, flow: !S21 && fch.length ? fch : undefined, ch: assets.map(function (a, i) { return [a.name, o.recorded ? o.values[i] : null, v[i]]; }).filter(function (x) { return x[1] !== x[2]; }) });
       var over = o.recorded; o.recorded = true; o.values = v.slice(); if (pv) { o.pvals = pv.slice(); }
@@ -311,7 +311,7 @@
     if (body.action === 'undo') {
       if (undoBox && !S21) { localStorage.setItem('demo.notes', undoBox.notes); boxPut('wrote', undoBox.wrote); }
       if (undoBox && typeof undoBox.memo === 'string') { var mu = memosGet(); if (undoBox.memo) { mu[undoBox.date] = undoBox.memo; } else { delete mu[undoBox.date]; } memosPut(mu); }
-      if (undoBox) { var u = data.options.filter(function (x) { return x.date === undoBox.date; })[0]; if (u) { u.recorded = undoBox.recorded; u.fixed = undoBox.fixed; u.values = undoBox.values; if (undoBox.pvals) { u.pvals = undoBox.pvals; } if (!u.recorded && data.next !== u.date) { data.options = data.options.filter(function (x) { return x.date <= u.date; }); data.next = u.date; } } undoBox = null; if (q.indexOf('oldserver') < 0) { linkPrev(); } }
+      if (undoBox) { data.last = undoBox.last; var u = data.options.filter(function (x) { return x.date === undoBox.date; })[0]; if (u) { u.recorded = undoBox.recorded; u.fixed = undoBox.fixed; u.values = undoBox.values; if (undoBox.pvals) { u.pvals = undoBox.pvals; } if (!u.recorded && data.next !== u.date) { data.options = data.options.filter(function (x) { return x.date <= u.date; }); data.next = u.date; } } undoBox = null; if (q.indexOf('oldserver') < 0) { linkPrev(); } }
       return reply(read(null));
     }
     return reply({ ok: false, error: 'unknown_action' });

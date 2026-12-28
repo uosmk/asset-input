@@ -13,7 +13,7 @@
     var segI = ['trend', 'month', 'mix'].indexOf(view); if ($('seg').style) { $('seg').style.setProperty('--si', String(Math.max(0, segI))); }
     Array.prototype.forEach.call($('seg').children, function (b) { b.setAttribute('aria-selected', b.dataset.v === view ? 'true' : 'false'); b.tabIndex = b.dataset.v === view ? 0 : -1; });
     if (entering) { tipOn = false; }
-    var cb = $('charts'); cb.setAttribute('data-place', place); cb.setAttribute('data-v', view); if (view === 'mix') { var mt = assetTrend(); cb.style.setProperty('--rows', String(Math.max(trend.cats.length, mt ? mt.cats.filter(function (q) { return q.values.some(function (v) { return v > 0; }); }).length : 0, 1))); } /* 화면 36: 분류와 자산의 그래프 높이가 같게 */
+    var cb = $('charts'); cb.setAttribute('data-place', place); cb.setAttribute('data-v', view); if (view === 'mix') { var mt = assetTrend(); cb.style.setProperty('--rows', String(Math.max(trend.cats.length, mt ? mt.cats.filter(function (q) { return q.values.some(function (v) { return v > 0; }); }).length : 0, 1) + (trend.dates.some(function (d) { return mixDebt(d); }) ? 1.5 : 0))); } /* 화면 36: 분류와 자산의 그래프 높이가 같게 */
     curA = (view === 'mix' && mixBy !== 'cat') || (view === 'trend' && !!oneA); shownT = trend; axT1 = 0;
     if (jumpAt && !curA) { var jk = trend.dates.indexOf(jumpAt); if (jk >= 0) { selAt = jk; } jumpAt = ''; } /* B3: 방금 저장한 날을 짚고 열어요 */
     if (jumpAt && curA && view === 'trend') { var ja = jumpAt; jumpAt = ''; recOps().forEach(function (o, q) { if (o.date === ja) { selA = q; } }); }
