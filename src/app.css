@@ -273,7 +273,7 @@ input.fi[type="date"] { appearance: none; -webkit-appearance: none; font-variant
   .bal:active, .mi:active:not(:disabled) { transform: scale(var(--press)); transition: transform .1s ease-out; }
   .sheet:not(.hide) { animation: rise .35s var(--spring) both; }
   .lock:not(.hide) .lockIn { animation: rise .35s var(--spring) both; }
-  .menu:not(.hide) { animation: fadeIn .18s ease-out both; }
+  .menu:not(.hide) { animation: bgIn .22s ease-out both; } /* 바탕만 어두워져요. 창까지 흐리면 뒤 숫자가 비쳐요 */
   .menu:not(.hide) .menuIn { animation: drop .35s var(--spring) both; transform-origin: top center; }
   .toast { animation: pop .35s var(--spring) both; }
   .mgEdit { animation: slideIn .35s var(--spring) both; }
@@ -284,6 +284,7 @@ input.fi[type="date"] { appearance: none; -webkit-appearance: none; font-variant
 }
 @keyframes rise { from { opacity: 0; transform: translateY(26px) scale(.985); } to { opacity: 1; transform: none; } }
 @keyframes drop { from { opacity: 0; transform: translateY(-12px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes bgIn { from { background-color: transparent; } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
 @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
