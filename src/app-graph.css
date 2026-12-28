@@ -97,11 +97,9 @@
 /* 홈 위쪽: 큰 순자산과 그 아래 한 줄, 그래프 */
 .hT { flex: none; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; margin-top: calc(-1 * var(--s1)); }
 .hN { min-width: 0; padding: 0; border: 0; background: transparent; text-align: left; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
-.hNl { font-size: 13px; font-weight: 650; color: var(--mute); }
 .hNv { font-size: clamp(30px, 10vw, 40px); line-height: 1.15; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
 .hCe { grid-column: 1 / -1; justify-self: start; position: relative; z-index: 1; display: flex; align-items: baseline; gap: var(--s1); max-width: 100%; height: 24px; padding: 0; border: 0; background: transparent; color: var(--mute); font: inherit; font-size: 13px; line-height: 24px; font-weight: 650; text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; } .hCe::before { content: ""; position: absolute; inset: -8px -8px -16px; }
-.hCe b { color: var(--ink); font-size: 15px; font-weight: 750; letter-spacing: -0.01em; } .hC1 { flex: none; } .hC2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .hCe[hidden] { display: none; }
-.hNl svg { width: 12px; height: 12px; margin-left: 2px; vertical-align: -1.5px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+.hCe b { color: var(--mute); font-size: 16px; font-weight: 650; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; } .hCe b.up { color: var(--plus); } .hCe b.down { color: var(--minus); } .hCe[hidden] { display: none; }
 .hTl { position: relative; display: flex; align-self: start; gap: var(--s1); margin: -6px 0 0; height: 28px; }
 .hPl { position: relative; height: 28px; min-width: 44px; padding: 0 10px; border: 0; border-radius: 9px; background: var(--accent-soft); color: var(--ink); font: inherit; font-size: 13px; font-weight: 650; } .hPl::before { content: ""; position: absolute; inset: -10px -4px; } .hPl[hidden] { display: none; }
 #hEye { display: none; } #app .top:has(#homeBtn[aria-current="page"]) #hEye { display: grid; } #app .top:has(#homeBtn[aria-current="page"]) #chartBtn { display: none; }
@@ -116,7 +114,7 @@
 .haD circle { fill: var(--g-net); stroke: var(--paper); stroke-width: 3; } .haD .haD2 { fill: var(--g-net); fill-opacity: .18; stroke: none; } .haD.est circle { fill: var(--paper); stroke: var(--g-fut); stroke-width: 3.5; } .haD.est .haD2 { fill: var(--g-fut); stroke: none; }
 .haE { fill: var(--paper); stroke: var(--g-fut); stroke-width: 2.5; } .haE.on { fill: var(--g-fut); stroke: var(--paper); stroke-width: 2; }   .haH { fill: var(--g-fut); stroke: var(--paper); stroke-width: 2; } .haH2 { fill: var(--g-fut); fill-opacity: .2; } .haS { stop-color: var(--paper); }
 .haT { font-size: 11px; font-weight: 650; fill: var(--mute); } .haV { font-size: 14px; font-weight: 750; fill: var(--ink); font-variant-numeric: tabular-nums; } .hSp .halo { stroke: var(--paper); stroke-width: 4; paint-order: stroke; stroke-linejoin: round; }
-.haO circle { fill: var(--g-net); stroke: var(--paper); stroke-width: 2; } .haR { fill: none; stroke: var(--fieldLine); stroke-width: 1; } .haR.on { stroke: var(--mute); }
+.haO circle { fill: var(--g-net); stroke: var(--paper); stroke-width: 2; } 
 .haK rect { fill: var(--ink); stroke: var(--paper); stroke-width: 2; } .haK path { fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .hSp .tick { font-size: 11px; font-weight: 600; fill: var(--mute); } .hSp .tick.yr { fill: var(--ink); font-weight: 700; }
 #app:has(.nav.home) .balW { display: none; }
@@ -125,9 +123,10 @@
 .hA { --f1: 14px; --f2: 16px; --ic: 20px; } .hA .m2 { --f1: 13px; --f2: 15px; --ic: 18px; } .hA .m3 { --f1: 12px; --f2: 14px; --ic: 16px; } .hA > .dsp { display: none; }
 .hA .dnl.two { flex: 0 1 auto; grid-auto-rows: var(--rh, 48px); margin-top: 0; overflow-y: hidden; } .hA .dnl.two.long { overflow-y: auto; }
 .hA .dnl.two .row { position: relative; min-height: 0; max-height: none; height: var(--rh, 48px); padding-top: 0; padding-bottom: 0; gap: 0; line-height: 1.2; }
-.hA .dnl.two .rowB .n { min-width: 0; font-size: var(--f1); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hA .dnl.two .row .n .aic { width: var(--ic); height: var(--ic); margin-right: 6px; vertical-align: -4px; } .hA .dnl.two .rowB .v { font-size: var(--f2); line-height: 1.2; } .hA .dnl.two .rowB .va { white-space: nowrap; } .hA .dnl.two .m3 .vd { font-size: 12px; }
-.dB { position: absolute; right: 0; bottom: -1px; width: var(--w, 0%); min-width: 2px; height: 2px; border-radius: 1px; background: var(--plus); } .dB.down { background: var(--minus); } .dB.none { display: none; }
-.addR { display: flex; align-items: center; width: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--mute); font: inherit; font-size: 13px; font-weight: 650; text-align: left; }
+.hA .dnl.two .rowB .n { min-width: 0; font-size: var(--f1); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hA .dnl.two .row .n .aic { width: var(--ic); height: var(--ic); margin-right: 6px; vertical-align: -4px; } .hA .dnl.two .rowB .v { font-size: var(--f2); line-height: 1.2; } .hA .dnl.two .rowB .va { white-space: nowrap; }
+/* 칸 사이는 선 없이 여백으로 */
+#app .hA .dnl.two .row { border: 0; }
+.addR { display: flex; align-items: center; width: 100%; padding: 0; background: transparent; color: var(--mute); font: inherit; font-size: 22px; font-weight: 400; text-align: left; }
 /* 저장한 뒤의 홈: 오른쪽 위에 동전, 아래에 되돌리기 */
 #app.haSv .hPl { display: none; } .hTl .tow { --p: 6px; width: 56px; height: 64px; margin: -4px 0 0; align-items: flex-end; } .hTl .towT { display: none; } .hTl .towS { --p: 6px; width: 56px; height: calc(var(--n) * var(--p) + 4px); } .hTl .towS i { left: 6px; bottom: calc(var(--i) * var(--p)); width: 44px; height: 8px; transform: translateX(var(--x)); }
 #app.haSv .balW { display: none; }
@@ -160,3 +159,7 @@
 .dn.nop .pvC, .dn.nop > .ledH > :nth-child(2) { display: none; } .dn.nop > .ledH { grid-template-columns: minmax(0, 1fr) auto; }
 #app .rv.first .rr.empty > .v { color: var(--mute); font-size: 15px; }
 
+/* 더 심플하게: 크기는 큰 숫자·날짜·금액·이름 네 단계, 굵기는 700과 600만 */
+#app:has(.nav.home) .when { flex-direction: row; align-items: baseline; gap: var(--s1); } #app:has(.nav.home) .when h1 { flex: none; font-size: 20px; font-weight: 700; }
+#app:has(.nav.home) .dday { min-width: 0; min-height: 0; font-size: 13px; font-weight: 600; color: var(--mute); } #app .dday[data-s="est"] { color: var(--g-fut); }
+.hNv { font-weight: 700; } .hA .dnl.two .rowB .n { font-weight: 600; color: var(--mute); } .hA .dnl.two .rowB .v { font-weight: 600; }

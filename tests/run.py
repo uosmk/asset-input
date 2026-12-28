@@ -52,7 +52,13 @@ class App:
         if self.clock:
             for _ in range(max(1, ms // 100)): self.page.clock.run_for(100); self.page.wait_for_timeout(4)
         else: self.page.wait_for_timeout(ms)
-    def tap(self, sel): self.page.locator(sel).first.click(timeout=4000)
+    def tap(self, sel):
+        if sel in ('#homeOld', '#homeNew'): # 화면 43: 앞뒤 기록은 시간 줄의 좌우 화살표로
+            self.js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'" + ('ArrowLeft' if sel == '#homeOld' else 'ArrowRight') + "',bubbles:true}))"); return
+        self.page.locator(sel).first.click(timeout=4000)
+        if sel == '#homeGo': # 화면 43: 채워진 입력장이 먼저 열려요. 여기 시험은 하나씩 넘기는 화면부터라 '하나씩'으로
+            self.tick(200)
+            if self.js("!!document.getElementById('toStep') && document.getElementById('pop').classList.contains('hide')"): self.page.locator('#toStep').first.click(timeout=4000)
     def js(self, s): return self.page.evaluate(s)
     def text(self, sel): return self.page.locator(sel).first.inner_text()
     def seen(self, sel): return self.page.locator(sel).first.is_visible()
@@ -69,7 +75,7 @@ class App:
     def fill(self): # 나머지 채우기 → 맞아요
         self.tap('.chip.rest'); self.tick(200); self.tap('#restList' if self.js("!!document.getElementById('restList')") else '#restOk'); self.tick(300)
     def save(self): self.tap('#save')
-    def saved(self): self.wait("/저장했어요/.test(document.getElementById('title').textContent)", 12000)
+    def saved(self): self.wait("/저장했어요/.test(document.getElementById('title').textContent + document.getElementById('dday').textContent)", 12000)
     def close(self): self.ctx.close()
 
 def eq(a, b, why=''): assert a == b, f'{why} 나온 값 {a!r}, 바라는 값 {b!r}'

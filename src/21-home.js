@@ -10,7 +10,6 @@
     if (D.last && D.last.date && Array.isArray(D.last.values) && !out.some(function (o) { return o.date === D.last.date; })) { out.push({ date: D.last.date, vals: D.last.values }); }
     return out.filter(function (o) { return o.vals.some(function (v) { return num(v) !== null; }); }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   }
-  function agoText(date) { var n = daysBetween(date, D.today); return n === 0 ? '오늘' : n > 0 ? n + '일 전' : -n + '일 뒤'; }
   /* ---------- 화면 25 홈화면 (사용자 12-16 "최근 기록이 입력 완료하였을 때의 화면이면 좋겠어 … 최근 기록은 홈화면으로 라고 이름 붙이고
      홈화면이 기본 화면이 되게 해주고, 홈화면에서 입력화면으로 넘어가는 버튼도 만들어줘")
      앱을 열면 가장 최근 기록을 저장 완료 화면과 같은 모양으로 보여요. 아래 [○월 ○일 입력하기]. 화면 43: 앞뒤 날짜는 시간 줄을 끌어서.
@@ -31,27 +30,26 @@
     homeK = (typeof k !== 'number' || k < 0 || k >= list.length) ? list.length - 1 : k;
     busy = false; confirmArmed = false; earlyArmed = false; offArmed = false; edited = false; typing = false; homeArmed = false;
     mode = 'home'; stage = 'home'; lastSave = null; cur = null; steps = []; at = 0; selAt = -1;
-    var o = list[homeK], p = list[homeK - 1] || null, now = recSum(o.vals, o.date), was = p ? recSum(p.vals, p.date) : null, y = parts(o.date).y;
-    setTitle((y === parts(D.today).y ? '' : (y % 100) + '년 ') + dhead(o.date), true); /* 입력 화면처럼 짧게(옆에 머리 버튼 세 개). 화면 30: 누르면 날짜를 골라 바로 가요 */
+    var o = list[homeK], p = list[homeK - 1] || null, now = recSum(o.vals, o.date), was = p ? recSum(p.vals, p.date) : null;
+    setTitle(homeDate(o.date), true); /* 입력 화면처럼 짧게(옆에 머리 버튼 세 개). 화면 30: 누르면 날짜를 골라 바로 가요 */
     $('dateBtn').setAttribute('aria-label', dlabel(o.date) + ' 기록, 누르면 다른 날짜로 가요');
-    var wr = D.wrote && typeof D.wrote[o.date] === 'string' && YMD.test(D.wrote[o.date]) ? D.wrote[o.date] : ''; /* 기록 날짜와 다른 날 적었으면 언제 적은 금액인지(서버 22) */
-    $('dday').textContent = o.live ? '오늘 시세로' : agoText(o.date) + (wr ? ' · ' + (wr.slice(0, 7) === o.date.slice(0, 7) ? parts(wr).d + '일' : dshort(wr)) + '에 적음' : ''); $('dday').className = 'dday';
+    homeTag(o.live ? 'now' : 'rec', o.date);
     doneBody(o.date, o.vals, was ? now.net - was.net : null);
     showBal(now.net, now.tot, was ? now.net - was.net : null, was ? now.tot - was.tot : null);
     var dn2 = $('rows').querySelector('.dn'), gap = netGap(o.date, now.net); /* 맨 아래 조용한 줄: 시트와 다른 셈, 바뀐 까닭 */
     if (dn2 && gap) { var gn = el('p', 'gapN', '시트의 순자산은 ' + vF(gap) + vU() + '이에요. 시트 셈을 확인해 주세요'); gn.id = 'gapN'; dn2.appendChild(gn); }
     var row = el('div', 'pair nav home');
-    var pk = nextPick(), dr = pk < 0 ? null : draftOf(D.options[pk].date), word = dr ? ' 이어서 넣기' : ' 입력하기', go = navBtn(pk < 0 ? '입력하기' : dshort(D.options[pk].date) + word, 'save', 'homeGo', goInput);
+    var pk = nextPick(), dr = pk < 0 ? null : draftOf(D.options[pk].date), go = navBtn(dr ? '이어서 기록하기' : '기록하기', 'save', 'homeGo', goInput);
     go.disabled = pk < 0;
-    if (pk >= 0) { /* 화면 30: 이번 기록을 했는지 버튼에서 바로 */
-      var gd = daysBetween(D.today, D.options[pk].date), gt = dr ? (draftN(dr) ? draftN(dr) + '개 넣음' : '메모 넣음') : D.options[pk].recorded || gd > 0 ? '' : gd === 0 ? '오늘' : -gd + '일 지남'; /* 오늘이거나 지났을 때만 */
-      if (gt) { go.textContent = ''; go.classList.add('two'); go.appendChild(el('span', 'b1', dshort(D.options[pk].date) + word)); go.appendChild(el('span', 'b2', gt)); }
+    if (pk >= 0) { /* 단추에는 할 일만. 날짜와 넣던 개수는 읽어 주는 이름에. 날이 지났을 때만 며칠 기록인지 적어요 */
+      var gd = daysBetween(D.today, D.options[pk].date), late = !D.options[pk].recorded && gd < 0; if (late && !dr) { go.textContent = dshort(D.options[pk].date) + ' 기록하기'; }
+      go.setAttribute('aria-label', dlabel(D.options[pk].date) + (dr ? ' 이어서 기록하기, ' + (draftN(dr) ? draftN(dr) + '개 넣음' : '메모 넣음') : ' 기록하기') + (late ? ', ' + -gd + '일 지남' : ''));
     }
     dueLook(go, pk, dr);
     var ms0 = missed().filter(function (x) { return pk < 0 || x.date !== D.options[pk].date; });
     if (ms0.length) { /* 화면 30: 빠진 기록은 가장 오래된 날부터 채우게 */
       var mb = el('button', 'missB', ''); mb.type = 'button'; mb.id = 'missBtn';
-      mb.appendChild(el('span', '', '빠진 기록' + (ms0.length > 1 ? ' ' + ms0.length : ''))); mb.appendChild(el('span', 'm2', dshort(ms0[0].date)));
+      mb.appendChild(el('span', '', '빠진 기록')); mb.appendChild(el('span', 'm2', dshort(ms0[0].date) + (ms0.length > 1 ? ' 외 ' + (ms0.length - 1) : '')));
       mb.setAttribute('aria-label', '빠진 기록 ' + ms0.length + '개, ' + dshort(ms0[0].date) + ' 채우기');
       mb.onclick = function () { if (busy || stale) { return; } say(''); openDate(optIndex(ms0[0].date), null); };
       var dn0 = $('rows').querySelector('.dn'); if (dn0) { dn0.insertBefore(mb, dn0.firstChild); }
