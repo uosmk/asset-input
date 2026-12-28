@@ -1412,7 +1412,7 @@ to{transform: translateY(170px)}
 #app.hF .hA .one .rowB .v{flex: none;flex-direction: column;align-items: flex-end;justify-content: center;gap: 0;height: auto;letter-spacing: 0}
 #app.hF .hA .one .rowB .vd{display: block;font-size: var(--d1,13px);line-height: 1.2;font-weight: 600;white-space: nowrap}
 #app.hF .hA .one.tight .rowB .v{flex-direction: row-reverse;align-items: baseline;gap: var(--s1)}
-.hA .one .rowB + .rowB::before{content: "";position: absolute;top: 0;left: 0;right: 0;height: 1px;background: var(--line);opacity: var(--ln,0)}
+.hA .one .rowB + .rowB::before{content: "";position: absolute;top: 0;bottom: auto;left: 0;right: 0;width: auto;height: 1px;border-radius: 0;background: var(--line);opacity: var(--ln,0)}
 .hA .one.moving .rowB::before,.hA .one .rowB.settle::before{opacity: 0}
 #app.hF .hA .one .addR{position: absolute;width: auto;pointer-events: none}
 #app.hF1 .hA .one .addR{display: none}
