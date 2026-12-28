@@ -1511,6 +1511,10 @@ to{transform: translateY(170px)}
 #hNow:not([hidden]){animation: fadeIn .2s ease-out}
 #dates:not(.hide) .menuIn{transform-origin: 64px 0}
 }
+.menu .menuIn,.menu .popB{scrollbar-width: none}
+.menu .menuIn::-webkit-scrollbar,.menu .popB::-webkit-scrollbar{display: none}
+#pop:not(.bot) .menuIn > :not(.popB){flex: none}
+#pop:not(.bot) .popB{overflow-y: auto;overscroll-behavior: contain;margin-left: calc(-1 * var(--s2));margin-right: calc(-1 * var(--s2));padding: 4px var(--s2)}
 :root{--b: 40px;--r1: 10px;--r2: 14px;--r3: 20px;--grp: var(--field);--lift: #ffffff}
 :root:where([data-dark]){--lift: #3a3d43}
 :is(#app,.sheet,.menu,.lock) :is(.save,.ghost){position: relative;height: var(--b);min-height: 0;border-radius: var(--r1);font-size: 15px;font-weight: 700}
