@@ -2127,7 +2127,7 @@ if(ro&&ro.gain){add('번 돈',vSH(ro.gain*(balTot||stAll()?1:shareAt(a,D.today))
 if(end){var left=daysBetween(D.today,end);add('만기',left?left + '일 남음':'오늘','',dnear(end));if(mon>0){add('만기 때',vH(T.v[last]+ mon*Math.max(0,Math.round(left / MON))),'','예상');}}
 if(tot>0&&v>0&&!(stAll()&&!balTot)){add('비중',(Math.round(v / tot*1000)/ 10).toLocaleString('ko-KR')+ '%');}if(mx>=0&&T.v[mx]>v){var p=parts(T.dates[mx]);add('최고점보다',vSH(v - T.v[mx]),'down',p.y%100 + '년 ' + p.m + '월');}
 var g=el('div','stG');C.slice(0,4).forEach(function(z){var c=el('div','stG1');c.appendChild(el('span','k',z[0]));c.appendChild(el('b',hid()?'':z[2],z[1]));if(z[3]){c.appendChild(el('small','',z[3]));}g.appendChild(c);});if(C.length){L.appendChild(g);}
-var rows=T.idx.filter(function(k){return k!==T.live;}).map(function(k){var q=T.idx[T.idx.indexOf(k)- 1],d=q===undefined?null:T.v[k]- T.v[q];return{k:k,d:d};}).filter(function(x){return x.d!==0;}).reverse(),used=g.offsetHeight + 8,room=Math.max(0,Math.floor((L.clientHeight - used)/ 40));
+L.style.setProperty('--rh','40px');var rows=T.idx.filter(function(k){return k!==T.live;}).map(function(k){var q=T.idx[T.idx.indexOf(k)- 1],d=q===undefined?null:T.v[k]- T.v[q];return{k:k,d:d};}).filter(function(x){return x.d!==0;}).reverse(),used=g.offsetHeight,room=Math.max(0,Math.floor((L.clientHeight - used)/ 40));
 rows.slice(0,room).forEach(function(x){var b=el('button','stR his'),day=T.dates[x.k];b.type='button';b.appendChild(el('span','nm',dnear(day)));b.appendChild(el('span','dl ' +(x.d===null||hid()?'':cls(x.d)),x.d===null?'첫 기록':vSH(x.d)));b.appendChild(el('b','am',vF(T.v[x.k])));if(x.k===P.i){b.classList.add('on');}b.onclick=function(){ST.d=x.k===last?'':day;buzz(6);draw('go');};L.appendChild(b);});L.style.setProperty('--rh','40px');
 if(on&&nextPick()>=0){var go=navBtn('기록하기','save','stRec',function(){var n=ST.a;closeCharts();goInput(n);});go.setAttribute('aria-label',nmOf(ST.a)+ ' 기록하기');$('stBtns').appendChild(go);}
 }
@@ -2950,7 +2950,7 @@ paintStep();
 function qtyStart(s){
 opEnd(s);s.qm=true;s.qbase=s.v;s.qtch=s.touched;s.qty='';typing=false;buzz(6);
 if(s.ql&&s.ql.v===s.v){s.qty=satTo(s.ql.n);s.qbase=s.ql.base;s.qtch=s.ql.tch;}
-else if(QTY.get()&&!s.touched&&(!cur.recorded||QTY.won()===s.v)){s.qty=satTo(QTY.get());}
+else if(QTY.get()&&(!s.touched||s.auto)&&(!cur.recorded||QTY.won()===s.v)){s.qty=satTo(QTY.get());}
 qtyPrice(s,false);
 }
 function qtyEnd(s){
@@ -4470,7 +4470,7 @@ var chip=function(t,fn,id,say){var b=el('button','kb',t);b.type='button';b.id=id
 if(s.prev!==null){chip('지난번 ' + short(s.prev),function(){ledPut(s.prev);ledGap(s,false);},'ledPrev','지난번 금액 ' + fmt(s.prev)+ '원 그대로');}
 if(isBtc(s.a)&&(s.exp!==null||qtyCan(s))){chip('오늘 시세',function(){var q=qtyCan(s)?qtyNow():null;if(q===null&&s.exp===null){ledPrice();return;}ledPut(q===null?s.exp:q);},'ledExp');}
 else if(s.mon>0&&s.prev!==null){chip((s.g<0?'−':'+')+ short(s.mon),function(){ledPut(Math.max(0,s.prev + s.mon*s.g));ledGap(s,true);},'ledExp','매달 ' + kr(s.mon)+(s.g<0?' 갚음':' 넣음'));}
-if(isBtc(s.a)&&!cur.recorded&&!cur.old){chip('수량',function(){LED=null;editOne(j);if(stage==='step'&&!steps[j].qm){qtyStart(steps[j]);paintStep();}},'ledMore','수량으로 적기');}var x=el('button','kb ico');x.type='button';x.id='ledX';x.setAttribute('aria-label','숫자판 접기');sv('path',{d:'M4 6.2 8 10l4-3.8'},sv('svg',{viewBox:'0 0 16 16','aria-hidden':'true'},x));x.onclick=function(){buzz(6);ledShut();};bar.appendChild(x);
+if(isBtc(s.a)&&!cur.recorded&&!cur.old){chip('수량',function(){ledShut();editOne(j);if(stage==='step'&&!steps[j].qm){qtyStart(steps[j]);paintStep();}},'ledMore','수량으로 적기');}var x=el('button','kb ico');x.type='button';x.id='ledX';x.setAttribute('aria-label','숫자판 접기');sv('path',{d:'M4 6.2 8 10l4-3.8'},sv('svg',{viewBox:'0 0 16 16','aria-hidden':'true'},x));x.onclick=function(){buzz(6);ledShut();};bar.appendChild(x);
 ['1','2','3','del','4','5','6','+','7','8','9','-','man','0','next'].forEach(function(q){
 var b=el('button','pk' +(/^[0-9]$/.test(q)?'':' fn')+(q==='next'?' nx':''),q==='man'?'만':q==='del'?'':q==='-'?'−':q==='next'?'':q);b.type='button';b.dataset.q=q;
 if(q==='del'){b.appendChild(delIcon());b.setAttribute('aria-label','하나 지우기');}if(q==='man'){b.setAttribute('aria-label','앞 숫자에 만 곱하기');}if(q==='+'||q==='-'){b.setAttribute('aria-label',q==='+'?'지금 금액에 더하기':'지금 금액에서 빼기');}if(q==='next'){b.id='ledOk';}
