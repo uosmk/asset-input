@@ -7,7 +7,7 @@
     var yl = ok && trend && menuOpen ? yearList() : [], ys = yl.length ? yearSum(yl[yl.length - 1]) : null; put('mYear', ys ? ys.y + '년 ' + vSH(ys.chg) : '');
   }
   function nearDay() { /* 가장 가까운 날 하나: '적금 7일 뒤' */
-    var L = myDays().concat(D.assets.filter(function (x) { return active(x, D.today) && x.end && YMD.test(x.end); }).map(function (x) { return { n: x.name.replace(/\(.*$/, ''), d: x.end }; })).filter(function (x) { return x.d >= D.today; }).sort(function (x, y) { return x.d < y.d ? -1 : 1; }), n = L.length ? daysBetween(D.today, L[0].d) : 0;
+    var L = myDays().concat(D.assets.filter(function (x) { return active(x, D.today) && x.end && YMD.test(x.end); }).map(function (x) { return { n: nmOf(x.name).replace(/\([^)]*\)$/, ''), d: x.end }; })).filter(function (x) { return x.d >= D.today; }).sort(function (x, y) { return x.d < y.d ? -1 : 1; }), n = L.length ? daysBetween(D.today, L[0].d) : 0;
     return !L.length ? '' : L[0].n + ' ' + (n === 0 ? '오늘' : n + '일 뒤');
   }
   /* 기록하는 날(또는 지난 날)에 열면 아래 버튼이 진하게 '오늘 기록하기'로 바뀌고, 아닌 날에는 옅게 쉬어요. 같은 단추 하나라 화면은 그대로예요 */

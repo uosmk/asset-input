@@ -155,8 +155,10 @@
     if (!D) { return; }
     popOpen('days', '만기·기념일', function (body, btns) {
       var L = el('div', 'whL'), paint = function () {
-        L.textContent = ''; var a = myDays();
-        a.forEach(function (x, j) { var r = el('div', 'dayR'); r.appendChild(el('span', 'memT', x.n)); r.appendChild(el('span', 'memD', dlong(x.d))); var del = popBtn('지우기', 'mgB', function () { a.splice(j, 1); prefSet('asset.days', a.length ? JSON.stringify(a) : null); PREFS.mark('days'); buzz(6); paint(); popSay(''); if (chartsOpen) { draw(); } }); del.setAttribute('aria-label', x.n + ' 지우기'); r.appendChild(del); L.appendChild(r); });
+        L.textContent = ''; var a = myDays(), row = function (n, d, ic) { var r = el('div', 'dayR'), t = el('span', 'memT', ''), q = daysBetween(D.today, d); if (ic) { r.appendChild(aIco(ic)); } t.appendChild(el('b', '', n)); t.appendChild(el('span', 'memD', dlong(d))); r.appendChild(t); r.appendChild(el('span', 'dN' + (q < 0 ? ' off' : ''), q === 0 ? '오늘' : q < 0 ? '지남' : q.toLocaleString('ko-KR') + '일 뒤')); r.dataset.d = d; return r; };
+        a.forEach(function (x, j) { var r = row(x.n, x.d), del = popBtn('', 'mgB dx', function () { a.splice(j, 1); prefSet('asset.days', a.length ? JSON.stringify(a) : null); PREFS.mark('days'); buzz(6); paint(); popSay(''); if (chartsOpen) { draw(); } }); del.setAttribute('aria-label', x.n + ' 지우기'); r.appendChild(del); L.appendChild(r); });
+        D.assets.forEach(function (x) { if (active(x, D.today) && YMD.test(x.end || '')) { L.appendChild(row(nmOf(x.name).replace(/\([^)]*\)$/, '') + ' 만기', x.end, x.name)); } });
+        [].slice.call(L.children).sort(function (x, y) { return x.dataset.d < y.dataset.d ? -1 : 1; }).forEach(function (r) { L.appendChild(r); }); /* 가까운 날부터 한 줄로 */
       };
       paint(); body.appendChild(L);
       var g = el('div', 'dayF'), n = document.createElement('input'), d = document.createElement('input');

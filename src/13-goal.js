@@ -26,7 +26,9 @@
   }
   function goalHint() { /* 지금 목표 그대로면 달성 예상도 함께(22.9: 그래프 위 목표 글에서 옮김) */
     var v = goalVal(), eta = v !== null && v !== null ? futEta(v, has(D, 'plan') ? goalVal('planIn') : null) : '';
-    $('goalHint').textContent = v === null ? '만 원 단위로 적어요. 3억이면 30000' : eta;
+    var lr = liveDay() || recList().pop(), n = lr ? recSum(lr.vals, lr.date).net : null, p = v === null || !(n > 0) ? 0 : Math.min(100, Math.floor(n / v * 100)), top = $('goalTop'), long = /\. /.test(eta);
+    top.hidden = v === null || !eta; $('goalEta').textContent = long ? eta.split('. ')[0] : eta; $('goalPct').textContent = hid() ? '' : p + '%'; top.querySelector('b').style.width = (hid() ? 0 : p) + '%';
+    $('goalHint').textContent = v === null ? '만 원 단위. 3억이면 30000' : long ? eta.split('. ')[1] : '';
   }
   function goalSend(v) {
     if (goalBusy) { return; }

@@ -20,7 +20,7 @@
     $('pop').setAttribute('data-k', kind); /* 22.9.2: 순서 창은 알림 한 줄 자리를 미리 잡아 버튼이 안 움직여요 */
     build($('popBody'), $('popBtns')); popKey = leftKey(kind, title); leftBack(popKey, $('popBody'));
     guardLater(); unshut('pop'); popUnder.setAttribute('aria-hidden', 'true');
-    setTimeout(function () { if (!popKind) { return; } var f = $('pop').querySelector('input') || $('popClose'); if (f) { try { f.focus(); } catch (x) {} } }, 30);
+    setTimeout(function () { if (!popKind) { return; } var f = kind !== 'days' && $('pop').querySelector('input') || $('popClose'); if (f) { try { f.focus(); } catch (x) {} } }, 30);
   }
   /* 화면 41: 글자를 치지 않는 창은 모두 엄지가 닿는 아래에서 올라와요. 머리를 잡고 내리면 닫혀요(손가락을 1:1로 따라오고, 놓은 속도로 정해요).
      글자를 치는 창은 자판에 가리지 않게 위에 있어요 */
