@@ -4,7 +4,7 @@
   'use strict';
   var q = location.search;
   var w = /[?&]w=(\d{3})/.exec(q); /* 좁은 폰 흉내: ?w=360 이면 화면 폭을 360px로 */
-  if (w) { document.documentElement.style.width = w[1] + 'px'; document.documentElement.style.outline = '1px dashed #999'; document.addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('.sheet'), function (el) { el.style.setProperty('right', 'auto', 'important'); el.style.setProperty('width', w[1] + 'px', 'important'); }); }); }
+  if (w) { document.documentElement.style.width = w[1] + 'px'; document.documentElement.style.outline = '1px dashed #999'; document.addEventListener('DOMContentLoaded', function () { [].forEach.call(document.querySelectorAll('.sheet, .menu, .lock, .cover'), function (el) { el.style.setProperty('right', 'auto', 'important'); if (el.classList.contains('sheet')) { el.style.setProperty('padding-left', '16px', 'important'); el.style.setProperty('padding-right', '16px', 'important'); } el.style.setProperty('width', w[1] + 'px', 'important'); }); }); }
   var th = /[?&](dark|light)(&|=|$)/.exec(q); if (th && window.THEME) { window.THEME.force(th[1]); } /* 화면 모드 흉내: ?dark · ?light (미리보기 전용, 저장 안 함) */
   var b64 = function (o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_'); };
   var token = 'demo.' + b64({ exp: Math.floor(Date.now() / 1000) + 3600, email: 'demo@example.com' }) + '.sig';

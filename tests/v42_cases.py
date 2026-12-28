@@ -25,7 +25,7 @@ def t(make):
     eq(sheet(a, '2027-01-01')[0], 3400000); menu(a, 'mHist'); a.wait("document.querySelector('.hsC')"); ok('3,300,000 → 3,400,000' in a.text('.hsC'), a.text('.hsC')); click(a, "document.querySelector('.hsC button')"); a.tick(500); ok('3,300,000' in a.text('.rv'), '채움'); eq(sheet(a, '2027-01-01')[0], 3400000); saveAll(a); eq(sheet(a, '2027-01-01')[0], 3300000)
 @test('백업: 설정에 마지막 백업 날짜가 보이고, 안 되면 붉게 알린다')
 def t(make):
-    a = make(); a.open(); click(a, I('menuBtn')); a.tick(200); click(a, I('mSet')); a.tick(200); ok('마지막 백업' in a.text('#mBk'), a.text('#mBk')); a.open('bkfail'); click(a, I('menuBtn')); a.tick(200); click(a, I('mSet')); a.tick(200); ok('안 되고' in a.text('#mBk') and a.js("document.getElementById('mBk').classList.contains('bad')"), a.text('#mBk'))
+    a = make(); a.open(); click(a, I('menuBtn')); a.tick(200); click(a, I('mSet')); a.tick(200); ok('27년 1월 2일' in a.text('#mBk'), a.text('#mBk')); ok(not a.js("document.getElementById('menuBtn').classList.contains('bk')"), '점 없음'); a.open('bkfail'); click(a, I('menuBtn')); a.tick(200); click(a, I('mSet')); a.tick(200); ok(a.js("document.getElementById('menuBtn').classList.contains('bk')"), '메뉴에 점'); ok('안 됨' in a.text('#mBk') and a.js("document.getElementById('mBk').classList.contains('bad')"), a.text('#mBk'))
 @test('해마다 돌아보기: 해를 고르면 그 해의 값이 나온다')
 def t(make):
     a = make(); a.open(); menu(a, 'mYear'); a.tick(500); b = a.js("[].map.call(document.querySelectorAll('.yrU button'),function(b){return b.textContent+b.getAttribute('aria-pressed')})"); ok(len(b) >= 2, str(b)); t0 = a.text('#popBody'); click(a, "document.querySelector('.yrU button[aria-pressed=false]')"); a.tick(400); ok(a.text('#popBody') != t0, '바뀜')

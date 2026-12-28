@@ -129,7 +129,7 @@ def t(make):
     a = make(); openq(a); menu(a, 'mAssets'); a.tick(300); click(a, "document.querySelector('#mgBtns .save')"); a.tick(400); a.page.fill('#mgName', '연금 하나'); click(a, byText('#mgBody .chip', '연금')); a.tick(200); click(a, "document.querySelector('#mgBtns .save')"); a.tick(500); click(a, "document.querySelector('#mgBtns .save')"); a.tick(2000); ok('연금 하나' in a.text('#mgBody'), a.text('#mgBody')[:200])
 @test('자산: 빼면 종료일이 적히고 되살릴 수 있다')
 def t(make):
-    a = make(); openq(a); menu(a, 'mAssets'); a.tick(300); click(a, byText('#mgBody .mgB', '고치기')); a.tick(300); click(a, byText('#mgBody button', '이 자산 빼기')); a.tick(300); click(a, byText('#mgBody .save', '빼기')); a.tick(1800); ok(a.js("__pvSheet.assets[0].end"), '종료일'); click(a, byText('#mgBody .mgB', '되살리기')) if a.js("!!(%s)" % byText('#mgBody .mgB', '되살리기')) else click(a, "document.querySelector('#mgToast .tb')"); a.tick(1800)
+    a = make(); openq(a); menu(a, 'mAssets'); a.tick(300); click(a, byText('#mgBody .mgB', '고치기')); a.tick(300); click(a, byText('#mgBody button', '이 자산 빼기')); a.tick(300); click(a, byText('#mgBtns .save', '빼기')); a.tick(1800); ok(a.js("__pvSheet.assets[0].end"), '종료일'); click(a, byText('#mgBody .mgB', '되살리기')) if a.js("!!(%s)" % byText('#mgBody .mgB', '되살리기')) else click(a, "document.querySelector('#mgToast .tb')"); a.tick(1800)
 @test('순서: 끌어 옮기면 입력 순서가 바뀐다')
 def t(make):
     a = make(); openq(a); menu(a, 'mOrder'); a.js("(function(){var g=document.querySelectorAll('#popBody .og')[1];g.focus();g.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true}))})()"); a.tick(400); closeAll(a); openq(a); go(a); eq(a.name(), '비트코인')

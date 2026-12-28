@@ -26,7 +26,7 @@ button:focus-visible,select:focus-visible{outline: 2px solid var(--accent);outli
 .tools{display: flex;gap: var(--s1);flex: none}
 .tool{position: relative;border: 0;background: var(--accent-soft);color: var(--accent);font-size: 13px;font-weight: 700;height: var(--tap);padding: 0 var(--s2);border-radius: 12px;white-space: nowrap}
 .tool:disabled{opacity: .4;cursor: default}
-.tool.new::after{content: "";position: absolute;top: var(--s1);right: var(--s1);width: 7px;height: 7px;border-radius: 50%;background: var(--warn)}
+.tool.new::after,.tool.bk::after{content: "";position: absolute;top: var(--s1);right: var(--s1);width: 7px;height: 7px;border-radius: 50%;background: var(--warn)}
 .auth{padding: 0 0 var(--s3);flex: none}
 .authMsg{margin: 0 0 var(--s2);font-size: 14px;line-height: 1.5;color: var(--mute);word-break: keep-all}
 .authMsg:empty{display: none}
@@ -756,7 +756,7 @@ html.fit2 .card.qm .kr{display: block}
 #app .top .tool.ico:active:not(:disabled){background: var(--accent-soft)}
 #app .top .tool.ico:focus-visible{outline: 2px solid var(--accent);outline-offset: -2px}
 :root[data-touch] #app .top .tool.ico:focus-visible{outline: none}
-#app .top .tool.ico.new::after{top: 10px}
+#app .top .tool.ico.new::after,#app .top .tool.ico.bk::after{top: 10px}
 #app .tools{margin-right: -12px;align-self: flex-start;margin-top: -12px}
 @media (max-width: 340px){#app .top .tool.ico{padding: 0}
 }
@@ -950,7 +950,7 @@ html:not(.hid) .eyeX{display: none}
 }
 #app .top .tool.ico,#charts .tool.ico{width: 40px;min-width: 40px;border-radius: 20px}
 #app .top .tools,#charts .tools{gap: 0;margin-right: -8px}
-#app .top .tool.ico.new::after{right: 4px}
+#app .top .tool.ico.new::after,#app .top .tool.ico.bk::after{right: 4px}
 .rows.sliding{position: relative;overflow: hidden}
 .dn.away{position: absolute;inset: 0 var(--s2);pointer-events: none}
 .dn.glide{transition: transform .35s var(--spring)}
@@ -1088,7 +1088,7 @@ html.fit3 body:has(.stp) .bal{margin-bottom: var(--s1)}
 .onM .mi:first-child{border-top: 0}
 .menuHead .bkB{margin: 0 0 0 -12px}
 .menuHead .bkB + h2{flex: 1 1 auto}
-#menu[data-p="main"]:has(#updBtn.new) #mSet .mt::after{content: "";display: inline-block;width: 8px;height: 8px;margin-left: var(--s1);border-radius: 50%;background: var(--warn);vertical-align: 2px}
+#menu[data-p="main"]:has(#updBtn.new,#mBk.bad) #mSet .mt::after{content: "";display: inline-block;width: 8px;height: 8px;margin-left: var(--s1);border-radius: 50%;background: var(--warn);vertical-align: 2px}
 .tbk{display: block;margin-right: calc(-1 * var(--s1));padding: 0 var(--s1);font-size: 14px}
 .card .dl,.rowB .vd{font-size: 13px}
 .rr > .c,.rr > .s{font-size: 13px}
@@ -1152,9 +1152,10 @@ to{transform: none}
 @media (orientation: landscape) and (max-height: 480px) and (min-width: 560px){.sumS{align-items: center}
 }
 .card .anN{white-space: normal;display: -webkit-box;-webkit-box-orient: vertical;-webkit-line-clamp: 2;overflow: hidden;line-height: 1.25;word-break: keep-all;overflow-wrap: anywhere}
-.mix.tgt li:not(.cap){grid-template-columns: 10px minmax(0,1fr) auto 3.2em 5.6em}
+.mix.tgt li:not(.cap){grid-template-columns: 10px minmax(0,1fr) auto 4em}
 #charts[data-v="mix"] .mix.tgt li:not(.cap){min-height: 36px}
-.mix .tg b{display: block;font-weight: 700;color: var(--ink)}
+#charts[data-v="mix"] .mix.tgt .am,#charts[data-v="mix"] .mix.tgt .pc{line-height: 1.2}
+.mix .tg{display: block;line-height: 1.3}
 .cover{position: fixed;inset: 0;z-index: 60;background: var(--paper);display: grid;place-items: center}
 .cover img{border-radius: 16px}
 .hsC{padding: var(--s2) 0;border-top: 1px solid var(--line)}
@@ -1167,6 +1168,8 @@ to{transform: none}
 .hsC .kb{margin-top: var(--s1)}
 .vd.run{font-weight: 600}
 .yrU{align-self: flex-start;width: max-content;max-width: 100%;margin-bottom: var(--s2)}
-.mgi.bad{color: var(--minus)}
+.bkR{pointer-events: none}
+.bkV{flex: none;color: var(--mute);font-size: 14px;font-variant-numeric: tabular-nums}
+.bkR.bad .bkV{color: var(--minus)}
 .mgBody > .ghost.wide{margin-top: var(--s3)}
-.mgBody > .mgEdit{border-bottom: 0}
+.mgBody > .mgEdit{padding: 0;border-bottom: 0}

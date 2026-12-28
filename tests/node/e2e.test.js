@@ -66,7 +66,7 @@ test('자산 더하기: 이미 적은 날부터면 그날 금액도, 그리고 �
   a.tap(a.by('#mgBody .mgB', '추가 취소')); await a.wait(40); a.tap(a.by('#mgBody .mgB', '한 번 더')); await a.until(() => /취소했어요/.test(a.text('#mgMsg')), '취소'); eq('취소 뒤 시트', diff(s0, b.snap()), []); eq('오류 없음', a.errs, []); a.close();
 });
 test('자산 빼기 → 되돌리기', async () => {
-  const { a, b } = await start('2027-01-01'), s0 = b.snap(); await manage(a); a.tap(a.w.document.querySelector('[aria-label="마예금 고치기"]')); await a.wait(60); a.tap(a.by('#mgBody button', '이 자산 빼기')); await a.wait(60); a.tap(a.by('#mgBody .pair .save', '빼기')); await a.until(() => a.open('mgToast'), '뺌'); eq('종료일', !!b.raw('자산목록', 6, 6), true);
+  const { a, b } = await start('2027-01-01'), s0 = b.snap(); await manage(a); a.tap(a.w.document.querySelector('[aria-label="마예금 고치기"]')); await a.wait(60); a.tap(a.by('#mgBody button', '이 자산 빼기')); await a.wait(60); a.tap(a.by('#mgBtns .save', '빼기')); await a.until(() => a.open('mgToast'), '뺌'); eq('종료일', !!b.raw('자산목록', 6, 6), true);
   a.tap(a.by('#mgToast button', '되돌리기')); await a.until(() => !b.raw('자산목록', 6, 6), '되살림'); await a.wait(80); eq('시트 그대로', diff(s0, b.snap()), []); eq('오류 없음', a.errs, []); a.close();
 });
 const pin = async (a, p) => { for (const c of p) { a.tap([...a.w.document.querySelectorAll('#pad button')].find(b => b.textContent.trim() === c)); } };
