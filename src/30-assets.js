@@ -73,15 +73,16 @@
   function mgBack() { if (mgView === 'check') { mgView = mgForm && mgForm.edit ? 'edit' : 'add'; } else { mgLeft = mgForm; mgView = 'list'; } mgEndFor = ''; guardLater(); mgRender(true); }
   function openMg() {
     if (!D || mgOpen || lockMode || !mgM()) { if (D && !mgM()) { say('서버를 새 버전으로 올리면 자산을 더하고 뺄 수 있어요', 'warn'); } return; }
-    mgOpen = true; mgView = 'list'; mgEndFor = ''; mgCancelArmed = false; mgBusy = false; mgForm = null;
+    mgOpen = true; mgVia = viaTake(); mgView = 'list'; mgEndFor = ''; mgCancelArmed = false; mgBusy = false; mgForm = null;
     mgSay(''); mgToast('');
     unshut('mg'); $('app').setAttribute('aria-hidden', 'true');
     guardLater();
     mgRender(false);
     $('mgClose').focus();
   }
+  function mgOut() { var v = mgVia; closeMg(); viaBack(v); }
   function closeMg() {
-    if (!mgOpen) { return; }
+    if (!mgOpen) { return; } mgVia = '';
     if (mgView !== 'list') { mgLeft = mgForm; } mgOpen = false; mgBusy = false; guardLater();
     shut('mg'); if (!lockMode) { $('app').removeAttribute('aria-hidden'); }
     $('menuBtn').focus();
@@ -152,7 +153,7 @@
   function mgRenderList(body, btns, focus) {
     var M = mgM(), ref = D.next || D.today, off = !M.on;
     if (off) { body.appendChild(el('p', 'mgNote', '아직 준비 중이에요')); }
-    var list = M.list.slice().sort(function (x, y) { return x.slot - y.slot; });
+    var list = M.list.slice().sort(function (x, y) { return x.slot - y.slot; }), lr = liveDay() || recList().pop(), am = Object.create(null); if (lr) { D.assets.forEach(function (a, i) { am[a.name] = num(lr.vals[i]); }); }
     var live = list.filter(function (a) { return !(a.end && a.end < ref); }), done = list.filter(function (a) { return a.end && a.end < ref; });
     var group = function (title, items, ended) {
       if (!items.length) { return; }
@@ -171,7 +172,7 @@
         var sub = el('div', 'mgSub'); /* 조각마다 한 덩어리로: 줄이 바뀌어도 날짜가 둘로 갈라지지 않게 */
         bits.forEach(function (b, bi) { if (bi) sub.appendChild(document.createTextNode(' · ')); sub.appendChild(el('span', '', b)); });
         if (bits.length) { txt.appendChild(sub); }
-        li.appendChild(txt);
+        li.appendChild(txt); if (!isNew && !ended && am[a.name]) { li.appendChild(el('span', 'mgV', vF(am[a.name]))); }
         if (isNew) {
           li.appendChild(mgBtn(mgCancelArmed ? '한 번 더 눌러 취소' : '추가 취소', 'mgB warn', function () {
             if (!mgCancelArmed) { mgCancelArmed = true; mgRender(false); return; }
@@ -374,6 +375,6 @@
     btns.appendChild(row);
     if (focus) { go.focus(); }
   }
-  $('mgClose').onclick = function () { if (mgBusy) { return; } if (mgView === 'list') { closeMg(false); } else if (mgEndFor && mgView === 'edit') { mgEndFor = ''; mgSay(''); mgRender(true); } else { mgBack(); } }; /* 머리의 ‹ 하나로 한 겹씩 */
-  document.addEventListener('keydown', function (e) { if (mgOpen && !lockMode && e.key === 'Escape') { if (mgView !== 'list') { mgBack(); } else { closeMg(false); } } });
+  $('mgClose').onclick = function () { if (mgBusy) { return; } if (mgView === 'list') { mgOut(); } else if (mgEndFor && mgView === 'edit') { mgEndFor = ''; mgSay(''); mgRender(true); } else { mgBack(); } }; /* 머리의 ‹ 하나로 한 겹씩 */
+  document.addEventListener('keydown', function (e) { if (mgOpen && !lockMode && e.key === 'Escape') { if (mgView !== 'list') { mgBack(); } else { mgOut(); } } });
 

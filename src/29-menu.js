@@ -37,8 +37,14 @@
   $('mSet').onclick = function () { buzz(4); menuPage('set', 'mBack'); };
   function menuUp() { if (menuP === 'out') { menuPage('set', 'mAway'); } else { menuPage('main', 'mSet'); } }
   $('mBack').onclick = menuUp; $('mAway').onclick = function () { buzz(4); menuPage('out', 'mBack'); };
-  $('mGoal').onclick = function () { closeMenu(); openGoal(); }; $('mDays').onclick = function () { closeMenu(); openDays(); };
+  $('mGoal').onclick = function () { fromMenu(openGoal, 'main'); }; $('mDays').onclick = function () { fromMenu(openDays, 'main'); };
+  /* 메뉴에서 연 창은 ‹ 와 뒤로 가기로 메뉴에 돌아와요(온 길로). ✕는 바로 홈 */
+  var VIA = '', popVia = '', goalVia = '', mgVia = '';
+  function fromMenu(fn, page) { closeMenu(); VIA = page; fn(); VIA = ''; }
+  function viaTake() { var v = VIA; VIA = ''; return v; }
+  function viaBack(v) { if (v && D && !lockMode) { openMenu(); if (v === 'set') { menuPage('set'); } } }
   function openMenu() {
+    VIA = '';
     if (lockMode) { return; }
     menuOpen = true; outAllArmed = false; outArmed = false; updArmed = false; wipeArmed = false; offAsk = false; menuPage('main');
     unshut('menu'); guardLater();
@@ -81,13 +87,13 @@
   $('mClose').onclick = function () { closeMenu(); $('menuBtn').focus(); };
   $('menu').addEventListener('click', function (e) { if (e.target === $('menu')) { closeMenu(); } });
   document.addEventListener('keydown', function (e) { if (menuOpen && e.key === 'Escape') { if (menuP !== 'main') { menuUp(); return; } closeMenu(); $('menuBtn').focus(); } });
-  $('mAssets').onclick = function () { closeMenu(); openMg(); };
-  $('mOrder').onclick = function () { closeMenu(); openOrder(); };
-  $('mYear').onclick = function () { closeMenu(); openYear(); };
-  $('mMemos').onclick = function () { closeMenu(); openMemos(); };
-  $('mHist').onclick = function () { closeMenu(); openHist(); };
-  $('mBk').onclick = function () { closeMenu(); openKeep(); };
-  $('mDev').onclick = function () { closeMenu(); openDevices(); };
+  $('mAssets').onclick = function () { fromMenu(openMg, 'main'); };
+  $('mOrder').onclick = function () { fromMenu(openOrder, 'main'); };
+  $('mYear').onclick = function () { fromMenu(openYear, 'main'); };
+  $('mMemos').onclick = function () { fromMenu(openMemos, 'main'); };
+  $('mHist').onclick = function () { fromMenu(openHist, 'main'); };
+  $('mBk').onclick = function () { fromMenu(openKeep, 'set'); };
+  $('mDev').onclick = function () { fromMenu(openDevices, 'set'); };
   $('mSkip').onclick = function () { var on = !skipOn(); prefSet('asset.skip', on ? null : 'off'); fillMenu(); buzz(8); if (stage === 'step') { showStep(at); } };
   /* 화면 30 메모 모아 보기: 최근 것부터. 누르면 그날 기록으로 */
   function openMemos() {
@@ -99,6 +105,7 @@
       ds.forEach(function (d) {
         var ok = rl.indexOf(d) >= 0, b = el('button', 'mi memI', ''); b.type = 'button'; b.disabled = !ok;
         b.appendChild(el('span', 'memD', dlong(d))); b.appendChild(el('span', 'memT', memoOf(d)));
+        var k = trend ? trend.dates.indexOf(d) : -1, p = k >= 0 ? prevFix(trend, k) : -1, c = p >= 0 && trend.net[k] !== null ? trend.net[k] - trend.net[p] : 0; if (c) { b.appendChild(el('span', 'memC ' + cls(c), vSH(c))); }
         b.onclick = function () { if (mode === 'edit' && edited) { if (!DRAFT.can()) { popSay('적던 값을 먼저 저장해 주세요', 'warn'); return; } DRAFT.flush(); } popClose(true); say(''); showHome(d); $('dateBtn').focus(); }; L.appendChild(b);
       });
       body.appendChild(L);
@@ -155,8 +162,10 @@
     if (!D) { return; }
     popOpen('days', '만기·기념일', function (body, btns) {
       var L = el('div', 'whL'), paint = function () {
-        L.textContent = ''; var a = myDays();
-        a.forEach(function (x, j) { var r = el('div', 'dayR'); r.appendChild(el('span', 'memT', x.n)); r.appendChild(el('span', 'memD', dlong(x.d))); var del = popBtn('지우기', 'mgB', function () { a.splice(j, 1); prefSet('asset.days', a.length ? JSON.stringify(a) : null); PREFS.mark('days'); buzz(6); paint(); popSay(''); if (chartsOpen) { draw(); } }); del.setAttribute('aria-label', x.n + ' 지우기'); r.appendChild(del); L.appendChild(r); });
+        L.textContent = ''; var a = myDays(), row = function (n, d) { var r = el('div', 'dayR'), t = el('span', 'memT', ''), q = daysBetween(D.today, d); t.appendChild(el('b', '', n)); t.appendChild(el('span', 'memD', dlong(d))); r.appendChild(t); r.appendChild(el('span', 'dN' + (q < 0 ? ' off' : ''), q === 0 ? '오늘' : q < 0 ? '지남' : q.toLocaleString('ko-KR') + '일 뒤')); r.dataset.d = d; return r; };
+        a.forEach(function (x, j) { var r = row(x.n, x.d), del = popBtn('', 'mgB dx', function () { a.splice(j, 1); prefSet('asset.days', a.length ? JSON.stringify(a) : null); PREFS.mark('days'); buzz(6); paint(); popSay(''); if (chartsOpen) { draw(); } }); del.setAttribute('aria-label', x.n + ' 지우기'); r.appendChild(del); L.appendChild(r); });
+        D.assets.forEach(function (x) { if (active(x, D.today) && YMD.test(x.end || '')) { L.appendChild(row(nmOf(x.name).replace(/\([^)]*\)$/, '') + ' 만기', x.end)); } });
+        [].slice.call(L.children).sort(function (x, y) { return x.dataset.d < y.dataset.d ? -1 : 1; }).forEach(function (r) { L.appendChild(r); }); /* 가까운 날부터 한 줄로 */
       };
       paint(); body.appendChild(L);
       var g = el('div', 'dayF'), n = document.createElement('input'), d = document.createElement('input');
