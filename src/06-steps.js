@@ -25,9 +25,9 @@
   }
   function paintDday() { /* 날짜 옆 작은 글: 지난 기록·덮어쓰기·며칠 남음(화면 28: 새 값의 '오늘'로 다시 그릴 때도 써요) */
     var dd = $('dday'), d = cur.date;
-    if (cur.old) { var yy = parts(d).y; dd.textContent = (yy !== parts(D.today).y ? yy + '년 기록 고치기' : '지난 기록 고치기'); dd.className = 'dday edit'; }
-    else if (cur.recorded) { dd.textContent = '저장한 날 · 덮어써요'; dd.className = 'dday edit'; }
-    else { var g = daysBetween(D.today, d); dd.textContent = g > 0 ? 'D-' + g : g === 0 ? '' : (-g) + '일 지났어요'; dd.className = g < 0 ? 'dday late' : 'dday'; } /* 오늘이면 날짜만, 지났을 때만 붉게 */
+    if (cur.old) { dd.textContent = '고치기'; dd.className = 'dday edit'; }
+    else if (cur.recorded) { dd.textContent = '고치기'; dd.className = 'dday edit'; }
+    else { var g = daysBetween(D.today, d); dd.textContent = g > 0 ? 'D-' + g : g === 0 ? '' : (-g) + '일 지남'; dd.className = g < 0 ? 'dday late' : 'dday'; } /* 오늘이면 날짜만, 지났을 때만 붉게 */
   }
   /* 화면 30: 최근 세 번(지난번 포함) 금액이 똑같은 자산은 '다음'에서 건너뛰고 확인 목록에서 한 번에 봐요. 막대나 목록을 누르면 언제든 열려요 */
   function skipOn() { return pref('asset.skip', 'on') === 'on'; }
@@ -80,7 +80,7 @@
       steps.push(s);
     });
     steps = ordSort(steps, function (x) { return x.a.name; }); /* A2: 이 폰에서 정한 입력 순서 */
-    setTitle(dhead(d), true); /* 화면 22: 날짜가 하나뿐이어도 날짜판을 열 수 있어요(어떤 날짜가 있는지 보이게) */
+    setTitle(dnear(d), true); /* 화면 22: 날짜가 하나뿐이어도 날짜판을 열 수 있어요(어떤 날짜가 있는지 보이게) */
     paintDday();
     say(D.checks && D.checks.length ? '시트 점검: ' + D.checks.join(' / ') : '', 'warn');
     if (!steps.length) { stage = ''; $('rows').textContent = ''; $('rows').appendChild(el('div', 'loading', '이 날짜에 넣을 자산이 없어요')); $('btns').textContent = ''; syncGuard(); return; }

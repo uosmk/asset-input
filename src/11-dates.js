@@ -11,7 +11,7 @@
     box.classList.toggle('hide', ys.length < 2);
     $('dateList').setAttribute('role', ys.length < 2 ? 'group' : 'tabpanel');
     ys.forEach(function (y, j) {
-      var b = el('button', '', y + '년'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'dateList'); b.dataset.y = y;
+      var b = el('button', '', y); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'dateList'); b.dataset.y = y;
       var on = y === dsYear; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1;
       b.onclick = function () { dsYear = y; paintYears(true); paintDates(); };
       b.onkeydown = function (e) {

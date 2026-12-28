@@ -66,7 +66,7 @@
             body.appendChild(g);
           }
           body.appendChild(el('p', 'yrV ' + cls(r.chg), (r.chg === 0 ? '±0' : vS(r.chg)) + vU()));
-          if (r.pct !== null) { body.appendChild(el('p', 'yrS', (r.pct >= 0 ? '+' : '−') + Math.abs(Math.round(r.pct * 10) / 10) + '%')); }
+          if (r.pct !== null) { body.appendChild(el('p', 'yrS ' + cls(r.chg), (r.pct >= 0 ? '+' : '−') + Math.abs(Math.round(r.pct * 10) / 10) + '%')); }
           var dl = el('ul', 'yrL');
           var add = function (k, v, c) { var li = el('li', ''); li.appendChild(el('span', 'k', k)); li.appendChild(el('span', 'v' + (c ? ' ' + c : ''), v)); dl.appendChild(li); };
           if (r.sp) { add('넣은 돈', vSH(r.dep), cls(r.dep)); if (r.shr) { add('몫 바뀜', vSH(r.shr), cls(r.shr)); } add('시세·이자', r.mkt === 0 ? '0' : vSH(r.mkt), cls(r.mkt)); }
