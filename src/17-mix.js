@@ -151,7 +151,7 @@
       if (tv !== undefined && tot > 0) {
         var off = Math.abs(pcs[ci] - tv) > 5; if (off) { li.classList.add('off'); offN++; }
         var gap = tot * tv / 100 - v, gt = Math.abs(gap) < tot * 0.005 ? '맞음' : vH(Math.abs(gap)) + (gap > 0 ? ' 부족' : ' 넘침'); /* 목표에 맞추려면 얼마가 모자라거나 넘치는지 */
-        li.children[3].appendChild(el('span', 'tg', '/' + tv + '%')); /* 지금 비율 옆에 목표 비율. 모자란 금액은 목표 비율 창에 */
+        li.children[3].textContent = pcs[ci]; li.children[3].appendChild(el('span', 'tg', ' / ' + tv + '%')); /* 지금 비율 옆에 목표 비율. 모자란 금액은 목표 비율 창에 */
         li.setAttribute('aria-label', C[ci].name + ' ' + vF(v) + vU() + ', ' + pcs[ci] + '%, 목표 ' + tv + '%, ' + gt + (off ? ', 5%p 넘게 벗어남' : ''));
       }
       if (li.style) { li.style.setProperty('--i', String(li0++)); }

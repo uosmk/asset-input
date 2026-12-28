@@ -132,7 +132,7 @@
     else { a = pv >= 0 ? vSH(v - T.net[pv]) : '첫 기록'; }
     return { l: dnear(T.dates[k]) + (now ? '' : ahead ? ' 예상' : estTag(k, T)), v: vF(ahead && !now ? Math.round(v / 1e5) * 1e5 : v), a: a };
   }
-  function tlHero(k, quick) { var q = tlSay(tlT, k); futSlide = quick; setHero(q.l, q.v, q.a); futSlide = false; }
+  function tlHero(k, quick) { var q = tlSay(tlT, k); futSlide = quick; setHero(q.l, q.v, q.a); $('hS').classList.toggle('up', /^\+/.test(q.a)); $('hS').classList.toggle('down', /^−/.test(q.a)); futSlide = false; }
   function tlShift(T) { /* 아래 두 줄을 움직였을 때 목표에 닿는 때가 얼마나 달라지는지 */
     if (!futMoved()) { return ''; } if (T.hit === null) { return '30년 안엔 안 닿아요'; } if (T.hit0 === null) { return futYm(T.hit) + '에 닿아요'; }
     var n = Math.round((T.hit0 - T.hit) / futMs / MON); return n === 0 ? '' : Math.abs(n) + '달 ' + (n > 0 ? '빨리' : '늦게');
