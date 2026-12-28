@@ -37,7 +37,7 @@
   }
   /* 화면 21~: 그래프 = 확정 기록(trendBase, '차트데이터' 시트) + 아직 날짜가 안 된 저장(pendingPts, 서버 16이 보냄).
      저장하면 서버가 새 숫자를 함께 돌려줘서 다시 받지 않고 바로 다시 그려요. 예정 점은 점선·빈 점으로 구분해요. */
-  var trendBase = null, pendingPts = [], trendErr = '';
+  var trendBase = null, pendingPts = [];
   function cleanPending(list) {
     if (!Array.isArray(list)) { return []; }
     return list.filter(function (p) { return p && typeof p.date === 'string' && YMD.test(p.date) && num(p.total) !== null && num(p.net) !== null; }).slice(-3).map(function (p) {
@@ -73,7 +73,6 @@
     if (has(data, 'trend')) {
       var t = data.trend ? cleanTrend(data.trend) : null;
       trendBase = t;
-      trendErr = t ? '' : (data.trend ? '그래프 숫자 모양이 이상해요. 차트데이터 시트를 확인해 주세요.' : String(data.trendErr || '').slice(0, 200));
     }
     rebuildTrend();
   }
@@ -86,7 +85,7 @@
       if (!res.ok) { return res; }
       var t = cleanTrend(res.data);
       if (!t) { return { ok: false, error: 'sheet', message: '그래프 숫자 모양이 이상해요. 차트데이터 시트를 확인해 주세요.' }; }
-      trendBase = t; trendErr = ''; rebuildTrend(); return { ok: true };
+      trendBase = t; rebuildTrend(); return { ok: true };
     });
     return trendWait;
   }
@@ -134,9 +133,4 @@
   }
   /* 확정 기록 가운데 가장 높은 곳 */
   function peakOf(T) { var p = []; T.v.forEach(function (v, k) { if (v !== null && !T.est[k]) { p.push(k); } }); return p.length < 2 ? -1 : p.reduce(function (m, k) { return T.v[k] >= T.v[m] ? k : m; }, p[0]); }
-  function yearAgo(i, vals, T0) { /* 1년 전 기록(±45일)과 비교 */
-    var T1 = T0 || trend, goal = T1.t[i] - 365 * 86400000, best = -1;
-    T1.t.forEach(function (t, k) { if (k < i && vals[k] !== null && Math.abs(t - goal) <= 45 * 86400000 && (best < 0 || Math.abs(t - goal) < Math.abs(T1.t[best] - goal))) { best = k; } });
-    return best;
-  }
 

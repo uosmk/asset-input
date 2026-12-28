@@ -9,7 +9,7 @@
     if (!j) { return ''; } var x = function (r) { return r >= 10 ? Math.round(r) : Math.round(r * 10) / 10; };
     return j.k === 'zero' ? '0원이 됐어요' : j.k === 'up' ? '지난번의 ' + x(j.r) + '배' : j.k === 'down' ? '지난번의 1/' + x(j.r) : j.k === 'less' ? short(j.d) + ' 줄었어요' : (due ? '예상보다 ' : '') + short(j.d) + ' 늘었어요';
   }
-  function assetNamed(n) { return (D ? allA() : []).filter(function (a) { return a.name === n; })[0] || { name: n, cat: '' }; }
+
   function jumpOf(s) { /* 입력 중인 자산: 매달 넣는 돈과 적어 둔 넣은 돈까지 봐요 */
     var due = dueOf(s); return jumpText(RULES.jump(s.a, rawV(s), s.prev === null ? null : s.prev * s.g, cur ? flowSet(s.a.name, cur.date) : null, due, warnRule(s.a.name, s.a)), due);
   }

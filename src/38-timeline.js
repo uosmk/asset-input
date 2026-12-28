@@ -119,7 +119,7 @@
   /* 날짜 옆 작은 말: 앞날은 '예상', 방금 저장했으면 '저장했어요', 지난 기록은 적어 둔 메모만. 오늘은 날짜로 알 수 있어 비워요 */
   function homeTag(s, d) { var n = $('dday'); n.dataset.s = s; n.className = 'dday'; n.textContent = s === 'saved' ? '저장했어요' : s === 'est' ? '예상' : s === 'rec' ? memoOf(d) || '' : ''; }
   function haSay(k) { /* 제목·큰 숫자·두 칸·자산 줄을 그날 것으로. 줄은 새로 만들지 않고 글자만 바꿔요 */
-    var h = HA, T = h.T, ah = k >= T.n0, now = ah && T.S.live && T.t[k] === T.S.t, est = ah && !now, lastI = T.S.live ? T.ah[0] : T.last, p = parts(T.dates[k]), net = T.net[k], at = T.rec.indexOf(k), pi = now ? T.last : at > 0 ? T.rec[at - 1] : -1, big = est ? vH(net) : vF(net), S = T.S;
+    var h = HA, T = h.T, ah = k >= T.n0, now = ah && T.S.live && T.t[k] === T.S.t, est = ah && !now, lastI = T.S.live ? T.ah[0] : T.last, net = T.net[k], at = T.rec.indexOf(k), pi = now ? T.last : at > 0 ? T.rec[at - 1] : -1, big = est ? vH(net) : vF(net), S = T.S;
     var sd = haSv && k === at && haSv.date === T.dates[k]; $('title').textContent = dnear(T.dates[k]); homeTag(sd ? 'saved' : now ? 'now' : est ? 'est' : 'rec', T.dates[k]);
     $('hSp').setAttribute('aria-valuetext', dlong(T.dates[k]) + (now ? ' 오늘' : est ? ' 예상' : '') + ' ' + big); if ($('hNv').__roll) { stopRoll($('hNv')); } $('hNv').textContent = big; $('app').classList.toggle('haFut', est); $('hNow').hidden = k === lastI;
     /* 큰 숫자 아래 한 줄. 어느 날이든 한 줄이라 끌어도 그래프와 목록이 흔들리지 않아요 */

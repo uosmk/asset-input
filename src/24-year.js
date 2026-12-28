@@ -1,8 +1,7 @@
-  var edArmed = false;
   function editFromChart(oi) {
     if (busy || !D || !D.options[oi]) { return; }
     var same = cur && D.options[oi] === cur && mode === 'edit';
-    edArmed = false; closeCharts();
+    closeCharts();
     setTimeout(function () { /* 그래프 닫기(뒤로 가기)가 끝난 뒤에 열어요 */
       if (same) { showReview(); } else { lastSave = null; wantReview = true; openDate(oi); }
     }, 120);

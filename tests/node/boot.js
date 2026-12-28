@@ -30,7 +30,7 @@ module.exports = async function boot(q, opt) {
   const $ = id => w.document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
   const until = async (f, why, ms) => { for (let i = 0; i < (ms || 9000) / 20; i++) { let v; try { v = f(); } catch (e) { v = false; } if (v) { return v; } await wait(20); } throw new Error('기다려도 안 됨: ' + (why || f) + ' | 화면: ' + $('title').textContent + ' | ' + $('msg').textContent + ' | ' + $('popBody').textContent.slice(0, 120)); };
   const el = s => typeof s === 'string' ? (/^#[\w-]+$/.test(s) ? $(s.slice(1)) : w.document.querySelector(s)) : s;
-  const tap = (s, why) => { const e = el(s); if (!e) { throw new Error('없음: ' + (why || s)); } if (e.disabled) { throw new Error('눌리지 않음: ' + (why || s)); } e.click(); return e; };
+  const tap = (s, why) => { const e = el(s); if (!e) { throw new Error('없음: ' + (why || s)); } if (e.disabled) { throw new Error('눌리지 않음: ' + (why || s)); } if (e.classList.contains('pick')) { return e; } /* 이미 고른 줄은 한 번 더 누르면 숫자판이 접혀서 그대로 둬요 */ e.click(); return e; };
   const by = (root, t) => [...w.document.querySelectorAll(root)].find(b => b.textContent.trim().startsWith(t));
   const set = (s, v) => { const e = el(s); e.value = v; e.dispatchEvent(new w.Event('input', { bubbles: true })); e.dispatchEvent(new w.Event('change', { bubbles: true })); };
   const type = n => { for (const c of String(n)) { tap(by('.kp .pk', c)); } };

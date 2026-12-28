@@ -9,7 +9,7 @@
   function shareTag(a, d) { var r = shareAt(a, d); return balTot || !notMine(a, d) ? '' : r === 0 ? '부모님' : r < 1 ? '내 몫 ' + Math.round(r * 1000) / 10 + '%' : '내 몫'; } /* 순자산으로 볼 때 이름 옆에 */
   function hasShare() { return !!D && allA().some(function (a) { return a.ratio < 1 || a.excl > 0 || (a.ratioDate && a.ratio2 < 1); }); } /* 모두 내 것이면 두 숫자가 같아서 고를 필요가 없어요 */
   function ntMake(box) {
-    box.classList.add('nt'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', '큰 숫자 고르기');
+    box.classList.add('nts'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', '큰 숫자 고르기');
     [[false, '순자산'], [true, '총합']].forEach(function (z) { var b = el('button', '', z[1]); b.type = 'button'; b.dataset.t = z[0] ? 'tot' : 'net'; b.onclick = function () { ntSet(z[0]); }; box.appendChild(b); }); ntBox.push(box); return box;
   }
   function ntPaint() {

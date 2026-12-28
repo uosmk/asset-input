@@ -10,20 +10,20 @@ const open = async (q, o) => { const a = await boot(q, o); let push = 0; const p
 const back = async (a, name, list) => { const got = [], pushed = []; for (const w of list) { pushed.push(await a.back()); got.push(a.at()); } eq(name + ' → ' + list.join(' → '), got, list); eq(name + ': 누르는 사이 새로 쌓지 않음', pushed.every(x => x === 0), true); };
 (async () => {
   let a = await open('');
-  a.tap('#homeGo'); await a.wait(80); eq('기록하기', a.at(), '기록장'); await back(a, '기록하기에서 뒤로', ['홈']); eq('홈 맨 위 숫자가 보임', [a.$('hTop').hidden, /\d,\d{3}/.test(a.text('#hNv')), a.depth()], [false, true, 0]);
-  a.tap('#homeGo'); await a.wait(80); a.tap('#prevBtn'); await a.wait(160); eq('화면 안 ‹ 단추도 한 번에 홈', [a.at(), a.depth()], ['홈', 0]);
+  a.tap('#homeGo'); await a.wait(80); eq('기록하기: 적을 자산부터 숫자판이 떠 있음', a.at(), '숫자판'); await back(a, '기록하기에서 뒤로', ['홈']); eq('홈 맨 위 숫자가 보임', [a.$('hTop').hidden, /\d,\d{3}/.test(a.text('#hNv')), a.depth()], [false, true, 0]);
+  a.tap('#homeGo'); await a.wait(80); a.tap('#homeBtn'); await a.wait(160); eq('화면 안 ‹ 단추도 한 번에 홈', [a.at(), a.depth()], ['홈', 0]);
 
-  a.tap('#homeGo'); await a.wait(80); a.tap(a.w.document.querySelectorAll('.rv .rr')[0]); await a.wait(60); eq('숫자판', a.at(), '숫자판'); a.type('5'); await back(a, '숫자를 치던 중 뒤로', ['기록장', '홈']);
+  a.tap('#homeGo'); await a.wait(80); a.tap(a.w.document.querySelectorAll('.rv .rr')[0]); await a.wait(60); eq('숫자판', a.at(), '숫자판'); a.type('5'); await back(a, '숫자를 치던 중 뒤로', ['홈']);
   eq('친 값은 남아 있음', a.text('#homeGo'), '이어서 기록하기'); a.tap('#homeGo'); await a.wait(80); eq('다시 들어가면 그 값', a.w.document.querySelector('.rv .rr .v').textContent, '5');
-  a.tap('#toStep'); await a.wait(80); a.tap('#nextBtn'); await a.wait(80); if (a.text('#nextBtn') === '맞아요') { a.tap('#nextBtn'); await a.wait(80); } eq('하나씩', a.at(), '하나씩'); await back(a, '하나씩 두 번째에서 뒤로', ['하나씩', '기록장', '홈']);
+  await back(a, '이어서 하던 중 뒤로', ['홈']);
   a.tap('#homeGo'); await a.wait(80); a.tap(a.w.document.querySelectorAll('.rv .rr')[1]); await a.wait(60); a.tap('#ledMore'); await a.wait(80); await back(a, '자세히에서 뒤로', ['기록장', '홈']);
 
-  a.tap('#homeGo'); await a.wait(80); a.tap('#memoRow'); await a.wait(80); a.set('#memoIn', '보너스'); await back(a, '메모를 적던 중 뒤로', ['기록장']); a.tap('#memoRow'); await a.wait(80); eq('적던 메모가 남아 있음', a.$('memoIn').value, '보너스'); a.tap(a.by('#popBtns button', '확인')); await a.wait(80); eq('확인하면 메모가 들어감', /보너스/.test(a.text('#memoRow')), true); await back(a, '메모 뒤', ['홈']);
+  a.tap('#homeGo'); await a.wait(80); a.tap('#memoRow'); await a.wait(80); a.set('#memoIn', '보너스'); await back(a, '메모를 적던 중 뒤로', ['숫자판']); a.tap('#memoRow'); await a.wait(80); eq('적던 메모가 남아 있음', a.$('memoIn').value, '보너스'); a.tap(a.by('#popBtns button', '확인')); await a.wait(80); eq('확인하면 메모가 들어감', /보너스/.test(a.text('#memoRow')), true); await back(a, '메모 뒤', ['홈']);
 
   a.tap('#dateBtn'); await a.wait(80); await back(a, '날짜 고르기에서 뒤로', ['홈']);
-  a.tap('#homeGo'); await a.wait(80); a.tap('#dateBtn'); await a.wait(80); await back(a, '기록하기의 날짜 고르기', ['기록장', '홈']);
+  a.tap('#homeGo'); await a.wait(80); a.tap('#dateBtn'); await a.wait(80); await back(a, '기록하기의 날짜 고르기', ['숫자판', '홈']);
   a.tap('#hNb'); await a.wait(80); await back(a, '그래프에서 뒤로', ['홈']);
-  a.tap('#homeGo'); await a.wait(80); a.tap('#chartBtn'); await a.wait(80); await back(a, '기록하기에서 연 그래프', ['기록장', '홈']);
+  
   a.tap('#menuBtn'); await a.wait(60); await back(a, '메뉴에서 뒤로', ['홈']);
   a.tap('#menuBtn'); a.tap('#mSet'); a.tap('#mAway'); await a.wait(60); { const g = []; for (let i = 0; i < 3; i++) { const p = await a.back(); g.push(a.open('menu') ? a.text('#menuT') : a.at(), p); } eq('로그아웃·지우기 → 설정 → 메뉴 → 홈', g, ['설정', 0, '메뉴', 0, '홈', 0]); }
   for (const id of ['mGoal', 'mDays', 'mYear', 'mMemos', 'mHist', 'mOrder']) { a.tap('#menuBtn'); await a.wait(40); a.tap('#' + id); await a.wait(80); eq(id + ' 열림', /pop|goalBox/.test(a.at()), true); await back(a, id + '에서 뒤로', ['홈']); }

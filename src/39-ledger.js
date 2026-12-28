@@ -20,7 +20,7 @@
     [].forEach.call($('rows').querySelectorAll('.rr.pick'), function (r) { r.classList.remove('pick'); }); var r = ledRow(j); if (r) { r.classList.add('pick'); }
     var old = $('ledP'); if (old) { old.remove(); } var P = el('div', 'ledP'); P.id = 'ledP'; var bar = el('div', 'ledB'), pad = el('div', 'kp ledK');
     var chip = function (t, fn, id, say) { var b = el('button', 'kb', t); b.type = 'button'; b.id = id; if (say) { b.setAttribute('aria-label', say); } b.onclick = function () { buzz(6); fn(); }; bar.appendChild(b); };
-    if (s.prev !== null) { chip(fmt(s.prev), function () { ledPut(s.prev); ledGap(s, false); }, 'ledPrev', '지난번 금액 ' + fmt(s.prev) + '원 그대로'); }
+    if (s.prev !== null) { chip('지난번 ' + short(s.prev), function () { ledPut(s.prev); ledGap(s, false); }, 'ledPrev', '지난번 금액 ' + fmt(s.prev) + '원 그대로'); }
     if (isBtc(s.a) && (s.exp !== null || qtyCan(s))) { chip('오늘 시세', function () { var q = qtyCan(s) ? qtyNow() : null; if (q === null && s.exp === null) { ledPrice(); return; } ledPut(q === null ? s.exp : q); }, 'ledExp'); }
     else if (s.mon > 0 && s.prev !== null) { chip((s.g < 0 ? '−' : '+') + short(s.mon), function () { ledPut(Math.max(0, s.prev + s.mon * s.g)); ledGap(s, true); }, 'ledExp', '매달 ' + kr(s.mon) + (s.g < 0 ? ' 갚음' : ' 넣음')); }
     chip('자세히', function () { LED = null; editOne(j); }, 'ledMore', '수량이나 넣은 돈 자세히 적기'); var x = el('button', 'kb ico'); x.type = 'button'; x.id = 'ledX'; x.setAttribute('aria-label', '숫자판 접기'); sv('path', { d: 'M4 6.2 8 10l4-3.8' }, sv('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' }, x)); x.onclick = function () { buzz(6); ledShut(); }; bar.appendChild(x);

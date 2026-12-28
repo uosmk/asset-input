@@ -1,4 +1,4 @@
-/* 자산 기록 화면 46 · 이 파일은 src/에서 node tools/build.js로 만들어요 */
+/* 자산 기록 화면 47 · 이 파일은 src/에서 node tools/build.js로 만들어요 */
 :root{--s1: 8px;--s2: 16px;--s3: 24px;--tap: 48px;--paper: #f5f5f6;--ink: #1b1d21;--mute: #5d6269;--line: #e2e3e6;--accent: #24272c;--accent-soft: rgba(36,39,44,.07);--onAccent: #ffffff;--onWarn: #ffffff;--warn: #a65c00;--warn-soft: rgba(166,92,0,.10);--minus: #b93a3a;--plus: #1b7a4b;--field: #ffffff;--fieldLine: #d6d8dc;--up: #24272c;--down: #c4373a;--gray: #8a8f97}
 :root:where([data-dark]){--paper: #121315;--ink: #eceef0;--mute: #9b9fa6;--line: #2a2c30;--accent: #e9ebee;--accent-soft: rgba(233,235,238,.10);--onAccent: #16181b;--onWarn: #1c1306;--warn: #e0a040;--warn-soft: rgba(224,160,64,.14);--minus: #f07070;--plus: #52c08a;--field: #1b1d20;--fieldLine: #33363b;--up: #e9ebee;--down: #ef6767;--gray: #73777e}
 *{box-sizing: border-box;-webkit-tap-highlight-color: transparent}
@@ -1669,16 +1669,18 @@ to{opacity: 1;transform: none}
 #app .top #homeBtn{display: none}
 #app:has(.rv,.stp) .top #homeBtn{display: grid;place-items: center}
 #app:has(.rv,.stp) .top .tools{display: none}
+#app:has(.nav.home) .top:has(#homeBtn[aria-current="page"]) #chartBtn{display: grid}
+#app .top #hEye{display: none !important}
 #app:not(:has(.nav.home)) .top #chartBtn,#app:not(:has(.nav.home)) .top #hideBtn{display: none}
-.nt{display: flex;gap: var(--s1);height: 32px;margin: 0 0 0 -8px}
-.nt button{position: relative;height: 32px;margin: 0;padding: 0 8px;border: 0;background: transparent;color: var(--mute);font: inherit;font-size: 15px;font-weight: var(--w3);letter-spacing: -0.01em;border-radius: var(--r1);transition: color .2s}
-.nt button::before{content: "";position: absolute;inset: -8px -4px}
-.nt button::after{content: "";position: absolute;left: 8px;right: 8px;bottom: 2px;height: 2px;border-radius: 1px;background: var(--ink);transform: scaleX(0);transition: transform .3s var(--spring)}
-.nt button[aria-pressed="true"]{color: var(--ink)}
-.nt button[aria-pressed="true"]::after{transform: none}
-.nt.solo button{pointer-events: none;color: var(--mute)}
-.nt.solo button::after{display: none}
-.nt.off{display: none}
+.nts{display: flex;gap: var(--s1);height: 32px;margin: 0 0 0 -8px}
+.nts button{position: relative;height: 32px;margin: 0;padding: 0 8px;border: 0;background: transparent;color: var(--mute);font: inherit;font-size: 15px;font-weight: var(--w3);letter-spacing: -0.01em;border-radius: var(--r1);transition: color .2s}
+.nts button::before{content: "";position: absolute;inset: -8px -4px}
+.nts button::after{content: "";position: absolute;left: 8px;right: 8px;bottom: 2px;height: 2px;border-radius: 1px;background: var(--ink);transform: scaleX(0);transition: transform .3s var(--spring)}
+.nts button[aria-pressed="true"]{color: var(--ink)}
+.nts button[aria-pressed="true"]::after{transform: none}
+.nts.solo button{pointer-events: none;color: var(--mute)}
+.nts.solo button::after{display: none}
+.nts.off{display: none}
 .hv,.hNv{font-size: clamp(30px,10vw,40px);line-height: 1.15;font-weight: var(--w1);letter-spacing: -0.035em;font-variant-numeric: tabular-nums;white-space: nowrap}
 #charts .hero{position: relative;flex: none;padding: 0}
 #charts .hv{height: 1.15em;margin: 0 !important}
@@ -1693,7 +1695,7 @@ to{opacity: 1;transform: none}
 .hCe b{font-weight: var(--w3)}
 #app .hT{margin: 0}
 .hNv{font-weight: var(--w1)}
-.hT > .nt{grid-column: 1}
+.hT > .nts{grid-column: 1}
 .hT > .hN{grid-column: 1 / -1}
 .hT > .hTl{grid-column: 2;grid-row: 1;margin: 2px 0 0}
 #app .hA .dnl.two .rowB .n{color: var(--ink);font-weight: var(--w4)}
@@ -1706,7 +1708,7 @@ to{opacity: 1;transform: none}
 #charts > *{flex: none}
 #charts .plot{flex: none;width: auto;height: var(--ph,200px);min-height: 0;max-height: none;margin: var(--s1) calc(-1 * var(--s2)) 0;overflow: clip;touch-action: pan-y}
 #charts[data-e] .plot{flex: 1 1 auto}
-#charts[data-e] :is(.ctl,.stH,.stL,#stBtns,.nt,#whatK .chev){display: none}
+#charts[data-e] :is(.ctl,.stH,.stL,#stBtns,.nts,#whatK .chev){display: none}
 #charts[data-e] #whatK{pointer-events: none}
 #charts[data-a="flat"] .plot,#charts[data-a="flat"] .ctl{display: none}
 #charts .ctl{display: flex;align-items: center;justify-content: space-between;gap: var(--s1);min-height: var(--tap);margin: 0}
@@ -1886,7 +1888,7 @@ to{stroke-dashoffset: 0}
 @keyframes stGrow{from{opacity: 0;transform: scaleY(.4)}
 }
 .ledP.up{animation: padUp .3s var(--spring) backwards}
-.stR,.stS,.knd button,.stH button,.nt button{transition: transform .35s var(--spring),color .2s,opacity .2s}
+.stR,.stS,.knd button,.stH button,.nts button{transition: transform .35s var(--spring),color .2s,opacity .2s}
 .stR:active,.stS:active,.knd button:active{transform: scale(var(--press));transition: transform .1s ease-out}
 #app .rv .rr.pick > .v{transition: font-size .2s var(--spring)}
 }
