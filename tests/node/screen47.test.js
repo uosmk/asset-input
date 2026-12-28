@@ -65,7 +65,7 @@ test('동전: 자산 수만큼, 끊긴 터치, 날아가다 다시 잡기', asyn
 });
 test('기록: 세 개를 고쳐도 숫자 말고 네 번', async () => {
   const a = await home(); await live(a); let taps = 0; const T = s => { taps++; return a.tap(s); }; T('#homeGo'); await a.until(() => a.text('.rv').includes('16,401,000'), '시세'); const row = n => a.by('.rv .rr', n), v = n => row(n).querySelector('.v').textContent;
-  ok('첫 자산에 숫자판이 떠 있음', /통장/.test(a.text('.rr.pick')) && !!a.$('ledP'), a.text('.rr.pick')); ok('매달 넣는 돈·시세는 이미 채움', v('적금') === '2,700,000' && v('도약') === '8,000,000' && v('비트코인') === '16,401,000', [v('적금'), v('도약')]); a.type(3150000); await a.wait(20); ok('바로 그 줄에', v('통장') === '3,150,000' && /\+3만/.test(row('통장').textContent), row('통장').textContent);
+  ok('첫 자산에 숫자판이 떠 있음', /통장/.test(a.text('.rr.pick')) && !!a.$('ledP'), a.text('.rr.pick')); ok('합계와 남은 개수도 시세가 온 뒤의 것', num(a.text('#bV')) === 35571000 && /3개 남음/.test(a.text('#save')), [a.text('#bV'), a.text('#save')]); ok('매달 넣는 돈·시세는 이미 채움', v('적금') === '2,700,000' && v('도약') === '8,000,000' && v('비트코인') === '16,401,000', [v('적금'), v('도약')]); a.type(3150000); await a.wait(20); ok('바로 그 줄에', v('통장') === '3,150,000' && /\+3만/.test(row('통장').textContent), row('통장').textContent);
   const seen = []; for (let i = 0; i < 2; i++) { T('#ledOk'); await a.wait(20); seen.push(a.w.document.querySelector('.rr.pick .n').textContent.trim()); a.type(i ? 960000 : 8810000); } ok('다음은 적을 자산으로만', new Set(seen).size === 2 && !seen.some(x => /비트코인|적금|도약|통장/.test(x)), seen); T('#save'); await a.wait(150); ok('네 번에 저장', taps === 4 && a.calls.filter(c => c.action === 'save').length === 1, [taps, a.text('#msg'), a.text('#popT'), a.calls.map(c => c.action)]); ok('오류 없음', !a.errs.length, a.errs); a.close();
 });
 test('기록: 더하기·빼기·만, 지난번 금액, 처음부터', async () => {
