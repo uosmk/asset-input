@@ -1,6 +1,6 @@
 /* 자산 기록 화면 43 · 이 파일은 src/에서 node tools/build.js로 만들어요 */
-:root{--s1: 8px;--s2: 16px;--s3: 24px;--tap: 48px;--paper: #f5f5f6;--ink: #1b1d21;--mute: #5d6269;--line: #e2e3e6;--accent: #24272c;--accent-soft: rgba(36,39,44,.07);--onAccent: #ffffff;--onWarn: #ffffff;--warn: #a65c00;--warn-soft: rgba(166,92,0,.10);--minus: #b93a3a;--plus: #1b7a4b;--field: #ffffff;--fieldLine: #d6d8dc;--up: #24272c;--down: #c4373a;--gray: #8a8f97;--c0: #3d6fae;--c1: #c27a1f;--c2: #9b5ba3;--c3: #2e9479;--c4: #c75842;--c5: #5f6fc0;--c6: #9a8a2a;--c7: #c45a8e}
-:root:where([data-dark]){--paper: #121315;--ink: #eceef0;--mute: #9b9fa6;--line: #2a2c30;--accent: #e9ebee;--accent-soft: rgba(233,235,238,.10);--onAccent: #16181b;--onWarn: #1c1306;--warn: #e0a040;--warn-soft: rgba(224,160,64,.14);--minus: #f07070;--plus: #52c08a;--field: #1b1d20;--fieldLine: #33363b;--up: #e9ebee;--down: #ef6767;--gray: #73777e;--c0: #5f8fd6;--c1: #c98632;--c2: #b07cc0;--c3: #2fa384;--c4: #dc6e57;--c5: #8088e0;--c6: #a99838;--c7: #d4699f}
+:root{--s1: 8px;--s2: 16px;--s3: 24px;--tap: 48px;--paper: #f5f5f6;--ink: #1b1d21;--mute: #5d6269;--line: #e2e3e6;--accent: #24272c;--accent-soft: rgba(36,39,44,.07);--onAccent: #ffffff;--onWarn: #ffffff;--warn: #a65c00;--warn-soft: rgba(166,92,0,.10);--minus: #b93a3a;--plus: #1b7a4b;--field: #ffffff;--fieldLine: #d6d8dc;--up: #24272c;--down: #c4373a;--gray: #8a8f97}
+:root:where([data-dark]){--paper: #121315;--ink: #eceef0;--mute: #9b9fa6;--line: #2a2c30;--accent: #e9ebee;--accent-soft: rgba(233,235,238,.10);--onAccent: #16181b;--onWarn: #1c1306;--warn: #e0a040;--warn-soft: rgba(224,160,64,.14);--minus: #f07070;--plus: #52c08a;--field: #1b1d20;--fieldLine: #33363b;--up: #e9ebee;--down: #ef6767;--gray: #73777e}
 *{box-sizing: border-box;-webkit-tap-highlight-color: transparent}
 html,body{margin: 0;height: 100%;overflow: hidden;background: var(--paper);color: var(--ink);font-family: "Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-font-smoothing: antialiased}
 button,input,select,textarea{font-family: inherit}
@@ -623,18 +623,6 @@ html.fit4 .rows:has(.stp){overflow-y: auto}
 .ai-car .k{fill: var(--ik)}
 .aic .ws{stroke: #fff;stroke-width: 1.6}
 .aic .ls{stroke: #5cb85c;stroke-width: 1.7}
-.ai-btc{--c: #f7931a}
-.ai-pig{--c: #f49ab8}
-.ai-bank{--c: #7f8ea3}
-.ai-book{--c: #3fb2a8}
-.ai-house{--c: #9a86e8}
-.ai-shield{--c: #5b8fc2}
-.ai-sprout{--c: #e0a27a}
-.ai-chart{--c: #4f9de0}
-.ai-dollar{--c: #3baa74}
-.ai-wallet{--c: #b0855c}
-.ai-gold{--c: #e5b42e}
-.ai-umbrella{--c: #c28ad6}
 .ai-car{--c: #e9875f}
 .ai-heart{--c: #f07c8c}
 .ai-star{--c: #f2c230}
@@ -895,8 +883,6 @@ html:not(.hid) .eyeX{display: none}
 .mix li.bx.sp + li.bx.as{margin-top: var(--s1)}
 #charts .plot{max-height: 620px}
 #charts .seg.hide{display: none}
-:root{--peak: #2f6fed}
-:root:where([data-dark]){--peak: #7aa7ff}
 .peakP{fill: var(--peak);stroke: var(--paper);stroke-width: 2}
 .mix .pkD{display: inline-block;width: 10px;height: 10px;margin-right: var(--s1);border-radius: 50%;background: var(--peak)}
 .mix li.st .nm{color: var(--mute)}
@@ -1434,11 +1420,12 @@ to{transform: translateY(170px)}
 .xB{display: grid;place-items: center;width: var(--tap);height: var(--tap);margin: -8px -8px -8px 0;border: 0;border-radius: 24px;background: transparent}
 .xB svg{width: 22px;height: 22px;fill: none;stroke: currentColor;stroke-width: 2;stroke-linecap: round}
 @media (prefers-reduced-motion: no-preference){}
-.ledH{align-items: end}
-.ledH .rvT{justify-content: flex-start;gap: 0;margin: 0 0 -8px -8px}
+.ledH{align-items: center;padding-top: var(--s1)}
+.ledH .rvT{justify-content: flex-start;gap: 0;margin: -16px 0 -16px -8px}
 .ledH .rvT .tbk{margin: 0}
 .rv > .ledH{min-height: 0}
-#app.led .ledH .rvT{visibility: hidden;height: 16px;min-height: 0}
+#app.led .ledH .rvT{visibility: hidden}
+.rv.fitR .rr{min-height: var(--rrh)}
 .rv,.dnl,.rows{scrollbar-width: none}
 .rv::-webkit-scrollbar,.dnl::-webkit-scrollbar,.rows::-webkit-scrollbar{display: none}
 .hA .dnl{scrollbar-width: none}
@@ -1541,15 +1528,24 @@ to{opacity: 1;transform: none}
 }
 .mg1 #pvN{justify-content: space-between}
 .hA .va.zero{color: var(--mute)}
+.mg1 > .dayR,.mg1 > .hsR{position: relative;min-height: 48px;padding: var(--s1) var(--s2);border-top: 0}
+.mg1 > .hsR{align-items: center}
+.popP + .mg1{margin-top: var(--s1)}
 :root{--c-past: #30343b;--c-next: #cf6b35;--c-par: #a08f78}
 :root[data-dark]{--c-past: #e4e7ea;--c-next: #f09a68;--c-par: #a89a86}
 :root:root:root :is(#charts,.hSp){--g-net: var(--c-past);--g-fut: var(--c-next);--g-par: var(--c-par);--peak: var(--ink);--k-btc: #cf7212;--k-pig: #c8607c;--k-bank: #77705f;--k-book: #2f8a63;--k-shield: #5d7f45;--k-house: #bb664a;--k-sprout: #6f8f20;--k-chart: #8f5a34;--k-umbrella: #b5485f}
 :root:root[data-dark] :is(#charts,.hSp){--k-btc: #dd8d35;--k-pig: #e08ba2;--k-bank: #a59d8b;--k-book: #55b68b;--k-shield: #8fb073;--k-house: #db8b70;--k-sprout: #9cbc4c;--k-chart: #c78f66;--k-umbrella: #dc7d92}
-:root:root{--peak: var(--ink);--c0: #2f8a63;--c1: #c27a1f;--c2: #b5485f;--c3: #8a8a2a;--c4: #c75842;--c5: #8f5a34;--c6: #a8934f;--c7: #77705f}
-:root:root[data-dark]{--c0: #55b68b;--c1: #dd9a45;--c2: #dc7d92;--c3: #b7b650;--c4: #e07a63;--c5: #c78f66;--c6: #c9b678;--c7: #a59d8b}
-:root .ai-bank{--c: #9d9583}
-:root .ai-book{--c: #4fae86}
-:root .ai-house{--c: #dc8a6c}
-:root .ai-shield{--c: #86a765}
-:root .ai-chart{--c: #c98f5e}
-:root .ai-umbrella{--c: #dd7c90}
+:root{--peak: var(--ink);--c0: #2f8a63;--c1: #c27a1f;--c2: #b5485f;--c3: #8a8a2a;--c4: #c75842;--c5: #8f5a34;--c6: #a8934f;--c7: #77705f}
+:root[data-dark]{--c0: #55b68b;--c1: #dd9a45;--c2: #dc7d92;--c3: #b7b650;--c4: #e07a63;--c5: #c78f66;--c6: #c9b678;--c7: #a59d8b}
+.ai-btc{--c: #f7931a}
+.ai-pig{--c: #f49ab8}
+.ai-bank{--c: #9d9583}
+.ai-book{--c: #4fae86}
+.ai-house{--c: #dc8a6c}
+.ai-shield{--c: #86a765}
+.ai-sprout{--c: #e0a27a}
+.ai-chart{--c: #c98f5e}
+.ai-dollar{--c: #3baa74}
+.ai-wallet{--c: #b0855c}
+.ai-gold{--c: #e5b42e}
+.ai-umbrella{--c: #dd7c90}
