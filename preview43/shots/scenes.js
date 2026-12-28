@@ -21,3 +21,8 @@ window.SC = {
   h14: { q: 'n=14' }, h14o: { q: 'n=14', w0: 2400, st: ['#hFold', 900] }, in14: { q: 'n=14', st: ['#homeGo', 500] }
 };
 Object.keys(N).forEach(function (k) { window.SC[k] = Object.assign({}, window.SC[k], { new: N[k] }); });
+
+Object.assign(window.SC.input, { new: { st: ['#homeGo', 400] } });
+window.SC.p1 = { old: { st: ['#homeGo', 300, '.rv .rr', 300] }, new: { st: ['#homeGo', 300, '[data-q="3"]', '[data-q="4"]', '[data-q="5"]', '[data-q="man"]', 200] } };
+window.SC.tot = { old: { w0: 2000, st: [] }, new: { w0: 2000, st: ['.hT [data-t="tot"]', 700] } };
+window.SC.pdate = { old: window.SC.dates, new: N.dates || { w0: 2000, st: ['#dateBtn', 500] } };

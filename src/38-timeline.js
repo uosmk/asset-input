@@ -118,10 +118,14 @@
   function haCell(say, b, c, act) { var n = $('hWhy'); n.textContent = ''; n.appendChild(el('b', c || '', b)); n.setAttribute('aria-label', say + '. ' + act); }
   /* 날짜 옆 작은 말: 앞날은 '예상', 방금 저장했으면 '저장했어요', 지난 기록은 적어 둔 메모만. 오늘은 날짜로 알 수 있어 비워요 */
   function homeTag(s, d) { var n = $('dday'); n.dataset.s = s; n.className = 'dday'; n.textContent = s === 'saved' ? '저장했어요' : s === 'est' ? '예상' : s === 'rec' ? memoOf(d) || '' : ''; }
+  function haAct(d) { /* 지난 기록을 보고 있으면 아래 단추가 그 기록을 고치는 단추가 돼요. 오늘과 앞날에서는 다시 기록하기 */
+    var b = $('homeGo'); if (!b || (b.__d || '') === d) { return; } if (!b.__o) { b.__o = { t: b.textContent, a: b.getAttribute('aria-label') || b.textContent, r: b.classList.contains('rest'), f: b.onclick, x: b.disabled }; } var o = b.__o; b.__d = d;
+    b.textContent = d ? '이 기록 고치기' : o.t; b.setAttribute('aria-label', d ? dlabel(d) + ' 기록 고치기' : o.a); b.classList.toggle('rest', d ? true : o.r); b.disabled = d ? false : o.x; b.onclick = d ? function () { if (!D || busy || stale) { return; } say(''); openDate(optIndex(d), null); } : o.f;
+  }
   function haSay(k) { /* 제목·큰 숫자·두 칸·자산 줄을 그날 것으로. 줄은 새로 만들지 않고 글자만 바꿔요 */
     var h = HA, T = h.T, ah = k >= T.n0, now = ah && T.S.live && T.t[k] === T.S.t, est = ah && !now, lastI = T.S.live ? T.ah[0] : T.last, net = T.net[k], at = T.rec.indexOf(k), pi = now ? T.last : at > 0 ? T.rec[at - 1] : -1, big = est ? vH(net) : vF(net), S = T.S;
     var sd = haSv && k === at && haSv.date === T.dates[k]; $('title').textContent = dnear(T.dates[k]); homeTag(sd ? 'saved' : now ? 'now' : est ? 'est' : 'rec', T.dates[k]);
-    $('hSp').setAttribute('aria-valuetext', dlong(T.dates[k]) + (now ? ' 오늘' : est ? ' 예상' : '') + ' ' + big); if ($('hNv').__roll) { stopRoll($('hNv')); } $('hNv').textContent = big; $('app').classList.toggle('haFut', est); $('hNow').hidden = k === lastI;
+    $('hSp').setAttribute('aria-valuetext', dlong(T.dates[k]) + (now ? ' 오늘' : est ? ' 예상' : '') + ' ' + big); if ($('hNv').__roll) { stopRoll($('hNv')); } $('hNv').textContent = big; $('app').classList.toggle('haFut', est); $('hNow').hidden = k === lastI; haAct(!ah && k !== lastI && optAt(T.dates[k]) ? T.dates[k] : '');
     /* 큰 숫자 아래 한 줄. 어느 날이든 한 줄이라 끌어도 그래프와 목록이 흔들리지 않아요 */
     var q = !ah && pi >= 0 && !balTot ? split(T.dates[k], net - T.net[pi]) : null, won = haSv && haSv.date === T.dates[k] && haSv.won; if (h.aim !== k) { h.aim = -1; }
     if (won) { haCell(won[0] + (won[1] ? ', ' + won[1] : ''), won[0], '', '누르면 통계'); }
