@@ -25,7 +25,7 @@
     b.style.setProperty('--rrh', Math.max(48, Math.floor((b.clientHeight - (h ? h.offsetHeight : 0)) / l.length)) + 'px'); b.classList.add('fitR');
   }
   function fitList() { /* 화면 41: 자산이 많아 한 화면을 넘으면 두 칸으로. 줄 높이(48)는 지켜요 */
-    [].forEach.call($('rows').querySelectorAll('.dn .dnl, .rv'), function (b) { b.classList.remove('two'); if (b.classList.contains('rv')) { fitRows(b); return; } if (b.parentNode.classList.contains('hA')) { b.classList.add('two'); fitNames(b); return; } if (b.querySelectorAll('.rowB, .rr:not(.memo)').length > 5 && b.scrollHeight > b.clientHeight + 1) { b.classList.add('two'); fitNames(b); } });
+    [].forEach.call($('rows').querySelectorAll('.dn .dnl, .rv'), function (b) { b.classList.remove('two'); if (b.classList.contains('rv')) { fitRows(b); return; } if (b.parentNode.classList.contains('hA')) { b.classList.add('two'); return; } if (b.querySelectorAll('.rowB, .rr:not(.memo)').length > 5 && b.scrollHeight > b.clientHeight + 1) { b.classList.add('two'); fitNames(b); } });
   }
   window.addEventListener('resize', fitList);
   function fitScreen() {

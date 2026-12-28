@@ -75,7 +75,7 @@
     if (!trend) { return null; } var k = trend.dates.indexOf(date); return k < 0 || trend.net[k] === null || Math.abs(trend.net[k] - net) <= 1 ? null : trend.net[k];
   }
   function homeStep(d) { /* 앞뒤 날짜로 한 칸: 시간 줄의 손잡이가 움직여요 */
-    if (mode !== 'home' || busy || stale || !HA) { return; }
+    if (mode !== 'home' || busy || stale || !HA || FD.p > 0) { return; }
     var x = HA.T.idx, j = x.indexOf(HA.k); haGo(x[Math.max(0, Math.min(x.length - 1, j + d))], 0);
   }
   var swAt = 0;

@@ -15,7 +15,7 @@
     var seenAt = function (n) { try { var m = new DOMMatrix(getComputedStyle(n).transform); return { x: m.m41 || 0, y: m.m42 || 0 }; } catch (x) { return { x: 0, y: 0 }; } }; /* 지금 화면에 보이는 자리 */
     var drop = function () { clearTimeout(tm); tm = 0; w = null; };
     var lift = function () {
-      var n = w.n, l = n.parentNode, k = w; tm = 0; w = null; if (mode !== 'home' || stale || busy || !l || !n.isConnected) { return; }
+      var n = w.n, l = n.parentNode, k = w; tm = 0; w = null; if (mode !== 'home' || stale || busy || fdMoving() || !l || !n.isConnected) { return; }
       var rows = [].slice.call(l.querySelectorAll('.rowB')), at = seenAt(n); l.classList.add('moving'); rows.forEach(function (q) { q.classList.remove('settle'); if (q !== n) { go(q, 0, 0); } });
       d = holdD = { n: n, l: l, rows: rows, s: rows.map(xy), from: rows.indexOf(n), to: rows.indexOf(n), id: k.id, x0: k.x, y0: k.y, x: k.x, y: k.y, bx: at.x, by: at.y, t0: l.scrollTop, raf: 0 };
       if (l.scrollHeight <= l.clientHeight + 1) { l.classList.add('fits'); } n.classList.add('lift'); buzz(10); place(); d.raf = requestAnimationFrame(edge);
