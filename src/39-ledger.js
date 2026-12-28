@@ -12,7 +12,7 @@
   function ledFirst() { var j = -1; if (ledAt) { steps.forEach(function (s, k) { if (s.a.name === ledAt) { j = k; } }); ledAt = ''; } if (j < 0 && !cur.recorded && !cur.old && !matList().length) { j = ledNext(steps.length - 1); if (j < 0 && ledNeed(steps[steps.length - 1])) { j = steps.length - 1; } } if (j >= 0) { ledPick(j, true); } }
   function ledPrice() { /* 비트코인 수량을 넣어 둔 폰: 시세가 오면 그 줄만 오늘 금액으로 */
     var s = steps.filter(function (x) { return qtyCan(x) && (!x.touched || x.auto) && x.sheet === null; })[0], d0 = cur && cur.date; if (!s) { return; }
-    btcPrice().then(function (ok) { if (!ok || mode !== 'edit' || !cur || cur.date !== d0 || steps.indexOf(s) < 0 || s.touched && !s.auto || LED && steps[LED.j] === s && LED.typed) { return; } var e0 = edited; if (qtyPut(s)) { s.auto = true; edited = e0; if (stage === 'review') { ledPaint(steps.indexOf(s)); } } });
+    btcPrice().then(function (ok) { if (!ok || mode !== 'edit' || !cur || cur.date !== d0 || steps.indexOf(s) < 0 || s.touched && !s.auto || LED && steps[LED.j] === s && LED.typed) { return; } var e0 = edited; if (qtyPut(s)) { s.auto = true; edited = e0; if (stage === 'review') { ledPaint(steps.indexOf(s)); paintReview(); } } });
   }
   function ledRow(j) { return $('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)')[j]; }
   function ledPick(j, quiet) {
