@@ -1191,7 +1191,6 @@ to{transform: none}
 #charts .gs0,#charts .gs1{stop-color: var(--gn)}
 #charts .ln.tot{stroke: var(--g-par);stroke-opacity: 1;stroke-width: 1.5}
 .parA{fill: var(--g-par);fill-opacity: .13}
-.parT{fill: var(--ink);font-size: 12px;font-weight: 600;fill-opacity: .8}
 .ln.fut{stroke: var(--g-fut)}
 .futA{fill: var(--g-fut);fill-opacity: .13}
 .pt.fut{fill: var(--g-fut)}
