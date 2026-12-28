@@ -1231,6 +1231,7 @@ to{transform: none}
 #charts[data-v="month"] .ln.tot{stroke: var(--gray);stroke-width: 2}
 #charts .pt.tot{fill: var(--gray)}
 #charts .mix li.sp + li.sp .mk.flat{background: var(--g-btc)}
+#charts[data-v="trend"][data-place="see"] .still .sel{animation: none}
 .tlM{stroke: var(--ink);stroke-width: 1;stroke-opacity: .32}
 #charts.reading .tlM{stroke-width: 2;stroke-opacity: .9}
 #charts[data-v="trend"][data-place="see"][data-one=""] .plot{cursor: grab}
@@ -1253,8 +1254,8 @@ to{transform: none}
 .fq svg{width: 16px;height: 16px;fill: none;stroke: var(--mute);stroke-width: 2.4;stroke-linecap: round;stroke-linejoin: round;transform: scaleX(-1)}
 .futR input{--tc: var(--g-fut);-webkit-appearance: none;appearance: none;width: 100%;height: var(--tap);margin: 0;background: linear-gradient(var(--mute),var(--mute)) no-repeat calc(12px + (100% - 24px) * var(--zf,0)) 50% / 2px 14px;touch-action: pan-y;cursor: pointer}
 #futB{--tc: var(--g-btc)}
-.futR input::-webkit-slider-runnable-track{height: 4px;border-radius: 2px;background: linear-gradient(90deg,var(--tc) var(--v,50%),var(--fieldLine) var(--v,50%))}
-.futR input::-moz-range-track{height: 4px;border-radius: 2px;background: linear-gradient(90deg,var(--tc) var(--v,50%),var(--fieldLine) var(--v,50%))}
+.futR input::-webkit-slider-runnable-track{height: 4px;border-radius: 2px;background: linear-gradient(90deg,var(--fieldLine) var(--va,0%),var(--tc) var(--va,0%) var(--v,50%),var(--fieldLine) var(--v,50%))}
+.futR input::-moz-range-track{height: 4px;border-radius: 2px;background: linear-gradient(90deg,var(--fieldLine) var(--va,0%),var(--tc) var(--va,0%) var(--v,50%),var(--fieldLine) var(--v,50%))}
 .futR input::-webkit-slider-thumb{-webkit-appearance: none;appearance: none;width: 24px;height: 24px;margin-top: -10px;border: 0;border-radius: 50%;background: var(--tc);box-shadow: 0 0 0 4px var(--paper)}
 .futR input::-moz-range-thumb{width: 24px;height: 24px;border: 0;border-radius: 50%;background: var(--tc);box-shadow: 0 0 0 4px var(--paper)}
 .futR input:focus-visible{outline: 2px solid var(--accent);outline-offset: -8px;border-radius: 12px}

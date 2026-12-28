@@ -219,7 +219,7 @@
     var m = futMon(), p = Math.round(futPct * 100), a = $('futMV'), b = $('futBV'), at = function (v, i) { return ((v - i.min) / (i.max - i.min) * 100).toFixed(1) + '%'; };
     a.textContent = hid() ? DASH_S : vH(m); b.textContent = p === 0 ? '지금 그대로' : (p > 0 ? '+' : '−') + Math.abs(p) + '%';
     $('futM').setAttribute('aria-valuetext', a.textContent); $('futB').setAttribute('aria-valuetext', p === 0 ? '지금 그대로' : '1년에 걸쳐 ' + b.textContent);
-    [['futM', m / 1e4, futMon0() / 1e4], ['futB', p, 0]].forEach(function (z) { var i = $(z[0]); i.style.setProperty('--v', at(z[1], i)); i.style.setProperty('--zf', String((z[2] - i.min) / (i.max - i.min))); }); /* --zf = 지금 자리 눈금 */
+    [['futM', m / 1e4, futMon0() / 1e4], ['futB', p, 0]].forEach(function (z) { var i = $(z[0]); i.style.setProperty('--v', at(Math.max(z[1], z[0] === 'futB' ? 0 : -1), i)); if (z[0] === 'futB') { i.style.setProperty('--va', at(Math.min(z[1], 0), i)); } i.style.setProperty('--zf', String((z[2] - i.min) / (i.max - i.min))); }); /* --zf = 지금 자리 눈금 */
   }
   function tlFacts() { /* 누르면 그 자리로 가는 두 줄 */
     var B = $('futQ'), T = tlT, sig, add = function (n, v, fn, aria) { var b = el('button', 'futR fq', ''); b.type = 'button'; b.appendChild(el('span', 'futK', n)); b.appendChild(el('b', 'futV', v)); b.appendChild(chevIcon()); b.setAttribute('aria-label', aria); b.onclick = function () { buzz(6); fn(); }; B.appendChild(b); };

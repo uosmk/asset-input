@@ -2500,7 +2500,7 @@ curA=(view==='mix'&&mixBy!=='cat')||(view==='trend'&&!!oneA);shownT=trend;axT1=0
 if(jumpAt&&!curA){var jk=trend.dates.indexOf(jumpAt);if(jk>=0){selAt=jk;}jumpAt='';}
 if(jumpAt&&curA&&view==='trend'){var ja=jumpAt;jumpAt='';recOps().forEach(function(o,q){if(o.date===ja){selA=q;}});}
 var mx=$('mix'),mh=mx.hidden?0:mx.offsetHeight;if(mh&&mx.style){mx.style.setProperty('min-height',mh + 'px');}
-mx.hidden=false;mx.textContent='';mx.classList.remove('tgt');$('keys').classList.remove('hide');
+mx.hidden=tlOn();mx.textContent='';mx.classList.remove('tgt');$('keys').classList.remove('hide');
 Array.prototype.forEach.call($('rng').children,function(b){b.setAttribute('aria-pressed',b.dataset.r===range?'true':'false');});
 shown=(view==='trend'?drawTrend():view==='month'?drawMonth():drawMix())||[];
 stepSync();paintHead();cmpRow();
@@ -4505,7 +4505,7 @@ function futFill(){
 var m=futMon(),p=Math.round(futPct*100),a=$('futMV'),b=$('futBV'),at=function(v,i){return((v - i.min)/(i.max - i.min)*100).toFixed(1)+ '%';};
 a.textContent=hid()?DASH_S:vH(m);b.textContent=p===0?'지금 그대로':(p>0?'+':'−')+ Math.abs(p)+ '%';
 $('futM').setAttribute('aria-valuetext',a.textContent);$('futB').setAttribute('aria-valuetext',p===0?'지금 그대로':'1년에 걸쳐 ' + b.textContent);
-[['futM',m / 1e4,futMon0()/ 1e4],['futB',p,0]].forEach(function(z){var i=$(z[0]);i.style.setProperty('--v',at(z[1],i));i.style.setProperty('--zf',String((z[2]- i.min)/(i.max - i.min)));});
+[['futM',m / 1e4,futMon0()/ 1e4],['futB',p,0]].forEach(function(z){var i=$(z[0]);i.style.setProperty('--v',at(Math.max(z[1],z[0]==='futB'?0:-1),i));if(z[0]==='futB'){i.style.setProperty('--va',at(Math.min(z[1],0),i));}i.style.setProperty('--zf',String((z[2]- i.min)/(i.max - i.min)));});
 }
 function tlFacts(){
 var B=$('futQ'),T=tlT,sig,add=function(n,v,fn,aria){var b=el('button','futR fq','');b.type='button';b.appendChild(el('span','futK',n));b.appendChild(el('b','futV',v));b.appendChild(chevIcon());b.setAttribute('aria-label',aria);b.onclick=function(){buzz(6);fn();};B.appendChild(b);};

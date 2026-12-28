@@ -45,6 +45,7 @@ module.exports = {
     ["    p.textContent = ''; var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(150, Math.min(Math.floor(p.clientHeight), Math.round(W * 1.7)));", "    var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(150, Math.floor(p.clientHeight));"]
   ],
   '18-touch.js': [
+    ["    mx.hidden = false; mx.textContent = '';", "    mx.hidden = tlOn(); mx.textContent = '';"],
     ["    var segI = ['trend', 'month', 'mix'].indexOf(view);", "    if (!tlOn()) { futOff(); } graphTint(); var tab = tabNow(), segI = VIEWS.indexOf(tab);"],
     ["b.setAttribute('aria-selected', b.dataset.v === view ? 'true' : 'false'); b.tabIndex = b.dataset.v === view ? 0 : -1; });", "b.setAttribute('aria-selected', b.dataset.v === tab ? 'true' : 'false'); b.tabIndex = b.dataset.v === tab ? 0 : -1; });"],
     ["    $('seg').classList.toggle('hide', place === 'cmp'); ['Seen', 'Cmp'].forEach(function (n) { var on = (n === 'Cmp') === (place === 'cmp'); $('plc' + n).setAttribute('aria-pressed', on ? 'true' : 'false'); });\n", ""],

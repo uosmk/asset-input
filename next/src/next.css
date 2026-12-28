@@ -16,6 +16,7 @@
 #charts[data-v="month"] .ln.net { stroke: var(--g-btc); } #charts[data-v="month"] .pt.net { fill: var(--g-btc); } #charts[data-v="month"] .ln.tot { stroke: var(--gray); stroke-width: 2; } #charts .pt.tot { fill: var(--gray); }
 #charts .mix li.sp + li.sp .mk.flat { background: var(--g-btc); }
 /* 끌어서 보는 시간 줄 */
+#charts[data-v="trend"][data-place="see"] .still .sel { animation: none; } /* 끄는 동안 점이 깜빡이지 않게 */
 .tlM { stroke: var(--ink); stroke-width: 1; stroke-opacity: .32; } #charts.reading .tlM { stroke-width: 2; stroke-opacity: .9; } #charts[data-v="trend"][data-place="see"][data-one=""] .plot { cursor: grab; }
 .tlF0 { stop-color: var(--paper); stop-opacity: 0; } .tlF1 { stop-color: var(--paper); stop-opacity: 1; } .tick.yr { fill: var(--ink); font-weight: 650; }
 .futL { stroke: var(--mute); stroke-width: 1.5; stroke-opacity: .7; } .futT { fill: var(--mute); }
@@ -28,8 +29,8 @@
 .futR.fq { grid-template-columns: auto minmax(0, 1fr) 16px; width: 100%; padding: 0; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink); font-family: inherit; text-align: left; }
 .fq svg { width: 16px; height: 16px; fill: none; stroke: var(--mute); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transform: scaleX(-1); }
 .futR input { --tc: var(--g-fut); -webkit-appearance: none; appearance: none; width: 100%; height: var(--tap); margin: 0; background: linear-gradient(var(--mute), var(--mute)) no-repeat calc(12px + (100% - 24px) * var(--zf, 0)) 50% / 2px 14px; touch-action: pan-y; cursor: pointer; } #futB { --tc: var(--g-btc); }
-.futR input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--tc) var(--v, 50%), var(--fieldLine) var(--v, 50%)); }
-.futR input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--tc) var(--v, 50%), var(--fieldLine) var(--v, 50%)); }
+.futR input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--fieldLine) var(--va, 0%), var(--tc) var(--va, 0%) var(--v, 50%), var(--fieldLine) var(--v, 50%)); }
+.futR input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--fieldLine) var(--va, 0%), var(--tc) var(--va, 0%) var(--v, 50%), var(--fieldLine) var(--v, 50%)); }
 .futR input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -10px; border: 0; border-radius: 50%; background: var(--tc); box-shadow: 0 0 0 4px var(--paper); }
 .futR input::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--tc); box-shadow: 0 0 0 4px var(--paper); }
 .futR input:focus-visible { outline: 2px solid var(--accent); outline-offset: -8px; border-radius: 12px; }
