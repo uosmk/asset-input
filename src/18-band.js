@@ -38,6 +38,6 @@
   }
   function spanSay(a, b) { /* 기간을 짧은 말로: 7달, 2년, 2년 3달 */ var n = Math.max(1, Math.round((b - a) / 86400000 / MON)), y = Math.floor(n / 12), m = n % 12; return (y ? y + '년' : '') + (y && m ? ' ' : '') + (m ? m + '달' : ''); }
   /* 세로 눈금: 보이는 돈의 폭에 맞는 딱 떨어지는 금액 서너 개. 달러로 볼 때는 달러로 딱 떨어지게 */
-  function axStep(lo, hi, n) { var u = usd() ? FX.r : 1, r = (hi - lo) / u / n, p = Math.pow(10, Math.floor(Math.log(Math.max(r, 1e-6)) / Math.LN10)), m = r / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p * u; }
+  function axStep(lo, hi, n) { var u = usd() ? FX.r : 1, r = (hi - lo) / u / n, p = Math.pow(10, Math.floor(Math.log(Math.max(r, 1e-6)) / Math.LN10)), m = r / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p * u; }
   function axList(lo, hi, n) { var s = axStep(lo, hi, n), o = []; for (var v = Math.ceil(lo / s - 1e-9) * s; v <= hi + s * 1e-6 && o.length < 9; v += s) { o.push(Math.abs(v) < s / 1e3 ? 0 : v); } return o; }
   function axSay(v) { if (hid()) { return ''; } if (!v) { return '0'; } var a = Math.abs(v); if (usd()) { var d = Math.round(a / FX.r); return (v < 0 ? '−' : '') + '$' + (d >= 1e6 ? (Math.round(d / 1e4) / 100).toLocaleString('en-US') + 'M' : d >= 1e4 ? (Math.round(d / 100) / 10).toLocaleString('en-US') + 'k' : d.toLocaleString('en-US')); } return a >= 1e8 ? (v < 0 ? '−' : '') + (Math.round(a / 1e6) / 100).toLocaleString('ko-KR') + '억' : short(v); }
