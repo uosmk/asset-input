@@ -115,25 +115,20 @@
 .hCs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s2); margin-top: var(--s1); }
 .hCe { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; min-height: var(--tap); padding: 0; border: 0; background: transparent; color: var(--mute); font: inherit; font-size: 13px; line-height: 1.35; font-weight: 650; text-align: left; font-variant-numeric: tabular-nums; }
 .hCe span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hCe b { color: var(--ink); font-size: 15px; font-weight: 750; letter-spacing: -0.01em; }
-.hRow { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; height: 40px; }
-.hRg { display: flex; margin-left: calc(-1 * var(--s1)); } .hRg button { position: relative; height: 40px; min-width: 48px; padding: 0 var(--s1); border: 0; background: transparent; color: var(--mute); font: inherit; font-size: 13px; font-weight: 650; }
-.hRg button::before, .hNow::before { content: ""; position: absolute; inset: -4px 0; } .hRg button[aria-pressed="true"] { color: var(--ink); font-weight: 750; }
-.hRg button[aria-pressed="true"]::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: 24px; height: 2px; margin-left: -12px; border-radius: 1px; background: currentColor; }
-.hTl { display: flex; align-self: start; margin: -8px -8px 0 0; }
-.hTl .tool.ico { display: grid; place-items: center; width: 40px; height: var(--tap); padding: 0; border: 0; border-radius: 20px; background: transparent; color: var(--ink); font-size: 18px; font-weight: 750; }
-.hTl .tool.ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.hTl .tool.ico:active { background: var(--accent-soft); }
+.hNl svg { width: 12px; height: 12px; margin-left: 2px; vertical-align: -1.5px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+.hTl { position: relative; display: flex; align-self: start; gap: var(--s1); margin: -6px 0 0; height: 28px; }
+.hPl { position: relative; height: 28px; min-width: 44px; padding: 0 10px; border: 0; border-radius: 9px; background: var(--accent-soft); color: var(--ink); font: inherit; font-size: 13px; font-weight: 650; } .hPl::before { content: ""; position: absolute; inset: -10px -4px; } .hPl[hidden] { display: none; }
+#hEye { display: none; } #app .top:has(#homeBtn[aria-current="page"]) #hEye { display: grid; } #app[data-look="a"] .top:has(#homeBtn[aria-current="page"]) #chartBtn { display: none; }
 .hSp { grid-column: 1 / -1; height: 160px; margin: var(--s1) calc(-1 * var(--s2)) 0; touch-action: pan-y; cursor: grab; outline-offset: -2px; }
 .hSp svg { display: block; overflow: hidden; }
-#app[data-look="c"] .hSp, #app[data-look="c"] .hCs, #app[data-look="c"] .hRow { display: none; }
-.hNow { position: relative; height: 40px; }
+#app[data-look="c"] .hSp, #app[data-look="c"] .hCs { display: none; }
 .hSp { --g-btc: #cf7212; } :root[data-dark] .hSp { --g-btc: #d07f22; }
 .haL { fill: none; stroke: var(--g-net); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .haL.glow { stroke-width: 11; opacity: .12; } .haL.est { stroke: var(--g-fut); stroke-width: 2.5; stroke-dasharray: .1 6.5; } .haL.k2 { stroke: var(--g-btc); stroke-width: 2.5; }
 .haA { fill: var(--g-net); fill-opacity: .3; } .haA.est, .haA.k3 { fill: var(--g-fut); fill-opacity: .14; } .haA.k2 { fill: var(--g-btc); fill-opacity: .3; } .haC { stroke: var(--g-net); stroke-linecap: round; } .haC.est { stroke: var(--g-fut); opacity: .45; }
 .haDim .haL { opacity: .3; } .haDim .haL.est { opacity: 1; } .haDim .haA { fill-opacity: .1; } .haDim .haC { opacity: .3; }
 .haB { fill: var(--g-fut); fill-opacity: .1; } .haG { stroke: var(--mute); stroke-width: 1; stroke-dasharray: 2 4; opacity: .7; } .haWh { stop-color: #fff; } .haK2 { stop-color: var(--ink); }
 .haD circle { fill: var(--g-net); stroke: var(--paper); stroke-width: 3; } .haD .haD2 { fill: var(--g-net); fill-opacity: .18; stroke: none; } .haD.est circle { fill: var(--paper); stroke: var(--g-fut); stroke-width: 3.5; } .haD.est .haD2 { fill: var(--g-fut); stroke: none; }
-.haE { fill: var(--g-fut); stroke: var(--g-fut); stroke-width: 1.2; } .haH { fill: var(--g-fut); stroke: var(--paper); stroke-width: 2; } .haH2 { fill: var(--g-fut); fill-opacity: .2; } .haS { stop-color: var(--paper); }
+.haE { fill: var(--paper); stroke: var(--g-fut); stroke-width: 2.5; } .haE.on { fill: var(--g-fut); stroke: var(--paper); stroke-width: 2; } .haEn { font-size: 11px; font-weight: 750; fill: var(--paper); } .haEb { stroke: var(--g-fut); stroke-width: 3; stroke-linecap: round; } .haH { fill: var(--g-fut); stroke: var(--paper); stroke-width: 2; } .haH2 { fill: var(--g-fut); fill-opacity: .2; } .haS { stop-color: var(--paper); }
 .haT { font-size: 11px; font-weight: 650; fill: var(--mute); } .haV { font-size: 14px; font-weight: 750; fill: var(--ink); font-variant-numeric: tabular-nums; } .hSp .halo { stroke: var(--paper); stroke-width: 4; paint-order: stroke; stroke-linejoin: round; }
 .haO circle { fill: var(--g-net); stroke: var(--paper); stroke-width: 2; } .haR { fill: none; stroke: var(--fieldLine); stroke-width: 1; } .haR.on { stroke: var(--mute); }
 .haK rect { fill: var(--ink); stroke: var(--paper); stroke-width: 2; } .haK path { fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -146,9 +141,9 @@
 .hA .dnl.two .row { position: relative; min-height: 0; max-height: none; height: var(--rh, 48px); padding-top: 0; padding-bottom: 0; gap: 0; line-height: 1.2; }
 .hA .dnl.two .rowB .n { min-width: 0; font-size: var(--f1); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hA .dnl.two .row .n .aic { width: var(--ic); height: var(--ic); margin-right: 6px; vertical-align: -4px; } .hA .dnl.two .rowB .v { font-size: var(--f2); line-height: 1.2; } .hA .dnl.two .rowB .va { white-space: nowrap; } .hA .dnl.two .m3 .vd { font-size: 12px; }
 .dB { position: absolute; right: 0; bottom: -1px; width: var(--w, 0%); min-width: 2px; height: 2px; border-radius: 1px; background: var(--plus); } .dB.down { background: var(--minus); } .dB.none { display: none; }
-.addR { display: flex; align-items: center; width: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--mute); font: inherit; font-size: 13px; font-weight: 650; text-align: left; } .hRow.low { display: none; }
+.addR { display: flex; align-items: center; width: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--mute); font: inherit; font-size: 13px; font-weight: 650; text-align: left; }
 /* 저장한 뒤의 홈: 오른쪽 위에 동전, 아래에 되돌리기 */
-#app.haSv .hTl .tool { display: none; } .hTl .tow { --p: 6px; width: 56px; height: 64px; margin: 0 var(--s1) 0 0; align-items: flex-end; } .hTl .towT { display: none; } .hTl .towS { --p: 6px; width: 56px; height: calc(var(--n) * var(--p) + 4px); } .hTl .towS i { left: 6px; bottom: calc(var(--i) * var(--p)); width: 44px; height: 8px; transform: translateX(var(--x)); }
+#app.haSv .hPl { display: none; } .hTl .tow { --p: 6px; width: 56px; height: 64px; margin: -4px 0 0; align-items: flex-end; } .hTl .towT { display: none; } .hTl .towS { --p: 6px; width: 56px; height: calc(var(--n) * var(--p) + 4px); } .hTl .towS i { left: 6px; bottom: calc(var(--i) * var(--p)); width: 44px; height: 8px; transform: translateX(var(--x)); }
 #app[data-look="a"].haSv .balW { display: none; }
 /* 기록장 */
 .ledH { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 84px 108px; column-gap: var(--s1); padding-bottom: var(--s1); font-size: 12px; font-weight: 650; color: var(--mute); text-align: right; }
