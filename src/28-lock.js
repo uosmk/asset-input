@@ -111,7 +111,7 @@
       lockBusy = false; pinBuf = ''; drawDots();
       if (res.ok && viaLoad) { takeSess(res); lockThen = null; hideLock(); boxesLoad().then(function () { initFresh(res.data); qCheck(); }); return; }
       if (!res.ok && viaLoad && res.error === 'sheet') { /* 증명은 맞았고 시트만 못 읽었어요 */
-        lockThen = null; hideLock(); $('rows').textContent = ''; setTitle('불러오지 못했어요', false); retryBtn(); say(failText(res), 'bad'); return;
+        lockThen = null; hideLock(); $('rows').textContent = ''; setTitle('자산 기록', false); retryBtn(); say(failText(res), 'bad'); return;
       }
       if (res.ok) {
         if (res.data && typeof res.data.exp === 'number') { S.exp = res.data.exp; }

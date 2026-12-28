@@ -45,7 +45,7 @@
             ys.slice(-4).forEach(function (q) { var b = el('button', '', String(q)); b.type = 'button'; b.setAttribute('aria-pressed', q === y ? 'true' : 'false'); b.onclick = function () { if (q === y) { return; } y = q; buzz(6); paint(); body.querySelector('[aria-pressed="true"]').focus(); }; g.appendChild(b); });
             body.appendChild(g);
           }
-          body.appendChild(el('p', 'yrV ' + cls(r.chg), (r.chg === 0 ? '±0' : vS(r.chg)) + vU()));
+          body.appendChild(el('p', 'yrV ' + cls(r.chg), r.chg === 0 ? '±0' : vS(r.chg)));
           if (r.pct !== null) { body.appendChild(el('p', 'yrS ' + cls(r.chg), (r.pct >= 0 ? '+' : '−') + Math.abs(Math.round(r.pct * 10) / 10) + '%')); }
           var dl = el('ul', 'yrL');
           var add = function (k, v, c) { var li = el('li', ''); li.appendChild(el('span', 'k', k)); li.appendChild(el('span', 'v' + (c ? ' ' + c : ''), v)); dl.appendChild(li); };

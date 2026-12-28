@@ -17,7 +17,7 @@
   function ledRow(j) { return $('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)')[j]; }
   function ledPick(j, quiet) {
     if (busy || !steps[j]) { return; } if (LED && LED.j === j) { ledShut(); return; } var up = !LED, s = steps[j], was = LED; LED = { j: j, typed: false, op: '', ov: null, ask: false }; if (was) { ledPaint(was.j); } if (!quiet) { buzz(6); }
-    [].forEach.call($('rows').querySelectorAll('.rr.pick'), function (r) { r.classList.remove('pick'); }); var r = ledRow(j); if (r) { r.classList.add('pick'); }
+    [].forEach.call($('rows').querySelectorAll('.rr.pick'), function (r) { r.classList.remove('pick'); }); var r = ledRow(j); if (r) { ledPaint(j); }
     var old = $('ledP'); if (old) { old.remove(); } var P = el('div', 'ledP'); P.id = 'ledP'; var bar = el('div', 'ledB'), pad = el('div', 'kp ledK');
     var chip = function (t, fn, id, say) { var b = el('button', 'kb', t); b.type = 'button'; b.id = id; if (say) { b.setAttribute('aria-label', say); } b.onclick = function () { buzz(6); fn(); }; bar.appendChild(b); };
     if (s.prev !== null) { chip('지난번 ' + short(s.prev), function () { ledPut(s.prev); ledGap(s, false); }, 'ledPrev', '지난번 금액 ' + fmt(s.prev) + '원 그대로'); }

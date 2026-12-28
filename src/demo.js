@@ -21,7 +21,7 @@
   if (localStorage.getItem('asset.days') === null) { localStorage.setItem('asset.days', JSON.stringify([{ n: '전역', d: '2027-02-15' }, { n: '복학', d: '2027-03-02' }])); } /* 지어낸 날짜 */
   window.google = { accounts: { id: {
     initialize: function (o) { this.cb = o.callback; },
-    renderButton: function () {},
+    renderButton: function (box) { var b = document.createElement('button'), me = this; b.type = 'button'; b.className = 'save'; b.textContent = '로그인 (시험)'; b.onclick = function () { me.cb({ credential: token }); }; box.textContent = ''; box.appendChild(b); }, /* 진짜 앱에는 구글이 그리는 버튼이 와요 */
     prompt: function () { var cb = this.cb; if (q.indexOf('login') < 0) { setTimeout(function () { cb({ credential: token }); }, 50); } },
     disableAutoSelect: function () {}
   } } };

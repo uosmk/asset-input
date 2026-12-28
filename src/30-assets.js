@@ -141,7 +141,7 @@
     var lv = { list: 0, add: 1, edit: 1, check: 2 }, dir = lv[mgView] > lv[mgWas] ? 'F' : lv[mgView] < lv[mgWas] ? 'B' : '', bd = $('mgBody'); mgWas = mgView; if (dir) { bd.removeAttribute('data-sw'); void bd.offsetWidth; bd.setAttribute('data-sw', dir); }
     var body = $('mgBody'), btns = $('mgBtns'); body.textContent = ''; btns.textContent = '';
     var M = mgM();
-    $('mgT').textContent = mgView === 'add' ? '자산 더하기' : mgView === 'edit' ? '자산 고치기' : mgView === 'check' ? '이렇게 더할까요?' : '자산 관리';
+    $('mgT').textContent = mgView === 'add' ? '자산 더하기' : mgView === 'edit' ? '자산 고치기' : mgView === 'check' ? '이렇게 더할까요?' : '자산';
     if (!M) { body.appendChild(el('p', 'mgNote', '서버를 새 버전으로 올리면 여기서 자산을 더하고 뺄 수 있어요.')); return; }
     if (mgView === 'add') { mgRenderAdd(body, btns, focus); return; }
     if (mgView === 'edit') { mgRenderEdit(body, btns, focus); return; }
@@ -299,9 +299,8 @@
     var a = mgM().list.filter(function (x) { return x.name === mgForm.edit; })[0]; if (!a) { mgView = 'list'; mgRender(focus); return; }
     if (mgEndFor === a.name) { body.appendChild(mgEndPanel(a, btns)); $('mgT').textContent = a.end ? '종료일' : '자산 빼기'; return; }
     fName(body, a.name); fCat(body, a.cat); fWon(body, monName(mgForm.cat), 'mgMon', 'monthly', '없으면 비워 두세요'); if (mgFull()) { fShareEdit(body, a); fStartEdit(body, a); }
-    body.appendChild(mgBtn(a.end ? dlong(a.end) + '까지 기록' : '이 자산 빼기', 'ghost wide', function () { mgEndFor = a.name; mgSay(''); mgRender(false); $('mgEndD').focus(); }, !mgM().on));
-    var row = el('div', 'pair');
-    row.appendChild(mgBtn('목록으로', 'ghost', mgBack));
+    body.appendChild(mgBtn(a.end ? dlong(a.end) + '까지 기록' : '이 자산 빼기', 'ghost wide danger', function () { mgEndFor = a.name; mgSay(''); mgRender(false); $('mgEndD').focus(); }, !mgM().on));
+    var row = el('div', 'one');
     row.appendChild(mgBtn('저장', 'save', function () {
       var nm = mgForm.name.replace(/\s+/g, ' ').trim(), set = {}, e = mgNameErr(nm, a.name);
       if (!e && nm !== a.name && Q.count()) { e = '맡긴 기록을 먼저 올린 뒤에 바꿀 수 있어요.'; }
@@ -343,8 +342,7 @@
     st.setAttribute('aria-describedby', T.err.id);
     if (onLast(mgForm.start)) { fWon(body, dshort(mgForm.start) + (catDebt(mgForm.cat) ? ' 남은 빚' : ' 금액'), 'mgVal', 'value', '이미 적은 날이라 그날 금액이 필요해요'); }
     if (mgEdits()) { fWon(body, monName(mgForm.cat), 'mgMon', 'monthly', '없으면 비워 두세요'); }
-    var row = el('div', 'pair');
-    row.appendChild(mgBtn('목록으로', 'ghost', mgBack));
+    var row = el('div', 'one');
     row.appendChild(mgBtn('다음', 'save', function () {
       mgErrs = mgCheck();
       var keys = ['name', 'cat', 'share', 'start', 'value'].filter(function (k) { return mgErrs[k]; });
@@ -376,6 +374,6 @@
     btns.appendChild(row);
     if (focus) { go.focus(); }
   }
-  $('mgClose').onclick = function () { closeMg(false); };
+  $('mgClose').onclick = function () { if (mgBusy) { return; } if (mgView === 'list') { closeMg(false); } else if (mgEndFor && mgView === 'edit') { mgEndFor = ''; mgSay(''); mgRender(true); } else { mgBack(); } }; /* 머리의 ‹ 하나로 한 겹씩 */
   document.addEventListener('keydown', function (e) { if (mgOpen && !lockMode && e.key === 'Escape') { if (mgView !== 'list') { mgBack(); } else { closeMg(false); } } });
 
