@@ -122,7 +122,7 @@
       var w = t >= 1 ? to : { t0: m(a.t0, to.t0), t1: m(a.t1, to.t1), lo: m(a.lo, to.lo), hi: m(a.hi, to.hi), v: to.v.map(function (y, i) { return y === null || va[i] === null || va[i] === undefined ? y : m(va[i], y); }) }; w.key = key; ST.vw = w; stLine(ST.T, stPos(ST.T), w); if (t < 1) { ST.raf = requestAnimationFrame(step); }
     }; step(performance.now());
   }
-  var ST_P = 16, ST_L = 60, ST_T = 30, ST_B = 24; /* ST_L 왼쪽 금액 눈금 자리 */
+  var ST_P = 16, ST_L = 64, ST_T = 30, ST_B = 24; /* ST_L 왼쪽 금액 눈금 자리 */
   function stBox(label, cl) { var p = $('plot'), W = Math.max(240, p.clientWidth), H = Math.max(100, p.clientHeight), s = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img', 'aria-label': label, 'class': cl || '' }); p.textContent = ''; p.appendChild(s); return { s: s, W: W, H: H, b: H - ST_B }; }
   function stText(s, t, x, y, an, c) { var n = sv('text', { x: x.toFixed(1), y: y.toFixed(1), 'text-anchor': an, 'class': c }, s); n.textContent = t; return n; }
   function stLine(T, P, w, enter) {
@@ -149,7 +149,7 @@
     [[mx, -10], [mn, 18]].forEach(function (z) { var X = x(T.t[z[0]]), Y = y(T.v[z[0]]) + z[1], t = vH(T.v[z[0]]), h = tw(t, 12) / 2; if (z[0] === P.i || Math.abs(X - x(T.t[P.i])) < h + 14 && Math.abs(Y - y(T.v[P.i])) < 26 || Y > B.b - 2) { return; } stText(s, t, Math.max(ST_L + h, Math.min(B.W - ST_P - h, X)), Y, 'middle', 'stE'); }); 
   }
   function stGrid(s, B, lo, hi, y) { /* 세로축: 옅은 가로 금과 왼쪽 금액 */
-    var g = sv('g', {}, s); return axList(lo, hi, 3.2).map(function (v) { return [v, y(v)]; }).filter(function (q) { return q[1] > 20 && q[1] < B.b - 3; }).map(function (q) { sv('line', { x1: ST_L, x2: B.W, y1: q[1].toFixed(1), y2: q[1].toFixed(1), 'class': 'haY' }, g); var t = axSay(q[0]); if (t) { stText(g, t, ST_P, q[1] + 4, 'start', 'stY'); } return q; });
+    var g = sv('g', {}, s); return axList(lo, hi, Math.max(2, Math.min(3.4, B.b / 46))).map(function (v) { return [v, y(v)]; }).filter(function (q) { return q[1] > 20 && q[1] < B.b - 3; }).map(function (q) { sv('line', { x1: ST_L, x2: B.W, y1: q[1].toFixed(1), y2: q[1].toFixed(1), 'class': 'haY' }, g); var t = axSay(q[0]); if (t) { stText(g, t, ST_P, q[1] + 4, 'start', 'stY'); } return q; });
   }
 
   function stTicks(s, B, w, x) { /* 아래 날짜: 글자가 붙지 않을 간격으로. 1월에는 해 */

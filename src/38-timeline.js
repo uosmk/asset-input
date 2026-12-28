@@ -9,7 +9,7 @@
      HA: T 자료 · m 손잡이의 시각 · k 가장 가까운 날 · pm 한 달의 폭 · f 전체로 본 정도(0~1) */
   /* 화면 48: 보는 기간은 1년·3년·전체 말고도 아래 띠에서 시작과 끝을 바로 정할 수 있어요(haR 'own', wa~wb). 그때는 전체처럼 종이가 가만히 있고 손잡이가 움직여요.
      왼쪽에 금액 눈금, 기록한 날마다 작은 점, 띠 아래에 시작·끝과 그 사이 바뀐 돈 */
-  var HA = null, HA_X = 0.62, HA_B = 28, HA_BD = 68, HA_L = 60, HA_R = 24, haBand = null, haPre = '1', haOwn = null, haFold = null, haSv = null, haBack = null, haR = (function () { var r = pref('asset.hR', '1'); return /^(1|3|all)$/.test(r) ? r : '1'; })();
+  var HA = null, HA_X = 0.62, HA_B = 28, HA_BD = 68, HA_L = 64, HA_R = 24, haBand = null, haPre = '1', haOwn = null, haFold = null, haSv = null, haBack = null, haR = (function () { var r = pref('asset.hR', '1'); return /^(1|3|all)$/.test(r) ? r : '1'; })();
   function haEnd(T) { var t = Math.max(T.hit0 === null ? 0 : T.hit0, nth1(T.S.t, 24)); return T.ah.filter(function (k) { return T.t[k] <= Math.min(nth1(T.S.t, 60), t + 190 * futMs); }); }
   function haVals(T, k) { /* 그날의 자산별 금액. 앞날은 매달 넣는 돈만 더한 예상 */
     if (k < T.n0) { var r = recList().filter(function (o) { return o.date === T.dates[k]; })[0]; return r ? r.vals : null; }
@@ -23,7 +23,7 @@
     var r = $('rows'), sp = $('hSp'), l = r.querySelector('.dn .dnl'), tot = r.clientHeight + sp.clientHeight, B = l ? [].slice.call(l.querySelectorAll('.rowB')) : [], n = B.length; if (!n || !r.clientHeight) { return; } l.classList.add('two');
     var ex = 0; [].forEach.call(l.parentNode.children, function (c) { if (c !== l && !c.classList.contains('dsp')) { ex += c.offsetHeight + 16; } });
     if (!haFold || haFold.n !== n || Math.abs(haFold.tot - tot) > 3 && !(HA && HA.g) && !fdMoving()) {
-      var av = tot - 12 - ex, R = Math.max(40, Math.min(60, Math.floor((av - 28) * 0.6 / 5))), ch = Math.max(96, av - Math.max(R * 5, Math.ceil(n / 2) * HA_ROW) - 1); haFold = { bd: ch >= 210 ? HA_BD : 0, cols: haFold ? haFold.cols : 0, n: n, tot: tot, L: Math.max(120, Math.min(Math.max(R * 5, Math.ceil(n / 2) * HA_ROW), av - ch)), ch: ch, A: av }; sp.style.setProperty('--ch', ch + 'px');
+      var av = tot - 12 - ex, R = Math.max(40, Math.min(60, Math.floor((av - 28) * 0.6 / 5))), ch = Math.max(96, av - Math.max(R * 5, Math.ceil(n / 2) * HA_ROW) - 1); haFold = { bd: ch >= 210 ? HA_BD : 0, cols: haFold ? haFold.cols : 0, n: n, tot: tot, L: Math.max(120, Math.min(Math.max(R * 5, Math.ceil(n / 2) * HA_ROW), av - ch)), ch: ch, A: av }; sp.style.setProperty('--ch', ch + 'px'); $('hBd').hidden = !haFold.bd; /* 아주 작은 폰에는 띠 대신 두 손가락 */
     }
     var F = haFold, wide = !$('app').classList.contains('hF') || !l.classList.contains('one'), cols = wide ? l.children.length > 2 && l.children[2].offsetTop === l.children[0].offsetTop ? 3 : 2 : F.cols || 2, N = Math.ceil(n / cols), h = Math.max(HA_ROW, Math.floor(F.L / Math.max(5, N) * 10) / 10), z = h < 40 ? [12, 14, 16] : h < 46 ? [13, 15, 18] : [14, 16, 20];
     var one = F.A / n >= 30, h1 = one ? Math.min(112, Math.floor(F.A / n * 10) / 10) : Math.max(h, Math.min(N < 3 ? 128 : FD_ROW, Math.floor(F.A / N * 10) / 10)), S = Math.max(1, Math.min(1.46, 1 + (h1 / h - 1) * 0.72)), q = Math.min(1, (h1 - 30) / 34), e = Math.max(0, Math.min(1, (h1 - 64) / 32));
@@ -121,7 +121,7 @@
     h.ar[0].setAttribute('opacity', h.m <= haLim()[0] + 1 ? 0.3 : 1); h.ar[1].setAttribute('opacity', h.m >= haLim()[1] - 1 ? 0.3 : 1); haEvPaint(off, mx); return { cv: cv, dy: dy, mx: mx, est: est, gy: gy };
   }
   function haAxis(on) { /* 왼쪽 금액 눈금. 위아래 끝에 닿으면 쉬어요 */
-    var h = HA, l = axList(h.lo, h.hi, 4); h.yg.setAttribute('opacity', on(0.55, 0.9)); h.yq.setAttribute('opacity', on(0.55, 0.9)); h.yl.setAttribute('opacity', on(0.55, 0.9));
+    var h = HA, l = axList(h.lo, h.hi, Math.max(2, Math.min(4, h.base / 44))); h.yg.setAttribute('opacity', on(0.55, 0.9)); h.yq.setAttribute('opacity', on(0.55, 0.9)); h.yl.setAttribute('opacity', on(0.55, 0.9));
     h.yt.forEach(function (o, i) { var v = l[i], y = v === undefined ? -99 : haYv(v), off = y < 14 || y > h.base * h.q - 4, t = off ? '' : axSay(v); o.l.setAttribute('visibility', off ? 'hidden' : 'inherit'); o.l.setAttribute('transform', 'translate(0 ' + y.toFixed(1) + ')'); if (o.t.textContent !== t) { o.t.textContent = t; } o.t.setAttribute('y', (y + 4).toFixed(1)); });
   }
   function haCap() { /* 띠 아래: 시작, 그사이 바뀐 돈, 끝. 끝이 앞날이면 예상 */
