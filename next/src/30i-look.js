@@ -205,7 +205,8 @@
       if (pin && (e.pointerId === pin.a.id || e.pointerId === pin.b.id)) { pin = null; swAt = Date.now(); if (HA) { HA.g = null; var best = ['1', '3', 'all'].reduce(function (x, r) { return Math.abs(Math.log(haPm(r) / HA.pm)) < Math.abs(Math.log(haPm(x) / HA.pm)) ? r : x; }, '1'); haRange(best); } return; }
       if (!st || e.pointerId !== st.id) { return; } var q = st; st = null; if (!HA) { return; } HA.g = null;
       if (q.on) { swAt = Date.now(); var f = q.v[0], dt = e.timeStamp - f[0], v = !cancel && dt > 8 && dt < 220 ? dir() * (e.clientX - f[1]) / dt * 1000 : 0, T = HA.T; haGo(tlNear(T, Math.max(T.t0, Math.min(T.t1, HA.m - v * 0.499 / HA.px))), -v / HA.px); return; }
-      if (q.sp && !cancel && Math.abs(e.clientX - q.x) <= 10 && Math.abs(e.clientY - q.y) <= 10) { buzz(6); haGo(tlNear(HA.T, HA.m + (e.clientX - sp.getBoundingClientRect().left - haMx()) / HA.px), 0); }
+      if (q.sp && !cancel && Math.abs(e.clientX - q.x) <= 10 && Math.abs(e.clientY - q.y) <= 10) { buzz(6); var X = e.clientX - sp.getBoundingClientRect().left - haMx() + HA.x(HA.m), ev = null; (HA.ev || []).forEach(function (o) { if (X > o.x0 - 14 && X < o.x1 + 14 && o.ev.length > 1) { ev = o.ev.filter(function (z) { return z.t > HA.m + 1; })[0] || o.ev[0]; } }); /* 모인 점은 누를 때마다 다음 일로 */
+        haGo(ev ? HA.T.t.indexOf(ev.t) : tlNear(HA.T, HA.m + (X - HA.x(HA.m)) / HA.px), 0); }
     };
     window.addEventListener('pointerup', function (e) { end(e, false); }); window.addEventListener('pointercancel', function (e) { end(e, true); });
     window.addEventListener('resize', function () { if (HA && mode === 'home' && lookV === 'a') { haFit(); fitList(); HA.pm = haPm(haR); haDraw(); haPaint(true); } });

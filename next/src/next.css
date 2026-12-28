@@ -19,8 +19,7 @@
 #charts[data-v="trend"][data-place="see"] .still .sel { animation: none; } /* 끄는 동안 점이 깜빡이지 않게 */
 .tlM { stroke: var(--ink); stroke-width: 1; stroke-opacity: .32; } #charts.reading .tlM { stroke-width: 2; stroke-opacity: .9; } #charts[data-v="trend"][data-place="see"][data-one=""] .plot { cursor: grab; }
 .tlF0 { stop-color: var(--paper); stop-opacity: 0; } .tlF1 { stop-color: var(--paper); stop-opacity: 1; } .tick.yr { fill: var(--ink); font-weight: 650; }
-.futL { stroke: var(--mute); stroke-width: 1.5; stroke-opacity: .7; } .futT { fill: var(--mute); }
-.futL.on { stroke: var(--ink); stroke-opacity: 1; } .futT.on, .evT.on { fill: var(--ink); }
+.futT { fill: var(--paper); stroke: var(--g-fut); stroke-width: 2.5; } .futT.on { fill: var(--g-fut); } .evT.on { fill: var(--ink); }
 .futC { --o: 0; position: relative; flex: none; height: 96px; margin-top: var(--s1); }
 .futQ, .futS { position: absolute; inset: 0; } .futQ { opacity: calc(1 - var(--o) * 2); } .futS { opacity: calc(var(--o) * 2 - 1); }
 .futC:not(.ahead) .futS, .futC.ahead .futQ { visibility: hidden; }

@@ -169,7 +169,7 @@
     T.rec.forEach(function (q) { if (memoOf(T.dates[q]) && x(T.t[q]) > f.l) { sv('path', { d: 'M' + x(T.t[q]).toFixed(1) + ',' + (f.H - f.b - 1) + 'l3,-4l-3,-4l-3,4Z', 'class': 'mtick' }, g); } });
     sv('rect', { x: f.W - 30, y: 0, width: 31, height: f.H - f.b, fill: 'url(#tlF)' }, svg); /* 오른쪽 끝이 흐려져서 더 이어진다는 걸 보여요 */
     labelsY(svg, f, ticks, y);
-    var mx = x(s.m), my = y(tlY(T, s.m)), used = tlFlags(svg, f, T, x, k);
+    var mx = x(s.m), my = y(tlY(T, s.m)), used = tlFlags(svg, f, T, x, k, y);
     sv('line', { x1: mx.toFixed(1), x2: mx.toFixed(1), y1: 6, y2: f.H - f.b, 'class': 'tlM' }, svg);
     dot(svg, mx.toFixed(1), my.toFixed(1), s.m > T.t[T.last] + 1 ? 'pt fut' : 'pt net');
     tlLabels(svg, f, T, s, x, y, both, k, mx, my, moving, used);
@@ -194,16 +194,12 @@
     var g = sv('g', { 'class': 'grid' }, svg), pm = (x(MON * futMs) - x(0)), st = [1, 3, 6, 12, 24, 60].filter(function (n) { return n * pm >= 46; })[0] || 120, a = new Date(s.L), n = a.getUTCFullYear() * 12 + a.getUTCMonth(), z = new Date(s.L + s.sp), e = z.getUTCFullYear() * 12 + z.getUTCMonth();
     for (n = Math.floor(n / st) * st; n <= e; n += st) { var xx = x(Date.UTC(Math.floor(n / 12), n % 12, 1)); if (xx < f.l + 8 || xx > f.W - 14) { continue; } sv('text', { x: xx.toFixed(1), y: f.H - 6, 'text-anchor': 'middle', 'class': 'tick' + (n % 12 ? ' mo' : ' yr') }, g).textContent = n % 12 ? n % 12 + 1 + '월' : Math.floor(n / 12) % 100 + '년'; }
   }
-  function tlFlags(svg, f, T, x, sel) { /* 바닥에 꽂힌 깃발. 붙어 있으면 앞의 것이 한 칸 높이 서요 */
-    var ev = T.evs.map(function (e) { return { n: e.n, x: x(e.t), w: tw(e.n, 12) + 11, on: T.t[sel] === e.t, lv: 0 }; }).filter(function (e) { return e.x < f.W - 18 && e.x > f.l + 2; });
-    for (var j = ev.length - 1; j >= 0; j--) { for (var k = j + 1; k < ev.length; k++) { if (ev[k].x < ev[j].x + ev[j].w + 6 && ev[j].lv <= ev[k].lv) { ev[j].lv = ev[k].lv + 1; } } }
-    if (!ev.length) { return; } var base = f.H - f.b, g = sv('g', { 'class': 'futF' }, svg);
-    ev.forEach(function (e) {
-      var ty = base - 20 - Math.min(e.lv, 3) * 18, left = e.x + e.w > f.W - 4; sv('path', { d: 'M' + e.x.toFixed(1) + ',' + base + 'V' + ty, 'class': 'futL' + (e.on ? ' on' : '') }, g);
-      sv('path', { d: 'M' + e.x.toFixed(1) + ',' + (ty - 1) + (left ? 'l-8,4l8,4z' : 'l8,4l-8,4z'), 'class': 'futT' + (e.on ? ' on' : '') }, g);
-      if (e.lv <= 3) { sv('text', { x: (left ? e.x - 11 : e.x + 11).toFixed(1), y: ty + 7, 'text-anchor': left ? 'end' : 'start', 'class': 'evT halo' + (e.on ? ' on' : '') }, g).textContent = e.n; }
-    });
-    svg.setAttribute('aria-label', svg.getAttribute('aria-label') + '. 깃발: ' + T.evs.map(function (e) { return e.n + ' ' + dlong(new Date(e.t).toISOString().slice(0, 10)); }).join(', '));
+  function tlFlags(svg, f, T, x, sel, y) { /* 앞날의 일: 예상 선 위의 작은 점. 붙어 있으면 하나로 모으고, 짚은 날에는 그 이름을 적어요 */
+    var ev = T.evs.map(function (e) { return { n: e.n, x: x(e.t), y: y(T.net[T.t.indexOf(e.t)]), on: T.t[sel] === e.t }; }).filter(function (e) { return e.x < f.W - 4 && e.x > f.l + 2; });
+    svg.setAttribute('aria-label', svg.getAttribute('aria-label') + '. 앞날의 일: ' + T.evs.map(function (e) { return e.n + ' ' + dlong(new Date(e.t).toISOString().slice(0, 10)); }).join(', ')); if (!ev.length) { return; }
+    var g = sv('g', { 'class': 'futF' }, svg), last = -99; ev.forEach(function (e) { if (e.x - last >= 9 || e.on) { sv('circle', { cx: e.x.toFixed(1), cy: e.y.toFixed(1), r: 4.5, 'class': 'futT' + (e.on ? ' on' : '') }, g); last = e.x; } });
+    var o = ev.filter(function (e) { return e.on; })[0] || ev[0], tx = o.on ? o.n : o.n + (ev.length > 1 ? ' 외 ' + (ev.length - 1) : ''), w = tw(tx, 12), ty = o.y + 24; if (ty > f.H - f.b - 4) { ty = o.y - 14; }
+    sv('text', { x: Math.max(f.l, Math.min(o.x - 4, f.W - w - 4)).toFixed(1), y: ty.toFixed(1), 'text-anchor': 'start', 'class': 'evT halo' + (o.on ? ' on' : '') }, g).textContent = tx;
   }
   /* 그래프 아래 두 줄 자리. 지난 기록을 볼 때는 '목표'와 '지난 1년', 앞날을 볼 때는 '매달 넣는 돈'과 '비트코인 값'. 자리가 늘 같아서 그래프가 흔들리지 않아요 */
   function futCtl() {
