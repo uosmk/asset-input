@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>미리보기 크기별로 보기</title>
+<style>body{margin:16px;font:14px sans-serif;background:#888}iframe{border:0;display:block;background:#fff}</style></head>
+<body><iframe id="f" title="미리보기"></iframe>
+<script>
+/* 미리보기를 정해 둔 폰 크기로 봐요: size.html?s=800x360&do=… (s 말고는 그대로 넘겨요) */
+(function () { var m = /[?&]s=(\d{3,4})x(\d{3,4})/.exec(location.search) || [0, 800, 360], f = document.getElementById('f'); f.width = m[1]; f.height = m[2]; f.src = 'index.html?' + location.search.slice(1).replace(/(^|&)s=\d+x\d+/, ''); })();
+</script></body></html>

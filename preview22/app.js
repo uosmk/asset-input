@@ -269,7 +269,9 @@ if(!data||!has(data,'flows')){return;}
 FL=lay(clean(data.flows),FW.flows);GP=cleanG(data.gaps);Object.keys(FW.gaps).forEach(function(k){GP[k]=FW.gaps[k];});K.save();
 if(owed()){clearTimeout(tm);tm=setTimeout(push,400);}
 }
-function part(){return owed()?JSON.parse(JSON.stringify(FW)):null;}
+function part(){
+if(!owed()){return null;}var o={flows:{},gaps:FW.gaps};Object.keys(FW.flows).sort().slice(0,60).forEach(function(d){o.flows[d]=FW.flows[d];});return JSON.parse(JSON.stringify(o));
+}
 function sent(p){
 if(!p){return;}
 Object.keys(p.flows).forEach(function(d){var w=FW.flows[d];if(!w){return;}Object.keys(p.flows[d]).forEach(function(n){if(w[n]===p.flows[d][n]){delete w[n];}});if(!Object.keys(w).length){delete FW.flows[d];}});
@@ -1297,7 +1299,7 @@ var send=function(){
 busy=true;confirmArmed=false;earlyArmed=false;repaint();say('');
 call({action:'save',entry:entry}).then(function(res){
 busy=false;
-if(res.ok){offArmed=false;FLOW.sent(fw);saved(res.data);buzz(15);return;}
+if(res.ok){offArmed=false;if(!res.data||res.data.noted!==false){FLOW.sent(fw);}saved(res.data);buzz(15);return;}
 if(res.code==='changed'){sheetMoved(res);return;}
 if(res.error==='network'){checkSaved(entry,res,send);return;}
 buzz([20,60,20]);repaint();handleFail(res,send);
@@ -2274,7 +2276,7 @@ sv('path',{d:pa.solid,'class':'ln tot draw',pathLength:1},svg);if(pa.dash){sv('p
 sv('path',{d:pb.solid,'class':'ln net draw',pathLength:1},svg);if(pb.dash){sv('path',{d:pb.dash,'class':'ln net est'},svg);}
 labelsY(svg,f,sc.ticks,y);if(i!==last){cross(svg,f,x(i));}dot(svg,x(i),y(dep[i]),'pt tot');dot(svg,x(i),y(mkt[i]),'pt net');
 var lines=along(idx.map(function(k){return[x(k),y(dep[k])];})).concat(along(idx.map(function(k){return[x(k),y(mkt[k])];}))),used=[];
-[[dep,'매달 넣은 돈','end sub halo'],[mkt,'그 밖','end halo']].forEach(function(o){
+[[dep,'넣은 돈','end sub halo'],[mkt,'시세·이자','end halo']].forEach(function(o){
 var tx=o[1],w=tw(tx,13),y0=y(o[0][last]),x2=x(last),best=null;
 for(var yy=14;yy<=f.H - f.b - 4;yy +=4){
 var c=Math.abs(yy - 4 - y0)*0.12;lines.forEach(function(p){if(p[0]>x2 - w - 16&&p[0]<x2 - 10&&p[1]>yy - 14&&p[1]<yy + 5){c +=2;}});if(used.some(function(u){return Math.abs(u - yy)<18;})){c +=500;}
@@ -2285,7 +2287,7 @@ used.push(best.y);sv('text',{x:x2 - 12,y:best.y,'text-anchor':'end','class':o[2]
 drawTip(svg,f,x(i),Math.min(y(dep[i]),y(mkt[i])),dlong(T.dates[i])+ estTag(i),vSH(dep[i])+ ' · ' + vSH(mkt[i]));
 $('keys').textContent='';$('keys').appendChild(monToggle());
 setHero(dlong(T.dates[idx[0]])+ ' → ' + dlong(T.dates[i])+ estTag(i),dep[i]+ mkt[i]===0?'±0':vS(dep[i]+ mkt[i]),'');
-var list=$('mix');list.textContent='';list.classList.toggle('enter',entering);barRows(list,[{k:'sp',name:'매달 넣은 돈',d:dep[i]},{k:'sp',name:'그 밖에 늘어난 돈',d:mkt[i]}]);
+var list=$('mix');list.textContent='';list.classList.toggle('enter',entering);barRows(list,[{k:'sp',name:'넣은 돈',d:dep[i]},{k:'sp',name:'시세·이자',d:mkt[i]}]);
 table('넣은 돈과 시세·이자 누적',['날짜','넣은 돈','시세·이자'],idx.map(function(k){return[dlong(T.dates[k])+ estTag(k),vF(dep[k]),vF(mkt[k])];}));
 return idx;
 }
