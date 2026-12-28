@@ -1236,9 +1236,9 @@ to{transform: none}
 .towT span{display: block;font-size: 13px;line-height: 1.45;font-weight: 600;color: var(--mute)}
 .tow + .sumS{margin-top: var(--s2)}
 .tow + .dnl,.tow + .dsp{margin-top: var(--s2)}
-@media (max-height: 700px){.tow{height: 20px}
-.towS{width: calc(var(--n) * 9px + 2px);height: 10px}
-.towS i{left: calc(var(--i) * 9px);bottom: 0;width: 10px;height: 10px;transform: none}
+@media (max-height: 700px){.tow{height: 20px;gap: var(--s1)}
+.towS{width: calc(var(--n) * 7px + 3px);height: 10px}
+.towS i{left: calc(var(--i) * 7px);bottom: 0;width: 10px;height: 10px;transform: none}
 .towT{white-space: nowrap;overflow: hidden;text-overflow: ellipsis}
 .towT b,.towT span{display: inline;font-size: 13px;line-height: 20px}
 .towT span{margin-left: var(--s1)}
