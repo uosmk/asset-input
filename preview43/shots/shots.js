@@ -7,6 +7,7 @@
     var d = win.document;
     for (var st of steps) {
       if (typeof st === 'number') { await wait(st); continue; }
+      if (st[0] === '!') { var ky = st.slice(1).split('|'), kn = d.querySelector(ky[0]); for (var kq = 0; kn && kq < Number(ky[2] || 1); kq++) { kn.focus(); kn.dispatchEvent(new win.KeyboardEvent('keydown', { key: ky[1], bubbles: true, cancelable: true })); await wait(90); } continue; }
       var parts = String(st).split('=>'), sel = parts[0].trim(), n = null, i;
       for (i = 0; i < 40; i++) {
         if (sel.indexOf('back') === 0 && sel.length === 4) { n = 'back'; break; }
