@@ -1183,6 +1183,9 @@ to{transform: none}
 #charts[data-place] > .plot{grid-column: 2;grid-row: 1 / 5;max-height: none;min-height: 0;margin: 0}
 #charts > .ctl{grid-column: 2;grid-row: 5}
 #charts .hv{font-size: 26px}
+#charts .hs{grid-column: 1 / -1}
+#charts .step{grid-row: 1 / span 2}
+#charts[data-v="mix"] .mix.tgt li:not(.cap){min-height: 28px}
 #charts .plc{padding-top: 0;border-top: 0}
 }
 .rv.two .rr.idl:not(.memo):not(.mat){grid-template-columns: auto minmax(0,1fr)}
