@@ -4,6 +4,7 @@
      앱을 나가면(다른 앱으로 가거나 화면이 꺼지면) 접힌 채로, 오늘로 돌아와요. 앱 안에서 다른 화면에 갔다 오는 것은 그대로예요. */
   var FD_ROW = 124, FD = { p: 1, to: 1, go: null, v: 0, z: 1, g: null, raf: 0, ts: 0, sc: 0, fade: 0 };
   function fdMoving() { return !!FD.g || FD.go !== null; }
+  function fdShut() { return FD.p === 1 && !fdMoving(); }
   function fdH() { return haFold ? haFold.ch : 160; }
   function fdLook() { var b = $('hFold'); b.setAttribute('aria-expanded', FD.to === 0 ? 'true' : 'false'); }
   function fdPut(n, x, y, k) { n.style.setProperty('transform', 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + k.toFixed(4) + ')'); }
