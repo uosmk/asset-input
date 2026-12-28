@@ -9,7 +9,7 @@
   function pvOf(s) { return s.prev === null || s.v === s.prev ? '' : fmt(s.prev); } /* 바뀐 줄에만 지난번 금액. 그대로면 같은 숫자를 두 번 적지 않아요 */
   function ledRow(j) { return $('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)')[j]; }
   function ledPick(j) {
-    if (busy || !steps[j]) { return; } var s = steps[j]; if (LED && LED.j !== j) { ledPaint(); } LED = { j: j, typed: false }; buzz(6); [].forEach.call($('rows').querySelectorAll('.rr.pick'), function (r) { r.classList.remove('pick'); }); ledRow(j).classList.add('pick');
+    if (busy || !steps[j]) { return; } var s = steps[j]; if (LED && LED.j !== j) { ledPaint(); } LED = { j: j, typed: false }; guardLater(); buzz(6); [].forEach.call($('rows').querySelectorAll('.rr.pick'), function (r) { r.classList.remove('pick'); }); ledRow(j).classList.add('pick');
     var box = $('btns'), up = !$('app').classList.contains('led'), bar = el('div', 'ledB'), pad = el('div', 'kp ledK'), chip = function (t, fn, id) { var b = el('button', 'kb', t); b.type = 'button'; if (id) { b.id = id; } b.onclick = function () { buzz(6); fn(); }; bar.appendChild(b); return b; }; box.textContent = '';
     if (s.prev !== null) { chip('그대로', function () { ledPut(s.prev); ledGap(s, false); }, 'ledPrev'); }
     if (isBtc(s.a) && s.exp !== null) { chip('오늘 시세', function () { ledPut(s.exp); }, 'ledExp'); } else if (s.mon > 0 && s.prev !== null) { chip((s.g < 0 ? '' : '+') + kr(s.mon).replace(/ ?원$/, '') + (s.g < 0 ? ' 갚음' : ''), function () { ledPut(Math.max(0, s.prev + s.mon * s.g)); ledGap(s, true); }, 'ledExp'); }

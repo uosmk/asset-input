@@ -5,7 +5,6 @@
      - 이미 저장한 날짜를 다시 저장하면 그 줄을 덮어써요(서버가 같은 줄에 새 값을 씀). 화면에 '덮어쓰기'로 분명히 보여요.
      - 저장하면 서버가 새 값과 그래프 숫자를 함께 돌려줘서, 다시 불러오지 않고 바로 다음 화면·그래프에 반영해요. */
   var steps = [], at = 0, stage = '', typing = false, wantReview = false, offArmed = false;
-  var guard = false, guardSkip = 0;
   function num(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
   function has(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
   function setTitle(t, choose) {

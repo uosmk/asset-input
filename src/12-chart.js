@@ -178,7 +178,7 @@
     chartFrom = document.activeElement || null;
     chartsOpen = true; animNext = true;
     unshut('charts'); $('app').setAttribute('aria-hidden', 'true');
-    try { history.pushState({ charts: 1 }, ''); } catch (x) {} /* 폰 뒤로 가기로 닫히게 */
+    guardLater(); /* 폰 뒤로 가기로 닫히게 */
     $('chartClose').focus();
     if (trend) { draw(); return; }
     setHero('', '불러오는 중', ''); plotNote('');
@@ -189,13 +189,12 @@
       setHero('', '', ''); plotNote(res.error === 'unknown_action' ? '서버를 새 버전으로 올리면 그래프가 보여요.' : failText(res));
     });
   }
-  function closeCharts(fromBack) {
+  function closeCharts() {
     closeGoal(); if (popKind) { popClose(true); }
     if (!chartsOpen) { return; }
-    chartsOpen = false;
+    chartsOpen = false; guardLater();
     shut('charts'); $('app').removeAttribute('aria-hidden');
     if (hideStale) { hideStale = false; if (mode === 'home') { showHome(homeK); chartFrom = null; } else if (mode === 'done') { doneHome(); chartFrom = null; } } /* 그래프에서 가리기를 바꿨으면 뒤 화면도 맞춰요 */
-    if (!fromBack) { try { if (history.state && history.state.charts) { history.back(); } } catch (x) {} }
     var back = chartFrom; chartFrom = null;
     if (back && back.isConnected !== false && typeof back.focus === 'function' && back !== document.body) { try { back.focus(); return; } catch (x) {} }
     $('chartBtn').focus();

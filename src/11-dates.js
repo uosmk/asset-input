@@ -1,5 +1,5 @@
   /* ---------- 날짜 고르기 (화면 22~): 위에 해 탭, 아래 3칸 날짜판. 저장한 날짜를 누르면 그 기록을 고쳐요 ---------- */
-  var dsOpen = false, dsThen = null, dsYear = '';
+  var dsOpen = false, dsYear = '';
   function dsBase() { var h = mode === 'home' ? homeList()[homeK] : null; return h ? h.date : cur ? cur.date : ''; } /* 화면 30: 지금 보는 날짜(홈화면이면 보던 기록) */
   function dsYears() { var ys = []; D.options.forEach(function (o) { var y = o.date.slice(0, 4); if (ys.indexOf(y) < 0) { ys.push(y); } }); return ys; }
   function dsTag(o) { var g = daysBetween(D.today, o.date); return o.recorded ? '' : g > 0 ? 'D-' + g : g === 0 ? '오늘' : '빠짐'; }
@@ -47,16 +47,11 @@
     paintYears(false); paintDates();
     $('datesMsg').className = 'msg'; $('datesMsg').textContent = edited ? '저장 안 한 날을 고르면 넣던 값도 옮겨요' : '';
     unshut('dates'); $('app').setAttribute('aria-hidden', 'true');
-    try { history.pushState({ ds: 1 }, ''); } catch (x) {}
+    guardLater();
     var list = $('dateList'), on = list.querySelector('.on') || list.firstChild; if (on) { on.focus(); }
   }
-  function hideDates() { if (!dsOpen) { return; } dsOpen = false; shut('dates'); $('app').removeAttribute('aria-hidden'); }
-  function closeDates(then) { /* 뒤로 가기 기록을 먼저 지우고(popstate) 그다음 할 일을 해요 */
-    if (!dsOpen) { if (then) { then(); } return; }
-    var st = history.state;
-    if (st && st.ds) { dsThen = then || null; try { history.back(); return; } catch (x) {} }
-    hideDates(); if (then) { then(); }
-  }
+  function hideDates() { if (!dsOpen) { return; } dsOpen = false; guardLater(); shut('dates'); $('app').removeAttribute('aria-hidden'); }
+  function closeDates(then) { hideDates(); if (then) { then(); } }
   function touchedMap() { var o = {}; steps.forEach(function (s) { if (s.touched) { o[s.a.name] = rawV(s); } }); return o; }
   function pickDate(i) {
     /* 넣던 값은 아직 저장 안 한 날짜로만 옮겨요. 저장한 날(지난 기록)로는 옮기지 않아서, 이번 달 값이 옛 기록을 덮지 않아요 */
@@ -69,32 +64,6 @@
   $('dates').addEventListener('click', function (e) { if (e.target === $('dates')) { closeDates(null); } });
   document.addEventListener('keydown', function (e) { if (dsOpen && e.key === 'Escape') { e.preventDefault(); closeDates(function () { $('dateBtn').focus(); }); } });
 
-  /* ---------- 폰 뒤로 가기 = 이전 (화면 21~) ----------
-     자산 단계 2번째부터·확인 화면에서는 기록을 하나({st:1}) 쌓아 두고, 뒤로 가기가 오면 '이전'을 해요. */
-  function needGuard() { return (!chartsOpen && !mgOpen && !lockMode && (menuOpen || !!popKind)) || (mode === 'edit' && ((stage === 'step' && (viaList || prevIdx(at) >= 0 || canHome())) || (stage === 'review' && (!listMode() || canHome())))) || /* 화면 25: 첫 자산에서 뒤로 가기 = 홈화면 */ (mode === 'done' && stage === 'done' && !!lastSave); }
-  var lateT = 0;
-  function guardLater() { clearTimeout(lateT); lateT = setTimeout(syncGuard, 0); } /* 메뉴를 닫고 바로 다른 창을 여는 일이 많아서 한 박자 뒤에 한 번만 맞춰요 */
-  function syncGuard() {
-    var need = needGuard();
-    if (need && !guard) { try { history.pushState({ st: 1 }, ''); guard = true; } catch (x) {} }
-    else if (!need && guard) { guard = false; try { if (history.state && history.state.st) { guardSkip++; history.back(); } } catch (x) {} }
-  }
-  window.addEventListener('popstate', function () {
-    var st = history.state || {};
-    if (dsOpen || dsThen) { var f = dsThen; dsThen = null; hideDates(); if (f) { f(); } return; }
-    if (chartsOpen && (popKind || goalOpen) && !st.charts) { if (goalOpen) { closeGoal(); } else { popClose(); } try { history.pushState({ charts: 1 }, ''); } catch (x) {} chartKeep = true; return; } /* 화면 31: 그래프 위 작은 창만 닫아요 */
-    if (guardSkip > 0) { guardSkip--; if (guard && !st.st) { guard = false; syncGuard(); } return; }
-    if (st.st && !guard && !needGuard() && !chartsOpen && !mgOpen) { guardSkip++; try { history.back(); } catch (x) {} return; } /* 남은 빈 칸은 건너뛰어요 */
-    if (st.st || st.charts || st.mg || st.ds) { return; }
-    if (!guard) { return; }
-    guard = false;
-    if (lockMode || busy || chartsOpen || mgOpen) { syncGuard(); return; }
-    if (popKind) { popClose(); syncGuard(); return; }
-    if (qOpen) { closeQ(); syncGuard(); return; }
-    if (menuOpen) { if (menuP === 'set') { menuPage('main', 'mSet'); } else { closeMenu(); } syncGuard(); return; }
-    goPrev();
-    syncGuard();
-  });
   /* 컴퓨터 자판: 숫자·지우기·Enter(다음)·좌우 화살표 */
   document.addEventListener('keydown', function (e) {
     if (lockMode || menuOpen || chartsOpen || mgOpen || dsOpen || popKind || qOpen || stale || mode !== 'edit' || busy) { return; }

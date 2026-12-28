@@ -68,22 +68,22 @@
     mgForm = { name: '', cat: '', share: '1', pct: '', start: st, monthly: null, value: null }; mgErrs = {};
   }
   /* 화면 단계 */
-  function mgPush(v) { mgView = v; try { history.pushState({ mg: MG_LV[v] }, ''); } catch (x) {} mgRender(true); }
-  function mgBack() { var s = history.state; if (s && s.mg > 1) { try { history.back(); return; } catch (x) {} } mgView = 'list'; mgRender(true); }
+  function mgPush(v) { mgView = v; guardLater(); mgRender(true); }
+  var mgLeft = null; /* 저장하지 않고 나온 입력. 다시 열면 이어서 */
+  function mgBack() { if (mgView === 'check') { mgView = mgForm && mgForm.edit ? 'edit' : 'add'; } else { mgLeft = mgForm; mgView = 'list'; } mgEndFor = ''; guardLater(); mgRender(true); }
   function openMg() {
     if (!D || mgOpen || lockMode || !mgM()) { if (D && !mgM()) { say('서버를 새 버전으로 올리면 자산을 더하고 뺄 수 있어요', 'warn'); } return; }
     mgOpen = true; mgView = 'list'; mgEndFor = ''; mgCancelArmed = false; mgBusy = false; mgForm = null;
     mgSay(''); mgToast('');
     unshut('mg'); $('app').setAttribute('aria-hidden', 'true');
-    try { history.pushState({ mg: 1 }, ''); } catch (x) {}
+    guardLater();
     mgRender(false);
     $('mgClose').focus();
   }
-  function closeMg(fromBack) {
+  function closeMg() {
     if (!mgOpen) { return; }
-    mgOpen = false; mgBusy = false;
+    if (mgView !== 'list') { mgLeft = mgForm; } mgOpen = false; mgBusy = false; guardLater();
     shut('mg'); if (!lockMode) { $('app').removeAttribute('aria-hidden'); }
-    if (!fromBack) { var s = history.state; if (s && s.mg) { try { history.go(-s.mg); } catch (x) {} } }
     $('menuBtn').focus();
     if (matBack) { matBack = false; matAsked = false; if (mode === 'edit') { matSoon(); } } /* 새 자산을 만들고 왔으면 만기된 돈을 이어서 */
   }
@@ -119,11 +119,11 @@
   function applyData(data) {
     if (mode === 'home') { var hd = homeList()[homeK]; setD(data); showHome(hd ? hd.date : -1); return; } /* 홈화면: 보던 기록 그대로 새 값으로 */
     if (mode !== 'edit' || !cur) { setD(data); return; }
-    var carry = edited ? touchedMap() : null, onName = stage === 'step' && steps[at] ? steps[at].a.name : '', wasReview = stage === 'review', onList = viaList;
+    var carry = edited ? touchedMap() : null, onName = stage === 'step' && steps[at] ? steps[at].a.name : '', wasReview = stage === 'review', onList = viaList, onIn = stepIn;
     var mk = typeof cur.memoNew === 'string' ? cur.memoNew : null, me = edited;
     wantDate = cur.date; wantReview = wasReview; init(data, carry || (me ? {} : null));
     if (me && mode === 'edit' && cur) { edited = true; if (mk !== null) { cur.memoNew = mk; if (stage === 'review') { showReview(); } } }
-    if (onName) { steps.forEach(function (x, j) { if (x.a.name === onName && (j !== at || stage !== 'step')) { viaList = onList; showStep(j); } }); } /* 보던 자산 그대로 */
+    if (onName) { steps.forEach(function (x, j) { if (x.a.name === onName && (j !== at || stage !== 'step')) { viaList = onList; stepIn = onIn; showStep(j); } }); } /* 보던 자산 그대로 */
   }
   function mgEnd(name, date, isUndo) {
     var a = mgM() ? mgM().list.filter(function (x) { return x.name === name; })[0] : null;
@@ -181,7 +181,7 @@
         } else if (ended) {
           li.appendChild(mgBtn('되살리기', 'mgB', function () { mgEnd(a.name, '', false); }, off));
         } else if (mgEdits()) {
-          var eb = mgBtn('고치기', 'mgB go', function () { var r0 = shareLast(assetOf(a.name)), sf = shareForm(r0); mgForm = { edit: a.name, name: a.name, cat: a.cat || '', monthly: a.monthly || null, share: sf.share, pct: sf.pct, ratio0: r0, when: 'date', from: D.next || D.today, start: a.start || '' }; mgErrs = {}; mgCancelArmed = false; mgSay(''); mgToast(''); mgPush('edit'); }, off);
+          var eb = mgBtn('고치기', 'mgB go', function () { var r0 = shareLast(assetOf(a.name)), sf = shareForm(r0); if (mgLeft && mgLeft.edit === a.name) { mgForm = mgLeft; } else { mgForm = { edit: a.name, name: a.name, cat: a.cat || '', monthly: a.monthly || null, share: sf.share, pct: sf.pct, ratio0: r0, when: 'date', from: D.next || D.today, start: a.start || '' }; } mgErrs = {}; mgCancelArmed = false; mgSay(''); mgToast(''); mgPush('edit'); }, off);
           eb.setAttribute('aria-label', a.name + ' 고치기'); li.appendChild(eb);
         } else {
           li.appendChild(mgBtn(a.end ? '종료일' : '빼기', 'mgB', function () { mgEndFor = mgEndFor === a.name ? '' : a.name; mgCancelArmed = false; mgSay(''); mgRender(false); var d = $('mgEndD'); if (d) { d.focus(); } }, off));
@@ -192,7 +192,7 @@
     };
     group('', live, false);
     group('끝난 자산', done, true);
-    var add = mgBtn('자산 더하기', 'save', function () { mgFresh(); mgEndFor = ''; mgCancelArmed = false; mgSay(''); mgToast(''); mgPush('add'); }, off || M.free <= 0 || !M.cats.length);
+    var add = mgBtn('자산 더하기', 'save', function () { if (mgLeft && !mgLeft.edit) { mgForm = mgLeft; mgErrs = {}; } else { mgFresh(); } mgEndFor = ''; mgCancelArmed = false; mgSay(''); mgToast(''); mgPush('add'); }, off || M.free <= 0 || !M.cats.length);
     btns.appendChild(add);
     var foot = M.free <= 0 ? '자산 칸이 다 찼어요' : M.free <= 5 ? '남은 칸 ' + M.free + '개' : '';
     if (foot) { body.appendChild(el('p', 'mgFine', foot)); }
@@ -319,7 +319,7 @@
     if (focus) { $('mgClose').focus(); } /* 이름 칸에 두면 폰에서 자판이 바로 올라와요 */
   }
   function mgList() { /* 저장한 뒤 목록으로(폰 뒤로 가기 기록도 함께) */
-    mgForm = null; mgEndFor = ''; mgView = 'list'; try { var s = history.state; if (s && s.mg > 1) { history.go(1 - s.mg); } } catch (x) {} mgRender(false);
+    mgForm = null; mgEndFor = ''; mgLeft = null; mgView = 'list'; guardLater(); mgRender(false);
   }
   function renamed(from, to) { /* 이 폰에 이름으로 적어 둔 것: 순서·아이콘·넣은 돈·넣던 값 */
     var mv = function (o) { if (has(o, from)) { o[to] = o[from]; delete o[from]; } }, mats = function (m) { mv(m); Object.keys(m || {}).forEach(function (k) { m[k].rows.forEach(function (r) { if (r.to === from) { r.to = to; } }); }); };
@@ -377,14 +377,5 @@
     if (focus) { go.focus(); }
   }
   $('mgClose').onclick = function () { closeMg(false); };
-  window.addEventListener('popstate', function () {
-    if (!mgOpen) { return; }
-    var s = history.state;
-    if (!s || !s.mg) { closeMg(true); return; }
-    if (mgBusy) { return; }
-    var v = s.mg >= 3 ? 'check' : s.mg === 2 ? (mgForm && mgForm.edit ? 'edit' : 'add') : 'list';
-    if (v !== 'list' && !mgForm) { v = 'list'; }
-    mgView = v; mgEndFor = ''; mgRender(true);
-  });
   document.addEventListener('keydown', function (e) { if (mgOpen && !lockMode && e.key === 'Escape') { if (mgView !== 'list') { mgBack(); } else { closeMg(false); } } });
 

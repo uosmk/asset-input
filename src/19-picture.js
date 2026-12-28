@@ -94,7 +94,5 @@
       body.appendChild(L);
     });
   };
-  var chartKeep = false;
-  window.addEventListener('popstate', function () { if (chartKeep) { chartKeep = false; return; } if (chartsOpen) { closeCharts(true); } });
   document.addEventListener('keydown', function (e) { if (chartsOpen && e.key === 'Escape') { closeCharts(false); } });
 
