@@ -4787,7 +4787,7 @@ if(!p){p=el('div','pvP');p.id='pvPick';p.setAttribute('role','group');p.setAttri
 [].forEach.call(p.children,function(b){b.setAttribute('aria-pressed',b.dataset.h===lookV?'true':'false');});
 }
 function lookBefore(k){
-if(lookV!=='b'||ledSkip||(k!==undefined&&k!==-1)){return false;}var i=dueIdx();if(i<0){return false;}openDate(i,null);livePull();return true;
+if(lookV!=='b'||ledSkip||(k!==undefined&&k!==-1)){return false;}var i=dueIdx();if(i<0){return false;}ledHome=true;openDate(i,null);ledHome=false;livePull();return true;
 }
 function lookAfter(o,list){
 var w=$('rows').querySelector('.dn:not(.away)');if(!w){return;}if(lookV!=='a'){$('hTop').hidden=lookV!=='c';}
@@ -4869,7 +4869,7 @@ window.addEventListener('pointerup',function(e){end(e,false);});window.addEventL
 window.addEventListener('resize',function(){if(HA&&mode==='home'&&lookV==='a'&&HA.at!==sp.clientWidth + 'x' + sp.clientHeight){haDraw();haPaint(true);}});
 pickPaint();balFold=lookFold();paintFold();
 })();
-var ledSkip=false,LED=null;
+var ledSkip=false,ledHome=false,LED=null;
 function ledHead(a,b){var h=el('div','ledH');h.appendChild(el('span','',''));h.appendChild(el('span','',a));h.appendChild(el('span','',b));return h;}
 function ledPage(w,o,list){
 var p=list[homeK - 1]||null,l=w.querySelector('.dnl'),A=allA();w.classList.toggle('nop',!p||($('app').clientWidth||360)<350);w.insertBefore(ledHead(p?dshort(p.date):'',o.live?'오늘 시세':dshort(o.date)),l);
@@ -4878,7 +4878,7 @@ var nw=$('homeNew');if(nw&&homeK===list.length - 1&&nextPick()>=0){nw.disabled=f
 }
 function ledOpen(){
 var l=gapList(),p=prevOf(cur);if(l.length){FLOW.gap(p.date + '>' + cur.date,l.map(function(x){return x.a.name;}));l.forEach(function(x){x.exp=x.prev + x.mon;x.still=false;});}
-LED=null;steps.forEach(fillAuto);edited=false;sameOk=true;showReview();matSoon();
+LED=null;steps.forEach(fillAuto);edited=false;sameOk=true;showReview();if(!ledHome){matSoon();}
 }
 function ledRow(j){return $('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)')[j];}
 function ledPick(j){
@@ -4903,7 +4903,7 @@ function ledSave(b){
 if(b){b.classList.remove('two');}if(lookV==='0'||busy||confirmArmed||earlyArmed||cur.recorded||!b){return;}var n=0,m=0,x=0;steps.forEach(function(s){if(s.v===null){x++;}else if(s.v===s.prev){m++;}else{n++;}});if(x||!prevOf(cur)){return;}
 b.textContent='';b.classList.add('two');b.appendChild(el('span','b1',saveLabel()));b.appendChild(el('span','b2',m?'바뀜 ' + n + ' · 지난번 그대로 ' + m:'모두 바뀜'));
 }
-function ledReview(){$('app').classList.remove('led');LED=null;if(lookV==='0'){return;}$('hTop').hidden=true;[].forEach.call($('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)'),function(r,j){var s=steps[j];r.insertBefore(el('span','pvC',s.prev===null?'':fmt(s.prev)),r.querySelector(':scope > .v'));});var p=prevOf(cur),t=$('rows').querySelector('.rvT'),h=ledHead(p?dshort(p.date):'',dshort(cur.date)),w=$('rows').querySelector('.rv');w.classList.toggle('nop',!p||($('app').clientWidth||360)<350);if(!p){[].forEach.call(w.querySelectorAll('.rr.empty > .v'),function(v){v.textContent='적기';});w.classList.add('first');}if(t){t.parentNode.replaceChild(h,t);h.replaceChild(t,h.firstChild);}else{w.insertBefore(h,w.firstChild);}}
+function ledReview(){$('app').classList.remove('led');LED=null;if(lookV==='0'){return;}$('hTop').hidden=true;[].forEach.call($('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)'),function(r,j){var s=steps[j];r.insertBefore(el('span','pvC',s.prev===null?'':fmt(s.prev)),r.querySelector(':scope > .v'));});var p=prevOf(cur),t=$('rows').querySelector('.rvT'),h=ledHead(p?dshort(p.date):'',dshort(cur.date)),w=$('rows').querySelector('.rv');w.classList.toggle('nop',!p||($('app').clientWidth||360)<350);if(!p){[].forEach.call(w.querySelectorAll('.rr.empty > .v'),function(v){v.textContent='적기';});w.classList.add('first');}if(t){t.parentNode.replaceChild(h,t);h.replaceChild(t,h.firstChild);}else{w.insertBefore(h,w.firstChild);}fitNames(w);}
 function mapTiles(vs,W,H){
 var tot=vs.reduce(function(a,b){return a + b;},0),q=vs.map(function(v){return Math.max(v,tot*0.035);}),qt=q.reduce(function(a,b){return a + b;},0),A=q.map(function(v){return v / qt*W*H;}),out=[],x=0,y=0,w=W,h=H,i=0;
 while(i<A.length){
