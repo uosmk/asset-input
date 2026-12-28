@@ -36,7 +36,7 @@
   /* 구성: 분류별(또는 자산별) 금액을 쌓은 면. 아래 목록은 짚은 날의 금액과 비율 */
   function mixToggle() { /* 분류별 ↔ 자산별 */
     var g = el('span', 'mixBy'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', '구성 보기 방식');
-    [['cat', '분류', '분류별'], ['asset', '자산', '자산별'], ['card', '카드', '한 장 카드']].forEach(function (o) {
+    [['cat', '분류', '분류별'], ['asset', '자산', '자산별'], ['card', '동전', '자산별 동전']].forEach(function (o) {
       var b = el('button', 'kb', o[1]); b.type = 'button'; b.setAttribute('aria-label', o[2]); b.setAttribute('aria-pressed', mixBy === o[0] ? 'true' : 'false');
       b.onclick = function () { if (mixBy === o[0]) { return; } mixBy = o[0]; prefSet('asset.mixBy', mixBy); selA = -1; animNext = true; buzz(8); draw(); };
       g.appendChild(b);
@@ -59,7 +59,7 @@
   function pct1(p) { return p.toFixed(1) + '%'; }
   function fitFont(x, t, w, wt, px, min, FF) { for (; px > min; px -= 0.5) { x.font = wt + ' ' + px + 'px ' + FF; if (x.measureText(t).width <= w) { break; } } x.font = wt + ' ' + px + 'px ' + FF; return px; }
   function paintCard(x, W, H, d, bare) {
-    var cs = getComputedStyle(document.documentElement), cv = function (n) { return cs.getPropertyValue(n).trim(); };
+    var cs = getComputedStyle($('charts')), cv = function (n) { return cs.getPropertyValue(n).trim(); };
     var FF = getComputedStyle(document.body).fontFamily || 'sans-serif', INK = cv('--ink'), MUTE = cv('--mute'), BG = cv('--paper'), P = bare ? 0 : 20, R = W - P, gap = 24, colW = (R - P - gap) / 2;
     var say = function (t, px, py, font, col, al) { x.font = font + FF; x.fillStyle = col; x.textAlign = al || 'left'; x.fillText(t, px, py); };
     var name = function (t, px, py, w, mx) { var np = fitFont(x, t, w, 600, mx, 9, FF), nm = t; while (nm.length > 1 && x.measureText(nm).width > w) { nm = nm.replace(/…$/, '').slice(0, -1) + '…'; } say(nm, px, py, '600 ' + np + 'px ', MUTE); };
@@ -90,9 +90,8 @@
     if (T) { T.dates.forEach(function (_, i) { if (cardData(T, i)) { idx.push(i); } }); }
     if (!idx.length) { plotNote('자산별 기록 없음'); ks.appendChild(mixToggle()); return; }
     shownT = T; var i = pick(idx), d = cardData(T, i), p = $('plot'); cardD = d; $('mix').hidden = true;
-    p.textContent = ''; var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(110, Math.min(Math.floor(p.clientHeight), Math.round(W * 1.7)));
-    var c = cardCanvas(W, H, Math.max(2, Math.min(4, window.devicePixelRatio || 1)), d, true); c.className = 'cardC' + (entering ? ' enter' : ''); c.style.setProperty('width', W + 'px'); c.style.setProperty('height', H + 'px');
-    c.setAttribute('role', 'img'); c.setAttribute('aria-label', d.date + ' 자산 구성. ' + d.a.map(function (q) { return q.n + ' ' + pct1(q.p); }).join(', ')); p.appendChild(c);
+    var W = Math.max(240, Math.floor(p.clientWidth)), H = Math.max(110, Math.floor(p.clientHeight));
+    coinStage(p, W, H, T, i); /* 저장하는 사진은 지금의 카드 그대로예요 */
     var g = el('span', 'mixBy picB'); var b1 = el('button', 'kb', '사진으로 저장'); b1.type = 'button'; b1.id = 'cardSave'; b1.setAttribute('aria-label', '갤러리에 사진으로 저장'); b1.onclick = savePic; g.appendChild(b1);
     if (canShare()) { var b2 = el('button', 'kb', '공유'); b2.type = 'button'; b2.id = 'cardShare'; b2.setAttribute('aria-label', '사진 공유'); b2.onclick = sharePic; g.appendChild(b2); }
     ks.appendChild(g); ks.appendChild(mixToggle());

@@ -6,7 +6,7 @@ const noG = w => { w.__g = w.google; w.google = undefined; const ap = w.document
   const a = await boot('', { raw: true, before: noG }); await a.wait(100); eq('처음 쓰는 폰: 로그인 코드를 받음', a.w.__tags.map(t => t.src), ['https://accounts.google.com/gsi/client']);
   a.w.__tags[0].onerror(); eq('못 받으면 알림', /연결하지 못했어요/.test(a.text('#authP')), true); await a.wait(5200); eq('5초 뒤 다시 받음', a.w.__tags.length, 2);
   a.w.google = a.w.__g; a.w.__tags[1].onload(); await a.until(() => a.$('homeGo') && !a.$('homeGo').disabled, '홈'); eq('받으면 로그인되고 홈', !!a.$('homeGo'), true); await a.wait(500);
-  const store = {}, ls = a.w.localStorage; for (let i = 0; i < ls.length; i++) { store['pv22:' + ls.key(i)] = ls.getItem(ls.key(i)); } const idb = a.w.indexedDB; eq('오류 없음', a.errs, []); a.close();
+  const store = {}, ls = a.w.localStorage; for (let i = 0; i < ls.length; i++) { store['pv43:' + ls.key(i)] = ls.getItem(ls.key(i)); } const idb = a.w.indexedDB; eq('오류 없음', a.errs, []); a.close();
   const b = await boot('', { store, idb, before: noG }); eq('로그인이 유지된 폰: 구글 코드를 받지 않고 바로 홈', b.w.__tags.length, 0);
   let off = 0; b.w.__g.accounts.id.disableAutoSelect = () => { off++; }; let auto = null; const init = b.w.__g.accounts.id.initialize; b.w.__g.accounts.id.initialize = function (o) { auto = o.auto_select; init.call(this, o); };
   b.tap('#menuBtn'); b.tap('#mSet'); b.tap('#mOut'); await b.wait(100); eq('로그아웃하면 로그인 버튼을 위해 받음', b.w.__tags.length, 1); b.w.google = b.w.__g; b.w.__tags[0].onload(); await b.wait(400); eq('저절로 다시 들어가지 않음', [auto, off, b.open('auth'), !!b.$('homeGo')], [false, 1, true, false]); eq('오류 없음', b.errs, []); b.close();

@@ -136,7 +136,7 @@
   function openParts(title, l) { popOpen('why', title, function (body) { partTable(body, l, null); }); }
   function openWhy(date, chg) {
     var again = function () { if (mode === 'done' && lastSave) { var o = $('sumS'), nb = sumStrip(date, chg); if (o && nb) { o.replaceWith(nb); } } openWhy(date, chg); };
-    popOpen('why', dshort(date) + ' 변화', function (body) {
+    popOpen('why', '무엇이 바뀌었는지', function (body) { body.appendChild(el('p', 'popP whyD', dlong(date)));
       partTable(body, splitA(date) || [], function (x) {
         if (x.v === null && x.p > 0 && x.a.end) { return function () { openGain(x.a, x.p, date, again); }; } /* 끝난 자산: 받은 이자·지원금을 나중에라도 적을 수 있게 */
         return canFlow(x.a, x.p, x.v) ? function () { openFlow(x.a, x.p, x.v, date, again); } : null;

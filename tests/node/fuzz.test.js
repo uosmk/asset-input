@@ -25,7 +25,7 @@ const fmt = n => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
         if (rnd() < 0.2 && a.$('undoBtn')) { a.tap('#undoBtn'); await a.wait(250); undos++; if (/뒤 그 줄이|바뀌어서/.test(a.text('#msg'))) { throw new Error('되돌리기 거절 ' + a.text('#msg')); } }
       }
       if (a.errs.length) { throw new Error('화면 오류 ' + a.errs[0]); } if ([4, 5, 6, 7, 8, 9, 10].map(k => b.raw('기록', 38, k)).join() !== l38) { throw new Error('38줄이 바뀜'); }
-      store = {}; const ls = a.w.localStorage; for (let i = 0; i < ls.length; i++) { store['pv22:' + ls.key(i)] = ls.getItem(ls.key(i)); } idb = a.w.indexedDB; a.close();
+      store = {}; const ls = a.w.localStorage; for (let i = 0; i < ls.length; i++) { store['pv43:' + ls.key(i)] = ls.getItem(ls.key(i)); } idb = a.w.indexedDB; a.close();
       const d = new Date(day + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + pick([1, 1, 1, 2, 3])); day = d.toISOString().slice(0, 10); if (rnd() < 0.3) { day = day.slice(0, 8) + '0' + (2 + Math.floor(rnd() * 7)); }
     } } catch (e) { bad++; console.log('실패 씨앗 ' + (S0 * 1000 + run) + ' → ' + e.message + '\n   ' + log.join(' / ')); }
   }

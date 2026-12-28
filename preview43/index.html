@@ -9,17 +9,17 @@
 <meta name="theme-color" content="#f5f5f6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="자산 기록">
-<title>자산 기록 다음 버전 미리보기</title>
+<title>자산 기록 화면 43 미리보기</title>
 <link rel="icon" href="../icons/favicon-48-v21.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon-v21.png">
 <link rel="stylesheet" href="../fonts/pretendard.css">
-<link rel="stylesheet" href="app.css?v=43.aaa301">
-<script src="pvinit.js?v=43.aaa301"></script>
-<script src="theme.js?v=43.aaa301"></script>
-<script src="config.js?v=43.aaa301"></script>
-<script src="demo.js?v=43.aaa301"></script>
-<script src="lock.js?v=43.aaa301" defer></script>
-<script src="app.js?v=43.aaa301" defer></script>
+<link rel="stylesheet" href="app.css?v=43.4e79ce">
+<script src="pvinit.js?v=43.4e79ce"></script>
+<script src="theme.js?v=43.4e79ce"></script>
+<script src="config.js?v=43.4e79ce"></script>
+<script src="demo.js?v=43.4e79ce"></script>
+<script src="lock.js?v=43.4e79ce" defer></script>
+<script src="app.js?v=43.4e79ce" defer></script>
 </head>
 <body>
 <main class="app" id="app">
@@ -83,6 +83,8 @@
     <div class="menuHead"><h2 id="goalT">목표 순자산</h2><button type="button" class="xB" id="goalNo" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <label class="glab" for="goalIn">목표 금액 (만 원)</label>
     <input class="gin" id="goalIn" type="text" inputmode="numeric" autocomplete="off" maxlength="12" aria-describedby="goalHint">
+    <div id="planF"><label class="glab" for="planIn">매달 모을 돈 (만 원, 안 적으면 매달 넣는 돈으로 예상)</label>
+    <input class="gin" id="planIn" type="text" inputmode="numeric" autocomplete="off" maxlength="9" aria-describedby="goalHint"></div>
     <p class="ghint" id="goalHint"></p>
     <p class="msg" id="goalMsg" role="status" aria-live="polite"></p>
     <div class="pair gb"><button type="button" class="ghost danger" id="goalClr">지우기</button><button type="button" class="save" id="goalOk">저장</button></div>
@@ -148,12 +150,10 @@
       <div class="thm" id="mTheme" role="group" aria-label="화면 밝기"><span class="mt">화면 밝기</span><button type="button" data-m="auto" aria-pressed="true">자동</button><button type="button" data-m="light" aria-pressed="false">밝게</button><button type="button" data-m="dark" aria-pressed="false">어둡게</button></div>
       <button type="button" class="mi " id="mBuzz" role="switch" aria-checked="true"><span class="mt">진동</span><span class="sw" aria-hidden="true"></span></button>
     </div></div>
-    <div class="mgrp onS" role="group" aria-labelledby="mhU"><p class="mgh" id="mhU">백업과 업데이트</p><div class="mg1">
-      <div class="mi bkR hide" id="mBk"><span class="mt">마지막 드라이브 백업</span><span class="bkV"></span></div>
+    <div class="mgrp onS" role="group" aria-labelledby="mhU"><p class="mgh" id="mhU">기록과 업데이트</p><div class="mg1">
+      <button type="button" class="mi bkR" id="mBk"><span class="mt">기록 지키기</span><span class="bkV"></span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+      <button type="button" class="mi hide" id="mDev"><span class="mt">로그인한 기기</span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
       <button type="button" class="mi" id="updBtn">업데이트 확인</button>
-    </div></div>
-    <div class="mgrp onS" role="group" aria-labelledby="mhN"><p class="mgh" id="mhN">미리보기: 가짜 자산 수</p><div class="mg1">
-      <div class="thm" id="pvN" role="group" aria-label="가짜 자산 수"><button type="button" data-n="7">7개</button><button type="button" data-n="10">10개</button><button type="button" data-n="12">12개</button><button type="button" data-n="14">14개</button></div>
     </div></div>
     <div class="mgrp onS far" role="group" aria-label="나가기"><div class="mg1">
       <button type="button" class="mi" id="mAway"><span class="mt">로그아웃·지우기</span><span class="miV"></span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>

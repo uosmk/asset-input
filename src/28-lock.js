@@ -36,7 +36,7 @@
     if (m === 'set') { pinFirst = ''; }
     var tx = LOCK_TEXT[m];
     $('lockT').textContent = tx[0];
-    $('lockP').textContent = tx[1];
+    $('lockP').textContent = tx[1] || lockDue(m);
     $('lockAlt').textContent = tx[2];
     $('pad').classList.toggle('hide', m === 'offer');
     $('dots').classList.toggle('hide', m === 'offer');

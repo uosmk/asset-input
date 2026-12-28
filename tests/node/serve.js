@@ -1,10 +1,10 @@
 /* tests/run.py가 부르는 일꾼: 브라우저 대신 jsdom. 한 줄에 하나씩 JSON으로 주고받아요 */
 'use strict';
 const boot = require('./boot.js'), { IDBFactory } = require('fake-indexeddb'); const ctx = {}; let n = 0;
-const CSS = require('fs').readFileSync(require('path').join(process.env.PV || require('path').join(__dirname, '../../preview22'), 'app.css'), 'utf8').replace(/@(media|supports)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, ''); /* 보이고 안 보이는 것만 */
+const CSS = require('fs').readFileSync(require('path').join(process.env.PV || require('path').join(__dirname, '../../preview43'), 'app.css'), 'utf8').replace(/@(media|supports)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, ''); /* 보이고 안 보이는 것만 */
 const vis = e => { for (let x = e; x && x.nodeType === 1; x = x.parentElement) { if (x.classList.contains('hide') || x.hidden || x.ownerDocument.defaultView.getComputedStyle(x).display === 'none') { return false; } } return !!e && e.isConnected; };
 const pick = (w, s, t, k) => [...w.document.querySelectorAll(s)].filter(e => !t || new RegExp(t).test(e.textContent.trim()))[k || 0];
-const save = c => { const ls = c.app.w.localStorage; c.store = {}; for (let i = 0; i < ls.length; i++) { c.store['pv22:' + ls.key(i)] = ls.getItem(ls.key(i)); } c.sess = {}; const s = c.app.w.sessionStorage; for (let i = 0; i < s.length; i++) { c.sess[s.key(i)] = s.getItem(s.key(i)); } };
+const save = c => { const ls = c.app.w.localStorage; c.store = {}; for (let i = 0; i < ls.length; i++) { c.store['pv43:' + ls.key(i)] = ls.getItem(ls.key(i)); } c.sess = {}; const s = c.app.w.sessionStorage; for (let i = 0; i < s.length; i++) { c.sess[s.key(i)] = s.getItem(s.key(i)); } };
 const click = (w, e) => { const o = { bubbles: true, cancelable: true, composed: true }; if (e.focus) { e.focus(); } e.dispatchEvent(new w.MouseEvent('mousedown', o)); e.dispatchEvent(new w.MouseEvent('mouseup', o)); e.click(); };
 const ops = {
   async ctx() { ctx[++n] = { idb: new IDBFactory(), store: {}, errs: [] }; return n; },

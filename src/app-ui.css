@@ -10,7 +10,7 @@
 :is(#app, .sheet, .menu, .lock) :is(.save, .ghost)::before { content: ""; position: absolute; inset: -4px 0; }
 :is(#app, .sheet, .menu, .lock) .ghost:not(.ico):not(.warn) { border: 0; background: var(--accent-soft); }
 #app .pair.nav { align-items: center; } #app .save.two { flex-direction: row; gap: var(--s1); } #app .save.two .b1 { font-size: 15px; } #app .save.two .b2 { font-size: 12px; opacity: .75; }
-#app[data-look] .pair.nav.home { grid-template-columns: auto; justify-content: center; } #app #homeGo { width: auto; min-width: 176px; padding: 0 var(--s3); } #app #homeGo.rest { background: var(--accent-soft); color: var(--ink); }
+#app .pair.nav.home { grid-template-columns: auto; justify-content: center; } #app #homeGo { width: auto; min-width: 176px; padding: 0 var(--s3); } #app #homeGo.rest { background: var(--accent-soft); color: var(--ink); }
 #app .pair.three.nav { grid-template-columns: var(--b) 1fr 1fr; }
 /* 2. 묶음 목록: 둥근 바탕 하나에 줄을 담고, 선은 글자가 시작하는 곳부터 */
 .mg1 { overflow: hidden; border-radius: var(--r2); background: var(--grp); }

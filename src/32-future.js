@@ -9,15 +9,17 @@
   var TL = null, tlT = null, tlRaf = 0, tlGrab = null, futWon = null, futPct = 0, futBox = null, futSlide = false, futMs = 86400000, TL_X = 0.78;
   function futLast() { var k = -1; if (trend) { trend.net.forEach(function (v, i) { if (v !== null && trend.total[i] !== null) { k = i; } }); } return k; }
   function tlOn() { return !!D && chartsOpen && view === 'trend' && place === 'see' && !oneA && futLast() >= 0; }
-  function share(a, d) { return a.ratioDate && d >= a.ratioDate ? a.ratio2 : a.ratio; }
+  var planTry; /* 목표 창에서 적는 중인 '매달 모을 돈'. 없으면 정해 둔 것(planNow) */
+  function futPl() { return planTry === undefined ? planNow() : planTry; }
   function futStart() { /* 앞날이 시작되는 곳: 오늘(시세를 얹은 값), 없으면 마지막 기록 */
     var k = futLast(), o = liveDay(), l = o || recList().pop(), net = trend.net[k], b = 0, d = trend.dates[k];
     if (o) { net = recSum(o.vals, o.date).net; d = o.date; }
     if (l) { D.assets.forEach(function (a, i) { var v = num(l.vals[i]); if (isBtc(a) && v !== null) { b += selfPart(a, v, d); } }); }
     return { d: d, t: ms(d), net: net, btc: b, live: !!o };
   }
-  function futPlan(open) { /* 매달 넣는 돈(내 몫). 끝나는 날이 있는 적금은 그날까지만 세요 */
-    return D.assets.filter(function (a) { return active(a, D.today) && monAt(a, D.today) > 0 && (YMD.test(a.end || '') ? !open : open); }).map(function (a) { return { m: monAt(a, D.today) * share(a, D.today), end: open ? null : ms(a.end) }; });
+  function futPlan(open) { /* 매달 넣는 돈(내 몫). 끝나는 날이 있는 적금은 그날까지만 세요. 빚 갚는 돈은 통장에서 나가는 돈이라 세지 않아요. '매달 모을 돈'을 정했으면 그 돈 하나로 */
+    var pl = futPl(); if (pl !== null) { return open ? [{ m: pl, end: null }] : []; }
+    return D.assets.filter(function (a) { return !isDebt(a) && active(a, D.today) && monAt(a, D.today) > 0 && (YMD.test(a.end || '') ? !open : open); }).map(function (a) { return { m: monAt(a, D.today) * shareAt(a, D.today), end: open ? null : ms(a.end) }; });
   }
   function futMon0() { return Math.round(futPlan(true).reduce(function (s, x) { return s + x.m; }, 0) / 1e4) * 1e4; } /* 끝이 없는 매달 넣는 돈. 아래 줄로 바꿔 보는 것도 이 돈이에요 */
   function futMs1(S, t) { /* 시작에서 t까지 몇 달. 달 중간의 깃발 날도 선이 계단지지 않게 */
@@ -31,8 +33,8 @@
     var g = S.btc * (1 + (base ? 0 : futPct) * Math.min(1, y)), w = 0.5 * Math.sqrt(y), rest = S.net - S.btc;
     return { net: rest + put + g, lo: rest + put * 0.8 + g * Math.exp(-w), hi: rest + put * 1.2 + g * Math.exp(w) };
   }
-  function futGoal(S, base) { /* 가운데 선이 목표에 닿는 때. 30년 안에 안 닿으면 null */
-    var gl = goalNow(); if (gl === null) { return null; } if (S.net >= gl) { return S.t; }
+  function futGoal(S, base, want) { /* 가운데 선이 목표에 닿는 때. 30년 안에 안 닿으면 null */
+    var gl = want || goalNow(); if (gl === null) { return null; } if (S.net >= gl) { return S.t; }
     var p = S.t, v = S.net; for (var n = 1; n <= 360; n++) { var t = nth1(S.t, n), q = futVal(S, t, base).net; if (q >= gl) { return p + (t - p) * (gl - v) / (q - v || 1); } p = t; v = q; } return null;
   }
   function futEnd(S) { /* 목표에 닿고 1년 뒤까지, 3~10년. 목표가 없으면 5년 */

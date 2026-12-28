@@ -8,7 +8,7 @@
   'use strict';
   if (window.top !== window.self) { document.body.textContent = ''; return; } /* 다른 사이트 안에 끼워 넣으면 그리지 않아요 */
 
-  var CLIENT_VERSION = 42;
+  var CLIENT_VERSION = 43;
   var cfg = window.APP_CONFIG || {};
   var D = null, cur = null, busy = false, confirmArmed = false, earlyArmed = false, mode = 'load', edited = false, updArmed = false;
   var fillBack = null, wantDate = null;
@@ -135,16 +135,14 @@
     var a = rollNum(node.textContent), b = rollNum(to);
     if (!a && from0 && b) { a = { sign: b.sign, n: 0 }; }
     if (!a || !b || a.n === b.n || calm() || document.hidden || typeof requestAnimationFrame !== 'function') { node.textContent = to; return; }
-    var job = { stop: false }, t0 = 0, dur = ms || 520, live = node.closest ? node.closest('[aria-live]') : null;
+    var job = { stop: false }, dur = Math.min(520, ms || 420), old = node.textContent.replace(/[^0-9]/g, ''), live = node.closest ? node.closest('[aria-live]') : null, left = to.replace(/[^0-9]/g, '').length, turn = [];
     job.live = live; node.__roll = job; if (live) { live.setAttribute('aria-busy', 'true'); }
-    var put = function (v) { node.textContent = b.sign ? signed(v) : fmt(v); };
-    var step = function (t) {
-      if (job.stop) { return; }
-      if (!t0) { t0 = t; }
-      var q = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - q, 3);
-      if (q >= 1) { node.textContent = to; node.__roll = null; if (live) { live.removeAttribute('aria-busy'); } return; }
-      put(a.n + (b.n - a.n) * e);
-      requestAnimationFrame(step);
-    };
-    put(a.n); requestAnimationFrame(step);
+    if (!old) { old = ''; } node.textContent = '';
+    to.split('').forEach(function (c) {
+      if (!/[0-9]/.test(c)) { node.appendChild(document.createTextNode(c)); return; }
+      left--; var o = old.charAt(old.length - 1 - left) || '0'; if (o === c) { node.appendChild(document.createTextNode(c)); return; }
+      var s = el('span', 'od'); s.appendChild(el('i', '', c)); s.style.setProperty('--d', o); s.style.setProperty('--t', dur + 'ms'); node.appendChild(s); turn.push([s, c]);
+    });
+    void node.offsetWidth; turn.forEach(function (z) { z[0].style.setProperty('--d', z[1]); });
+    setTimeout(function () { if (job.stop) { return; } node.__roll = null; node.textContent = to; if (live) { live.removeAttribute('aria-busy'); } }, dur + 40);
   }

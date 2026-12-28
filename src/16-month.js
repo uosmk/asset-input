@@ -89,7 +89,7 @@
     if (idx.some(function (q) { return T.est[q]; })) { k2.appendChild(key('sq', 'est', '예정')); }
     setHero(dlong(T.dates[i]) + estTag(i), real === 0 ? '±0' : vS(real), monSub(T, i));
     table('순자산 변화', ['날짜', '실제 변화', '한 달 기준'], idx.map(function (k) { return [dlong(T.dates[k]) + estTag(k), vS(monReal(T, k)), vS(T.month[k])]; }));
-    $('mix').hidden = true;
+    monFacts(T, idx);
     return idx;
   }
 

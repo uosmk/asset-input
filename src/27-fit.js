@@ -21,7 +21,7 @@
 
   /* B2 글자를 크게 쓰는 폰: 입력 화면이 넘치면 여백부터, 그래도 넘치면 한글 읽기 줄을 줄여요 */
   function fitList() { /* 화면 41: 자산이 많아 한 화면을 넘으면 두 칸으로. 줄 높이(48)는 지켜요 */
-    [].forEach.call($('rows').querySelectorAll('.dn:not(.away) .dnl, .rv'), function (b) { b.classList.remove('two'); if (b.querySelectorAll('.rowB, .rr:not(.memo)').length > 5 && b.scrollHeight > b.clientHeight + 1) { b.classList.add('two'); fitNames(b); } });
+    [].forEach.call($('rows').querySelectorAll('.dn .dnl, .rv'), function (b) { b.classList.remove('two'); if (b.classList.contains('rv')) { return; } if (b.parentNode.classList.contains('hA')) { b.classList.add('two'); fitNames(b); return; } if (b.querySelectorAll('.rowB, .rr:not(.memo)').length > 5 && b.scrollHeight > b.clientHeight + 1) { b.classList.add('two'); fitNames(b); } });
   }
   window.addEventListener('resize', fitList);
   function fitScreen() {

@@ -8,6 +8,14 @@
   var th = /[?&](dark|light)(&|=|$)/.exec(q); if (th && window.THEME) { window.THEME.force(th[1]); } /* 화면 모드 흉내: ?dark · ?light (미리보기 전용, 저장 안 함) */
   var b64 = function (o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_'); };
   var token = 'demo.' + b64({ exp: Math.floor(Date.now() / 1000) + 3600, email: 'demo@example.com' }) + '.sig';
+  (function () { /* 미리보기에만 있는 줄: 가짜 자산 수를 바꿔 보기(설정 맨 아래) */
+    var far = document.querySelector('.mgrp.onS.far'), g = document.createElement('div'), h = document.createElement('p'), box = document.createElement('div'), row = document.createElement('div'); if (!far) { return; }
+    g.className = far.className.replace(' far', ''); g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', 'mhN'); h.className = 'mgh'; h.id = 'mhN'; h.textContent = '미리보기: 가짜 자산 수'; box.className = 'mg1'; row.className = 'thm'; row.id = 'pvN'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', '가짜 자산 수');
+    ['7', '10', '12', '14'].forEach(function (n) { var b = document.createElement('button'); b.type = 'button'; b.dataset.n = n; b.textContent = n + '개'; b.setAttribute('aria-pressed', String(MANY) === n ? 'true' : 'false'); b.onclick = function () { location.search = '?n=' + n; }; row.appendChild(b); });
+    box.appendChild(row); g.appendChild(h); g.appendChild(box); far.parentNode.insertBefore(g, far);
+  })();
+  window.__pvQty = 11550000; /* 지어낸 수량(사토시) */
+  if (localStorage.getItem('asset.days') === null) { localStorage.setItem('asset.days', JSON.stringify([{ n: '전역', d: '2027-02-15' }, { n: '복학', d: '2027-03-02' }])); } /* 지어낸 날짜 */
   window.google = { accounts: { id: {
     initialize: function (o) { this.cb = o.callback; },
     renderButton: function () {},
@@ -17,11 +25,12 @@
   /* 화면 39: 기본은 12/16까지 적고 오늘이 2027-01-01(첫 '1일 기록')인 때. ?dec면 예전처럼 오늘이 12/12, 12/16을 적을 차례 */
   var JAN = q.indexOf('dec') < 0 && q.indexOf('oldserver') < 0, LASTD = JAN ? '2026-12-16' : '2026-11-16', SKIP = JAN && /[?&]skip(&|=|$)/.test(q), TODAY = SKIP ? '2027-03-01' : JAN ? '2027-01-01' : '2026-12-12', NEXTD = JAN ? '2027-01-01' : '2026-12-16', AFTER = JAN ? '2027-02-01' : '2027-01-01';
   var names = ['통장(+외화)', '비트코인', '공제회', '적금(8/15~)', '예금', '청약', '도약계좌'];
-  var last = [3120000, 15420000, 8800000, 2400000, 950000, 4600000, 7300000];
+  var last = [3120000, 15920000, 8800000, 2400000, 950000, 4600000, 7300000];
   var monthly = [0, 0, 0, 300000, 0, 0, 700000];
   var ratios = [1, 1, 0.5, 1, 1, 0, 1]; /* 순자산↔총합이 달라 보이게: 공제회 반반, 청약 부모님 것 */
-  if (q.indexOf('many') >= 0) { /* ?many: 자산 15개 */
-    [['주식 계좌', 6400000, 1], ['연금저축', 3100000, 1], ['비상금', 1500000, 1], ['여행 적금', 900000, 1], ['금', 2200000, 1], ['외화 예금', 1800000, 1], ['보증금', 5000000, 1], ['빌려준 돈', 300000, 1]].forEach(function (x) { names.push(x[0]); last.push(x[1]); monthly.push(0); ratios.push(x[2]); });
+  var MANY = Number((/[?&]n=(\d+)/.exec(location.search) || [])[1]) || (q.indexOf('many') >= 0 ? 15 : 7); /* ?n=10: 자산 수 바꿔 보기(7~20) */
+  if (MANY > 7) { /* ?many: 자산 15개 */
+    [['주식 계좌', 6400000, 1], ['연금저축', 3100000, 1], ['비상금', 1500000, 1], ['여행 적금', 900000, 1], ['금', 2200000, 1], ['외화 예금', 1800000, 1], ['보증금', 5000000, 1], ['빌려준 돈', 300000, 1], ['퇴직연금', 2700000, 1], ['여행 통장', 640000, 1], ['경조사 통장', 410000, 1], ['주택 적금', 1200000, 1], ['적립 펀드', 860000, 1]].slice(0, MANY - 7).forEach(function (x) { names.push(x[0]); last.push(x[1]); monthly.push(0); ratios.push(x[2]); });
   }
   var S21 = /[?&]s2[01](&|=|$)/.test(q); /* ?s21 · ?s20: 지금 올라가 있는 서버처럼(새 기능 없이) */
   var DEBT = !S21 && /[?&]debt(&|=|$)/.test(q); if (DEBT) { names.push('학자금 대출'); last.push(-6200000); monthly.push(200000); ratios.push(1); } /* ?debt: 빚이 있을 때 */
@@ -72,7 +81,7 @@
     hist = [{ at: H0 - 2 * D9, date: '2026-12-16', kind: 'save', ch: [['예금', 900000, 950000]], memo: ['성과급', ''], flow: [['비트코인', 500000, 300000]] }, { at: H0 - 4 * D9, date: TODAY, kind: 'goal', ch: [['목표 순자산', 40000000, 50000000]] }, { at: H0 - 5 * D9, date: TODAY, kind: 'targets', ch: [['투자', 20, 30], ['현금', 30, 20]] }, { at: H0 - 8 * D9, date: '2027-02-16', kind: 'asset', what: 'end', name: '공제회', ch: [['종료일', '', '2027-02-16']] }, { at: H0 - 9 * D9, date: TODAY, kind: 'asset', what: 'edit', name: '적금(8/15~)', ch: [['매달 넣는 돈', 200000, 300000]] }];
   }
   data.manage = { on: q.indexOf('off') < 0, list: names.map(function (n, i) { return { name: n, cat: catOf[i], slot: i + 1, start: assets[i].start, end: assets[i].end, lastVal: LASTD, monthly: monthly[i] }; }), cats: cats, debtCats: S21 ? undefined : ['부채'], free: 23, cancel: null, maxName: 20 };
-  if (q.indexOf('ended') < 0) { data.manage.list[2].end = '2027-02-16'; assets[2].end = '2027-02-16'; }
+  if (q.indexOf('ended') < 0) { data.manage.list[3].end = '2027-02-10'; assets[3].end = '2027-02-10'; }
   if (q.indexOf('keep') >= 0) { try { (JSON.parse(localStorage.getItem('demo.kept') || '[]')).forEach(function (k) { data.options.forEach(function (o) { if (o.date === k.date) { o.recorded = true; o.fixed = true; o.values = k.values; if (o.date === data.next) { data.options.push({ date: AFTER, recorded: false, old: false, fixed: false, values: names.map(function () { return null; }), pvals: [null, null] }); data.next = AFTER; } } }); }); linkPrev(); } catch (e) {} }
   var clone = function () { return JSON.parse(JSON.stringify(data)); };
   function pendingNow() { /* 오늘(12/12)보다 뒤 날짜인데 저장한 줄 */
@@ -263,7 +272,7 @@
     }
     if (body.action === 'price') { /* A8 업비트 시세 흉내 */
       if (q.indexOf('pricefail') >= 0) { return reply({ ok: false, error: 'price' }, 400); }
-      return reply({ ok: true, data: { price: 142000000, at: Date.now(), src: 'upbit' } }, 400);
+      return reply({ ok: true, data: { price: q.indexOf('fixp') >= 0 ? 142000000 : Math.round(142000 * (1 + (Math.random() - 0.5) * 0.03)) * 1000, at: Date.now(), src: 'upbit' } }, 400);
     }
     if (body.action === 'log') { window.__logs = (window.__logs || []).concat([body.log]); return reply({ ok: true }, 100); }
     if (body.action === 'targets') {

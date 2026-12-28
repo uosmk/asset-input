@@ -17,9 +17,9 @@
     btcPrice().then(function (ok) {
       if (!ok || liveT === btc.t || !D) { return; } if (homeHold()) { setTimeout(livePull, 700); return; } liveT = btc.t;
       if (chartsOpen) { if (view === 'trend' && !tipOn && !(TL && (TL.go || tlGrab))) { animNext = false; draw(); } }
-      if (mode === 'edit' && lookNow() !== '0' && stage === 'review' && !edited && !LED && !busy && !popKind && cur && !cur.recorded) { openDate(optIndex(cur.date), null); return; } /* 입력장이 열려 있으면 비트코인 줄도 오늘 시세로 */
+      if (mode === 'edit' && stage === 'review' && !edited && !LED && !busy && !popKind && cur && !cur.recorded) { openDate(optIndex(cur.date), null); return; } /* 입력장이 열려 있으면 비트코인 줄도 오늘 시세로 */
       if (mode !== 'home' || stale || !atRest() || homeK < recList().length - 1) { return; }
-      var find = function () { var i = $('rows').querySelector('.dn:not(.away) .rowB .ai-btc'); return i ? i.closest('.rowB').querySelector('.va') : null; };
+      var find = function () { var i = $('rows').querySelector('.dn .rowB .ai-btc'); return i ? i.closest('.rowB').querySelector('.va') : null; };
       var a = find(), was = a ? a.textContent : '', app = $('app'); app.classList.add('quiet');
       showHome(-1); quietOff(app); var b = find(); if (b && was && was !== b.textContent) { var to = b.textContent; b.textContent = was; rollText(b, to, 520); }
     });

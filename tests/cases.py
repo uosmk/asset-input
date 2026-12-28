@@ -48,7 +48,7 @@ def t(make):
 @test('맡긴 기록: 풀 수 없게 돼도 말없이 지우지 않는다')
 def t(make):
     a = make(); stash(a)
-    a.js("""new Promise(function(res){var r=indexedDB.open('pv22:asset-q',1);r.onsuccess=function(){var d=r.result,t=d.transaction('kv','readwrite'),s=t.objectStore('kv');s.put({iv:new Uint8Array(12),ct:new Uint8Array(40)},'box');t.oncomplete=function(){d.close();res()}}})""")
+    a.js("""new Promise(function(res){var r=indexedDB.open('pv43:asset-q',1);r.onsuccess=function(){var d=r.result,t=d.transaction('kv','readwrite'),s=t.objectStore('kv');s.put({iv:new Uint8Array(12),ct:new Uint8Array(40)},'box');t.oncomplete=function(){d.close();res()}}})""")
     a.page.close(); a.page = None; a.open('lock', home=False); unlock(a); a.home()
     eq(a.js("localStorage.getItem('asset.qn')"), '1'); ok('맡긴 기록' in a.msg(), '알림: ' + a.msg())
 
@@ -131,7 +131,7 @@ def t(make):
 def t(make):
     a = make(); a.open(); a.go(); a.gap(); a.type('1234567'); a.tick(600)
     ok('1234567' not in a.js("JSON.stringify(Object.assign({}, (function(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);o[k]=localStorage.getItem(k)}return o})()))"), 'localStorage에 금액이 있으면 안 됨')
-    eq(a.js("""new Promise(function(res){var r=indexedDB.open('pv22:asset-draft',1);r.onsuccess=function(){if(!r.result.objectStoreNames.length){res('기록 없음');return}var g=r.result.transaction('kv').objectStore('kv').get('box');g.onsuccess=function(){var b=g.result;res(!!b&&!!b.iv&&b.ct.byteLength>0&&new TextDecoder().decode(b.ct).indexOf('1234567')<0)}}})"""), True)
+    eq(a.js("""new Promise(function(res){var r=indexedDB.open('pv43:asset-draft',1);r.onsuccess=function(){if(!r.result.objectStoreNames.length){res('기록 없음');return}var g=r.result.transaction('kv').objectStore('kv').get('box');g.onsuccess=function(){var b=g.result;res(!!b&&!!b.iv&&b.ct.byteLength>0&&new TextDecoder().decode(b.ct).indexOf('1234567')<0)}}})"""), True)
 
 @test('이어서 넣기: 만기된 돈을 옮긴 뒤 닫아도 두 번 더하지 않는다')
 def t(make):
@@ -274,7 +274,7 @@ def t(make):
     a = make(); a.open(); a.go(); a.gap(); a.type('1000'); a.tap('#nextBtn'); a.tick(200)
     if a.js("document.getElementById('nextBtn').textContent") == '맞아요': a.tap('#nextBtn'); a.tick(200)
     eq(a.name(), '비트코인'); a.tap('.unit .qm'); a.tick(700); a.type('7'); a.tick(600)
-    seen = a.js("""new Promise(function(res){var r=indexedDB.open('pv22:asset-draft',1);r.onsuccess=function(){var t=r.result.transaction('kv').objectStore('kv'),b=t.get('box'),k=t.get('key');k.onsuccess=function(){crypto.subtle.decrypt({name:'AES-GCM',iv:b.result.iv},k.result,b.result.ct).then(function(p){res(new TextDecoder().decode(p))})}}})""")
+    seen = a.js("""new Promise(function(res){var r=indexedDB.open('pv43:asset-draft',1);r.onsuccess=function(){var t=r.result.transaction('kv').objectStore('kv'),b=t.get('box'),k=t.get('key');k.onsuccess=function(){crypto.subtle.decrypt({name:'AES-GCM',iv:b.result.iv},k.result,b.result.ct).then(function(p){res(new TextDecoder().decode(p))})}}})""")
     ok('qty' not in seen and '994000000' in seen, seen[:300])
 
 @test('저장 멈춤: 인터넷이 아예 안 되면 예전처럼 폰에 맡길 수 있다')
@@ -291,11 +291,11 @@ def t(make):
 @test('보안: 실제 앱의 틀 막기와 보안 규칙이 그대로다')
 def t(make):
     import os, re, run
-    js = open(os.path.join(run.ROOT, 'preview22', 'app.js'), encoding='utf-8').read(); h = open(os.path.join(run.ROOT, 'index.html'), encoding='utf-8').read()
+    js = open(os.path.join(run.ROOT, 'preview43', 'app.js'), encoding='utf-8').read(); h = open(os.path.join(run.ROOT, 'index.html'), encoding='utf-8').read()
     ok(re.search(r'if ?\(window.top ?!== ?window.self\)', js), '틀 막기'); ok("default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client;" in h, 'CSP'); ok('unsafe' not in h and 'demo.js' not in h, '실제 앱에 가짜 서버 없음'); ok('innerHTML' not in js, 'innerHTML')
     ver = lambda *p: open(os.path.join(run.ROOT, *p, 'version.json')).read().split(',')[0]
-    for f in ('app.js', 'app.css', 'lock.js', 'theme.js') if ver() == ver('preview22') else ('lock.js', 'theme.js'): eq( # 미리보기에만 먼저 올린 동안은 앱 코드가 달라요
-        open(os.path.join(run.ROOT, f), 'rb').read() == open(os.path.join(run.ROOT, 'preview22', f), 'rb').read(), True, f + ' 미리보기와 같은 파일')
+    for f in ('app.js', 'app.css', 'lock.js', 'theme.js') if ver() == ver('preview43') else ('lock.js', 'theme.js'): eq( # 미리보기에만 먼저 올린 동안은 앱 코드가 달라요
+        open(os.path.join(run.ROOT, f), 'rb').read() == open(os.path.join(run.ROOT, 'preview43', f), 'rb').read(), True, f + ' 미리보기와 같은 파일')
 
 @test('어색함: 알림이 떠도, 저장을 눌러도 버튼과 목록이 움직이지 않는다')
 def t(make):

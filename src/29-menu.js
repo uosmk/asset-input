@@ -11,7 +11,7 @@
     $('mOutAll').disabled = !S && !idToken;
     $('mAssets').disabled = !D || mode === 'load' || stale || !!D.__cache; /* 화면 28: 자산 관리는 서버 값을 받은 뒤에 */
     $('mOrder').disabled = !D || mode === 'load' || stale;
-    ['mYear', 'mMemos', 'mHist'].forEach(function (id) { $(id).disabled = !D || mode === 'load' || stale; });
+    menuVals(); ['mYear', 'mMemos', 'mHist', 'mGoal', 'mDays'].forEach(function (id) { $(id).disabled = !D || mode === 'load' || stale; });
     swSet('mSkip', skipOn());
     var v22 = !!D && has(D, 'paused'); $('mDev').classList.toggle('hide', !v22); $('mOutAll').classList.toggle('hide', v22); /* 서버 22부터 기기 목록. '모든 기기에서 로그아웃'은 그 안에 있어요 */
     ['mBk', 'mDev'].forEach(function (id) { $(id).disabled = !D || mode === 'load' || stale; });
@@ -20,7 +20,7 @@
     swSet('mBuzz', pref('asset.buzz', 'on') === 'on');
     if (window.THEME) { [].forEach.call($('mTheme').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.dataset.m === THEME.mode() ? 'true' : 'false'); }); }
     var qn = Q.count(), cn = CACHE.has() || Object.keys(DR).length > 0 || FLOW.count() > 0 || QTY.get() > 0; $('mWipe').classList.toggle('hide', !qn && !cn); /* B1: 맡긴 기록과 암호화해 둔 지난번 값을 함께 지워요 */
-    $('mWipe').textContent = wipeArmed ? '한 번 더 누르면 지워요' : qn ? '맡긴 기록 ' + qn + '개 지우기' : '이 폰에 둔 값 지우기';
+    $('mWipe').textContent = wipeArmed ? '한 번 더 누르면 지워요' : qn ? '아직 안 올린 기록 ' + qn + '개 지우기' : '이 폰에 둔 값 지우기';
     /* 묶음 안 항목이 모두 숨으면 묶음 이름도 숨겨요 */
     Array.prototype.forEach.call($('menu').querySelectorAll('.mgrp'), function (g) {
       var any = Array.prototype.some.call(g.querySelectorAll('.mi'), function (b) { return !b.classList.contains('hide'); });
@@ -30,11 +30,13 @@
   function swSet(id, on) { var b = $(id); b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }
   var wipeArmed = false;
   function menuPage(p, focus) { /* 화면 41: 자주 쓰는 것만 메뉴에, 한 번 정하면 그만인 것은 설정에 */
-    menuP = p; $('menu').setAttribute('data-p', p); $('menuT').textContent = p === 'set' ? '설정' : '메뉴'; $('mBack').classList.toggle('hide', p !== 'set'); menuSay('');
+    menuP = p; $('menu').setAttribute('data-p', p); $('menuT').textContent = p === 'set' ? '설정' : p === 'out' ? '로그아웃·지우기' : '메뉴'; $('mBack').classList.toggle('hide', p === 'main'); $('mBack').setAttribute('aria-label', p === 'out' ? '설정으로' : '메뉴로'); menuSay('');
     outAllArmed = false; outArmed = false; updArmed = false; wipeArmed = false; offAsk = false; $('menu').querySelector('.menuIn').scrollTop = 0; fillMenu(); if (focus) { $(focus).focus(); }
   }
   $('mSet').onclick = function () { buzz(4); menuPage('set', 'mBack'); };
-  $('mBack').onclick = function () { menuPage('main', 'mSet'); };
+  function menuUp() { if (menuP === 'out') { menuPage('set', 'mAway'); } else { menuPage('main', 'mSet'); } }
+  $('mBack').onclick = menuUp; $('mAway').onclick = function () { buzz(4); menuPage('out', 'mBack'); };
+  $('mGoal').onclick = function () { closeMenu(); openGoal(); }; $('mDays').onclick = function () { closeMenu(); openDays(); };
   function openMenu() {
     if (lockMode) { return; }
     menuOpen = true; outAllArmed = false; outArmed = false; updArmed = false; wipeArmed = false; offAsk = false; menuPage('main');
@@ -66,7 +68,7 @@
   $('menuBtn').onclick = openMenu;
   $('mClose').onclick = function () { closeMenu(); $('menuBtn').focus(); };
   $('menu').addEventListener('click', function (e) { if (e.target === $('menu')) { closeMenu(); } });
-  document.addEventListener('keydown', function (e) { if (menuOpen && e.key === 'Escape') { if (menuP === 'set') { menuPage('main', 'mSet'); return; } closeMenu(); $('menuBtn').focus(); } });
+  document.addEventListener('keydown', function (e) { if (menuOpen && e.key === 'Escape') { if (menuP !== 'main') { menuUp(); return; } closeMenu(); $('menuBtn').focus(); } });
   $('mAssets').onclick = function () { closeMenu(); openMg(); };
   $('mOrder').onclick = function () { closeMenu(); openOrder(); };
   $('mYear').onclick = function () { closeMenu(); openYear(); };
@@ -79,7 +81,7 @@
   function openMemos() {
     if (!D) { return; }
     var ds = D.memos && typeof D.memos === 'object' ? Object.keys(D.memos).filter(function (d) { return YMD.test(d) && memoOf(d); }).sort().reverse() : [];
-    popOpen('memos', '메모 모아 보기', function (body) {
+    popOpen('memos', '적어 둔 메모', function (body) {
       if (!ds.length) { body.appendChild(el('p', 'popP', '메모 없음')); return; }
       var L = el('div', 'whL'), rl = recList().map(function (o) { return o.date; });
       ds.forEach(function (d) {
@@ -92,7 +94,7 @@
   }
   /* 고친 이력(서버 21): 언제 무엇이 바뀌었는지. 전 값을 고르면 그날 입력 화면에 채워 두고, 저장을 눌러야 시트가 바뀌어요 */
   function openHist() {
-    popOpen('hist', '고친 이력', function (body) {
+    popOpen('hist', '고친 기록', function (body) {
       ask(body, 'hist', { action: 'hist' }, has(D, 'backup'), openHist, function (data) {
         var l = (Array.isArray(data.hist) ? data.hist : []).filter(function (h) { return h && Array.isArray(h.ch) && histRows(h).length; });
         if (!l.length) { return '고친 기록 없음'; }
@@ -139,7 +141,7 @@
   /* 화면 30 그래프에 표시할 날(전역 등): 이름과 날짜, 5개까지. 서버에도 둬서 폰을 바꿔도 그대로예요 */
   function openDays() {
     if (!D) { return; }
-    popOpen('days', '표시할 날', function (body, btns) {
+    popOpen('days', '만기·기념일 표시', function (body, btns) {
       var L = el('div', 'whL'), paint = function () {
         L.textContent = ''; var a = myDays();
         a.forEach(function (x, j) { var r = el('div', 'dayR'); r.appendChild(el('span', 'memT', x.n)); r.appendChild(el('span', 'memD', dlong(x.d))); var del = popBtn('지우기', 'mgB', function () { a.splice(j, 1); prefSet('asset.days', a.length ? JSON.stringify(a) : null); PREFS.mark('days'); buzz(6); paint(); popSay(''); if (chartsOpen) { draw(); } }); del.setAttribute('aria-label', x.n + ' 지우기'); r.appendChild(del); L.appendChild(r); });

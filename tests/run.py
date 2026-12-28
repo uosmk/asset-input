@@ -1,4 +1,4 @@
-"""자산 입력 앱 화면 시험. 가짜 이름·가짜 서버(preview22)로만 돌아가고 실제 시트·서버는 부르지 않아요.
+"""자산 입력 앱 화면 시험. 가짜 이름·가짜 서버(preview43)로만 돌아가고 실제 시트·서버는 부르지 않아요.
 쓰는 법: python3 tests/run.py            (전부)
          python3 tests/run.py 이어서      (이름에 그 글자가 든 시험만)
 필요한 것: pip install playwright, 크롬(또는 playwright install chromium)"""
@@ -14,7 +14,7 @@ class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-BASE = f'http://127.0.0.1:{srv.server_address[1]}/preview22/index.html'
+BASE = f'http://127.0.0.1:{srv.server_address[1]}/preview43/index.html'
 TESTS = []
 def test(name):
     def deco(f): TESTS.append((name, f)); return f

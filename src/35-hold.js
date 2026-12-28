@@ -44,7 +44,7 @@
     };
     r.addEventListener('pointerdown', function (e) {
       if (d) { e.stopPropagation(); return; } drop(); if (mode !== 'home' || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0) || r.classList.contains('sliding')) { return; }
-      var n = e.target.closest ? e.target.closest('.dn:not(.away) .rowB') : null; if (!n || n.parentNode.children.length < 2 || n.closest('.glide')) { return; }
+      var n = e.target.closest ? e.target.closest('.dn .rowB') : null; if (!n || n.parentNode.children.length < 2 || n.closest('.glide')) { return; }
       w = { n: n, id: e.pointerId, x: e.clientX, y: e.clientY }; tm = setTimeout(lift, 400);
     }, true);
     window.addEventListener('pointermove', function (e) {

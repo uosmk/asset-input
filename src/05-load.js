@@ -63,7 +63,7 @@
   }
   function saveSnap() { return canon({ d: cur ? cur.date : '', t: touchedMap(), m: cur && typeof cur.memoNew === 'string' ? cur.memoNew : null }); }
   function atRest() {
-    if (busy || popKind || dsOpen || qOpen || mgOpen || lockMode) { return false; }
+    if (homeHold() || busy || popKind || dsOpen || qOpen || mgOpen || lockMode) { return false; }
     if (mode === 'home') { return true; }
     var s = steps[at];
     return mode === 'edit' && !edited && !typing && !(s && (s.op || s.qm));

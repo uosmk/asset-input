@@ -1,6 +1,6 @@
   /* ---------- 날짜 고르기 (화면 22~): 위에 해 탭, 아래 3칸 날짜판. 저장한 날짜를 누르면 그 기록을 고쳐요 ---------- */
   var dsOpen = false, dsThen = null, dsYear = '';
-  function dsBase() { var h = mode === 'home' ? recList()[homeK] : null; return h ? h.date : cur ? cur.date : ''; } /* 화면 30: 지금 보는 날짜(홈화면이면 보던 기록) */
+  function dsBase() { var h = mode === 'home' ? homeList()[homeK] : null; return h ? h.date : cur ? cur.date : ''; } /* 화면 30: 지금 보는 날짜(홈화면이면 보던 기록) */
   function dsYears() { var ys = []; D.options.forEach(function (o) { var y = o.date.slice(0, 4); if (ys.indexOf(y) < 0) { ys.push(y); } }); return ys; }
   function dsTag(o) { var g = daysBetween(D.today, o.date); return o.recorded ? '' : g > 0 ? 'D-' + g : g === 0 ? '오늘' : '빠짐'; }
   /* 15 빠진 기록: 날짜가 지났는데 아직 저장 안 한 날 */

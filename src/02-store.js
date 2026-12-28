@@ -6,7 +6,7 @@
   function boxOk() { try { return !!(window.indexedDB && window.crypto && window.crypto.subtle && window.TextEncoder && window.TextDecoder); } catch (x) { return false; } }
   function boxCan() { return boxOk() && !!S && !!proof; } /* 로그인이 유지되고 풀려 있을 때만 */
   function box(name) {
-    var NAME = (window.__pvIsolated ? 'pv22:' : '') + name;
+    var NAME = (window.__pvIsolated || '') + name;
     function run(mode, fn) {
       return new Promise(function (res, rej) {
         var r = indexedDB.open(NAME, 1);
@@ -217,7 +217,7 @@
   /* 비트코인 수량: 지난번에 넣은 수량을 이 폰에만 둬요. 서버로도 시트로도 보내지 않아요 */
   var QTY = (function () {
     var v = null, K = keeper('asset-x', 'asset.xn', function (o) { if (!v && o && typeof o.n === 'number' && o.n > 0 && o.n < 21e14) { v = { n: Math.round(o.n), won: typeof o.won === 'number' ? o.won : 0 }; } }, function () { return v; });
-    return { load: K.load, get: function () { return v ? v.n : 0; }, won: function () { return v ? v.won : 0; }, set: function (n, won) { v = n > 0 ? { n: n, won: won || 0 } : null; K.save(); }, wipe: function () { v = null; return K.wipe(); }, lock: function () { v = null; K.lock(); } };
+    return { load: K.load, get: function () { return v ? v.n : window.__pvIsolated && window.__pvQty || 0; }, won: function () { return v ? v.won : 0; }, set: function (n, won) { v = n > 0 ? { n: n, won: won || 0 } : null; K.save(); }, wipe: function () { v = null; return K.wipe(); }, lock: function () { v = null; K.lock(); } };
   })();
 
   /* 지난번 값: 불러온 값을 통째로 두었다가 다음에 열 때 바로 보여 줘요. 서버 값이 오면 바꿔요. 90일 지난 것은 버려요 */

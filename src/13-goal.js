@@ -39,7 +39,7 @@
     var v = +t; return v >= 1 ? v * 10000 : null;
   }
   function goalHint() { /* 지금 목표 그대로면 달성 예상도 함께(22.9: 그래프 위 목표 글에서 옮김) */
-    var v = goalVal(), eta = v !== null && v === goalNow() ? goalEta(trend, has(D, 'plan') ? goalVal('planIn') : null) : '';
+    var v = goalVal(), eta = v !== null && v !== null ? futEta(v, has(D, 'plan') ? goalVal('planIn') : null) : '';
     $('goalHint').textContent = v === null ? '만 원 단위로 적어요. 3억이면 30000' : '= ' + fmt(v) + '원' + (eta ? ' · ' + eta : '');
   }
   function goalSend(v) {

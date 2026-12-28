@@ -1,11 +1,13 @@
-/* src/ → app.js · app.css · preview22/
+/* src/ → app.js · app.css · preview43/
    쓰는 법: node tools/build.js            (만들기)
             node tools/build.js 43         (버전 번호를 43으로 올리고 만들기: CLIENT_VERSION, version.json, index.html의 ?v=)
-            node tools/build.js --preview  (preview22/만 만들기. 실제 앱 파일은 그대로)
+            node tools/build.js --preview  (preview43/만 만들기. 실제 앱 파일은 그대로)
             node tools/build.js --alone 폴더  (다른 주소에 올릴 시험 화면: 아이콘·글꼴까지 담아 그 폴더에 따로. 이 저장소 파일은 안 바꿈)
    바깥 프로그램 없이 node만 있으면 돼요. 설명 글과 필요 없는 빈칸만 빼고, 코드의 뜻은 바꾸지 않아요. */
 'use strict';
 const fs = require('fs'), path = require('path');
+const PV = 'preview43'; /* 가짜 값으로 보는 시험 화면 폴더 */
+const CSS = ['app.css', 'app-graph.css', 'app-ui.css', 'app-colors.css']; /* 이 차례로 이어 붙여요. 뒤의 것이 앞의 것을 덮어요 */
 const ROOT = path.join(__dirname, '..'), at = (...p) => path.join(ROOT, ...p), read = p => fs.readFileSync(at(p), 'utf8');
 
 /* 문자열·정규식 안은 그대로 두고 설명 글과 빈칸만 빼요 */
@@ -35,7 +37,7 @@ function slimCss(src) { /* 설명 글과 빈칸. 글자("…")와 url()은 그�
 function source() { return fs.readdirSync(at('src')).filter(f => /^\d\d-.*\.js$/.test(f)).sort().map(f => read('src/' + f)).join('\n'); }
 function build() {
   const v = Number(/var CLIENT_VERSION = (\d+);/.exec(read('src/01-core.js'))[1]), note = '/* 자산 기록 화면 ' + v + ' · 이 파일은 src/에서 node tools/build.js로 만들어요 */\n';
-  return { v, js: note + slimJs(source()), css: note + slimCss(read('src/app.css')) };
+  return { v, js: note + slimJs(source()), css: note + slimCss(CSS.map(f => read('src/' + f)).join('\n')) };
 }
 function previewHtml(html, v, tag) {
   const swap = (a, b) => { if (!html.includes(a)) { throw new Error('index.html에서 못 찾음: ' + a); } html = html.split(a).join(b); };
@@ -44,11 +46,11 @@ function previewHtml(html, v, tag) {
   swap('<script src="theme.js', '<script src="pvinit.js?v=' + tag + '"></script>\n<script src="theme.js'); swap('<script src="lock.js', '<script src="demo.js?v=' + tag + '"></script>\n<script src="lock.js');
   return html;
 }
-/* 시험 화면만 따로 담기: preview22/를 옮기고 ../로 가리키던 아이콘·글꼴을 함께 담아요 */
+/* 시험 화면만 따로 담기: preview43/를 옮기고 ../로 가리키던 아이콘·글꼴을 함께 담아요 */
 function alone(dir) {
   const D = path.resolve(dir); if (D === ROOT || D.startsWith(ROOT + path.sep)) { throw new Error('이 저장소 밖의 폴더를 골라 주세요'); }
-  const html = fs.readFileSync(at('preview22/index.html'), 'utf8'); if (!read('preview22/config.js').includes('preview-only')) { throw new Error('미리보기 config.js가 진짜 서버를 가리켜요'); }
-  fs.mkdirSync(D, { recursive: true }); fs.readdirSync(at('preview22')).forEach(f => fs.writeFileSync(path.join(D, f), /\.(html|css|js)$/.test(f) ? read('preview22/' + f).replace(/\.\.\/(icons|fonts)\//g, '$1/') : fs.readFileSync(at('preview22', f))));
+  const html = fs.readFileSync(at(PV, 'index.html'), 'utf8'); if (!read(PV + '/config.js').includes('preview-only')) { throw new Error('미리보기 config.js가 진짜 서버를 가리켜요'); }
+  fs.mkdirSync(D, { recursive: true }); fs.readdirSync(at(PV)).forEach(f => fs.writeFileSync(path.join(D, f), /\.(html|css|js)$/.test(f) ? read(PV + '/' + f).replace(/\.\.\/(icons|fonts)\//g, '$1/') : fs.readFileSync(at(PV, f))));
   ['icons', 'fonts'].forEach(f => fs.cpSync(at(f), path.join(D, f), { recursive: true })); if (!/\.\.\/icons/.test(html)) { throw new Error('아이콘 주소가 달라졌어요'); }
   console.log('시험 화면을 ' + D + '에 담았어요');
 }
@@ -58,11 +60,11 @@ function main(args) {
   if (up) { fs.writeFileSync(at('src/01-core.js'), read('src/01-core.js').replace(/var CLIENT_VERSION = \d+;/, 'var CLIENT_VERSION = ' + up + ';')); }
   const b = build(), html = read('src/index.html').replace(/\?v=\d+/g, '?v=' + b.v), tag = b.v + '.' + require('crypto').createHash('sha256').update(b.js + b.css + read('src/demo.js') + html).digest('hex').slice(0, 6) /* 미리보기는 같은 번호로 여러 번 고치니, 내용이 바뀌면 바로 새로 받게 */, ver = JSON.stringify({ version: b.v, date: new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10) }) + '\n';
   if (!only) { fs.writeFileSync(at('app.js'), b.js); fs.writeFileSync(at('app.css'), b.css); fs.writeFileSync(at('index.html'), html); fs.writeFileSync(at('version.json'), ver); fs.writeFileSync(at('manifest.webmanifest'), read('manifest.webmanifest').replace('"orientation": "portrait"', '"orientation": "any"')); /* 화면 42부터: 눕혀도 됨 */ }
-  const P = f => at('preview22', f);
+  const P = f => at(PV, f);
   fs.writeFileSync(P('app.js'), b.js); fs.writeFileSync(P('app.css'), b.css); fs.writeFileSync(P('index.html'), previewHtml(html, b.v, tag)); fs.writeFileSync(P('version.json'), ver);
-  if (!read('preview22/config.js').includes('preview-only')) { throw new Error('미리보기 config.js가 진짜 서버를 가리켜요'); } /* config.js는 옮기지 않아요: 미리보기는 진짜 서버를 부르면 안 돼요 */
+  if (!read(PV + '/config.js').includes('preview-only')) { throw new Error('미리보기 config.js가 진짜 서버를 가리켜요'); } /* config.js는 옮기지 않아요: 미리보기는 진짜 서버를 부르면 안 돼요 */
   ['theme.js', 'lock.js'].forEach(f => fs.copyFileSync(at(f), P(f))); fs.copyFileSync(at('src/demo.js'), P('demo.js'));
   console.log('화면 ' + b.v + ' · app.js ' + b.js.length + '자 · app.css ' + b.css.length + '자' + (only ? ' · 미리보기만' : ''));
 }
-module.exports = { slimJs, slimCss, source, build, previewHtml, alone };
+module.exports = { PV, slimJs, slimCss, source, build, previewHtml, alone };
 if (require.main === module) { main(process.argv.slice(2)); }

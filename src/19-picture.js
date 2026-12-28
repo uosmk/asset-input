@@ -78,7 +78,6 @@
   /* 화면 29: 손가락으로 쓰는 중인지 표시해요. 그래프를 닫거나 폰 뒤로 가기로 돌아올 때 머리 버튼에 테두리가 남지 않게 */
   document.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') { document.documentElement.removeAttribute('data-touch'); } else { document.documentElement.setAttribute('data-touch', ''); } }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Tab') { document.documentElement.removeAttribute('data-touch'); } }, true);
-  $('plcSeen').onclick = function () { goPlace('see'); }; $('plcCmp').onclick = function () { goPlace('cmp'); };
   $('chartClose').onclick = function () { closeCharts(false); };
   $('whatK').onclick = openWhat;
   /* 화면 31 더보기: 가끔 쓰는 일은 여기 한곳에 */
@@ -90,7 +89,7 @@
       if (oi >= 0) { add(dshort(d) + ' 기록 고치기', function (b) { if (risky && !edArmed) { edArmed = true; b.textContent = '적던 값 지우고 고치기'; b.classList.add('danger'); return; } popClose(true); editFromChart(oi); }); }
       add('목표 금액', function () { popClose(true); openGoal(); });
       if (view === 'mix' && tgArgs) { add('목표 비율', function () { popClose(true); openTargets(tgArgs.names, tgArgs.pc); }); }
-      add('표시할 날', function () { popClose(true); openDays(); });
+      add('만기·기념일 표시', function () { popClose(true); openDays(); });
       add('그림으로 저장', function () { popClose(true); savePic(); });
       body.appendChild(L);
     });

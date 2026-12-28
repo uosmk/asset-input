@@ -2,6 +2,7 @@
   function drawTrend() {
     var one = !!oneA, T = one ? oneTrend(oneA) : trend, idx = []; /* 화면 30: one = 자산 하나만(총합·목표·메모 없이 그 자산 금액만) */
     if (!T) { oneA = ''; curA = false; one = false; T = trend; }
+    if (!one && place === 'see' && tlOn()) { return tlDraw(); }
     shownT = T;
     T.dates.forEach(function (_, i) { if (T.net[i] !== null && T.total[i] !== null) { idx.push(i); } });
     if (!idx.length) { plotNote('기록 없음'); return; }
@@ -9,6 +10,7 @@
     if (cmp && all.length < 2) { cmpD = ''; setHero('', '', ''); plotNote('기록이 두 번 이상이면 비교할 수 있어요'); return; }
     if (cmp) { cmpReady(T, all); }
     if (cmp) { idx = all.filter(function (k) { return T.t[k] >= cmpFrom; }); if (idx.length < 2) { idx = all; } } else { cmpD = ''; idx = inRange(all, T); }
+    if (one && !cmp && oneFlat(T, all)) { return oneNums(T, all); }
     var i = pick(idx), f = frame(); if (cmp) { f.b = 40; } /* 달과 해 두 줄 자리 */ var gl = one || cmp ? null : goalNow(); /* 화면 32: 비교 중엔 선 하나와 두 날만(총합·목표·만기·같은 금액 점선은 쉬어요) */
     var hi = Math.max.apply(null, idx.map(function (k) { return cmp ? T.net[k] : Math.max(T.total[k], T.net[k]); }));
     var mn0 = Math.min.apply(null, idx.map(function (k) { return T.net[k]; })), lo = cmp && mn0 > 0 ? Math.max(0, mn0 - (hi - mn0) * 0.35) : Math.min(0, mn0); /* 비교는 짧은 기간의 차이도 보이게 아래를 조금 잘라요(눈금에 그대로 적혀요) */
@@ -76,7 +78,7 @@
     else {
       var ro = one ? oneRoi(oneA, all[0] > 0 ? all[0] - 1 : 0, i) : null; if (ro && Math.abs(ro.pct) >= 0.05) { s1 = '넣은 돈의 ' + roiText(ro) + ' · ' + s1; } /* 자산 하나: 얼마나 벌었는지 */
       setHero(dlong(T.dates[i]) + estTag(i, T), vF(T.net[i]), s1);
-      memoLine(T, idx, i, one); /* 화면 33: 풀이는 분석으로. 여기는 그날 메모만 */
+      if (one) { oneFacts(T, all, i); } else { memoLine(T, idx, i, one); } /* 화면 33: 풀이는 분석으로. 여기는 그날 메모만 */
     }
     if (one) { table(nmOf(oneA) + ' 추이', ['날짜', '금액'], idx.map(function (k3) { return [dlong(T.dates[k3]) + estTag(k3, T), vF(T.net[k3])]; })); return idx; }
     table('총합과 순자산 추이', ['날짜', '순자산', '총합', '부모님 몫'], idx.map(function (k2) { return [dlong(T.dates[k2]) + estTag(k2), vF(T.net[k2]), vF(T.total[k2]), vF(T.parent[k2])]; }));

@@ -19,7 +19,7 @@
 
 ## 폴더
 - `src/01-kinds.js`, `src/01-rules.js`: 자산 종류 표와 셈 규칙. 넣은 돈·이자·몫 바뀜·목표 예상은 모두 여기서만 셈해요.
-- `preview22/`: 가짜 이름·가짜 서버로 보는 미리보기. 폰 크기로 보려면 `size.html?s=800x360`.
+- `preview43/`: 가짜 이름·가짜 서버로 보는 미리보기. 폰 크기로 보려면 `size.html?s=800x360`.
 - `tests/`: 시험. 가짜 값만 써요. `python3 tests/run.py`(크롬 필요), 크롬이 없으면 앞에 `ENGINE=jsdom`.
 - `test.html`: 증명 없는 요청이 거절되는지 보는 화면.
 - `manifest.webmanifest`, `icons/`, `fonts/`: 앱 이름, 아이콘, 글꼴.

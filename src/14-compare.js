@@ -44,7 +44,7 @@
     if (w === place) { return; }
     buzz(8); tipOn = false; animNext = true;
     if (w === 'cmp') {
-      var T = shownT || trend, d = T.dates[selGet()], far = shown.length && selGet() !== shown[shown.length - 1];
+      var T = shownT || trend, d = T.dates[selGet()], far = shown.length && selGet() !== (tlOn() ? futLast() : shown[shown.length - 1]);
       seeView = view; place = 'cmp'; cmpD = ''; cmpTo = ''; if (view !== 'trend') { oneA = ''; }
       if (far && d) { var L = []; T.dates.forEach(function (x, k) { if (trend.dates.indexOf(x) >= 0 && (T.net ? T.net[k] !== null : true)) { L.push(x); } }); var q = L.indexOf(d); if (q > 0) { cmpD = L[q - 1]; cmpTo = d; cmpPre = ''; } } /* 지난 날을 보고 있었으면 그날과 바로 앞 기록 */
       view = 'trend';
@@ -76,7 +76,7 @@
   }
   function cmpNear(clientX) { var T = shownT || trend, a = T.dates.indexOf(cmpD), b = selGet(), k = nearestAt(clientX), pa = shown.indexOf(a), pb = shown.indexOf(b), pk = shown.indexOf(k); if (pa !== pb && pk >= 0) { cmpAct = Math.abs(pk - pa) < Math.abs(pk - pb) || (Math.abs(pk - pa) === Math.abs(pk - pb) && cmpAct === 'a') ? 'a' : 'b'; } return k; }
   function cmpRow() { /* 그래프 아래 줄: 비교 중엔 기간 대신 미리 정한 비교 */
-    var on = place === 'cmp' && !!cmpD, box = $('cmpP'); $('rng').classList.toggle('hide', place === 'cmp' || cardOn()); box.classList.toggle('hide', !on); if (!on) { return; }
+    var on = place === 'cmp' && !!cmpD, box = $('cmpP'); $('rng').classList.toggle('hide', place === 'cmp' || cardOn() || $('charts').getAttribute('data-one') === 'flat'); box.classList.toggle('hide', !on); if (!on) { return; }
     var T = shownT || trend, L = cmpList(); box.textContent = '';
     [['prev', '지난번'], ['6', '6달'], ['12', '1년'], ['year', '올해'], ['all', '처음']].forEach(function (o) {
       var base = cmpBase(T, L, o[0]), b = el('button', '', o[1]); b.type = 'button'; b.disabled = base < 0; b.dataset.p = o[0];
@@ -113,6 +113,7 @@
     var rows = [], sp = splitSum(T, lo, hi), a = optAt(T.dates[lo]), b = optAt(T.dates[hi]);
     if (sp) { rows = partRows(sp); }
     var df = a && b ? mineDiff(a, b) : [], n = window.innerHeight < 600 ? 1 : window.innerHeight <= 700 ? 2 : 3; /* 작은 폰은 한 화면에 들어가는 만큼만 */
+    if (df.length > n + 1 && n > 1 && window.innerHeight < 780) { n--; }
     if (df.length > n + 1) { rows = rows.concat(df.slice(0, n), [{ k: 'sp more', name: '나머지 ' + (df.length - n) + '개', d: df.slice(n).reduce(function (t, q) { return t + q.d; }, 0) }]); } else { rows = rows.concat(df); }
     if (rows.length) { barRows(list, rows); } else { list.appendChild(el('li', 'cap more', '자산별 기록 없음')); }
     if (df.length) { moreBtn(list, dlong(T.dates[lo]) + '부터 ' + dlong(T.dates[hi]) + '까지 자산마다 보기', function () { openParts(dshort(T.dates[lo]) + ' → ' + dshort(T.dates[hi]), sp ? Object.keys(sp.by).map(function (q) { return sp.by[q]; }) : df.map(function (q) { return { a: assetNamed(q.name), chg: q.d }; })); }); }
@@ -128,6 +129,7 @@
     var add = function (n, m, v, c) { var li = el('li', 'np two st'); li.appendChild(el('span', 'nm', n)); li.lastChild.appendChild(el('span', 'stD', m)); li.appendChild(el('span', 'am' + (c ? ' ' + c : ''), v)); list.appendChild(li); };
     var dx = T.net[hi] - T.net[mx]; add('최고점보다', ds(mx), dx ? vSH(dx) : '지금이 최고', dx ? cls(dx) : ''); var pd = el('i', 'mk pkD'); pd.setAttribute('aria-hidden', 'true'); list.lastChild.firstChild.insertBefore(pd, list.lastChild.firstChild.firstChild); /* 그래프의 원과 같은 색 */
     if (one) { var q0 = T.dates.indexOf(cmpD), q1 = selGet(), rr = oneRoi(oneA, Math.min(q0, q1), Math.max(q0, q1)); if (rr) { add('넣은 돈 ' + vH(rr.base) + '에 견줘', '', (rr.gain ? vSH(rr.gain) + ' ' : '') + roiText(rr), cls(rr.gain)); } }
+    var sm = hi === all[all.length - 1] ? sameAs(T, all) : null; if (sm && !sm.none) { add('지금과 같던 때', '', sameText(sm).replace('과 같음', '')); } /* 추이의 가로점선이 하던 말을 여기로 */
     if (!one) { return; }
     var dn = T.net[hi] - T.net[mn]; add('최저점보다', ds(mn), dn ? vSH(dn) : '지금이 최저', cls(dn)); if (tot > 0) { add('총합에서 차지하는 몫', '', (Math.round(T.net[hi] / tot * 1000) / 10).toLocaleString('ko-KR') + '%'); }
   }

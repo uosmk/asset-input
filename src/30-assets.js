@@ -117,7 +117,7 @@
   }
   /* 새 자료로 입력 화면을 다시 그려도, 고르던 날짜와 이미 적은 값은 이름으로 찾아 그대로 둬요 */
   function applyData(data) {
-    if (mode === 'home') { var hd = recList()[homeK]; setD(data); showHome(hd ? hd.date : -1); return; } /* 홈화면: 보던 기록 그대로 새 값으로 */
+    if (mode === 'home') { var hd = homeList()[homeK]; setD(data); showHome(hd ? hd.date : -1); return; } /* 홈화면: 보던 기록 그대로 새 값으로 */
     if (mode !== 'edit' || !cur) { setD(data); return; }
     var carry = edited ? touchedMap() : null, onName = stage === 'step' && steps[at] ? steps[at].a.name : '', wasReview = stage === 'review', onList = viaList;
     var mk = typeof cur.memoNew === 'string' ? cur.memoNew : null, me = edited;
@@ -179,7 +179,7 @@
         } else if (ended) {
           li.appendChild(mgBtn('되살리기', 'mgB', function () { mgEnd(a.name, '', false); }, off));
         } else if (mgEdits()) {
-          var eb = mgBtn('고치기', 'mgB', function () { var r0 = shareLast(assetOf(a.name)), sf = shareForm(r0); mgForm = { edit: a.name, name: a.name, cat: a.cat || '', monthly: a.monthly || null, share: sf.share, pct: sf.pct, ratio0: r0, when: 'date', from: D.next || D.today, start: a.start || '' }; mgErrs = {}; mgCancelArmed = false; mgSay(''); mgToast(''); mgPush('edit'); }, off);
+          var eb = mgBtn('고치기', 'mgB go', function () { var r0 = shareLast(assetOf(a.name)), sf = shareForm(r0); mgForm = { edit: a.name, name: a.name, cat: a.cat || '', monthly: a.monthly || null, share: sf.share, pct: sf.pct, ratio0: r0, when: 'date', from: D.next || D.today, start: a.start || '' }; mgErrs = {}; mgCancelArmed = false; mgSay(''); mgToast(''); mgPush('edit'); }, off);
           eb.setAttribute('aria-label', a.name + ' 고치기'); li.appendChild(eb);
         } else {
           li.appendChild(mgBtn(a.end ? '종료일' : '빼기', 'mgB', function () { mgEndFor = mgEndFor === a.name ? '' : a.name; mgCancelArmed = false; mgSay(''); mgRender(false); var d = $('mgEndD'); if (d) { d.focus(); } }, off));

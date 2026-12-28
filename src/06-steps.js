@@ -66,6 +66,7 @@
       var sv0 = cur.recorded ? num(cvs[k]) : null;
       var exp = null;
       var mon = monAt(a, d); if (!cur.recorded && mon > 0 && prev && pv !== null) { var m = paidM(a, prev.date, d); if (m > 0) { exp = pv + mon * m; if (isDebt(a) && exp > 0) { exp = 0; } } }
+      var lv = liveDay(); if (exp === null && !cur.recorded && !cur.old && lv && lv.k === k && d >= D.last.date) { exp = lv.vals[k]; }
       /* 지난 기록(old)에서 원래 비어 있던 칸은 비워 둬도 돼요(서버 17이 그 칸은 건드리지 않아요) */
       var opt = !!cur.old && cur.recorded && sv0 === null;
       /* 아직 저장 안 한 날짜라도 시트에 손으로 적어 둔 값이 있으면 그 값부터 보여 줘요(서버 17이 그 줄 값을 보내요) */
@@ -87,11 +88,11 @@
       if (typeof dr.memo === 'string') { cur.memoNew = memoClean(dr.memo); } edited = true;
       Object.keys(dr.mat || {}).forEach(function (n) { matDone[n] = dr.mat[n]; }); matMemo = dr.mm || '';
       steps.forEach(function (x) { var z = dr.mv && has(dr.mv, x.a.name) ? dr.mv[x.a.name] : null; if (z && z.m && z.m.v === x.v) { x.mv = z.m; x.hist = z.h || []; x.okV = z.o; } });
-      var to = -1; steps.forEach(function (x, j) { if (x.a.name === dr.on) { to = j; } });
-      if (wantReview || listMode() || to < 0) { wantReview = false; showReview(); } else { showStep(to); }
+      wantReview = false; showReview();
       if (dr.rec !== !!cur.recorded || canon(dr.base) !== canon(baseOf(cur))) { say('그사이 시트 값이 바뀌었어요. 한 번 보고 저장해 주세요', 'warn'); }
       matSoon(); return;
     }
+    if (!cur.recorded && !cur.old) { wantReview = false; ledOpen(); return; }
     if (wantReview || listMode()) { wantReview = false; showReview(); } else { showStep(firstIdx()); }
     gapSoon();
   }
@@ -279,7 +280,7 @@
     var pv = $('pv'); if (pv && s.prev !== null) { var back = s.v !== s.prev; pv.classList.toggle('back', back); pv.classList.remove('px'); pv.disabled = !back; pv.setAttribute('aria-label', back ? '지난번 값 ' + fmt(s.prev) + '원으로 되돌리기' : '지난번 값 ' + fmt(s.prev) + '원, 지금과 같아요'); }
     if (s.saved !== null && s.v !== s.saved) { chip('저장한 값', s.saved, '저장해 둔 값 ' + fmt(s.saved) + '원으로'); }
     if (s.sheet !== null && s.v !== s.sheet) { chip('시트 값', s.sheet, '시트에 적어 둔 값 ' + fmt(s.sheet) + '원으로'); }
-    if (s.exp !== null && s.v !== s.exp) { chip('예상 ' + short(s.exp), s.exp, '매달 넣는 돈으로 계산한 예상 ' + fmt(s.exp) + '원으로'); }
+    if (s.exp !== null && s.v !== s.exp) { chip((isBtc(s.a) ? '지금 ' : '예상 ') + short(s.exp), s.exp, (isBtc(s.a) ? '지금 시세로 셈한 금액 ' : '매달 넣는 돈으로 계산한 예상 ') + fmt(s.exp) + '원으로'); }
     var qn = isBtc(s.a) ? qtyChip(s) : null; if (qn !== null) { var qc = el('button', 'chip', '시세로 ' + short(qn)); qc.type = 'button'; qc.id = 'qNow'; qc.setAttribute('aria-label', '넣어 둔 수량을 지금 시세로 셈한 ' + fmt(qn) + '원으로'); qc.onclick = function () { if (qtyPut(s)) { buzz(6); paintStep(); } }; ch.appendChild(qc); }
     var rest = viaList ? 0 : restLeft(), auto = rest ? restAuto().length : 0; /* 22.10: '나머지 그대로'는 늘 맨 끝 오른쪽 */
     if (rest && (!s.op || (s.ov !== null && !s.under))) { var rb = el('button', 'chip rest', isBtc(s.a) && window.innerWidth < 350 ? '나머지' : auto ? '나머지 채우기' : '나머지 그대로'); rb.type = 'button'; rb.setAttribute('aria-label', rb.textContent + ', 남은 자산 ' + rest + '개는 ' + (auto ? '매달 넣는 금액을 더하거나 ' : '') + '지난번 값 그대로 두고 확인으로'); rb.onclick = restAsk; ch.appendChild(rb); }
@@ -384,7 +385,7 @@
   /* 화면 30 자동 납입: 매달 넣는 자산(아직 안 건드렸고 시트에 적어 둔 값이 없는 것)은 지난번 값이 아니라 예상 금액으로 채워요 */
   function autoV(x) { return !x.touched && x.sheet === null && x.saved === null && x.exp !== null && x.v === x.prev && x.exp !== x.v ? x.exp : null; }
   function restAuto() { return steps.filter(function (x, j) { return j > at && autoV(x) !== null; }); }
-  function fillAuto(x) { var v = autoV(x); if (v === null) { return false; } mark(x); x.v = v; x.touched = true; edited = true; return true; }
+  function fillAuto(x) { var v = autoV(x); if (v === null) { return false; } mark(x); x.v = v; x.touched = true; x.auto = true; edited = true; return true; }
   function restSame() {
     if (busy || stage !== 'step') { return; }
     steps.forEach(function (x, j) { if (j <= at) { return; } if (fillAuto(x)) { return; } if (!x.touched && x.v === null && x.prev !== null && !x.opt) { x.v = x.prev; } });
