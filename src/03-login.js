@@ -12,7 +12,7 @@
   function assetNamed(n) { return (D ? allA() : []).filter(function (a) { return a.name === n; })[0] || { name: n, cat: '' }; }
   function bigJump(v, lastV, name) { var a = assetNamed(name); return jumpText(RULES.jump(a, v, lastV, null, 0, warnRule(name, a)), 0); }
   function jumpOf(s) { /* 입력 중인 자산: 매달 넣는 돈과 적어 둔 넣은 돈까지 봐요 */
-    var due = dueOf(s); return jumpText(RULES.jump(s.a, s.v, s.prev, cur ? flowSet(s.a.name, cur.date) : null, due, warnRule(s.a.name, s.a)), due);
+    var due = dueOf(s); return jumpText(RULES.jump(s.a, rawV(s), s.prev === null ? null : s.prev * s.g, cur ? flowSet(s.a.name, cur.date) : null, due, warnRule(s.a.name, s.a)), due);
   }
   function dueOf(s) { return cur && s.prevDate ? RULES.due(s.a, s.prevDate, cur.date, GP[s.prevDate + '>' + cur.date]) : 0; }
 

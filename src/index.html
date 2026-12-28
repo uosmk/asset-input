@@ -85,6 +85,8 @@
     <div class="menuHead"><h2 id="goalT">목표 순자산</h2><button type="button" class="xB" id="goalNo" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <label class="glab" for="goalIn">목표 금액 (만 원)</label>
     <input class="gin" id="goalIn" type="text" inputmode="numeric" autocomplete="off" maxlength="12" aria-describedby="goalHint">
+    <div id="planF"><label class="glab" for="planIn">매달 모을 돈 (만 원, 안 적으면 지금 속도로 예상)</label>
+    <input class="gin" id="planIn" type="text" inputmode="numeric" autocomplete="off" maxlength="9" aria-describedby="goalHint"></div>
     <p class="ghint" id="goalHint"></p>
     <p class="msg" id="goalMsg" role="status" aria-live="polite"></p>
     <div class="pair gb"><button type="button" class="ghost danger" id="goalClr">지우기</button><button type="button" class="save" id="goalOk">저장</button></div>
@@ -151,9 +153,18 @@
       <button type="button" class="mi danger wide hide" id="mWipe">이 폰에서 지우기</button>
       </div>
     </div>
-    <div class="mgrp onS" role="group" aria-labelledby="mhO"><p class="mgh" id="mhO">계정</p>
+    <div class="mgrp onS" role="group" aria-labelledby="mhK"><p class="mgh" id="mhK">기록 지키기</p>
       <div class="mg1">
       <div class="mi bkR hide" id="mBk"><span class="mt">드라이브 백업</span><span class="bkV"></span></div>
+      <button type="button" class="mi hide" id="mBoxes"><span class="mt">백업에서 되살리기</span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+      <button type="button" class="mi" id="mCsv"><span class="mt">기록을 표 파일로 받기</span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+      <button type="button" class="mi wide hide" id="mPause" role="switch" aria-checked="false"><span class="mt">저장 잠시 멈추기</span><span class="sw" aria-hidden="true"></span></button>
+      <button type="button" class="mi hide" id="mProb"><span class="mt">최근 문제</span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+      </div>
+    </div>
+    <div class="mgrp onS" role="group" aria-labelledby="mhO"><p class="mgh" id="mhO">계정</p>
+      <div class="mg1">
+      <button type="button" class="mi hide" id="mDev"><span class="mt">로그인한 기기</span><svg class="mr" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
       <button type="button" class="mi" id="mOut">이 기기에서 로그아웃</button>
       <button type="button" class="mi danger" id="mOutAll">모든 기기에서 로그아웃</button>
       </div>

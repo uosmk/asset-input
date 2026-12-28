@@ -84,7 +84,7 @@
       if (savedIn(D, e)) { done++; FLOW.free(e.date); Q.drop(e.date).then(next); return; }
       var why = qConflict(e);
       if (why) { qState[e.date] = { bad: true, text: why }; next(); return; }
-      var en = { date: e.date, values: e.values, seen: seenOf(e.base, e.values) }; if (typeof e.memo === 'string') { en.memo = memoClean(e.memo); } var fw = FLOW.part(e.date); if (fw) { en.notes = fw; }
+      var en = { date: e.date, values: e.values, seen: seenOf(e.base, e.values) }; if (typeof e.memo === 'string') { en.memo = memoClean(e.memo); } if (has(D, 'wrote') && e.at) { en.wrote = new Date(e.at + 9 * 3600000).toISOString().slice(0, 10); } /* 폰에 맡겼을 때 적은 날 */ var fw = FLOW.part(e.date); if (fw) { en.notes = fw; }
       call({ action: 'save', entry: en }).then(function (res) {
         if (res.ok) {
           done++; if (!res.data || res.data.noted !== false) { FLOW.sent(fw, e.date); } else { FLOW.free(e.date); }

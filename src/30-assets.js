@@ -5,6 +5,8 @@
   var mgForm = null, mgErrs = {};
   var MG_LV = { list: 1, add: 2, edit: 2, check: 3 };
   var MG_SHARE = [{ v: '1', t: '전부 내 것' }, { v: '0.5', t: '반반' }, { v: '0', t: '부모님 것' }, { v: 'pct', t: '직접 입력' }];
+  function mgCats() { var M = mgM(); return M ? M.cats.concat(Array.isArray(M.debtCats) ? M.debtCats : []) : []; } /* 빚 분류는 서버 22부터 따로 와요 */
+  function catDebt(c) { return isDebt({ name: '', cat: c }); }
   function mgM() { return D && D.manage && Array.isArray(D.manage.list) ? D.manage : null; }
   function nkey(s) { return String(s === null || s === undefined ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase(); }
   function addDays(s, n) { var p = parts(s); return new Date(Date.UTC(p.y, p.m - 1, p.d + n)).toISOString().slice(0, 10); }
@@ -19,6 +21,7 @@
   }
   function assetOf(name) { var k = nkey(name); return (D && D.assets ? D.assets : []).filter(function (a) { return nkey(a.name) === k; })[0] || null; }
   function shareNow(a) { if (!a) { return 1; } return (a.ratioDate && D.today >= a.ratioDate) ? a.ratio2 : a.ratio; }
+  function shareLast(a) { return !a ? 1 : a.ratioDate ? a.ratio2 : a.ratio; } /* 마지막으로 정해 둔 몫(앞으로 바뀔 몫까지) */
   function pctText(r) { var p = Math.round(r * 1000) / 10; return p === 100 ? '전부 내 것' : p === 0 ? '부모님 것' : '내 몫 ' + p + '%'; }
   /* 처음 입력 칸이 생기는 기록 날짜 */
   function firstRecord(start) { var o = (D.options || []).filter(function (x) { return x.date >= start; })[0]; return o ? o.date : ''; }
@@ -35,6 +38,8 @@
   }
   function startMin() { return D.last && D.last.date ? (guards() ? D.last.date : addDays(D.last.date, 1)) : ''; } /* 마지막 기록 날에 시작하려면 그날 금액도 함께 적어야 해요(서버 21부터 받아요) */
   function onLast(s) { return !!(D.last && D.last.date && s === D.last.date); }
+  function monName(cat) { return catDebt(cat) ? '매달 갚는 돈' : '매달 넣는 돈'; }
+  function mgFull() { return !!D && has(D, 'paused'); } /* 내 몫·시작일 고치기는 서버 22부터 */
   function mgEdits() { var M = mgM(); return !!M && M.list.length > 0 && has(M.list[0], 'monthly'); } /* 서버 21부터 */
   function startMax() { return addDays(D.today, 365); }
   function mgStartErr(s) {
@@ -52,7 +57,7 @@
   function mgCheck() { /* 모두 맞으면 빈 객체 */
     var e = {}, M = mgM();
     var ne = mgNameErr(mgForm.name); if (ne) { e.name = ne; }
-    if (!M || M.cats.indexOf(mgForm.cat) < 0) { e.cat = '분류를 골라 주세요.'; }
+    if (!M || mgCats().indexOf(mgForm.cat) < 0) { e.cat = '분류를 골라 주세요.'; }
     if (isNaN(mgRatio())) { e.share = '0에서 100 사이 숫자로 적어 주세요.'; }
     var se = mgStartErr(mgForm.start); if (se) { e.start = se; }
     if (onLast(mgForm.start) && mgForm.value === null) { e.value = dshort(mgForm.start) + ' 금액을 적어 주세요.'; }
@@ -159,7 +164,7 @@
         txt.appendChild(nm);
         var bits = [a.cat || '분류 없음'];
         var sh = shareNow(assetOf(a.name)); if (sh !== 1) { bits.push(pctText(sh)); }
-        if (a.monthly > 0) { bits.push('매달 ' + short(a.monthly)); }
+        if (a.monthly > 0) { bits.push(monName(a.cat).slice(0, 2) + ' ' + short(a.monthly) + (catDebt(a.cat) ? ' 갚음' : '')); }
         if (a.end) { bits.push(ended ? dlong(a.end) + ' 끝남' : dlong(a.end) + '까지'); }
         var sub = el('div', 'mgSub'); /* 조각마다 한 덩어리로: 줄이 바뀌어도 날짜가 둘로 갈라지지 않게 */
         bits.forEach(function (b, bi) { if (bi) sub.appendChild(document.createTextNode(' · ')); sub.appendChild(el('span', '', b)); });
@@ -174,7 +179,7 @@
         } else if (ended) {
           li.appendChild(mgBtn('되살리기', 'mgB', function () { mgEnd(a.name, '', false); }, off));
         } else if (mgEdits()) {
-          var eb = mgBtn('고치기', 'mgB', function () { mgForm = { edit: a.name, name: a.name, cat: a.cat || '', monthly: a.monthly || null }; mgErrs = {}; mgCancelArmed = false; mgSay(''); mgToast(''); mgPush('edit'); }, off);
+          var eb = mgBtn('고치기', 'mgB', function () { var r0 = shareLast(assetOf(a.name)), sf = shareForm(r0); mgForm = { edit: a.name, name: a.name, cat: a.cat || '', monthly: a.monthly || null, share: sf.share, pct: sf.pct, ratio0: r0, when: 'date', from: D.next || D.today, start: a.start || '' }; mgErrs = {}; mgCancelArmed = false; mgSay(''); mgToast(''); mgPush('edit'); }, off);
           eb.setAttribute('aria-label', a.name + ' 고치기'); li.appendChild(eb);
         } else {
           li.appendChild(mgBtn(a.end ? '종료일' : '빼기', 'mgB', function () { mgEndFor = mgEndFor === a.name ? '' : a.name; mgCancelArmed = false; mgSay(''); mgRender(false); var d = $('mgEndD'); if (d) { d.focus(); } }, off));
@@ -246,9 +251,10 @@
     name.setAttribute('aria-describedby', F.err.id); return name;
   }
   function fCat(body, was) { /* 분류 칸 */
-    var cats = mgM().cats, C = field(body, '분류', '', 'cat'); if (was && cats.indexOf(was) < 0) { cats = [was].concat(cats); }
+    var cats = mgCats(), C = field(body, '분류', '', 'cat'); if (was && cats.indexOf(was) < 0) { cats = [was].concat(cats); }
     C.f.appendChild(chips('분류', cats.map(function (c) { return { v: c, t: c }; }), mgForm.cat, function (v) { mgForm.cat = v; delete mgErrs.cat; mgRender(false); var p = body.querySelector('[aria-label="분류"] [aria-pressed="true"]'); if (p) { p.focus(); } }));
     if (was && mgForm.cat !== was) { C.f.appendChild(el('p', 'fh', '지난 그래프도 새 분류로 바뀌어요')); }
+    if (!was && catDebt(mgForm.cat)) { C.f.appendChild(el('p', 'fh', '남은 빚을 그대로 적으면 순자산에서 빠져요')); }
     C.f.appendChild(C.err);
   }
   function fWon(body, label, id, k, ph) { /* 금액 칸 */
@@ -258,11 +264,39 @@
     inp.addEventListener('input', function () { mgForm[k] = readVal(inp); setVal(inp, mgForm[k]); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (x) {} sync(); if (mgErrs[k]) { delete mgErrs[k]; W.err.textContent = ''; } });
     sync(); w.appendChild(inp); w.appendChild(el('span', 'cnt', '원')); W.f.appendChild(w); W.f.appendChild(h); W.f.appendChild(W.err); inp.setAttribute('aria-describedby', W.err.id); return inp;
   }
+  function fShare(body) { /* 내 몫 칸(더하기·고치기) */
+    var R = field(body, '순자산에 넣을 몫', '', 'share');
+    R.f.appendChild(chips('순자산에 넣을 몫', MG_SHARE, mgForm.share, function (v) { mgForm.share = v; delete mgErrs.share; mgRender(false); var p = v === 'pct' ? $('mgPct') : body.querySelector('[aria-label="순자산에 넣을 몫"] [aria-pressed="true"]'); if (p) { p.focus(); } }));
+    if (mgForm.share === 'pct') {
+      var pw = el('div', 'fiWrap pctWrap');
+      var pct = document.createElement('input'); pct.type = 'text'; pct.id = 'mgPct'; pct.className = 'fi'; pct.inputMode = 'decimal'; pct.setAttribute('inputmode', 'decimal'); pct.autocomplete = 'off'; pct.value = mgForm.pct; pct.setAttribute('aria-label', '내 몫 퍼센트'); pct.placeholder = '0~100';
+      pct.addEventListener('input', function () { mgForm.pct = pct.value; if (mgErrs.share) { delete mgErrs.share; R.err.textContent = ''; } });
+      pw.appendChild(pct); pw.appendChild(el('span', 'cnt', '%')); R.f.appendChild(pw);
+      pct.setAttribute('aria-describedby', R.err.id);
+    }
+    R.f.appendChild(R.err);
+    return R;
+  }
+  function shareForm(r) { var t = String(r); return r === 1 || r === 0.5 || r === 0 ? { share: t, pct: '' } : { share: 'pct', pct: String(Math.round(r * 1e4) / 100) }; }
+  /* 고치기 화면의 내 몫: 언제부터 바뀌는지도 함께. 시트에는 바뀌는 날을 한 번만 적을 수 있어서, 이미 바뀐 자산은 그날의 몫만 고쳐요 */
+  function fShareEdit(body, a) {
+    var o = assetOf(a.name); if (!o) { return; } fShare(body);
+    if (isNaN(mgRatio()) || mgRatio() === mgForm.ratio0) { return; }
+    var used = !!o.ratioDate && !!(D.last && o.ratioDate <= D.last.date), F = field(body, '언제부터', '', 'from');
+    F.f.appendChild(chips('언제부터', (used ? [{ v: 'date', t: dlong(o.ratioDate) + '부터' }] : [{ v: 'date', t: '날짜를 정해서' }]).concat([{ v: 'all', t: '처음부터' }]), mgForm.when, function (v) { mgForm.when = v; mgRender(false); }));
+    if (mgForm.when === 'date' && !used) { var d = document.createElement('input'); d.type = 'date'; d.className = 'fi'; d.id = 'mgFrom'; d.value = mgForm.from; d.setAttribute('aria-label', '몫이 바뀌는 날'); d.addEventListener('input', function () { mgForm.from = d.value; if (mgErrs.from) { delete mgErrs.from; F.err.textContent = ''; } }); F.f.appendChild(d); }
+    if (used) { mgForm.from = o.ratioDate; }
+    F.f.appendChild(el('p', 'fh', mgForm.when === 'all' ? '지난 순자산도 이 몫으로 다시 셈돼요' : '그 앞 기록은 그대로예요')); F.f.appendChild(F.err);
+  }
+  function fStartEdit(body, a) {
+    var T = field(body, '시작일', 'mgStart', 'start'), st = document.createElement('input'); st.type = 'date'; st.id = 'mgStart'; st.className = 'fi'; st.value = mgForm.start; st.max = a.end || startMax();
+    st.addEventListener('input', function () { mgForm.start = st.value; if (mgErrs.start) { delete mgErrs.start; T.err.textContent = ''; } }); T.f.appendChild(st); T.f.appendChild(T.err);
+  }
   /* 고치기: 바뀐 것만 보내요. 매달 넣는 돈은 다음 기록부터 쓰이고, 지난 분석은 그대로예요 */
   function mgRenderEdit(body, btns, focus) {
     var a = mgM().list.filter(function (x) { return x.name === mgForm.edit; })[0]; if (!a) { mgView = 'list'; mgRender(focus); return; }
     if (mgEndFor === a.name) { body.appendChild(mgEndPanel(a, btns)); $('mgT').textContent = a.end ? '종료일' : '자산 빼기'; return; }
-    fName(body, a.name); fCat(body, a.cat); fWon(body, '매달 넣는 돈', 'mgMon', 'monthly', '없으면 비워 두세요');
+    fName(body, a.name); fCat(body, a.cat); fWon(body, monName(mgForm.cat), 'mgMon', 'monthly', '없으면 비워 두세요'); if (mgFull()) { fShareEdit(body, a); fStartEdit(body, a); }
     body.appendChild(mgBtn(a.end ? dlong(a.end) + '까지 기록' : '이 자산 빼기', 'ghost wide', function () { mgEndFor = a.name; mgSay(''); mgRender(false); $('mgEndD').focus(); }, !mgM().on));
     var row = el('div', 'pair');
     row.appendChild(mgBtn('목록으로', 'ghost', mgBack));
@@ -271,6 +305,11 @@
       if (!e && nm !== a.name && Q.count()) { e = '맡긴 기록을 먼저 올린 뒤에 바꿀 수 있어요.'; }
       if (e) { mgErrs.name = e; mgRender(false); $('mgName').focus(); return; }
       if (nm !== a.name) { set.name = nm; } if (mgForm.cat !== a.cat) { set.cat = mgForm.cat; } if ((mgForm.monthly || 0) !== (a.monthly || 0)) { set.monthly = mgForm.monthly || 0; }
+      if (mgFull()) {
+        var r = mgRatio(); if (isNaN(r)) { mgErrs.share = '0에서 100 사이 숫자로 적어 주세요.'; mgRender(false); return; }
+        if (r !== mgForm.ratio0) { if (mgForm.when === 'date' && !YMD.test(mgForm.from || '')) { mgErrs.from = '날짜를 골라 주세요.'; mgRender(false); return; } set.ratio = { v: r, from: mgForm.when === 'all' ? '' : mgForm.from }; }
+        if (mgForm.start !== a.start) { if (!YMD.test(mgForm.start)) { mgErrs.start = '시작일을 골라 주세요.'; mgRender(false); $('mgStart').focus(); return; } set.start = mgForm.start; }
+      }
       if (!Object.keys(set).length) { mgSay('바꾼 것이 없어요', 'warn'); return; }
       mgCall({ action: 'assetEdit', name: a.name, set: set }, function (did) { mgList(); mgSay("'" + (did.now || nm) + "' 고쳤어요"); }, function (did) { if (did.now && did.now !== a.name) { renamed(a.name, did.now); } });
     }, !mgM().on));
@@ -290,17 +329,7 @@
   }
   function mgRenderAdd(body, btns, focus) {
     var name = fName(body, ''); fCat(body, '');
-    /* 내 몫 */
-    var R = field(body, '순자산에 넣을 몫', '', 'share');
-    R.f.appendChild(chips('순자산에 넣을 몫', MG_SHARE, mgForm.share, function (v) { mgForm.share = v; delete mgErrs.share; mgRender(false); var p = v === 'pct' ? $('mgPct') : body.querySelector('[aria-label="순자산에 넣을 몫"] [aria-pressed="true"]'); if (p) { p.focus(); } }));
-    if (mgForm.share === 'pct') {
-      var pw = el('div', 'fiWrap pctWrap');
-      var pct = document.createElement('input'); pct.type = 'text'; pct.id = 'mgPct'; pct.className = 'fi'; pct.inputMode = 'decimal'; pct.setAttribute('inputmode', 'decimal'); pct.autocomplete = 'off'; pct.value = mgForm.pct; pct.setAttribute('aria-label', '내 몫 퍼센트'); pct.placeholder = '0~100';
-      pct.addEventListener('input', function () { mgForm.pct = pct.value; if (mgErrs.share) { delete mgErrs.share; R.err.textContent = ''; } });
-      pw.appendChild(pct); pw.appendChild(el('span', 'cnt', '%')); R.f.appendChild(pw);
-      pct.setAttribute('aria-describedby', R.err.id);
-    }
-    R.f.appendChild(R.err);
+    fShare(body);
     /* 시작일 */
     var T = field(body, '시작일', 'mgStart', 'start');
     var st = document.createElement('input'); st.type = 'date'; st.id = 'mgStart'; st.className = 'fi'; st.value = mgForm.start; if (startMin()) { st.min = startMin(); } st.max = startMax();
@@ -310,8 +339,8 @@
     sx(); T.f.appendChild(st); T.f.appendChild(sh); T.f.appendChild(T.err);
     if (mgErrs.start) { st.setAttribute('aria-invalid', 'true'); }
     st.setAttribute('aria-describedby', T.err.id);
-    if (onLast(mgForm.start)) { fWon(body, dshort(mgForm.start) + ' 금액', 'mgVal', 'value', '이미 적은 날이라 그날 금액이 필요해요'); }
-    if (mgEdits()) { fWon(body, '매달 넣는 돈', 'mgMon', 'monthly', '없으면 비워 두세요'); }
+    if (onLast(mgForm.start)) { fWon(body, dshort(mgForm.start) + (catDebt(mgForm.cat) ? ' 남은 빚' : ' 금액'), 'mgVal', 'value', '이미 적은 날이라 그날 금액이 필요해요'); }
+    if (mgEdits()) { fWon(body, monName(mgForm.cat), 'mgMon', 'monthly', '없으면 비워 두세요'); }
     var row = el('div', 'pair');
     row.appendChild(mgBtn('목록으로', 'ghost', mgBack));
     row.appendChild(mgBtn('다음', 'save', function () {
@@ -326,7 +355,7 @@
   }
   function mgRenderCheck(body, btns, focus) {
     var r = mgRatio(), fr = firstRecord(mgForm.start);
-    var dl = el('dl', 'sum'), more = []; if (onLast(mgForm.start)) { more.push([dshort(mgForm.start) + ' 금액', fmt(mgForm.value) + '원']); } if (mgForm.monthly) { more.push(['매달 넣는 돈', fmt(mgForm.monthly) + '원']); }
+    var dl = el('dl', 'sum'), more = []; if (onLast(mgForm.start)) { more.push([dshort(mgForm.start) + (catDebt(mgForm.cat) ? ' 남은 빚' : ' 금액'), fmt(mgForm.value) + '원']); } if (mgForm.monthly) { more.push([monName(mgForm.cat), fmt(mgForm.monthly) + '원']); }
     [['이름', mgForm.name], ['분류', mgForm.cat], ['순자산에 넣을 몫', r === 1 ? '전부(100%)' : r === 0 ? '없음, 부모님 것(0%)' : Math.round(r * 10000) / 100 + '%'], ['시작일', dlong(mgForm.start)], ['입력 칸', fr ? dshort(fr) + ' 기록부터' : dlong(mgForm.start) + ' 뒤 첫 기록부터']].concat(more).forEach(function (p) {
       var d = el('div'); d.appendChild(el('dt', '', p[0])); d.appendChild(el('dd', '', p[1])); dl.appendChild(d);
     });

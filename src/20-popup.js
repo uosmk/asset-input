@@ -24,7 +24,7 @@
   }
   /* 화면 41: 글자를 치지 않는 창은 엄지가 닿는 아래에서 올라와요. 머리를 잡고 내리면 닫혀요(손가락을 1:1로 따라오고, 놓은 속도로 정해요).
      글자를 치는 창은 자판에 가리지 않게 위에 있어요 */
-  var BOT = { rest: 1, gap: 1, why: 1, ask: 1 };
+  var BOT = { rest: 1, gap: 1, why: 1, ask: 1, boxes: 1, csv: 1, dev: 1, prob: 1 };
   (function () {
     var p = $('pop'), box = p.querySelector('.menuIn'), st = null, tm = 0;
     var put = function (y) { if (y) { box.style.setProperty('transform', 'translateY(' + y.toFixed(1) + 'px)'); } else { box.style.removeProperty('transform'); } };

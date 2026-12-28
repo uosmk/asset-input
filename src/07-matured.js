@@ -79,7 +79,7 @@
           inp.addEventListener('input', function () { var v = readVal(inp); r.amt = v; setVal(inp, v); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (x) {} paintN(); popSay(''); });
           sel.className = 'fi'; sel.id = 'matS' + j; sel.setAttribute('aria-label', r.l + '을 받은 곳');
           var op = function (v, t) { var o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
-          op('', '받은 곳'); steps.forEach(function (x) { op(x.a.name, nmOf(x.a.name)); }); op('-', '쓴 돈'); if (mgM() && !D.__cache) { op('-new', '+ 새 자산'); }
+          op('', '받은 곳'); steps.forEach(function (x) { if (x.g > 0) { op(x.a.name, nmOf(x.a.name)); } }); op('-', '쓴 돈'); if (mgM() && !D.__cache) { op('-new', '+ 새 자산'); }
           sel.value = r.to; sel.addEventListener('change', function () {
             if (sel.value === '-new') { popClose(true); matBack = true; openMg(); if (mgOpen) { mgFresh(); mgPush('add'); } else { matBack = false; } return; }
             r.to = sel.value; paintN(); popSay('');

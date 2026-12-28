@@ -1052,6 +1052,8 @@ html.fit3 body:has(.stp) .bal { margin-bottom: var(--s1); }
 .sumS.four { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s2); row-gap: 0; padding: var(--s1) var(--s2); } /* 몫이 바뀐 달에만 네 칸 */
 .sumS.four .sumC { flex-direction: row; align-items: baseline; justify-content: space-between; gap: var(--s1); }
 .sumS + .dsp { margin-top: var(--s1); }
+.whyB { order: 3; flex: none; align-self: flex-start; min-height: var(--tap); padding: 0; border: 0; background: transparent; color: var(--mute); font: inherit; font-size: 14px; font-weight: 650; text-decoration: underline; text-decoration-color: var(--fieldLine); text-underline-offset: 4px; }
+.gapN { order: 3; flex: none; margin: var(--s1) 0 0; font-size: 13px; line-height: 1.45; font-weight: 600; color: var(--warn); word-break: keep-all; }
 .sumS ~ .dnl { margin-top: var(--s2); }
 .whL { max-height: 52vh; max-height: 52dvh; overflow-y: auto; overscroll-behavior: contain; }
 .whR { display: grid; grid-template-columns: minmax(0, 1fr) 76px 76px; align-items: center; column-gap: var(--s1); width: 100%; min-height: var(--tap); padding: 0; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; text-align: right; }
@@ -1060,6 +1062,7 @@ html.fit3 body:has(.stp) .bal { margin-bottom: var(--s1); }
 .whN .aic { flex: none; }
 .whT { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
 .whV { font-size: 15px; color: var(--mute); }
+.devT { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; font-size: 15px; } .devT span { font-size: 13px; line-height: 1.45; color: var(--mute); } .devP { margin: var(--s2) 0 0; } .mix li.owe { margin-top: var(--s1); }
 .whR.w3 { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 0; padding: var(--s1) 0; } .whR.w3 .whN { grid-column: 1 / -1; } .whR.w3.whH { padding: 0; } .whR.w3.whH span:first-child { display: none; }
 .mix { position: relative; } .mix li.allB { position: absolute; inset: 0; z-index: 1; display: block; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; } .allB button { display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer; }
 .mix li.more .nm { text-decoration: underline; text-decoration-color: var(--fieldLine); text-underline-offset: 4px; }

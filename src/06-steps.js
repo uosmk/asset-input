@@ -70,9 +70,11 @@
       var opt = !!cur.old && cur.recorded && sv0 === null;
       /* 아직 저장 안 한 날짜라도 시트에 손으로 적어 둔 값이 있으면 그 값부터 보여 줘요(서버 17이 그 줄 값을 보내요) */
       var sh = !cur.recorded ? num(cvs[k]) : null;
-      var s = { k: k, a: a, prev: pv, prevDate: prev ? prev.date : '', saved: sv0, sheet: sh, exp: exp, opt: opt, v: cur.recorded ? (sv0 !== null || opt ? sv0 : pv) : (sh !== null ? sh : pv), touched: false, hi: null, low: '', hist: [], still: false, mon: mon, same: cur.recorded ? 0 : sameRun(k, pv, d), seen: false };
+      /* 빚은 시트에 음수로 있지만, 넣는 동안은 '남은 빚'의 크기로 다뤄요(s.g = -1). 시트와 주고받는 곳에서만 rawV로 부호를 붙여요 */
+      var g = isDebt(a) ? -1 : 1, mag = function (v) { return v === null ? null : v * g || 0; }, run0 = cur.recorded ? 0 : sameRun(k, pv, d); pv = mag(pv); sv0 = mag(sv0); sh = mag(sh); exp = mag(exp);
+      var s = { k: k, a: a, g: g, prev: pv, prevDate: prev ? prev.date : '', saved: sv0, sheet: sh, exp: exp, opt: opt, v: cur.recorded ? (sv0 !== null || opt ? sv0 : pv) : (sh !== null ? sh : pv), touched: false, hi: null, low: '', hist: [], still: false, mon: mon, same: run0, seen: false };
       s.still = !cur.recorded && sh === null && exp === null && soonDays(a) < 0 && s.same >= 3;
-      if (carry && has(carry, a.name) && (carry[a.name] === null || num(carry[a.name]) !== null)) { s.v = carry[a.name]; s.touched = true; edited = true; }
+      if (carry && has(carry, a.name) && (carry[a.name] === null || num(carry[a.name]) !== null)) { s.v = mag(carry[a.name]); s.touched = true; edited = true; }
       olds.forEach(function (o) { if (o.a.name === a.name && o.mv && o.mv.v === s.v) { s.mv = o.mv; s.hist = o.hist; s.okV = o.okV; } });
       steps.push(s);
     });
@@ -93,11 +95,12 @@
     if (wantReview || listMode()) { wantReview = false; showReview(); } else { showStep(firstIdx()); }
     gapSoon();
   }
+  function rawV(s) { return s.v === null ? null : s.v * s.g || 0; } /* 시트에 적히는 값(빚은 음수) */
   function totals() {
     var r = { tot: 0, net: 0, missing: 0, changed: 0, flags: [] }, d = cur.date;
     steps.forEach(function (s) {
       if (s.v === null) { if (!s.opt) { r.missing++; } return; }
-      r.tot += s.v; r.net += selfPart(s.a, s.v, d);
+      r.tot += rawV(s); r.net += selfPart(s.a, rawV(s), d);
       if (s.prev !== null && s.v !== s.prev) { r.changed++; }
       var j = jumpOf(s); if (j) { r.flags.push({ s: s, text: j }); }
     });
@@ -127,7 +130,7 @@
       });
       var done = function (names) {
         FLOW.gap(key, names); popClose(true);
-        l.forEach(function (x) { if (names.indexOf(x.a.name) < 0) { return; } x.exp = x.prev + x.mon; x.still = false; fillAuto(x); });
+        l.forEach(function (x) { if (names.indexOf(x.a.name) < 0) { return; } x.exp = Math.max(0, x.prev + x.mon * x.g); x.still = false; fillAuto(x); });
         if (stage === 'step') { showStep(at); } else if (stage === 'review') { showReview(); } matSoon();
       };
       var no = popBtn('안 넣었어요', 'ghost', function () { done([]); }), yes = popBtn('더하기', 'save', function () { buzz(12); done(l.map(function (x) { return x.a.name; }).filter(function (n) { return on[n]; })); });
@@ -152,7 +155,7 @@
 
   function pvText(s) {
     /* 지난번 날짜는 모든 자산이 같아서 빼고, 이 자산만 다른 날짜일 때만 붙여요 */
-    return s.prev === null ? (cur.recorded ? '' : '지난 기록 없음') : '지난번 ' + fmt(s.prev) + (s.prevDate && prevOf(cur) && s.prevDate !== prevOf(cur).date ? ' · ' + dshort(s.prevDate) : '');
+    return s.prev === null ? (s.g < 0 ? '남은 빚을 그대로 적어요' : cur.recorded ? '' : '지난 기록 없음') : (s.g < 0 ? '지난번 남은 빚 ' : '지난번 ') + fmt(s.prev) + (s.prevDate && prevOf(cur) && s.prevDate !== prevOf(cur).date ? ' · ' + dshort(s.prevDate) : '');
   }
   /* 한 자산 단계 */
   function showStep(i) {
@@ -221,7 +224,7 @@
     $('card').classList.toggle('hasU', s.hist.length > 0 && !s.qm); $('undoV').classList.toggle('hide', !s.hist.length || !!s.qm);
     fitBig();
     var dl = $('dl'), diff = (s.v === null || s.prev === null) ? null : s.v - s.prev;
-    if (s.qm) { dl.textContent = diff && qSats(s) ? signed(diff) : ''; dl.className = 'dl ' + (diff && qSats(s) ? cls(diff) : ''); }
+    if (s.qm) { dl.textContent = diff && qSats(s) ? signed(diff) : ''; dl.className = 'dl ' + (diff && qSats(s) ? cls(diff) : ''); } /* 색: 빚은 늘면 빨강 */
     else if (s.op) { dl.textContent = (s.base === s.prev ? '' : fmt(s.base) + ' ') + (s.op === '+' ? '+' : '−') + ' ' + (s.ov === null ? '얼마?' : fmt(s.ov)) + (s.under ? ' (0보다 작아질 수 없어요)' : ''); dl.className = 'dl' + (s.under ? ' warn' : ''); }
     else if (s.hi !== null) { dl.textContent = fmt(s.hi) + '만' + (s.low ? ' + ' + fmt(Number(s.low)) : ' 단위로 넣는 중'); dl.className = 'dl'; }
     else if (s.v === null && s.opt) { dl.textContent = ''; dl.className = 'dl'; }
@@ -229,7 +232,7 @@
     else if (diff === null) { dl.textContent = ''; dl.className = 'dl'; }
     else if (diff === 0) { dl.textContent = ''; dl.className = 'dl same'; } /* 같으면 위 '지난번' 숫자와 똑같아서 말하지 않아요 */
     else {
-      dl.textContent = ''; dl.className = 'dl ' + cls(diff); dl.appendChild(el('span', 'dlV', signed(diff)));
+      dl.textContent = ''; dl.className = 'dl ' + cls(diff * s.g); dl.appendChild(el('span', 'dlV', signed(diff)));
       if (canFlow(s.a, s.prev, s.v) && s.prevDate) { /* 화면 41: 바뀐 돈 가운데 넣은 돈이 얼마인지 */
         var fw = flowSet(s.a.name, cur.date), fb = el('button', 'flB' + (fw !== null ? ' on' : ''), fw === null ? '넣은 돈' : (fw < 0 ? '뺀 돈 ' : '넣은 돈 ') + short(Math.abs(fw))); fb.type = 'button'; fb.id = 'flowB';
         fb.setAttribute('aria-label', fw === null ? '이 가운데 넣은 돈 적기' : (fw < 0 ? '뺀 돈 ' : '넣은 돈 ') + fmt(Math.abs(fw)) + '원. 누르면 고쳐요'); fb.onclick = function () { if (!busy) { openFlow(s.a, s.prev, s.v, cur.date, function () { if (stage === 'step') { paintStep(); } }); } }; dl.appendChild(fb);
@@ -277,6 +280,7 @@
     if (s.saved !== null && s.v !== s.saved) { chip('저장한 값', s.saved, '저장해 둔 값 ' + fmt(s.saved) + '원으로'); }
     if (s.sheet !== null && s.v !== s.sheet) { chip('시트 값', s.sheet, '시트에 적어 둔 값 ' + fmt(s.sheet) + '원으로'); }
     if (s.exp !== null && s.v !== s.exp) { chip('예상 ' + short(s.exp), s.exp, '매달 넣는 돈으로 계산한 예상 ' + fmt(s.exp) + '원으로'); }
+    var qn = isBtc(s.a) ? qtyChip(s) : null; if (qn !== null) { var qc = el('button', 'chip', '시세로 ' + short(qn)); qc.type = 'button'; qc.id = 'qNow'; qc.setAttribute('aria-label', '넣어 둔 수량을 지금 시세로 셈한 ' + fmt(qn) + '원으로'); qc.onclick = function () { if (qtyPut(s)) { buzz(6); paintStep(); } }; ch.appendChild(qc); }
     var rest = viaList ? 0 : restLeft(), auto = rest ? restAuto().length : 0; /* 22.10: '나머지 그대로'는 늘 맨 끝 오른쪽 */
     if (rest && (!s.op || (s.ov !== null && !s.under))) { var rb = el('button', 'chip rest', isBtc(s.a) && window.innerWidth < 350 ? '나머지' : auto ? '나머지 채우기' : '나머지 그대로'); rb.type = 'button'; rb.setAttribute('aria-label', rb.textContent + ', 남은 자산 ' + rest + '개는 ' + (auto ? '매달 넣는 금액을 더하거나 ' : '') + '지난번 값 그대로 두고 확인으로'); rb.onclick = restAsk; ch.appendChild(rb); }
     paintKeys(s);
@@ -389,12 +393,12 @@
   /* 22.8.16 사용자 "나머지 그대로 누르면 이 정보가 맞으시나요? 한 번 묻기": 채워질 값을 먼저 보여 주고 '맞아요'에서만 채워요 */
   function restPlan() {
     return steps.map(function (x, j) {
-      if (j < at) { return x.touched || (x.v !== null && x.v !== x.prev) ? { n: x.a.name, v: x.v, p: x.prev, k: 'set', opt: x.opt } : { n: x.a.name, v: x.v, p: x.prev, k: x.v === null ? 'empty' : 'same', opt: x.opt }; }
-      if (j === at) { return { n: x.a.name, v: x.v, p: x.prev, k: 'now', opt: x.opt }; }
-      if (x.touched) { return { n: x.a.name, v: x.v, p: x.prev, k: 'set', opt: x.opt }; }
-      var av = autoV(x); if (av !== null) { return { n: x.a.name, v: av, p: x.prev, k: 'auto', opt: x.opt }; }
+      if (j < at) { return x.touched || (x.v !== null && x.v !== x.prev) ? { n: x.a.name, v: x.v, p: x.prev, k: 'set', opt: x.opt, g: x.g } : { n: x.a.name, v: x.v, p: x.prev, k: x.v === null ? 'empty' : 'same', opt: x.opt, g: x.g }; }
+      if (j === at) { return { n: x.a.name, v: x.v, p: x.prev, k: 'now', opt: x.opt, g: x.g }; }
+      if (x.touched) { return { n: x.a.name, v: x.v, p: x.prev, k: 'set', opt: x.opt, g: x.g }; }
+      var av = autoV(x); if (av !== null) { return { n: x.a.name, v: av, p: x.prev, k: 'auto', opt: x.opt, g: x.g }; }
       var v = x.v !== null ? x.v : (x.prev !== null && !x.opt ? x.prev : null);
-      return { n: x.a.name, v: v, p: x.prev, k: v === null ? 'empty' : 'same', opt: x.opt };
+      return { n: x.a.name, v: v, p: x.prev, k: v === null ? 'empty' : 'same', opt: x.opt, g: x.g };
     }).filter(function (r) { return r; });
   }
   function restAsk() {
@@ -407,7 +411,7 @@
         var rn = el('span', 'rsN', ''); rn.appendChild(aIco(r.n)); rn.appendChild(document.createTextNode(nmOf(r.n))); li.appendChild(rn);
         li.appendChild(el('span', 'rsV' + (r.v === null ? ' none' : ''), r.v === null ? (r.opt ? '비워 둠' : '비어 있어요') : fmt(r.v) + '원'));
         var df = r.v === null || r.p === null || r.p === undefined ? null : r.v - r.p; /* 화면 30: 지난번보다 얼마 바뀌는지 */
-        li.appendChild(el('span', 'rsD ' + (df ? cls(df) : ''), df === null ? '' : df === 0 ? '' : sshort(df)));
+        li.appendChild(el('span', 'rsD ' + (df ? cls(df * r.g) : ''), df === null ? '' : df === 0 ? '' : sshort(df)));
         ul.appendChild(li);
       });
       body.appendChild(ul);

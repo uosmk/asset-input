@@ -220,9 +220,9 @@
     return { load: K.load, get: function () { return v ? v.n : 0; }, won: function () { return v ? v.won : 0; }, set: function (n, won) { v = n > 0 ? { n: n, won: won || 0 } : null; K.save(); }, wipe: function () { v = null; return K.wipe(); }, lock: function () { v = null; K.lock(); } };
   })();
 
-  /* 지난번 값: 불러온 값을 통째로 두었다가 다음에 열 때 바로 보여 줘요. 서버 값이 오면 바꿔요. 30일 지난 것은 버려요 */
+  /* 지난번 값: 불러온 값을 통째로 두었다가 다음에 열 때 바로 보여 줘요. 서버 값이 오면 바꿔요. 90일 지난 것은 버려요 */
   var CACHE = (function () {
-    var KEEP = 30 * 86400000, B = box('asset-c');
+    var KEEP = 90 * 86400000, B = box('asset-c'); /* 로그인 유지(90일)와 같게 */
     function wipe() { prefSet('asset.cn', null); return B.wipe(); }
     return {
       put: function (data) {
@@ -235,7 +235,8 @@
         return B.get().then(function (o) {
           if (!o) { return null; }
           if (typeof o.at !== 'number' || Date.now() - o.at > KEEP || o.at > Date.now() + 60000 || !o.d || !Array.isArray(o.d.options) || !Array.isArray(o.d.assets)) { throw new Error('old'); }
-          o.d.__cache = o.at; return o.d;
+          o.d.__cache = o.at; var t = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); if (!(o.d.today >= t)) { o.d.today = t; } /* '오늘'은 받은 날이 아니라 지금 한국 날짜로 */
+          return o.d;
         }).catch(function () { return wipe().then(function () { return null; }); });
       },
       wipe: wipe, has: function () { return pref('asset.cn', '') === '1'; }

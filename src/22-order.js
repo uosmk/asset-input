@@ -1,7 +1,31 @@
   /* A2 입력 순서: 이 기기에만 기억해요(이름 목록). 모르는 이름(새 자산)은 원래 순서대로 뒤에 */
   var ORD_KEY = 'asset.order';
   function ordGet() { try { var a = JSON.parse(pref(ORD_KEY, '[]')); return Array.isArray(a) ? a.filter(function (n) { return typeof n === 'string' && n.length <= 80; }).slice(0, 60) : []; } catch (x) { return []; } }
-  function ordSet(a) { prefSet(ORD_KEY, a && a.length ? JSON.stringify(a.slice(0, 60)) : null); }
+  function ordSet(a) { prefSet(ORD_KEY, a && a.length ? JSON.stringify(a.slice(0, 60)) : null); PREFS.mark('order'); }
+  /* 순서와 표시할 날은 폰을 바꿔도 이어지게 서버에도 둬요(서버 22). 폰에 먼저 적고, 못 보낸 것은 표시(asset.pfw)해 두었다가 다음에 보내요. 아이콘은 이 폰에만 */
+  var PREFS = (function () {
+    var KEY = { order: ORD_KEY, days: 'asset.days' }, tm = 0, sending = false;
+    function owed() { return pref('asset.pfw', '').split(',').filter(function (k) { return has(KEY, k); }); }
+    function setOwed(l) { prefSet('asset.pfw', l.length ? l.join(',') : null); }
+    function mine(k) { try { var a = JSON.parse(pref(KEY[k], '[]')); return Array.isArray(a) ? a : []; } catch (x) { return []; } }
+    function push() {
+      var l = owed(); if (sending || !l.length || !D || D.__cache || !has(D, 'prefs') || !authReady()) { return; }
+      var o = {}; l.forEach(function (k) { o[k] = mine(k); }); var was = canon(o); sending = true;
+      call({ action: 'prefs', prefs: o }).then(function (res) {
+        sending = false; if (!res.ok) { if (res.error === 'bad_request') { setOwed([]); } return; }
+        if (D && res.data) { D.prefs = res.data.prefs; remember(D); } setOwed(owed().filter(function (k) { return l.indexOf(k) < 0 || canon(mine(k)) !== canon(JSON.parse(JSON.stringify(o[k]))); })); if (owed().length && canon(o) !== was) { push(); }
+      });
+    }
+    return {
+      mark: function (k) { var l = owed(); if (l.indexOf(k) < 0) { l.push(k); } setOwed(l); clearTimeout(tm); tm = setTimeout(push, 1200); },
+      take: function (d) { /* 서버 값이 오면: 못 보낸 것은 보내고, 나머지는 서버 것으로. 서버가 비었고 폰에만 있으면(처음) 폰 것을 올려요 */
+        if (!d || !d.prefs || typeof d.prefs !== 'object') { return; } var l = owed();
+        Object.keys(KEY).forEach(function (k) { if (l.indexOf(k) >= 0) { return; } var v = d.prefs[k]; if (Array.isArray(v)) { prefSet(KEY[k], v.length ? JSON.stringify(v) : null); } else if (mine(k).length) { l.push(k); } });
+        setOwed(l); if (l.length && !d.__cache) { clearTimeout(tm); tm = setTimeout(push, 800); }
+      },
+      wipe: function () { clearTimeout(tm); [ORD_KEY, 'asset.days', 'asset.pfw', ICO_KEY].forEach(function (k) { prefSet(k, null); }); }
+    };
+  })();
   function ordSort(list, nameOf) {
     var r = Object.create(null); ordGet().forEach(function (n, i) { if (r[n] === undefined) { r[n] = i; } });
     return list.map(function (x, i) { var k = r[nameOf(x)]; return { x: x, r: k === undefined ? 1e6 + i : k }; }).sort(function (a, b) { return a.r - b.r; }).map(function (p) { return p.x; });

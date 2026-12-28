@@ -57,12 +57,12 @@
     if (st && st.ds) { dsThen = then || null; try { history.back(); return; } catch (x) {} }
     hideDates(); if (then) { then(); }
   }
-  function touchedMap() { var o = {}; steps.forEach(function (s) { if (s.touched) { o[s.a.name] = s.v; } }); return o; }
+  function touchedMap() { var o = {}; steps.forEach(function (s) { if (s.touched) { o[s.a.name] = rawV(s); } }); return o; }
   function pickDate(i) {
     /* 넣던 값은 아직 저장 안 한 날짜로만 옮겨요. 저장한 날(지난 기록)로는 옮기지 않아서, 이번 달 값이 옛 기록을 덮지 않아요 */
     if (mode === 'home') { var hd = D.options[i]; closeDates(function () { if (hd.recorded) { showHome(hd.date); } else { openDate(i, null); } $('dateBtn').focus(); }); return; }
     var carry = edited && !D.options[i].recorded ? touchedMap() : null;
-    closeDates(function () { if (cur && D.options[i].date === cur.date) { $('dateBtn').focus(); return; } if (carry && cur) { var od = cur.date, om = cur.memoNew; edited = false; cur = null; DRAFT.drop(od); openDate(i, carry); if (typeof om === 'string') { cur.memoNew = om; if (stage === 'review') { showReview(); } } $('dateBtn').focus(); return; } openDate(i, null); $('dateBtn').focus(); });
+    closeDates(function () { if (cur && D.options[i].date === cur.date) { $('dateBtn').focus(); return; } if (carry && cur) { var od = cur.date, om = cur.memoNew; edited = false; cur = null; DRAFT.drop(od); FLOW.drop(od, true); openDate(i, carry); if (typeof om === 'string') { cur.memoNew = om; if (stage === 'review') { showReview(); } } $('dateBtn').focus(); return; } openDate(i, null); $('dateBtn').focus(); });
   }
   $('dateBtn').onclick = openDates;
   $('datesClose').onclick = function () { closeDates(function () { $('dateBtn').focus(); }); };

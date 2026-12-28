@@ -74,6 +74,7 @@
     var s1 = (prev >= 0 ? '지난번 ' + vSH(T.net[i] - T.net[prev]) : '첫 기록') + (ya >= 0 ? ' · 1년 전 ' + vSH(T.net[i] - T.net[ya]) : '');
     if (cm >= 0) { compareHero(T, cm, i, one); }
     else {
+      var ro = one ? oneRoi(oneA, all[0] > 0 ? all[0] - 1 : 0, i) : null; if (ro && Math.abs(ro.pct) >= 0.05) { s1 = '넣은 돈의 ' + roiText(ro) + ' · ' + s1; } /* 자산 하나: 얼마나 벌었는지 */
       setHero(dlong(T.dates[i]) + estTag(i, T), vF(T.net[i]), s1);
       memoLine(T, idx, i, one); /* 화면 33: 풀이는 분석으로. 여기는 그날 메모만 */
     }

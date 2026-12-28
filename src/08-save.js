@@ -5,7 +5,14 @@
     var wrap = el('div', 'rv');
     if (!cur.recorded) { /* 화면 30: 한 줄 도구: 예상 금액 채우기 · 하나씩 넣기 */
       var tl = el('div', 'rvT'), au = steps.filter(function (x) { return autoV(x) !== null; });
-      if (au.length) { var ab = el('button', 'kb', '매달 넣는 돈 채우기'); ab.type = 'button'; ab.id = 'autoAll'; ab.onclick = function () { if (busy) { return; } steps.forEach(fillAuto); buzz(8); showReview(); }; tl.appendChild(ab); }
+      var bs = steps.filter(function (x) { return qtyCan(x) && !x.touched; })[0] || null; /* 비트코인도 넣어 둔 수량이 있으면 한 번에 */
+      if (au.length || bs) {
+        var ab = el('button', 'kb', au.length && bs ? '저절로 채우기' : bs ? '비트코인 시세로' : '매달 넣는 돈 채우기'); ab.type = 'button'; ab.id = 'autoAll'; if (au.length && bs) { ab.setAttribute('aria-label', '매달 넣는 돈과 비트코인 시세로 채우기'); }
+        ab.onclick = function () {
+          if (busy) { return; } steps.forEach(fillAuto); buzz(8); if (!bs) { showReview(); return; }
+          ab.disabled = true; ab.textContent = '시세 받는 중'; btcPrice().then(function (ok) { if (mode !== 'edit' || steps.indexOf(bs) < 0) { return; } if (ok) { qtyPut(bs); } if (stage === 'review') { showReview(); if (!ok) { say(btc.err, 'warn'); } } });
+        }; tl.appendChild(ab);
+      }
       if (edited) { var nb = el('button', 'kb', '처음부터'); nb.type = 'button'; nb.id = 'draftNo'; nb.onclick = function () { if (busy) { return; } if (!nb.dataset.armed) { nb.dataset.armed = '1'; nb.textContent = '한 번 더 누르면 비워요'; return; } var i0 = optIndex(cur.date); edited = false; delete cur.memoNew; DRAFT.drop(cur.date); FLOW.drop(cur.date); steps = []; cur = null; buzz(8); say(''); wantReview = true; openDate(i0, null); }; tl.appendChild(nb); }
       var ob = el('button', 'tbk', '하나씩'); ob.type = 'button'; ob.id = 'toStep'; ob.setAttribute('aria-label', '하나씩 넘기며 넣기'); ob.onclick = function () { if (busy) { return; } prefSet('asset.inMode', 'step'); buzz(6); showStep(firstIdx()); }; tl.appendChild(ob);
       wrap.appendChild(tl);
@@ -25,7 +32,7 @@
       b.appendChild(el('span', 'v', s.v === null ? (s.opt ? '비워 둠' : '비어 있어요') : fmt(s.v)));
       var idle = !cur.recorded && s.v !== null && s.v === s.prev && !s.touched, sub = s.v === null ? '' : f ? f : mod ? '이전 ' + (s.saved === null ? '빈칸' : fmt(s.saved)) : idle && s.same >= 2 ? (s.same + 1) + '번째 같음' : some && untold(s) ? '안 고침' : '';
       b.appendChild(el('span', 's', sub));
-      b.appendChild(el('span', 'c ' + (diff ? cls(diff) : ''), diff === null || diff === 0 ? '' : sshort(diff))); /* 홈화면과 같은 짧은 표기. 정확한 금액은 눌러서 봐요 */
+      b.appendChild(el('span', 'c ' + (diff ? cls(diff * s.g) : ''), diff === null || diff === 0 ? '' : sshort(diff))); /* 홈화면과 같은 짧은 표기. 정확한 금액은 눌러서 봐요 */
       if (!cur.recorded && !s.touched && !diff && s.v !== null) { b.classList.add('asis'); if (sub && !f) { b.classList.add('idl'); } } /* 아직 안 건드린 지난번 값은 옅게 */
       b.setAttribute('aria-label', s.a.name + (sd >= 0 ? (sd === 0 ? ', 오늘 끝나요' : ', ' + sd + '일 뒤 끝나요') : '') + ' ' + (s.v === null ? (s.opt ? '비워 둠' : '비어 있음') : fmt(s.v) + '원') + (mod ? ', 이전 ' + (s.saved === null ? '빈칸' : fmt(s.saved) + '원') + '에서 바꿈' : diff ? ', 지난번보다 ' + signed(diff) : '') + (f ? ', ' + f : idle && sub ? ', ' + sub : '') + '. 누르면 고쳐요');
       wrap.appendChild(b);
@@ -58,6 +65,7 @@
 
   function onSave() {
     if (busy || !cur || !steps.length || qtyHold()) { return; }
+    if (D.paused) { say(PAUSED, 'warn'); return; }
     var r = totals();
     if (r.missing) {
       var j = 0; steps.some(function (s, k) { if (s.v === null && !s.opt) { j = k; return true; } return false; });
@@ -92,7 +100,7 @@
       say(why.join(' · '), 'warn'); return; /* 무엇을 누를지는 버튼 글자('그래도 저장')가 알려 줘요 */
     }
     var vals = {};
-    steps.forEach(function (s) { vals[s.a.name] = s.v; });
+    steps.forEach(function (s) { vals[s.a.name] = rawV(s); });
     var entry = { date: cur.date, values: vals };
     if (memoChanged()) { entry.memo = cur.memoNew; } /* A3: 바꿨을 때만 보내요(빈 글자 = 메모 지우기) */
     entry.seen = seenOf(baseOf(cur), vals); /* 앱이 보고 있던 값: 그사이 시트에서 바뀌었으면 서버가 쓰지 않고 알려요 */
@@ -153,7 +161,7 @@
   function baseOf(o) { var b = {}, cv = valsOf(o); allA().forEach(function (a, k) { b[a.name] = num(cv[k]); }); return b; }
   function stash() {
     if (!Q.can()) { offArmed = false; repaint(); say('로그인이 유지될 때만 폰에 맡길 수 있어요', 'bad'); return; }
-    var vals = {}; steps.forEach(function (s) { vals[s.a.name] = s.v; }); matFlow(); FLOW.wait(cur.date);
+    var vals = {}; steps.forEach(function (s) { vals[s.a.name] = rawV(s); }); matFlow(); FLOW.wait(cur.date);
     var e = { date: cur.date, values: vals, base: baseOf(cur), recorded: !!cur.recorded, at: Date.now() };
     if (memoChanged()) { e.memo = cur.memoNew; }
     busy = true; repaint();

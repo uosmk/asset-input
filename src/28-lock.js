@@ -81,7 +81,7 @@
       lockBusy = true; lockSay('만드는 중');
       var sid = LK.newSid();
       LK.pinProof(pin, sid).then(function (p) {
-        return call({ action: 'session', newSid: sid, newPin: p }, 'google').then(function (res) {
+        return call({ action: 'session', newSid: sid, newPin: p, dev: devKind() }, 'google').then(function (res) {
           if (!res.ok) {
             lockBusy = false;
             if (res.error === 'unknown_action') { setupSkip = true; lockSay('서버가 아직 로그인 유지를 몰라요. 이번엔 그냥 열어요'); setTimeout(finishLock, 1400); return; }

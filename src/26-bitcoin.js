@@ -64,6 +64,15 @@
     if (s.qm && qSats(s) > 0 && btc.p) { s.ql = { n: qSats(s), v: s.v, base: s.qbase, tch: s.qtch }; }
     s.qm = false; s.qty = '';
   }
+  /* 지난번에 넣은 수량이 이 폰에 있으면, 수량을 다시 치지 않고 지금 시세로 셈한 금액을 한 번에 넣어요 */
+  function qtyNow() { return btc.p && QTY.get() ? Math.round(QTY.get() * btc.p / 1e8) : null; }
+  function qtyCan(s) { return !!s && isBtc(s.a) && QTY.get() > 0 && !cur.recorded && !cur.old && !D.__cache; }
+  function qtyPut(s) { var v = qtyNow(); if (v === null || s.v === v) { return false; } opEnd(s); qtyEnd(s); mark(s); s.ql = { n: QTY.get(), v: v, base: s.v, tch: s.touched }; s.v = v; s.touched = true; edited = true; typing = false; confirmArmed = false; earlyArmed = false; return true; }
+  function qtyChip(s) { /* 입력 화면을 열 때 시세를 미리 받아 두었다가 칩으로 */
+    if (!qtyCan(s) || s.qm) { return null; }
+    if (qtyNow() === null) { if (!btc.wait && !btc.err) { btcPrice().then(function (ok) { if (ok && stage === 'step' && steps[at] === s && !s.qm) { paintStep(); } }); } return null; }
+    return s.v === qtyNow() ? null : qtyNow();
+  }
   function qtyKeep() { /* 저장했을 때: 수량으로 넣었으면 다음 달에 이어서 쓰게 이 폰에만 */
     var s = steps.filter(function (x) { return isBtc(x.a); })[0]; if (!s || !cur || cur.old || (D.last && D.last.date > cur.date)) { return; }
     var n = s.qm ? (btc.p ? qSats(s) : 0) : s.ql && s.ql.v === s.v ? s.ql.n : 0; if (n > 0) { QTY.set(n, s.v); }

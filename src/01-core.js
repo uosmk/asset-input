@@ -30,7 +30,7 @@
     if (S || keepN >= 2 || !LK || !tokenFresh() || !(window.crypto && crypto.subtle)) { next(); return; }
     keepN++; /* 서버가 열쇠를 자꾸 거절하면 되풀이하지 않고 구글 로그인만으로 열어요 */
     var sid = LK.newSid(), key = LK.newSid();
-    call({ action: 'session', newSid: sid, newPin: key }, 'google').then(function (res) {
+    call({ action: 'session', newSid: sid, newPin: key, dev: devKind() }, 'google').then(function (res) {
       if (res.ok && res.data && typeof res.data.exp === 'number') {
         S = { v: 1, sid: sid, exp: res.data.exp, bio: null, key: key, kk: 'pin', np: 1 };
         if (LK.write(S)) { useKey(); askPersist(); } else { S = null; call({ action: 'logout', sid: sid }, 'bare'); }
@@ -49,13 +49,15 @@
     busy: '잘못된 요청이 많아 10분 동안 잠겨 있어요. 잠시 뒤 다시 열어 주세요.',
     bad_request: '앱을 닫았다 다시 열어 주세요.',
     unknown_action: '서버가 아직 이 기능을 몰라요. 잠시 뒤 다시 해 주세요.',
-    write_off: '저장은 아직 꺼져 있어요.',
+    write_off: '저장을 멈춰 두었어요. 설정에서 다시 켤 수 있어요.',
     edit_off: '아직 준비 중이에요.',
     session_gone: '로그인 유지가 끝났어요. 구글로 다시 로그인해 주세요. 입력한 값은 그대로 있어요.',
     server: '서버에 문제가 생겼어요. 잠시 뒤 다시 해 주세요.',
     network: '인터넷 연결을 확인하고 다시 눌러 주세요.',
     late: '서버 답이 늦어요. 다시 눌러 주세요.'
   };
+
+  var PAUSED = '저장을 멈춰 두었어요. 설정에서 다시 켤 수 있어요';
 
   /* 화면 30 금액 가리기: 금액 글자를 만드는 곳(fmt·signed·kr·short)에서 한꺼번에 가려요. 넣는 중인 화면은 보여야 해서 빼요. 이 폰에만 기억 */
   var hideOn = false; try { hideOn = localStorage.getItem('asset.hide') === '1'; } catch (x) { /* 저장소를 못 쓰면 이번만 */ }

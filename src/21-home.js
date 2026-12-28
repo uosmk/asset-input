@@ -33,9 +33,13 @@
     var o = list[homeK], p = list[homeK - 1] || null, now = recSum(o.vals, o.date), was = p ? recSum(p.vals, p.date) : null, y = parts(o.date).y;
     setTitle((y === parts(D.today).y ? '' : (y % 100) + '년 ') + dhead(o.date), true); /* 입력 화면처럼 짧게(옆에 머리 버튼 세 개). 화면 30: 누르면 날짜를 골라 바로 가요 */
     $('dateBtn').setAttribute('aria-label', dlabel(o.date) + ' 기록, 누르면 다른 날짜로 가요');
-    $('dday').textContent = agoText(o.date); $('dday').className = 'dday';
+    var wr = D.wrote && typeof D.wrote[o.date] === 'string' && YMD.test(D.wrote[o.date]) ? D.wrote[o.date] : ''; /* 기록 날짜와 다른 날 적었으면 언제 적은 금액인지(서버 22) */
+    $('dday').textContent = agoText(o.date) + (wr ? ' · ' + (wr.slice(0, 7) === o.date.slice(0, 7) ? parts(wr).d + '일' : dshort(wr)) + '에 적음' : ''); $('dday').className = 'dday';
     doneBody(o.date, o.vals, was ? now.net - was.net : null);
     showBal(now.net, now.tot, was ? now.net - was.net : null, was ? now.tot - was.tot : null);
+    var dn2 = $('rows').querySelector('.dn'), gap = netGap(o.date, now.net); /* 맨 아래 조용한 줄: 시트와 다른 셈, 바뀐 까닭 */
+    if (dn2 && gap) { var gn = el('p', 'gapN', '시트의 순자산은 ' + vF(gap) + vU() + '이에요. 시트 셈을 확인해 주세요'); gn.id = 'gapN'; dn2.appendChild(gn); }
+    if (dn2 && was && splitA(o.date)) { var wb = el('button', 'whyB', '왜 바뀌었는지 보기'); wb.type = 'button'; wb.id = 'whyBtn'; wb.onclick = function () { if (!swiped()) { openWhy(o.date, now.net - was.net); } }; dn2.appendChild(wb); }
     var row = el('div', 'pair nav home');
     var older = icoBack(function () { homeStep(-1); }, '이전 기록'), newer = icoBack(function () { homeStep(1); }, '다음 기록');
     older.id = 'homeOld'; newer.id = 'homeNew'; newer.classList.add('fwd');
@@ -54,6 +58,10 @@
       mb.onclick = function () { if (busy || stale) { return; } say(''); openDate(optIndex(ms0[0].date), null); };
       var dn0 = $('rows').querySelector('.dn'); if (dn0) { dn0.insertBefore(mb, dn0.firstChild); }
     }
+    if (freshDev.length) { /* 다른 기기가 새로 로그인했으면 한 번 알려요. 열어 보면 사라져요 */
+      var fb = el('button', 'missB', ''); fb.type = 'button'; fb.id = 'devBtn'; fb.appendChild(el('span', '', '새로 로그인한 기기')); fb.appendChild(el('span', 'm2', devName(freshDev[0].dev)));
+      fb.onclick = function () { if (busy || stale) { return; } openDevices(); }; var dn3 = $('rows').querySelector('.dn'); if (dn3) { dn3.insertBefore(fb, dn3.firstChild); }
+    }
     var dl = Object.keys(DR).sort().filter(function (d) { return (pk < 0 || d !== D.options[pk].date) && !!draftOf(d); }).pop(); /* 화면 39: 다른 날짜에 넣던 값 */
     if (dl) {
       var db = el('button', 'missB drB', ''); db.type = 'button'; db.id = 'draftBtn'; db.appendChild(el('span', '', '넣던 기록')); db.appendChild(el('span', 'm2', dshort(dl)));
@@ -63,9 +71,12 @@
     row.appendChild(older); row.appendChild(newer); row.appendChild(go);
     $('btns').textContent = ''; $('btns').appendChild(row);
     $('homeBtn').setAttribute('aria-current', 'page');
-    say(D.checks && D.checks.length ? '시트 점검: ' + D.checks.join(' / ') : (pk < 0 ? '시트에 다음 날짜 줄이 없어요' : ''), 'warn');
+    say(D.checks && D.checks.length ? '시트 점검: ' + D.checks.join(' / ') : D.paused ? PAUSED : (pk < 0 ? '시트에 다음 날짜 줄이 없어요' : ''), 'warn');
     syncGuard(); fitList();
     return true;
+  }
+  function netGap(date, net) { /* 그래프(시트가 셈한 순자산)와 홈화면(앱이 셈한 순자산)이 다르면 시트 값. 1원까지는 반올림 차이로 봐요 */
+    if (!trend) { return null; } var k = trend.dates.indexOf(date); return k < 0 || trend.net[k] === null || Math.abs(trend.net[k] - net) <= 1 ? null : trend.net[k];
   }
   function homeStep(d) {
     if (mode !== 'home' || busy || stale) { return; }

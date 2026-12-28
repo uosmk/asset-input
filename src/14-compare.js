@@ -6,9 +6,15 @@
     var v = ops.map(function (o) { return num(valsOf(o)[k]); });
     return { dates: ops.map(function (o) { return o.date; }), t: ops.map(function (o) { return ms(o.date); }), est: ops.map(function (o) { return o.fixed === false; }), net: v, total: v, parent: v };
   }
+  function oneRoi(name, i0, i1) { /* 기록 i0 뒤부터 i1까지. 통장·빚은 번 돈이 없어서 보이지 않아요 */
+    var k = -1, a = null; allA().forEach(function (x, j) { if (x.name === name && k < 0) { k = j; a = x; } }); if (!a || kindOf(a).all) { return null; }
+    var ops = recOps(), L = []; for (var j = i0 + 1; j <= i1; j++) { var p = num(valsOf(ops[j - 1])[k]), v = num(valsOf(ops[j])[k]); if (p === null && v === null) { continue; } if (!L.length && !(p > 0) && v === null) { continue; } L.push({ p: p, v: v, f: flowOf(a, p, v, ops[j - 1].date, ops[j].date) }); }
+    return RULES.roi(L);
+  }
+  function roiText(r) { return (r.pct > 0 ? '+' : r.pct < 0 ? '−' : '') + Math.abs(Math.round(r.pct * 10) / 10).toLocaleString('ko-KR') + '%'; }
   function recOps() { return (D && Array.isArray(D.options) ? D.options : []).filter(function (o) { return o.recorded; }); }
   function paintHead() { /* 화면 31: 머리 제목이 곧 고르기. 추이에서만 자산을 골라요 */
-    var b = $('whatK'), on = view === 'trend', t = on && oneA ? nmOf(oneA) : view === 'mix' ? '총합' : '순자산';
+    var b = $('whatK'), on = view === 'trend', t = on && oneA ? nmOf(oneA) : view === 'mix' && mixAll ? '총합' : '순자산';
     var w = $('whatT'); w.textContent = t; w.style.removeProperty('font-size'); for (var z = 20; z >= 13 && w.scrollWidth > w.clientWidth + 1; z--) { w.style.setProperty('font-size', z + 'px'); } b.disabled = !on; b.setAttribute('aria-label', on ? t + ', 누르면 다른 자산' : t);
   }
   function openWhat() {
@@ -120,6 +126,7 @@
     var ds = function (k) { var p = parts(T.dates[k]); return (p.y % 100) + '년 ' + p.m + '월'; }, o = optAt(T.dates[hi]), tot = o ? recSum(valsOf(o), o.date).tot : 0;
     var add = function (n, m, v, c) { var li = el('li', 'np two st'); li.appendChild(el('span', 'nm', n)); li.lastChild.appendChild(el('span', 'stD', m)); li.appendChild(el('span', 'am' + (c ? ' ' + c : ''), v)); list.appendChild(li); };
     var dx = T.net[hi] - T.net[mx]; add('최고점보다', ds(mx), dx ? vSH(dx) : '지금이 최고', dx ? cls(dx) : ''); var pd = el('i', 'mk pkD'); pd.setAttribute('aria-hidden', 'true'); list.lastChild.firstChild.insertBefore(pd, list.lastChild.firstChild.firstChild); /* 그래프의 원과 같은 색 */
+    if (one) { var q0 = T.dates.indexOf(cmpD), q1 = selGet(), rr = oneRoi(oneA, Math.min(q0, q1), Math.max(q0, q1)); if (rr) { add('넣은 돈 ' + vH(rr.base) + '에 견줘', '', (rr.gain ? vSH(rr.gain) + ' ' : '') + roiText(rr), cls(rr.gain)); } }
     if (!one) { return; }
     var dn = T.net[hi] - T.net[mn]; add('최저점보다', ds(mn), dn ? vSH(dn) : '지금이 최저', cls(dn)); if (tot > 0) { add('총합에서 차지하는 몫', '', (Math.round(T.net[hi] / tot * 1000) / 10).toLocaleString('ko-KR') + '%'); }
   }
@@ -144,7 +151,7 @@
           [[ex - 4 - w, 'end', ex - 4], [ex + 4, 'start', ex + 4]].forEach(function (c) {
             if (done || c[0] < f.l || c[0] + w > f.W - 2) { return; }
             var q = [c[0] - 2, yy - 11, c[0] + w + 2, yy + 4];
-            if (boxes.some(function (b) { return b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]; }) || (strict && evs.some(function (o) { var ox = xt(o.t); return o !== e && ox > q[0] && ox < q[2]; }))) { return; }
+            if (boxes.some(function (b) { return b[0] < q[2] && b[2] > q[0] && b[1] < q[3] + 3 && b[3] > q[1] - 3; }) || (strict && evs.some(function (o) { var ox = xt(o.t); return o !== e && ox > q[0] && ox < q[2]; }))) { return; }
             sv('text', { x: c[2].toFixed(1), y: yy, 'text-anchor': c[1], 'class': 'evT halo' }, svg).textContent = e.n; boxes.push(q); done = true;
           });
         }

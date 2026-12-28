@@ -19,6 +19,7 @@
     if (!S || !s || typeof s !== 'object') { return; }
     if (typeof s.exp === 'number') { S.exp = s.exp; }
     if (s.bio === false && S.bio) { S.bio = null; }
+    if (Array.isArray(s.fresh)) { freshDev = s.fresh; } /* 확인하지 않은 새 기기(서버 22) */
     if (LK) { LK.write(S); }
   }
   /* 서버가 보낸 값을 앱이 쓰기 좋게: 달을 걸렀을 때 건너뛰고 적을 수 있는 날짜(서버 21의 skips)를 날짜 목록에 끼워 넣어요 */
@@ -30,7 +31,7 @@
     });
     d.options.sort(function (a, b) { return a.date < b.date ? -1 : 1; }); return d;
   }
-  function setD(data) { D = data; $('menuBtn').classList.toggle('bk', !!(data.backup && data.backup.err)); FLOW.take(data); setTrend(data); remember(data); } /* 자료를 바꾸는 곳은 모두 여기로 */
+  function setD(data) { D = data; $('menuBtn').classList.toggle('bk', !!(data.backup && data.backup.err)); FLOW.take(data); PREFS.take(data); setTrend(data); remember(data); } /* 자료를 바꾸는 곳은 모두 여기로 */
   function loading(t) { mode = 'load'; stage = ''; $('rows').classList.remove('hide'); $('rows').textContent = ''; $('rows').appendChild(el('div', 'loading', t)); $('btns').textContent = ''; }
   function retryBtn() {
     var b = el('button', 'ghost wide', '다시 불러오기'); b.type = 'button'; b.onclick = load;

@@ -2,6 +2,7 @@
    쓰는 법: node tools/build.js            (만들기)
             node tools/build.js 43         (버전 번호를 43으로 올리고 만들기: CLIENT_VERSION, version.json, index.html의 ?v=)
             node tools/build.js --preview  (preview22/만 만들기. 실제 앱 파일은 그대로)
+            node tools/build.js --alone 폴더  (다른 주소에 올릴 시험 화면: 아이콘·글꼴까지 담아 그 폴더에 따로. 이 저장소 파일은 안 바꿈)
    바깥 프로그램 없이 node만 있으면 돼요. 설명 글과 필요 없는 빈칸만 빼고, 코드의 뜻은 바꾸지 않아요. */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -43,7 +44,16 @@ function previewHtml(html, v, tag) {
   swap('<script src="theme.js', '<script src="pvinit.js?v=' + tag + '"></script>\n<script src="theme.js'); swap('<script src="lock.js', '<script src="demo.js?v=' + tag + '"></script>\n<script src="lock.js');
   return html;
 }
+/* 시험 화면만 따로 담기: preview22/를 옮기고 ../로 가리키던 아이콘·글꼴을 함께 담아요 */
+function alone(dir) {
+  const D = path.resolve(dir); if (D === ROOT || D.startsWith(ROOT + path.sep)) { throw new Error('이 저장소 밖의 폴더를 골라 주세요'); }
+  const html = fs.readFileSync(at('preview22/index.html'), 'utf8'); if (!read('preview22/config.js').includes('preview-only')) { throw new Error('미리보기 config.js가 진짜 서버를 가리켜요'); }
+  fs.mkdirSync(D, { recursive: true }); fs.readdirSync(at('preview22')).forEach(f => fs.writeFileSync(path.join(D, f), /\.(html|css|js)$/.test(f) ? read('preview22/' + f).replace(/\.\.\/(icons|fonts)\//g, '$1/') : fs.readFileSync(at('preview22', f))));
+  ['icons', 'fonts'].forEach(f => fs.cpSync(at(f), path.join(D, f), { recursive: true })); if (!/\.\.\/icons/.test(html)) { throw new Error('아이콘 주소가 달라졌어요'); }
+  console.log('시험 화면을 ' + D + '에 담았어요');
+}
 function main(args) {
+  if (args.includes('--alone')) { const d = args[args.indexOf('--alone') + 1]; if (!d) { throw new Error('폴더를 적어 주세요'); } main(['--preview']); alone(d); return; }
   const only = args.includes('--preview'), up = args.map(Number).find(x => x > 0);
   if (up) { fs.writeFileSync(at('src/01-core.js'), read('src/01-core.js').replace(/var CLIENT_VERSION = \d+;/, 'var CLIENT_VERSION = ' + up + ';')); }
   const b = build(), html = read('src/index.html').replace(/\?v=\d+/g, '?v=' + b.v), tag = b.v + '.' + require('crypto').createHash('sha256').update(b.js + b.css + read('src/demo.js') + html).digest('hex').slice(0, 6) /* 미리보기는 같은 번호로 여러 번 고치니, 내용이 바뀌면 바로 새로 받게 */, ver = JSON.stringify({ version: b.v, date: new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10) }) + '\n';
@@ -54,5 +64,5 @@ function main(args) {
   ['theme.js', 'lock.js'].forEach(f => fs.copyFileSync(at(f), P(f))); fs.copyFileSync(at('src/demo.js'), P('demo.js'));
   console.log('화면 ' + b.v + ' · app.js ' + b.js.length + '자 · app.css ' + b.css.length + '자' + (only ? ' · 미리보기만' : ''));
 }
-module.exports = { slimJs, slimCss, source, build, previewHtml };
+module.exports = { slimJs, slimCss, source, build, previewHtml, alone };
 if (require.main === module) { main(process.argv.slice(2)); }

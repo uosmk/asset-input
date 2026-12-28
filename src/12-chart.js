@@ -296,7 +296,7 @@
       if (y1 < 0 || y2 > f.H - f.b) { continue; }
       for (var tx = x0 + 2; tx <= x1 - w; tx += 6) {
         var c = Math.abs(tx - want) * 0.05 + (up ? 0 : 1);
-        boxes.forEach(function (b) { if (b[0] < tx + w + 4 && b[2] > tx - 4 && b[1] < y2 && b[3] > y1) { c += 400; } });
+        boxes.forEach(function (b) { if (b[0] < tx + w + 4 && b[2] > tx - 4 && b[1] < y2 + 3 && b[3] > y1 - 3) { c += 400; } });
         lines.forEach(function (p) { if (p[0] > tx - 3 && p[0] < tx + w + 3 && p[1] > y1 - 2 && p[1] < y2 + 2) { c += 4; } });
         if (!best || c < best.c) { best = { c: c, x: tx, y: ty }; }
       }
