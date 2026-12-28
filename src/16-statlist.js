@@ -73,8 +73,9 @@
   })();
   function openWhat() { /* 자산 화면의 이름: 다른 자산으로 바로 */
     popOpen('what', '자산', function (body) {
-      var L = el('div', 'stL all'); body.appendChild(L); var add = function (name, text, v, a) { var q = stRow({ a: a, k: 'etc', n: text, v: v, c: ST.a === name ? 'cur' : '', go: function () { popClose(true); if (ST.a !== name) { ST.a = name; ST.via = false; ST.d = ''; ST.fd = ''; ST.vw = null; guardLater(); buzz(8); draw('in'); } } }); L.appendChild(q); };
-      var l = recList().pop(); add('', '전체', vH(l ? sumBy(l.vals, l.date) : 0), null);
-      ordSort(allA().map(function (a, k) { return { a: a, k: k }; }), function (x) { return x.a.name; }).forEach(function (x) { var v = l ? num(l.vals[x.k]) : null; if (v !== null) { add(x.a.name, nmOf(x.a.name), vH(part(x.a, v, l.date, shareAt(x.a, l.date) === 0)), x.a); } });
+      var L = el('div', 'stL all'); body.appendChild(L); var add = function (name, text, v, a, c) { var q = stRow({ a: a, k: 'etc', n: text, v: v, c: ST.a === name ? 'cur' : c || '', go: function () { popClose(true); if (ST.a !== name) { ST.a = name; ST.via = false; ST.d = ''; ST.fd = ''; ST.vw = null; guardLater(); buzz(8); draw('in'); } } }); L.appendChild(q); };
+      var R = recList(), l = liveDay() || R[R.length - 1], old = []; add('', '전체', vH(l ? sumBy(l.vals, l.date) : 0), null);
+      ordSort(allA().map(function (a, k) { return { a: a, k: k }; }), function (x) { return x.a.name; }).forEach(function (x) { var v = l ? num(l.vals[x.k]) : null; if (v !== null) { add(x.a.name, nmOf(x.a.name), vH(part(x.a, v, l.date, shareAt(x.a, l.date) === 0)), x.a); } else if (R.some(function (o) { return num(o.vals[x.k]) !== null; })) { old.push(x.a); } });
+      old.forEach(function (a) { add(a.name, nmOf(a.name), '', a, 'rest'); }); /* 끝난 자산은 아래에 옅게 */
     });
   }
