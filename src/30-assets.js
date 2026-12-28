@@ -74,7 +74,7 @@
     if (!D || mgOpen || lockMode || !mgM()) { if (D && !mgM()) { say('서버를 새 버전으로 올리면 자산을 더하고 뺄 수 있어요', 'warn'); } return; }
     mgOpen = true; mgView = 'list'; mgEndFor = ''; mgCancelArmed = false; mgBusy = false; mgForm = null;
     mgSay(''); mgToast('');
-    $('mg').classList.remove('hide'); $('app').setAttribute('aria-hidden', 'true');
+    unshut('mg'); $('app').setAttribute('aria-hidden', 'true');
     try { history.pushState({ mg: 1 }, ''); } catch (x) {}
     mgRender(false);
     $('mgClose').focus();
@@ -82,7 +82,7 @@
   function closeMg(fromBack) {
     if (!mgOpen) { return; }
     mgOpen = false; mgBusy = false;
-    $('mg').classList.add('hide'); if (!lockMode) { $('app').removeAttribute('aria-hidden'); }
+    shut('mg'); if (!lockMode) { $('app').removeAttribute('aria-hidden'); }
     if (!fromBack) { var s = history.state; if (s && s.mg) { try { history.go(-s.mg); } catch (x) {} } }
     $('menuBtn').focus();
     if (matBack) { matBack = false; matAsked = false; if (mode === 'edit') { matSoon(); } } /* 새 자산을 만들고 왔으면 만기된 돈을 이어서 */
@@ -136,7 +136,9 @@
       mgToast(t, { name: name, prev: was });
     });
   }
+  var mgWas = 'list';
   function mgRender(focus) {
+    var lv = { list: 0, add: 1, edit: 1, check: 2 }, dir = lv[mgView] > lv[mgWas] ? 'F' : lv[mgView] < lv[mgWas] ? 'B' : '', bd = $('mgBody'); mgWas = mgView; if (dir) { bd.removeAttribute('data-sw'); void bd.offsetWidth; bd.setAttribute('data-sw', dir); }
     var body = $('mgBody'), btns = $('mgBtns'); body.textContent = ''; btns.textContent = '';
     var M = mgM();
     $('mgT').textContent = mgView === 'add' ? '자산 더하기' : mgView === 'edit' ? '자산 고치기' : mgView === 'check' ? '이렇게 더할까요?' : '자산 관리';

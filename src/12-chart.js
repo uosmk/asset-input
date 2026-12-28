@@ -177,7 +177,7 @@
     futOff(); futReset(); oneA = typeof asset === 'string' ? asset : ''; cmpD = ''; cmpPre = ''; cmpTo = ''; place = 'see'; seeView = 'trend'; selA = -1; jumpAt = wantAt; edArmed = false;
     chartFrom = document.activeElement || null;
     chartsOpen = true; animNext = true;
-    $('charts').classList.remove('hide'); $('app').setAttribute('aria-hidden', 'true');
+    unshut('charts'); $('app').setAttribute('aria-hidden', 'true');
     try { history.pushState({ charts: 1 }, ''); } catch (x) {} /* 폰 뒤로 가기로 닫히게 */
     $('chartClose').focus();
     if (trend) { draw(); return; }
@@ -193,7 +193,7 @@
     closeGoal(); if (popKind) { popClose(true); }
     if (!chartsOpen) { return; }
     chartsOpen = false;
-    $('charts').classList.add('hide'); $('app').removeAttribute('aria-hidden');
+    shut('charts'); $('app').removeAttribute('aria-hidden');
     if (hideStale) { hideStale = false; if (mode === 'home') { showHome(homeK); chartFrom = null; } else if (mode === 'done') { doneHome(); chartFrom = null; } } /* 그래프에서 가리기를 바꿨으면 뒤 화면도 맞춰요 */
     if (!fromBack) { try { if (history.state && history.state.charts) { history.back(); } } catch (x) {} }
     var back = chartFrom; chartFrom = null;

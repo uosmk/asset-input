@@ -124,7 +124,7 @@
 .hA > .dsp { display: none; } .hA .dnl.two { --k: 1; --rh: var(--rh0, 48px); flex: 0 0 auto; grid-auto-rows: var(--rh); margin-top: 0; overflow: hidden; touch-action: none; } .hA .dnl.two.long { flex: 0 1 auto; overflow-y: auto; touch-action: pan-y; } .hA .dnl.two:not(.long) .rowB { touch-action: none; }
 #app.hF .hA .dnl.two { --k: var(--k1, 1); --rh: var(--rh1, 48px); }
 .hA .dnl.two .row { position: relative; min-height: 0; max-height: none; height: var(--rh); padding-top: 0; padding-bottom: 0; gap: 0; line-height: 1.2; }
-.hA .dnl.two .rowB .n { display: flex; align-items: center; min-width: 0; height: calc(var(--ic) * var(--k)); } .hA .dnl.two .row .n .aic { flex: none; width: calc(var(--ic) * var(--k)); height: calc(var(--ic) * var(--k)); margin: 0 calc(6px * var(--k)) 0 0; vertical-align: 0; }
+.hA .dnl.two .rowB .n { display: flex; align-items: center; min-width: 0; overflow: visible; height: calc(var(--ic) * var(--k)); } .hA .dnl.two .row .n .aic { flex: none; width: calc(var(--ic) * var(--k)); height: calc(var(--ic) * var(--k)); margin: 0 calc(6px * var(--k)) 0 0; vertical-align: 0; }
 .hA .nt { min-width: 0; font-size: var(--fo, var(--f1)); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #app.hF .hA .nt { font-size: var(--ff, var(--f1)); }
 .hA .dnl.two .rowB .v { height: calc(1.2 * var(--f2) * var(--k)); font-size: calc(var(--f2) * var(--k)); line-height: 1.2; } .hA .dnl.two .rowB .va { white-space: nowrap; }
 /* 접고 펴기 */
@@ -183,3 +183,12 @@
 /* 알림 한 줄: 홈과 숫자판에서는 버튼을 가리지 않게 버튼 바로 위에 */
 #app:has(.nav.home) .foot > .msg, #app.led .foot > .msg { position: absolute; left: 0; right: 0; top: auto; bottom: calc(100% - var(--s1)); transform: none; justify-content: center; padding: var(--s1); text-align: center; background: var(--paper); font-weight: 600; } #app:has(.nav.home) .foot > .msg:empty, #app.led .foot > .msg:empty { display: none; }
 .seg.yrs button { min-width: 0; flex: 1 1 0; padding: 0 var(--s1); }
+/* ---------- 이어지는 움직임: 창은 온 길로 돌아가고, 화면은 가는 쪽에서 들어와요 ---------- */
+@keyframes byeBg { to { background-color: transparent; } } @keyframes byeUp { to { opacity: 0; transform: scale(.97); } } @keyframes byeDown { to { transform: translateY(calc(100% + 24px)); } } @keyframes byeSheet { to { opacity: 0; transform: translateY(24px); } } @keyframes byeLock { to { opacity: 0; } }
+@keyframes swF { from { opacity: 0; transform: translateX(28px); } } @keyframes swB { from { opacity: 0; transform: translateX(-28px); } } @keyframes padUp { from { opacity: 0; transform: translateY(40px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .menu.bye { animation: byeBg .22s ease-out both; } .menu.bye .menuIn { animation: byeUp .18s ease-in both; } #menu.bye .menuIn, #pop.bot.bye .menuIn { animation: byeDown .22s cubic-bezier(.4, 0, .8, .6) both; } .sheet.bye { animation: byeSheet .2s ease-in both; } .lock.bye { animation: byeLock .22s ease-out both; }
+  #app[data-sw="F"] :is(.rows, #btns), #mgBody[data-sw="F"], #menu .menuIn[data-sw="F"] > :not(.menuHead):not(.grab) { animation: swF .32s var(--spring) backwards; } #app[data-sw="B"] :is(.rows, #btns, .hT), #mgBody[data-sw="B"], #menu .menuIn[data-sw="B"] > :not(.menuHead):not(.grab) { animation: swB .32s var(--spring) backwards; }
+  #app[data-sw="0"] :is(.rows, #btns, .hT) { animation: fadeIn .28s ease-out backwards; } #app[data-sw] .when { animation: fadeIn .28s ease-out backwards; } #btns.up > * { animation: padUp .3s var(--spring) backwards; } #hNow:not([hidden]) { animation: fadeIn .2s ease-out; }
+  #dates:not(.hide) .menuIn { transform-origin: 64px 0; }
+}

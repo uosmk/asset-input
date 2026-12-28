@@ -46,11 +46,11 @@
     if (ys.indexOf(dsYear) < 0) { dsYear = ys[ys.length - 1]; }
     paintYears(false); paintDates();
     $('datesMsg').className = 'msg'; $('datesMsg').textContent = edited ? '저장 안 한 날을 고르면 넣던 값도 옮겨요' : '';
-    $('dates').classList.remove('hide'); $('app').setAttribute('aria-hidden', 'true');
+    unshut('dates'); $('app').setAttribute('aria-hidden', 'true');
     try { history.pushState({ ds: 1 }, ''); } catch (x) {}
     var list = $('dateList'), on = list.querySelector('.on') || list.firstChild; if (on) { on.focus(); }
   }
-  function hideDates() { if (!dsOpen) { return; } dsOpen = false; $('dates').classList.add('hide'); $('app').removeAttribute('aria-hidden'); }
+  function hideDates() { if (!dsOpen) { return; } dsOpen = false; shut('dates'); $('app').removeAttribute('aria-hidden'); }
   function closeDates(then) { /* 뒤로 가기 기록을 먼저 지우고(popstate) 그다음 할 일을 해요 */
     if (!dsOpen) { if (then) { then(); } return; }
     var st = history.state;

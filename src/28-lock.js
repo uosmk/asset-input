@@ -48,12 +48,12 @@
     lockSay(msg || '', msg ? 'bad' : '');
     drawDots();
     closeMenu(); if (popKind) { popClose(true); }
-    $('lock').classList.remove('hide'); $('app').setAttribute('aria-hidden', 'true'); $('charts').setAttribute('aria-hidden', 'true');
+    unshut('lock'); $('app').setAttribute('aria-hidden', 'true'); $('charts').setAttribute('aria-hidden', 'true');
     setTimeout(function () { (m === 'offer' ? $('lockYes') : $('lockIn')).focus({ preventScroll: true }); }, 30); /* 첫 숫자에 테두리가 생기지 않게 판 전체에 */
   }
   function hideLock() {
     bioStop(); lockMode = ''; pinBuf = '';
-    $('lock').classList.add('hide'); $('charts').removeAttribute('aria-hidden'); if (!chartsOpen) { $('app').removeAttribute('aria-hidden'); }
+    shut('lock'); $('charts').removeAttribute('aria-hidden'); if (!chartsOpen) { $('app').removeAttribute('aria-hidden'); }
     lastTouch = Date.now();
     var ae = document.activeElement; /* 잠금 판을 닫으면 손가락(포커스)이 갈 곳을 잃지 않게: 메뉴에서 왔으면 메뉴 버튼, 아니면 날짜 */
     if (!ae || ae === document.body || $('lock').contains(ae)) { var to = lockBack || $('dateBtn'); lockBack = null; if (to && to.offsetParent !== null) { try { to.focus(); } catch (x) {} } } else { lockBack = null; }

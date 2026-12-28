@@ -51,7 +51,8 @@
   }
   var viaList = false, sameOk = false; /* viaList: 목록에서 한 자산만 고치는 중(다음 = 목록으로). sameOk: '모두 같아요'를 이미 확인함 */
   function listMode() { return pref('asset.inMode', 'step') === 'list' || !!(cur && cur.recorded); } /* 저장한 날을 고칠 땐 늘 목록부터 */
-  function openDate(i, carry) {
+  function openDate(i, carry) { var was = mode === 'home' ? 'F' : mode === 'edit' && cur && D.options[i] && cur.date !== D.options[i].date ? (D.options[i].date > cur.date ? 'F' : 'B') : ''; openDate1(i, carry); if (was) { swapIn(was); } }
+  function openDate1(i, carry) {
     if (carry && cur && D.options[i] && cur.date !== D.options[i].date) { DRAFT.flush(); }
     var dr = null; if (!carry) { DRAFT.flush(); dr = D.options[i] ? draftOf(D.options[i].date) : null; if (dr) { carry = dr.v; cur = null; } } /* 화면 39: 넣던 값이 있으면 이어서 */
     if (!(carry && cur && mode === 'edit' && D.options[i] && D.options[i].date === cur.date)) { matReset(); steps = []; }

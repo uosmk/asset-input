@@ -20,7 +20,7 @@
       var dn = c - c1 - 0.6 * z[1] * (k - S), m = F.nm[i] || 1; fdPut(q.firstChild, 0, dn, k / S); fdPut(q.lastChild, (z[2] + 6) * (k - S), dn, m + (1 - m) * p); fdPut(r.lastChild, 0, c - c1 + 0.5 * z[2] * (k - S), k / S);
     });
   }
-  function fdStart() { /* 넘겨 둔 긴 목록은 넘긴 자리에서부터 */ var l = $('rows').querySelector('.dn .dnl'); if (!fdMoving()) { FD.sc = l && FD.p === 0 ? l.scrollTop : 0; } }
+  function fdStart() { $('app').removeAttribute('data-sw'); /* 넘겨 둔 긴 목록은 넘긴 자리에서부터 */ var l = $('rows').querySelector('.dn .dnl'); if (!fdMoving()) { FD.sc = l && FD.p === 0 ? l.scrollTop : 0; } }
   function fdRest() { FD.go = null; FD.v = 0; FD.sc = 0; haFit(); fdPaint(); if (FD.p === 0) { haRefit(); haHint(); } }
   function fdGo(to, v, z) {
     fdStart(); var was = FD.to; FD.to = to; FD.g = null; fdLook(); if (to === 1 && HA && mode === 'home') { fdToday(); }

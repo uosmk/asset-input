@@ -24,7 +24,7 @@
   }
   function homeNow() { return homeList()[homeK] || {}; }
   function showHome(k) {
-    var list = homeList(); if (!list.length) { return false; }
+    var list = homeList(); if (!list.length) { return false; } if (mode === 'load' || !mode) { swapIn('0'); }
     if (typeof k === 'string') { var want = k; k = -1; list.forEach(function (o, i) { if (o.date === want) { k = i; } }); }
     if (mode === 'edit' && cur) { FLOW.leave(cur.date, edited); }
     homeK = (typeof k !== 'number' || k < 0 || k >= list.length) ? list.length - 1 : k;
@@ -89,7 +89,7 @@
     if (!D || stale || busy || !canHome()) { return; }
     if (mode === 'edit' && edited && DRAFT.can()) { DRAFT.flush(); } /* 화면 39: 넣던 값은 남아 있어서 묻지 않아요 */
     else if (mode === 'edit' && edited && !homeArmed) { homeArmed = true; say('적은 값이 지워져요. 한 번 더 누르면 나가요', 'warn'); return; }
-    say(''); showHome();
+    say(''); showHome(); swapIn('B');
     var ae = document.activeElement; if (!ae || ae === document.body || ae.isConnected === false) { var f = $('homeGo'); if (f && !f.disabled) { try { f.focus(); } catch (x) {} } } /* 누른 ‹ 버튼이 사라졌으면 입력하기로 */
   }
   $('homeBtn').onclick = goHome;

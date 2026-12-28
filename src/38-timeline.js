@@ -172,7 +172,7 @@
     if (!lastSave || !lastSave.fresh || (r.mismatch && r.mismatch.length) || !recList().some(function (o) { return o.date === r.date; })) { return; }
     var l = recList(), i = -1; l.forEach(function (o, j) { if (o.date === r.date) { i = j; } }); var p = l[i - 1], was = p ? recSum(p.vals, p.date).net : null, now = recSum(l[i].vals, l[i].date).net;
     var tw0 = i === l.length - 1 ? towerBox(r.date, l[i].vals) : null, tt = tw0 && tw0.classList.contains('fresh') ? tw0.querySelector('.towT') : null; haSv = { date: r.date, D: D, last: lastSave, btns: [].slice.call($('btns').children), tow: tw0, won: tt ? [tt.children[0].textContent, tt.children[1] ? tt.children[1].textContent : ''] : null, note: $('msg') ? $('msg').textContent : '' };
-    if (HA && p) { HA.m = ms(p.date); HA.go = null; HA.g = null; } showHome(r.date); if (was !== null && was !== now && !hid() && !calm()) { var n = $('hNv'), to = vF(now); stopRoll(n); n.textContent = vF(was); rollText(n, to, 700); }
+    if (HA && p) { HA.m = ms(p.date); HA.go = null; HA.g = null; } showHome(r.date); swapIn('B'); if (was !== null && was !== now && !hid() && !calm()) { var n = $('hNv'), to = vF(now); stopRoll(n); n.textContent = vF(was); rollText(n, to, 700); }
   }
   function haSvShow(o) { /* 다른 날로 가거나 새 값을 받으면 끝나요 */
     var old = $('hTl').querySelector('.tow'); if (haSv && (haSv.date !== o.date || haSv.D !== D)) { haSv = null; } $('app').classList.toggle('haSv', !!haSv); if (!haSv) { if (old) { old.remove(); } return; }

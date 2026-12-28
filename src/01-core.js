@@ -128,6 +128,19 @@
   function buzz(p) { if (!canBuzz() || pref('asset.buzz', 'on') !== 'on') { return; } try { navigator.vibrate(p); } catch (x) { /* 못 하면 조용히 */ } }
   var ROLL = /^([+−±]?)(\d{1,3}(?:,\d{3})*)$/;
   function rollNum(t) { var m = ROLL.exec(t || ''); if (!m) { return null; } var n = Number(m[2].replace(/,/g, '')); return { sign: m[1], n: m[1] === '−' ? -n : n }; }
+  /* 창 닫기: 열릴 때 온 길로 짧게 돌아가며 사라져요. 하는 일(눌림·읽어 주기·뒤로 가기)은 바로 끝나고, 모습만 0.22초 남아요.
+     잠글 때, 화면이 가려졌을 때, 움직임 줄이기가 켜졌을 때는 곧바로 없어져요 */
+  var BYE = {};
+  function byeNow(id) { var q = BYE[id]; if (!q) { return; } clearTimeout(q.t); delete BYE[id]; q.n.classList.remove('bye'); q.n.removeAttribute('inert'); q.b.style.removeProperty('transform'); if (q.done) { q.done(); } }
+  function shut(id, done, now) {
+    byeNow(id); var n = $(id), b = n.querySelector('.menuIn') || n; if (now || calm() || document.hidden || lockMode || n.classList.contains('hide')) { n.classList.add('hide'); if (done) { done(); } return; }
+    var m = getComputedStyle(b).transform; n.classList.add('hide', 'bye'); n.setAttribute('inert', ''); if (m && m !== 'none') { b.style.setProperty('transform', m); } BYE[id] = { n: n, b: b, done: done, t: setTimeout(function () { byeNow(id); }, 240) };
+  }
+  function unshut(id) { byeNow(id); $(id).classList.remove('hide'); }
+  /* 화면 바꾸기: 들어갈 때는 오른쪽에서, 돌아올 때는 왼쪽에서 살짝 밀려 들어와요. 처음 열 때(0)는 나타나기만 */
+  var swTm = 0;
+  function swapIn(d) { var a = $('app'); clearTimeout(swTm); a.removeAttribute('data-sw'); if (calm() || document.hidden || a.classList.contains('quiet')) { return; } void a.offsetWidth; a.setAttribute('data-sw', d); swTm = setTimeout(function () { a.removeAttribute('data-sw'); }, 340); }
+  function growFrom(box, h0) { /* 아래에서 올라온 창의 높이가 바뀔 때: 뚝 바뀌지 않고 이어져요 */ var d = box.offsetHeight - h0; if (d && h0 && !calm() && box.animate) { box.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2, .8, .2, 1)' }); } }
   function stopRoll(node) { if (node && node.__roll) { node.__roll.stop = true; if (node.__roll.live) { node.__roll.live.removeAttribute('aria-busy'); } node.__roll = null; } }
   function rollText(node, to, ms, from0) {
     if (!node) { return; }

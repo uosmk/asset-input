@@ -1,5 +1,6 @@
   /* 확인 화면: 모든 자산을 한눈에. 줄을 누르면 그 자산으로 가요 */
   function showReview() {
+    if (mode === 'edit' && stage === 'step') { swapIn('B'); }
     stage = 'review'; typing = false; homeArmed = false; viaList = false;
     var r = totals(), box = $('rows'); box.textContent = '';
     var wrap = el('div', 'rv');
