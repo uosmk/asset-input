@@ -137,7 +137,7 @@ test('홈 기록장: 채워진 채 열리고, 그 자리에서 고쳐 한 번에
 });
 test('홈 돈 지도: 칸이 넓이대로, 누르면 커짐. 방향 바꾸기', async () => {
   const a = await home('h=c'); await live(a); const t = [...a.w.document.querySelectorAll('.tile')]; ok('자산 일곱 칸, 큰 것부터', t.length === 7 && t[0].textContent.startsWith('비트코인'), t.map(x => x.textContent)); const ar = x => parseFloat(x.style.width) * parseFloat(x.style.height); ok('넓이 비율', Math.abs(ar(t[0]) / ar(t[1]) - 16.4 / 8.8) < 0.15, ar(t[0]) / ar(t[1])); ok('넘치지 않음', t.every(x => parseFloat(x.style.left) + parseFloat(x.style.width) <= 328 && parseFloat(x.style.top) + parseFloat(x.style.height) <= 300), 0);
-  a.tap(t[0]); await a.wait(40); ok('자세히', /전체의 3\d/.test(a.text('.tile.big')), a.text('.tile.big')); a.tap('.tile.big .xB'); await a.wait(40); ok('닫힘', !a.w.document.querySelector('.tile.big'), 0); a.tap('#homeOld'); await a.wait(60); ok('지난 기록', /12월 16일/.test(a.text('#title')), a.text('#title'));
+  a.tap(t[0]); await a.wait(40); ok('자세히', /전체의 3\d/.test(a.text('.tile.open')), a.text('.tile.open')); a.tap('.tile.open .xB'); await a.wait(40); ok('닫힘', !a.w.document.querySelector('.tile.open'), 0); a.tap('#homeOld'); await a.wait(60); ok('지난 기록', /12월 16일/.test(a.text('#title')), a.text('#title'));
   for (const h of ['0', 'a', 'b', 'c', 'a']) { a.tap('.pvP [data-h="' + h + '"]'); await a.wait(120); ok('방향 ' + h, a.$('app').getAttribute('data-look') === h && !!a.w.document.querySelector(h === 'b' ? '.rv' : '.dn'), a.text('#rows').slice(0, 80)); } ok('쓴 것 없음', !wrote(a).length, wrote(a)); ok('오류 없음', !a.errs.length, a.errs); a.close();
 });
 test('세 방향에서 다른 흐름: 빠진 기록·기록 없음·기록하는 날 아님', async () => {
