@@ -1173,3 +1173,17 @@ to{transform: none}
 .bkR.bad .bkV{color: var(--minus)}
 .mgBody > .ghost.wide{margin-top: var(--s3)}
 .mgBody > .mgEdit{padding: 0;border-bottom: 0}
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px){#charts:not(.hide){display: grid;grid-template-columns: 268px minmax(0,1fr);grid-template-rows: auto auto auto minmax(0,1fr) auto;column-gap: var(--s3);padding: calc(var(--s1) + env(safe-area-inset-top)) max(var(--s2),env(safe-area-inset-right),calc(50% - 460px)) calc(var(--s1) + env(safe-area-inset-bottom)) max(var(--s2),env(safe-area-inset-left),calc(50% - 460px))}
+#charts > .top,#charts > .seg,#charts > .hero,#charts > .mix,#charts > .plc{grid-column: 1}
+#charts > .top{grid-row: 1;margin-top: 0;padding-bottom: 0}
+#charts > .seg{grid-row: 2}
+#charts > .hero{grid-row: 3;padding-top: var(--s1)}
+#charts[data-place] > .mix:not([hidden]){grid-row: 4;min-height: 0;margin: var(--s1) 0 0;align-self: stretch}
+#charts > .plc{grid-row: 5}
+#charts[data-place] > .plot{grid-column: 2;grid-row: 1 / 5;max-height: none;min-height: 0;margin: 0}
+#charts > .ctl{grid-column: 2;grid-row: 5}
+#charts .hv{font-size: 26px}
+#charts .plc{padding-top: 0;border-top: 0}
+}
+.rv.two .rr.idl:not(.memo):not(.mat){grid-template-columns: auto minmax(0,1fr)}
+.rv.two .rr.idl:not(.memo):not(.mat) > .s{grid-area: c;text-align: right;padding-left: var(--s1)}

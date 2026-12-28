@@ -1232,7 +1232,7 @@ b.appendChild(el('span','v',s.v===null?(s.opt?'비워 둠':'비어 있어요'):f
 var idle=!cur.recorded&&s.v!==null&&s.v===s.prev&&!s.touched,sub=s.v===null?'':f?f:mod?'이전 ' +(s.saved===null?'빈칸':fmt(s.saved)):idle&&s.same>=2?(s.same + 1)+ '번째 같음':idle&&!s.seen&&walked?'안 본 값':'';
 b.appendChild(el('span','s',sub));
 b.appendChild(el('span','c ' +(diff?cls(diff):''),diff===null||diff===0?'':sshort(diff)));
-if(!cur.recorded&&!s.touched&&!diff&&s.v!==null){b.classList.add('asis');}
+if(!cur.recorded&&!s.touched&&!diff&&s.v!==null){b.classList.add('asis');if(sub&&!f){b.classList.add('idl');}}
 b.setAttribute('aria-label',s.a.name +(sd>=0?(sd===0?', 오늘 끝나요':', ' + sd + '일 뒤 끝나요'):'')+ ' ' +(s.v===null?(s.opt?'비워 둠':'비어 있음'):fmt(s.v)+ '원')+(mod?', 이전 ' +(s.saved===null?'빈칸':fmt(s.saved)+ '원')+ '에서 바꿈':diff?', 지난번보다 ' + signed(diff):'')+(f?', ' + f:idle&&sub?', ' + sub:'')+ '. 누르면 고쳐요');
 wrap.appendChild(b);
 });
