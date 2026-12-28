@@ -1,28 +1,8 @@
-  /* 그래프 '이날 자세히': 추이를 열면 가장 최근 점의 풀이가 바로 나와요. 점을 짚으면 그날로 바뀌어요 */
   var edArmed = false;
-  /* 그래프 아래 풀이(22.9, 사용자 "그래프에 글이 너무 많아. 도표와 그래프가 위주"): 글 목록 대신 가운데에서 좌우로 뻗는 막대.
-     늘면 오른쪽(먹색), 줄면 왼쪽(빨강). 막대 길이는 이 목록 안에서 가장 큰 변화에 맞춰요. 날짜는 위 큰 숫자 줄에 있어 다시 적지 않아요 */
-  function barRows(list, rows) {
-    var mx = rows.reduce(function (m, r) { return Math.max(m, Math.abs(r.d || 0)); }, 0);
-    rows.forEach(function (r, j) {
-      var li = el('li', 'bx ' + r.k);
-      if (r.k === 'as') { li.appendChild(aIco(r.name)); } else { var m = el('i', 'mk sq flat'); m.setAttribute('aria-hidden', 'true'); li.appendChild(m); }
-      li.appendChild(el('span', 'nm', r.k === 'as' ? nmOf(r.name) : r.name));
-      var tr = el('span', 'btr'), bar = el('i', 'bb ' + (r.d > 0 ? 'up' : r.d < 0 ? 'down' : 'flat'));
-      bar.setAttribute('aria-hidden', 'true');
-      var w = mx > 0 ? Math.max(r.d ? 4 : 0, Math.round(Math.abs(r.d) / mx * 1000) / 10) : 0; /* 반쪽 폭 대비 % */
-      if (bar.style) { bar.style.setProperty('--w', String(w / 2)); }
-      tr.appendChild(bar); li.appendChild(tr);
-      li.appendChild(el('span', 'am ' + (r.d > 0 ? 'up' : r.d < 0 ? 'down' : ''), r.d ? vSH(r.d) : '0'));
-      li.setAttribute('aria-label', (r.k === 'as' ? nmOf(r.name) : r.name) + ' ' + (r.d ? vS(r.d) + vU() : '변화 없음'));
-      if (li.style) { li.style.setProperty('--i', String(j)); }
-      list.appendChild(li);
-    });
-  }
   function editFromChart(oi) {
     if (busy || !D || !D.options[oi]) { return; }
     var same = cur && D.options[oi] === cur && mode === 'edit';
-    edArmed = false; closeCharts(false);
+    edArmed = false; closeCharts();
     setTimeout(function () { /* 그래프 닫기(뒤로 가기)가 끝난 뒤에 열어요 */
       if (same) { showReview(); } else { lastSave = null; wantReview = true; openDate(oi); }
     }, 120);
@@ -57,8 +37,9 @@
       var ys = yearList(), last = ys[ys.length - 1], y = last;
       if (parts(D.today).m === 1 && ys.indexOf(parts(D.today).y - 1) >= 0) { y = parts(D.today).y - 1; } /* 1월에는 지난해부터 */
       popOpen('year', '돌아보기', function (body, btns) {
+        var r0 = null;
         var paint = function () {
-          var r = ys.length ? yearSum(y) : null; body.textContent = ''; $('popT').textContent = r ? y + '년' : '돌아보기';
+          var r = r0 = ys.length ? yearSum(y) : null; body.textContent = ''; $('popT').textContent = r ? y + '년' : '돌아보기';
           if (!r) { body.appendChild(el('p', 'popP', '기록이 더 필요해요')); return; }
           if (ys.length > 1) {
             var g = el('div', 'unit yrU'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', '해 고르기');
@@ -76,7 +57,7 @@
           body.appendChild(dl);
         };
         paint();
-        btns.appendChild(popBtn('그래프 보기', 'save', function () { popClose(true); if (!chartsOpen) { openCharts('trend'); } else { goView('trend', false); } }));
+        btns.appendChild(popBtn('통계 보기', 'save', function () { popClose(true); openCharts('', r0 ? r0.from : '', r0 ? r0.to : ''); }));
       });
     };
     if (trend) { go(); return; }

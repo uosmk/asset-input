@@ -40,7 +40,7 @@
     var n = $('hNv'), was = !$('hTop').hidden && fdShut() && !n.__roll ? n.textContent : '', to; haShow1(o); to = n.textContent; if (was && to && was !== to && !hid() && !calm() && !document.hidden) { n.textContent = was; rollText(n, to, 520); }
   }
   function haShow1(o) {
-    var h = $('hTop'); h.hidden = false; if (!trend || futLast() < 0) { HA = null; $('hSp').textContent = ''; var s0 = recSum(o.vals, o.date); $('hNv').textContent = hF(s0.net); $('hWhy').hidden = $('hPer').hidden = $('hNow').hidden = $('hFold').hidden = true; FD.p = 1; FD.go = null; fdPaint(); haFit(); return; }
+    ntPaint(); var h = $('hTop'); h.hidden = false; if (!trend || futLast() < 0) { HA = null; $('hSp').textContent = ''; $('hNv').textContent = hF(sumBy(o.vals, o.date)); $('hWhy').hidden = $('hPer').hidden = $('hNow').hidden = $('hFold').hidden = true; FD.p = 1; FD.go = null; fdPaint(); haFit(); return; }
     $('hWhy').hidden = $('hPer').hidden = $('hFold').hidden = false; haBars(); fdLook(); haFit(); requestAnimationFrame(haRefit);
     futReset(); var T = tlData(), A = haEnd(T), old = HA, k = -1; T.ah = A; T.idx = T.rec.concat(A); T.t1 = T.t[T.idx[T.idx.length - 1]]; if (T.gl !== null && T.hit !== null && T.hit > T.t1) { T.far = T.hit; T.hit = null; }
     T.idx.forEach(function (i) { if (T.dates[i] === o.date) { k = i; } }); if (k < 0) { k = T.last; }
@@ -123,16 +123,16 @@
     var sd = haSv && k === at && haSv.date === T.dates[k]; $('title').textContent = dnear(T.dates[k]); homeTag(sd ? 'saved' : now ? 'now' : est ? 'est' : 'rec', T.dates[k]);
     $('hSp').setAttribute('aria-valuetext', dlong(T.dates[k]) + (now ? ' 오늘' : est ? ' 예상' : '') + ' ' + big); if ($('hNv').__roll) { stopRoll($('hNv')); } $('hNv').textContent = big; $('app').classList.toggle('haFut', est); $('hNow').hidden = k === lastI;
     /* 큰 숫자 아래 한 줄. 어느 날이든 한 줄이라 끌어도 그래프와 목록이 흔들리지 않아요 */
-    var q = !ah && pi >= 0 ? split(T.dates[k], net - T.net[pi]) : null, won = haSv && haSv.date === T.dates[k] && haSv.won; if (h.aim !== k) { h.aim = -1; }
-    if (won) { haCell(won[0] + (won[1] ? ', ' + won[1] : ''), won[0], '', '누르면 무엇이 바뀌었는지'); }
-    else if (h.aim === k) { var left = T.gl - S.net; var pc = S.net > 0 && !hid() ? Math.floor(S.net / T.gl * 100) + '%' : ''; haCell('목표 ' + vH(T.gl) + (left > 0 ? '까지 ' + vH(left) : '보다 ' + vSH(-left)) + (pc ? ', 지금 ' + pc : ''), left > 0 ? vH(left) + ' 남음' : vSH(-left), '', '누르면 그래프'); }
-    else if (est) { haCell('오늘보다 ' + vSH(net - S.net) + ', 낮으면 ' + vH(T.lo[k]) + ', 높으면 ' + vH(T.hi[k]), hSH(net - S.net), '', '누르면 그래프'); }
-    else if (pi < 0) { haCell('첫 기록', '첫 기록', '', '누르면 그래프'); }
-    else { var df0 = net - T.net[pi]; haCell('지난번보다 ' + (df0 ? vSH(df0) : '그대로') + (q ? ', 넣은 돈 ' + (q.dep ? vSH(q.dep) : '없음') : ''), df0 ? hSH(df0) : '그대로', df0 && !hid() ? cls(df0) : '', now ? '누르면 그래프' : '누르면 무엇이 바뀌었는지'); }
-    var v = haVals(T, k), pv = now ? haVals(T, T.last) : ah ? homeList().pop().vals : at > 0 ? haVals(T, T.rec[at - 1]) : null, A = allA(); if (!v) { return; }
+    var q = !ah && pi >= 0 && !balTot ? split(T.dates[k], net - T.net[pi]) : null, won = haSv && haSv.date === T.dates[k] && haSv.won; if (h.aim !== k) { h.aim = -1; }
+    if (won) { haCell(won[0] + (won[1] ? ', ' + won[1] : ''), won[0], '', '누르면 통계'); }
+    else if (h.aim === k) { var left = T.gl - S.net; var pc = S.net > 0 && !hid() ? Math.floor(S.net / T.gl * 100) + '%' : ''; haCell('목표 ' + vH(T.gl) + (left > 0 ? '까지 ' + vH(left) : '보다 ' + vSH(-left)) + (pc ? ', 지금 ' + pc : ''), left > 0 ? vH(left) + ' 남음' : vSH(-left), '', '누르면 통계'); }
+    else if (est) { haCell('오늘보다 ' + vSH(net - S.net) + ', 낮으면 ' + vH(T.lo[k]) + ', 높으면 ' + vH(T.hi[k]), hSH(net - S.net), '', '누르면 통계'); }
+    else if (pi < 0) { haCell('첫 기록', '첫 기록', '', '누르면 통계'); }
+    else { var df0 = net - T.net[pi]; haCell('지난번보다 ' + (df0 ? vSH(df0) : '그대로') + (q ? ', 넣은 돈 ' + (q.dep ? vSH(q.dep) : '없음') : ''), df0 ? hSH(df0) : '그대로', df0 && !hid() ? cls(df0) : '', '누르면 통계'); }
+    var v = haVals(T, k), pv = now ? haVals(T, T.last) : ah ? homeList().pop().vals : at > 0 ? haVals(T, T.rec[at - 1]) : null, pd = now ? T.dates[T.last] : ah ? homeList().pop().date : at > 0 ? T.dates[T.rec[at - 1]] : '', A = allA(); if (!v) { return; }
     [].forEach.call($('rows').querySelectorAll('.dn .rowB'), function (r) { /* 폈을 때는 이름과 금액만, 접은 한 줄에는 바뀐 금액도 */
-      var i = -1; A.forEach(function (a, j) { if (a.name === r.dataset.a) { i = j; } }); var n = num(v[i]), was = pv ? num(pv[i]) : null, d = n === null || was === null ? 0 : n - was, a = r.querySelector('.va'), t = n === null ? '-' : hF(n), x = r.querySelector('.vd');
-      if (a.__roll) { stopRoll(a); } if (!x !== !d || !d) { if (x) { x.remove(); x = null; } FD.m = null; } a.classList.toggle('zero', !n); a.textContent = t; if (d) { if (!x) { x = el('span', 'vd'); a.parentNode.appendChild(x); FD.m = null; } x.className = 'vd ' + cls(d); x.textContent = hSH(d); } r.setAttribute('aria-label', r.querySelector('.n').textContent + ' ' + (est && d ? '예상 ' : '') + t + (d ? (ah ? ', 지금보다 ' : ', 지난번보다 ') + hSH(d) : '') + '. 누르면 이 자산 그래프');
+      var i = -1; A.forEach(function (a, j) { if (a.name === r.dataset.a) { i = j; } }); var g = A[i], all = g && shareAt(g, T.dates[k]) === 0, n = g ? part(g, num(v[i]), T.dates[k], all) : null, was = pv && g ? part(g, num(pv[i]), pd, all) : null, d = n === null || was === null ? 0 : n - was, a = r.querySelector('.va'), t = n === null ? '-' : hF(n), x = r.querySelector('.vd');
+      if (a.__roll) { stopRoll(a); } if (!x !== !d || !d) { if (x) { x.remove(); x = null; } FD.m = null; } a.classList.toggle('zero', !n); a.textContent = t; if (d) { if (!x) { x = el('span', 'vd'); a.parentNode.appendChild(x); FD.m = null; } x.className = 'vd ' + cls(d); x.textContent = hSH(d); } r.setAttribute('aria-label', r.querySelector('.n').textContent + ' ' + (est && d ? '예상 ' : '') + t + (d ? (ah ? ', 지금보다 ' : ', 지난번보다 ') + hSH(d) : '') + '. 누르면 이 자산');
     });
   }
   function haBars() { /* 짝이 비면 다음 칸은 '자산 추가' */
@@ -149,7 +149,7 @@
     var t = Math.max(T.t0, Math.min(T.t1, h.m + (X - h.x(h.m)) / h.px)); return Math.abs(Y - y) < 14 && Math.abs(Y - haYv(tlY(T, t))) > 24;
   }
   function wroteText(d) { /* 기록 날짜와 다른 날 적었으면 언제 적은 금액인지(서버 22) */ var w = D.wrote && D.wrote[d]; return typeof w === 'string' && YMD.test(w) ? ' · ' + (w.slice(0, 7) === d.slice(0, 7) ? parts(w).d + '일' : dshort(w)) + '에 적음' : ''; }
-  function haWhy() { var T = HA && HA.T, k = HA ? HA.k : -1, at = T ? T.rec.indexOf(k) : -1; if (at > 0 && splitA(T.dates[k])) { openWhy(T.dates[k], T.net[k] - T.net[T.rec[at - 1]]); } else { openCharts('trend'); } }
+  function haWhy() { openCharts('', '', HA && HA.k < HA.T.n0 ? HA.T.dates[HA.k] : ''); } /* 숫자든 바뀐 돈이든 누르면 그날의 통계 */
   function haGo(k, v) { var h = HA; h.k = k; h.show = !v; if (calm() || document.hidden || fdShut()) { h.m = h.T.t[k]; h.go = null; haRest(); return; } h.end = false; h.go = h.T.t[k]; h.v = v || 0; h.z = v ? 0.82 : 1; h.om = 6.283 / (0.36 + Math.min(0.34, Math.abs(h.go - h.m) * h.px / 1500)); haKick(); }
   function haKick() { if (HA && !HA.raf) { HA.ts = 0; HA.raf = requestAnimationFrame(haStep); } }
   function haStep(ts) {
@@ -173,7 +173,7 @@
   /* 저장한 뒤: 따로 뜨는 화면 없이 홈으로 와서 종이가 새 기록까지 밀리고, 큰 숫자가 구르고, 동전이 쌓여요. 되돌리기와 고치기는 아래에 남아요 */
   function haSaved(r) {
     if (!lastSave || !lastSave.fresh || (r.mismatch && r.mismatch.length) || !recList().some(function (o) { return o.date === r.date; })) { return; }
-    var l = recList(), i = -1; l.forEach(function (o, j) { if (o.date === r.date) { i = j; } }); var p = l[i - 1], was = p ? recSum(p.vals, p.date).net : null, now = recSum(l[i].vals, l[i].date).net;
+    var l = recList(), i = -1; l.forEach(function (o, j) { if (o.date === r.date) { i = j; } }); var p = l[i - 1], was = p ? sumBy(p.vals, p.date) : null, now = sumBy(l[i].vals, l[i].date);
     var tw0 = i === l.length - 1 ? towerBox(r.date, l[i].vals) : null, tt = tw0 && tw0.classList.contains('fresh') ? tw0.querySelector('.towT') : null; haSv = { date: r.date, D: D, last: lastSave, btns: [].slice.call($('btns').children), tow: tw0, won: tt ? [tt.children[0].textContent, tt.children[1] ? tt.children[1].textContent : ''] : null, note: $('msg') ? $('msg').textContent : '' };
     if (HA && p) { HA.m = ms(p.date); HA.go = null; HA.g = null; } showHome(r.date); swapIn('B'); if (was !== null && was !== now && !hid() && !calm()) { var n = $('hNv'), to = vF(now); stopRoll(n); n.textContent = vF(was); rollText(n, to, 700); }
   }
@@ -187,10 +187,9 @@
   }
   (function () {
     var a = $('app'), t = el('div', 'hT'), btn = function (c, id, fn) { var b = el('button', c, ''); b.type = 'button'; b.id = id; b.onclick = function () { if (!swiped()) { fn(); } }; return b; }; t.id = 'hTop'; t.hidden = true;
-    var nb = btn('hN', 'hNb', function () { openCharts('trend'); }); nb.setAttribute('aria-label', '순자산. 누르면 그래프'); var v = el('b', 'hNv', ''); v.id = 'hNv'; nb.appendChild(v); t.appendChild(nb);
-    var tl = el('div', 'hTl'), e = el('button', 'tool ico', ''), nw = el('button', 'hPl', ''), pr = btn('hPl', 'hPer', function () { haRange({ 1: '3', 3: 'all', all: '1' }[haR]); }); tl.id = 'hTl';
-    /* 홈에 늘 있는 단추는 날짜·금액 가리기·메뉴·기간뿐. 달러는 그래프 화면 위에, 그래프는 순자산을 누르면 */
-    e.type = 'button'; e.id = 'hEye'; e.setAttribute('aria-label', '금액 가리기'); e.appendChild($('hideBtn').firstChild.cloneNode(true)); e.onclick = function () { $('hideBtn').click(); e.setAttribute('aria-label', $('hideBtn').getAttribute('aria-label')); e.setAttribute('aria-pressed', $('hideBtn').getAttribute('aria-pressed')); }; $('menuBtn').parentNode.insertBefore(e, $('menuBtn'));
+    t.appendChild(ntMake(el('div', 'hNt'))); var nb = btn('hN', 'hNb', haWhy); nb.setAttribute('aria-label', '누르면 통계'); var v = el('b', 'hNv', ''); v.id = 'hNv'; nb.appendChild(v); t.appendChild(nb);
+    var tl = el('div', 'hTl'), nw = el('button', 'hPl', ''), pr = btn('hPl', 'hPer', function () { haRange({ 1: '3', 3: 'all', all: '1' }[haR]); }); tl.id = 'hTl';
+    /* 홈에 늘 있는 단추는 날짜·통계·금액 가리기·메뉴·기간뿐 */
     nw.type = 'button'; nw.id = 'hNow'; nw.setAttribute('aria-label', '오늘로'); nw.onclick = function () { buzz(6); haLast(); }; nw.hidden = true; nw.appendChild(el('span', '', '오늘')); pr.appendChild(el('span', '', '')); tl.appendChild(nw); tl.appendChild(pr); t.appendChild(tl);
     t.appendChild(btn('hCe', 'hWhy', haWhy)); var fd = btn('hFd', 'hFold', fdTap), fs = sv('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, fd); sv('path', { d: 'M6,9l6,6l6,-6' }, fs); fd.setAttribute('aria-label', '그래프'); fd.setAttribute('aria-controls', 'hSp'); t.appendChild(fd);
     var sp = el('div', 'hSp'); sp.id = 'hSp'; sp.tabIndex = 0; sp.setAttribute('role', 'slider'); sp.addEventListener('keydown', function (e) { var d = { ArrowLeft: -1, ArrowRight: 1, Home: -999, End: 999 }[e.key]; if (!d || !HA) { return; } e.preventDefault(); e.stopPropagation(); var x = HA.T.idx, j = x.indexOf(HA.k); haGo(x[Math.max(0, Math.min(x.length - 1, j + d))], 0); }); t.appendChild(sp);
@@ -218,5 +217,4 @@
     };
     window.addEventListener('pointerup', function (e) { end(e, false); }); window.addEventListener('pointercancel', function (e) { end(e, true); });
     window.addEventListener('resize', function () { if (HA && mode === 'home') { haFit(); HA.pm = haPm(haR); haDraw(); haPaint(true); fdPaint(); } });
-    balFold = true; paintFold();
   })();

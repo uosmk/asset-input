@@ -60,7 +60,7 @@
     LP = null; pendFresh = null; clearTimeout(pendTm); keepCarry = null; /* 화면 28: 받는 중이던 값은 버려요 */
     D = null; DRAFT.lock(); FLOW.lock(); QTY.lock(); cur = null; mode = 'load'; edited = false; trend = null; trendWait = null; trendBase = null; pendingPts = []; trendErr = '';
     steps = []; stage = ''; typing = false; lastSave = null; busy = false;
-    closeCharts(false); closeMg(false); closeDates(); popClose(true); staleOn(false); wantAt = ''; jumpAt = '';
+    closeCharts(); closeMg(false); closeDates(); popClose(true); staleOn(false); wantAt = ''; stBlank('');
     haOff(); $('rows').textContent = ''; setTitle('자산 기록', false); $('dday').textContent = '';
     showBal(null, null, null, null);
     $('chartBtn').disabled = true; $('homeBtn').disabled = true; $('btns').textContent = ''; say(''); sheetsOff();

@@ -29,7 +29,7 @@
     if (mode === 'edit' && cur) { FLOW.leave(cur.date, edited); }
     homeK = (typeof k !== 'number' || k < 0 || k >= list.length) ? list.length - 1 : k;
     busy = false; confirmArmed = false; earlyArmed = false; offArmed = false; edited = false; typing = false; homeArmed = false;
-    mode = 'home'; stage = 'home'; lastSave = null; cur = null; steps = []; at = 0; selAt = -1;
+    mode = 'home'; stage = 'home'; lastSave = null; cur = null; steps = []; at = 0;
     var o = list[homeK], p = list[homeK - 1] || null, now = recSum(o.vals, o.date), was = p ? recSum(p.vals, p.date) : null;
     setTitle(dnear(o.date), true); /* 입력 화면처럼 짧게(옆에 머리 버튼 세 개). 화면 30: 누르면 날짜를 골라 바로 가요 */
     $('dateBtn').setAttribute('aria-label', dlabel(o.date) + ' 기록, 누르면 다른 날짜로 가요');
@@ -80,10 +80,10 @@
   }
   var swAt = 0;
   function swiped() { return Date.now() - swAt < 400; } /* 방금 끌었으면 누르기로 보지 않아요 */
-  function goInput() { /* 홈화면 → 입력 화면(다음 기록할 날) */
+  function goInput(name) { /* 홈화면 → 기록하는 화면(다음 기록할 날). name을 주면 그 자산 줄부터 */
     if (!D || busy || stale) { return; }
     var pk = nextPick(); if (pk < 0) { say('시트에 다음 날짜 줄이 없어요', 'warn'); return; }
-    say(''); openDate(pk, null);
+    ledAt = typeof name === 'string' ? name : ''; say(''); openDate(pk, null);
   }
   function goHome() { /* 머리 [홈화면] 또는 첫 자산에서 이전(‹)·폰 뒤로 가기 */
     if (!D || stale || busy || !canHome()) { return; }
@@ -92,7 +92,7 @@
     say(''); showHome(); swapIn('B');
     var ae = document.activeElement; if (!ae || ae === document.body || ae.isConnected === false) { var f = $('homeGo'); if (f && !f.disabled) { try { f.focus(); } catch (x) {} } } /* 누른 ‹ 버튼이 사라졌으면 입력하기로 */
   }
-  $('homeBtn').onclick = goHome;
+  $('homeBtn').onclick = function () { if (!busy && !stale && mode !== 'home') { goPrev(); } }; /* 머리의 ‹ 는 폰 뒤로 가기와 같아요 */
   document.addEventListener('keydown', function (e) { /* 컴퓨터 자판: 홈화면에서 좌우 화살표로 기록 넘기기 */
     if (mode !== 'home' || lockMode || menuOpen || chartsOpen || mgOpen || dsOpen || popKind || qOpen || stale || busy) { return; }
     var t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) { return; }

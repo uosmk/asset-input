@@ -1,52 +1,53 @@
-  /* ---------- 아래 큰 숫자: 누르면 순자산 ↔ 총합 (화면 18~). 고른 쪽은 이 기기에만 기억해요 ---------- */
-  var balTot = false, balNow = { net: null, tot: null, netChg: null, totChg: null };
+  /* ---------- 순자산 ↔ 총합 (화면 47) ----------
+     홈·통계·입력 어디서나 큰 숫자 바로 위에 두 낱말이 있어요. 한 번 누르면 모든 화면의 숫자·선·목록이 함께 바뀌고, 고른 쪽은 이 폰에 남아요.
+     balTot 하나로 모두 정해져요. 금액을 보여 줄 때는 part()와 sumBy()를 거쳐요 */
+  var balTot = false, balNow = null, ntBox = [];
   try { balTot = localStorage.getItem('asset.bal') === 'tot'; } catch (x) { /* 저장소를 못 쓰면 순자산부터 */ }
-  function showBal(net, tot, netChg, totChg) { balNow = { net: net, tot: tot, netChg: netChg, totChg: totChg }; drawBal(false); }
-  function drawBal(flip) {
-    var b = balNow, big = balTot ? b.tot : b.net, small = balTot ? b.net : b.tot, chg = balTot ? b.totChg : b.netChg;
-    $('bal').classList.toggle('sm', stage === 'step'); /* 금액을 넣는 동안엔 아래 합계를 작게 해서 넣는 숫자가 먼저 보이게 */
-    $('bL').textContent = balTot ? '총합' : '순자산';
-    $('bOL').textContent = balTot ? '순자산' : '총합';
-    $('bO').textContent = hF(small);
-    var bt = $('bO').parentNode, bl = bt.parentNode; if (bl.scrollWidth > bl.clientWidth + 1 || bt.getBoundingClientRect().right > bl.getBoundingClientRect().right + 1 || bt.getBoundingClientRect().left < bt.previousElementSibling.getBoundingClientRect().right + 4) { $('bO').textContent = mode === 'home' ? vH(small) : short(small); } /* 아주 큰 금액은 좁은 폰에서 짧게(12.3억) */
-    if (flip) { stopRoll($('bV')); $('bV').textContent = hF(big); } else { rollText($('bV'), hF(big), 380); } /* 값이 바뀌면 촤르륵(순자산↔총합 바꿀 때는 뒤집기만) */
-    $('bC').textContent = (chg === null || chg === undefined) ? '' : chg === 0 ? '변화 없음' : hSH(chg); $('bC').className = 'chg ' + cls(chg);
-    $('bal').setAttribute('aria-label', (balTot ? '총합 ' : '순자산 ') + hF(big) + (mode === 'home' ? vU() : '원') + ((chg === null || chg === undefined) ? '' : ', 지난 기록보다 ' + hC(chg)) + '. 누르면 ' + (balTot ? '순자산' : '총합') + '을 크게 보여요');
-    if (flip) { var v = $('bV'); v.classList.remove('flip'); void v.offsetWidth; v.classList.add('flip'); }
+  function sumBy(vals, date) { var t = recSum(vals, date); return balTot ? t.tot : t.net; }
+  function part(a, v, d, all) { return v === null || v === undefined ? null : all || balTot ? v : Math.round(selfPart(a, v, d)); } /* 지금 고른 쪽으로 본 자산 금액 */
+  function notMine(a, d) { return shareAt(a, d) < 1 || a.excl > 0; }
+  function shareTag(a, d) { var r = shareAt(a, d); return balTot || !notMine(a, d) ? '' : r === 0 ? '부모님' : r < 1 ? '내 몫 ' + Math.round(r * 1000) / 10 + '%' : '내 몫'; } /* 순자산으로 볼 때 이름 옆에 */
+  function hasShare() { return !!D && allA().some(function (a) { return a.ratio < 1 || a.excl > 0 || (a.ratioDate && a.ratio2 < 1); }); } /* 모두 내 것이면 두 숫자가 같아서 고를 필요가 없어요 */
+  function ntMake(box) {
+    box.classList.add('nt'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', '큰 숫자 고르기');
+    [[false, '순자산'], [true, '총합']].forEach(function (z) { var b = el('button', '', z[1]); b.type = 'button'; b.dataset.t = z[0] ? 'tot' : 'net'; b.onclick = function () { ntSet(z[0]); }; box.appendChild(b); }); ntBox.push(box); return box;
   }
-  $('bal').onclick = function () { balTot = !balTot; try { localStorage.setItem('asset.bal', balTot ? 'tot' : 'net'); } catch (x) {} drawBal(true); };
-  drawBal(false); /* 처음부터 고른 쪽 이름으로 */
-  /* 22.11 합계 접기: 평소엔 접혀 있고(금액이 안 보이고 그 자리를 카드가 써요), 볼 때만 펼쳐요. 앱을 다시 열면 다시 접혀요 */
-  var balFold = true;
-  function paintFold() {
-    $('balW').classList.toggle('fold', balFold);
-    var b = $('foldBtn'); b.setAttribute('aria-expanded', balFold ? 'false' : 'true'); b.setAttribute('aria-label', balFold ? '순자산·총합 펼치기' : '순자산·총합 접기');
-    $('foldT').textContent = balFold ? '순자산·총합' : '';
+  function ntPaint() {
+    var one = !!D && !hasShare(); ntBox.forEach(function (x) { x.classList.toggle('solo', one); [].forEach.call(x.children, function (b) { var on = (b.dataset.t === 'tot') === balTot || one && b.dataset.t === 'net'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.hidden = one && b.dataset.t === 'tot'; }); });
   }
-  $('foldBtn').onclick = function () { balFold = !balFold; buzz(6); paintFold(); if (stage === 'step') { fitScreen(); } else { fitList(); } };
-  paintFold();
+  function ntSet(tot) {
+    if (balTot === tot) { return; } balTot = tot; try { localStorage.setItem('asset.bal', tot ? 'tot' : 'net'); } catch (x) {} buzz(8); ntPaint();
+    if (chartsOpen) { hideStale = mode !== 'edit'; draw('nt'); } else if (mode === 'home' && !stale && D) { quietHome(homeK); }
+    if (mode === 'edit') { drawBal(); }
+  }
+  function showBal(net, tot, netChg, totChg) { balNow = net === null ? null : { net: net, tot: tot, netChg: netChg, totChg: totChg }; drawBal(); }
+  function drawBal() { /* 입력 화면 위의 합계. 숫자를 넣는 동안 함께 굴러요 */
+    var b = balNow, w = $('balW'); w.hidden = !b || mode === 'home' || mode === 'load'; if (!b) { stopRoll($('bV')); $('bV').textContent = ''; $('bC').textContent = ''; w.removeAttribute('aria-label'); return; } ntPaint();
+    var big = balTot ? b.tot : b.net, chg = balTot ? b.totChg : b.netChg, none = chg === null || chg === undefined; rollText($('bV'), fmt(big), 320);
+    $('bC').textContent = none ? '' : chg === 0 ? '그대로' : sshort(chg); $('bC').className = 'chg ' + cls(chg); w.setAttribute('role', 'group'); w.setAttribute('aria-label', (balTot ? '총합 ' : '순자산 ') + fmt(big) + '원' + (none ? '' : ', 지난 기록보다 ' + chgText(chg)));
+  }
+  [].forEach.call(document.querySelectorAll('.ntS'), ntMake); ntPaint();
   function paintHide() {
     ['hideBtn', 'hideBtn2'].forEach(function (id) { var b = $(id); b.setAttribute('aria-pressed', hideOn ? 'true' : 'false'); b.setAttribute('aria-label', hideOn ? '금액 보이기' : '금액 가리기'); });
     document.documentElement.classList.toggle('hid', hideOn);
   }
   function toggleHide() {
     hideOn = !hideOn; prefSet('asset.hide', hideOn ? '1' : null); buzz(8); paintHide();
-    if (chartsOpen) { hideStale = mode !== 'edit'; animNext = false; draw(); return; }
+    if (chartsOpen) { hideStale = mode !== 'edit'; draw(); return; }
     if (mode === 'home') { showHome(homeK); say(''); }
   }
   var hideStale = false;
-  function paintCur() { ['curBtn', 'curBtn2'].forEach(function (id) { var b = $(id), on = usd(); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-busy', fxBusy ? 'true' : 'false'); b.setAttribute('aria-label', on ? '원으로 보기' : '달러로 보기'); }); }
-  function curRedraw() { paintCur(); if (chartsOpen) { hideStale = mode !== 'edit'; animNext = false; draw(); } else if (mode === 'home' && !stale && D) { showHome(homeK); } }
+  
+  function curRedraw() { if (chartsOpen) { hideStale = mode !== 'edit'; draw(); } else if (mode === 'home' && !stale && D) { showHome(homeK); } }
   function curSay(t, kind) { if (chartsOpen) { chartSay(t, kind); } else { say(t, kind); } }
   function toggleCur() {
     buzz(8); if (fxBusy) { return; }
     if (usd()) { curUsd = false; prefSet('asset.cur', null); curRedraw(); if (!chartsOpen && mode === 'home') { say(''); } return; }
     curUsd = false; fxGet(function (ok) {
-      if (!ok) { paintCur(); curSay('환율을 받지 못했어요', 'bad'); return; }
+      if (!ok) { curSay('환율을 받지 못했어요', 'bad'); return; }
       curUsd = true; prefSet('asset.cur', 'usd'); curRedraw(); if (!chartsOpen && mode === 'home') { say(''); }
-    }); paintCur();
+    });
   }
-  $('curBtn').onclick = toggleCur; $('curBtn2').onclick = toggleCur; paintCur();
-  if (curUsd) { var fx0 = FX.r; fxGet(function (ok) { if (ok && FX.r !== fx0) { curRedraw(); } paintCur(); }); } /* 달러로 보던 폰: 열 때 새 환율로 */
+  if (curUsd) { var fx0 = FX.r; fxGet(function (ok) { if (ok && FX.r !== fx0) { curRedraw(); } }); } /* 달러로 보던 폰: 열 때 새 환율로 */
   $('hideBtn').onclick = toggleHide; $('hideBtn2').onclick = toggleHide; paintHide();
 
