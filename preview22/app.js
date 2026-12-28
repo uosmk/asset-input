@@ -905,7 +905,7 @@ popOpen('gap','그사이 넣은 돈',function(body,btns){
 body.appendChild(el('p','popP',dshort(p.date)+ ' 뒤에 넣은 것만 켜 주세요'));
 l.forEach(function(x){
 var b=el('button','mi gapI on','');b.type='button';b.setAttribute('role','switch');b.setAttribute('aria-checked','true');
-b.appendChild(aIco(x.a.name));b.appendChild(el('span','mt',nmOf(x.a.name)));b.appendChild(el('span','gapV','+' + kr(x.mon)));var w=el('span','sw');w.setAttribute('aria-hidden','true');b.appendChild(w);
+b.appendChild(aIco(x.a.name));b.appendChild(el('span','mt',nmOf(x.a.name)));b.appendChild(el('span','gapV',(x.g<0?'':'+')+ kr(x.mon)+(x.g<0?' 갚음':'')));var w=el('span','sw');w.setAttribute('aria-hidden','true');b.appendChild(w);
 b.onclick=function(){on[x.a.name]=!on[x.a.name];b.classList.toggle('on',on[x.a.name]);b.setAttribute('aria-checked',on[x.a.name]?'true':'false');yes.disabled=!l.some(function(z){return on[z.a.name];});buzz(6);};
 body.appendChild(b);
 });
@@ -4254,7 +4254,7 @@ kb.setAttribute('aria-label',devName(x.dev)+ ' 로그아웃');r.appendChild(kb);
 body.appendChild(r);
 });
 body.appendChild(el('p','popP devP','모르는 기기가 있으면 로그아웃하고 구글 비밀번호도 바꿔 주세요'));
-btns.textContent='';btns.appendChild(popBtn('모든 기기에서 로그아웃','kb',function(){outAll(popSay);}));
+btns.textContent='';btns.appendChild(popBtn('모든 기기에서 로그아웃','ghost',function(){outAll(popSay);}));
 };
 paint(Array.isArray(data.list)?data.list:[]);
 });
