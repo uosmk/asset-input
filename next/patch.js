@@ -75,6 +75,7 @@ module.exports = {
     ["n.id === 'rng' || n.tagName === 'BUTTON' || n.tagName === 'INPUT') { return; } }", "n.id === 'rng' || n.id === 'futC' || n.tagName === 'BUTTON' || n.tagName === 'INPUT') { return; } }"],
     ["if (n.id === 'seg' || n.id === 'rng' || n.id === 'plot' || n.tagName === 'BUTTON') { return; } }", "if (n.id === 'seg' || n.id === 'rng' || n.id === 'plot' || n.id === 'futC' || n.tagName === 'BUTTON') { return; } }"]
   ],
+  '13-goal.js': [["v === goalNow() ? goalEta(trend) : '';", "v === goalNow() ? futEta() : '';"]],
   '14-compare.js': [
     ["view === 'mix' ? '총합' : '순자산';", "view === 'mix' && mixAll ? '총합' : '순자산';"],
     ["rows = rows.concat(df.slice(0, window.innerHeight < 600 ? 1 : window.innerHeight <= 700 ? 2 : 3));", "var cn = window.innerHeight < 600 ? 1 : window.innerHeight <= 700 ? 2 : 3; if (df.length > cn + 1 && cn > 1 && window.innerHeight < 780) { cn--; } rows = rows.concat(df.slice(0, cn), restRow(df, cn));"],
@@ -104,7 +105,7 @@ module.exports = {
     ["popOpen('hist', '고친 이력'", "popOpen('hist', '고친 기록'"],
     ["popOpen('days', '표시할 날'", "popOpen('days', '만기·기념일 표시'"]
   ],
-  '30-assets.js': [['var hd = recList()[homeK];', 'var hd = homeList()[homeK];']],
+  '30-assets.js': [["mgBtn('고치기', 'mgB', ", "mgBtn('고치기', 'mgB go', "], ['var hd = recList()[homeK];', 'var hd = homeList()[homeK];']],
   /* 가짜 값: 비트코인 수량과 시세, 다가오는 날, 만기 하나 */
   'demo.js': [
     ["  if (q.indexOf('many') >= 0) {", "  var MANY = Number((/[?&]n=(\\d+)/.exec(location.search) || [])[1]) || (q.indexOf('many') >= 0 ? 15 : 7); /* ?n=10: 자산 수 바꿔 보기(7~20) */\n  if (MANY > 7) {"],

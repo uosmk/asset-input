@@ -25,3 +25,9 @@
     var n = $('plot').querySelector('.note'); if (!n || !/기록/.test(t) || !D || stale || nextPick() < 0) { return; }
     var b = el('button', 'kb', '기록하기'); b.type = 'button'; b.onclick = function () { closeCharts(false); goInput(); }; n.appendChild(b);
   }
+  function futEta() { /* 목표 창도 홈과 같은 셈으로 말해요: 지금 값에 매달 넣는 돈만 더해서 */
+    if (!D || !trend || futLast() < 0) { return ''; } var S = futStart(), t = futGoal(S, true); return S.net >= goalNow() ? '이미 넘었어요' : t === null ? '이대로면 30년 넘게 걸려요' : '이대로면 ' + futYm(t) + '쯤';
+  }
+  $('mgBody').addEventListener('click', function (e) { /* 자산 줄 어디를 눌러도 고치기 */
+    if (e.target.closest('button, a, input')) { return; } var r = e.target.closest('.mgRow'), b = r && r.querySelector('.mgB.go'); if (b && !b.disabled) { b.click(); }
+  });

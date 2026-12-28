@@ -2003,7 +2003,7 @@ if(!/^\d{1,9}$/.test(t)){return null;}
 var v=+t;return v>=1?v*10000:null;
 }
 function goalHint(){
-var v=goalVal(),eta=v!==null&&v===goalNow()?goalEta(trend):'';
+var v=goalVal(),eta=v!==null&&v===goalNow()?futEta():'';
 $('goalHint').textContent=v===null?'만 원 단위로 적어요. 3억이면 30000':'= ' + fmt(v)+ '원' +(eta?' · ' + eta:'');
 }
 function goalSend(v){
@@ -4095,7 +4095,7 @@ mgCall({action:'assetCancel',name:a.name},function(){mgView='list';mgRender(fals
 }else if(ended){
 li.appendChild(mgBtn('되살리기','mgB',function(){mgEnd(a.name,'',false);},off));
 }else if(mgEdits()){
-var eb=mgBtn('고치기','mgB',function(){mgForm={edit:a.name,name:a.name,cat:a.cat||'',monthly:a.monthly||null};mgErrs={};mgCancelArmed=false;mgSay('');mgToast('');mgPush('edit');},off);
+var eb=mgBtn('고치기','mgB go',function(){mgForm={edit:a.name,name:a.name,cat:a.cat||'',monthly:a.monthly||null};mgErrs={};mgCancelArmed=false;mgSay('');mgToast('');mgPush('edit');},off);
 eb.setAttribute('aria-label',a.name + ' 고치기');li.appendChild(eb);
 }else{
 li.appendChild(mgBtn(a.end?'종료일':'빼기','mgB',function(){mgEndFor=mgEndFor===a.name?'':a.name;mgCancelArmed=false;mgSay('');mgRender(false);var d=$('mgEndD');if(d){d.focus();}},off));
@@ -5069,6 +5069,12 @@ function emptyGo(t){
 var n=$('plot').querySelector('.note');if(!n||!/기록/.test(t)||!D||stale||nextPick()<0){return;}
 var b=el('button','kb','기록하기');b.type='button';b.onclick=function(){closeCharts(false);goInput();};n.appendChild(b);
 }
+function futEta(){
+if(!D||!trend||futLast()<0){return '';}var S=futStart(),t=futGoal(S,true);return S.net>=goalNow()?'이미 넘었어요':t===null?'이대로면 30년 넘게 걸려요':'이대로면 ' + futYm(t)+ '쯤';
+}
+$('mgBody').addEventListener('click',function(e){
+if(e.target.closest('button, a, input')){return;}var r=e.target.closest('.mgRow'),b=r&&r.querySelector('.mgB.go');if(b&&!b.disabled){b.click();}
+});
 function latest(){
 return fetch('version.json?t=' + Date.now(),{cache:'no-store',credentials:'omit'})
 .then(function(r){return r.ok?r.json():null;})
