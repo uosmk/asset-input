@@ -1442,6 +1442,13 @@ to{transform: translateY(170px)}
 .mix .tg{display: inline;margin-left: 2px;font-weight: 600}
 .mix.tgt li:not(.cap){grid-template-columns: 10px minmax(0,1fr) auto 5.4em}
 #charts[data-place="see"][data-v="trend"][data-one=""] .hs{min-height: 1.45em}
+#charts .futR.fq{border-top: 0}
+#charts .seg{border-top: 0}
+#charts .mix .fact{border-top: 0}
+#charts[data-v="trend"] .hs.up{color: var(--plus)}
+#charts[data-v="trend"] .hs.down{color: var(--minus)}
+#charts .hs{font-weight: 600}
+#app .rv .rr,.mgList .mgRow,.whR{border-top-color: transparent;border-bottom-color: transparent}
 :root{--b: 40px;--r1: 10px;--r2: 14px;--r3: 20px;--grp: var(--field);--lift: #ffffff}
 :root:where([data-dark]){--lift: #3a3d43}
 :is(#app,.sheet,.menu,.lock) :is(.save,.ghost){position: relative;height: var(--b);min-height: 0;border-radius: var(--r1);font-size: 15px;font-weight: 700}

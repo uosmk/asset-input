@@ -1346,7 +1346,7 @@ b.setAttribute('aria-label',s.a.name +(sd>=0?(sd===0?', 오늘 끝나요':', ' +
 wrap.appendChild(b);
 });
 var mt=memoNow(),mb=el('button','rr memo' +(memoChanged()?' chg mod':''));mb.type='button';mb.id='memoRow';mb.onclick=openMemo;
-mb.appendChild(el('span','n','메모'));mb.appendChild(el('span','v' +(mt?'':' ph'),mt||''));
+mb.appendChild(el('span','n','메모'));mb.appendChild(el('span','v' +(mt?'':' ph'),mt||'+'));
 mb.setAttribute('aria-label',mt?'메모 ' + mt + '. 누르면 고쳐요':'메모 없음. 누르면 한 줄 남겨요');
 wrap.appendChild(mb);
 box.appendChild(wrap);fitNames(box);
@@ -2593,7 +2593,7 @@ var tv=tg[C[ci].name];
 if(tv!==undefined&&tot>0){
 var off=Math.abs(pcs[ci]- tv)>5;if(off){li.classList.add('off');offN++;}
 var gap=tot*tv / 100 - v,gt=Math.abs(gap)<tot*0.005?'맞음':vH(Math.abs(gap))+(gap>0?' 부족':' 넘침');
-li.children[3].appendChild(el('span','tg','/' + tv + '%'));
+li.children[3].textContent=pcs[ci];li.children[3].appendChild(el('span','tg',' / ' + tv + '%'));
 li.setAttribute('aria-label',C[ci].name + ' ' + vF(v)+ vU()+ ', ' + pcs[ci]+ '%, 목표 ' + tv + '%, ' + gt +(off?', 5%p 넘게 벗어남':''));
 }
 if(li.style){li.style.setProperty('--i',String(li0++));}
@@ -4712,7 +4712,7 @@ var ch=ahead&&T.gl!==null?tlShift(T):'';if(now){a=ch;}else if(ahead){a=vH(T.lo[k
 else{a=pv>=0?vSH(v - T.net[pv]):'첫 기록';}
 return{l:dnear(T.dates[k])+(now?'':ahead?' 예상':estTag(k,T)),v:vF(ahead&&!now?Math.round(v / 1e5)*1e5:v),a:a};
 }
-function tlHero(k,quick){var q=tlSay(tlT,k);futSlide=quick;setHero(q.l,q.v,q.a);futSlide=false;}
+function tlHero(k,quick){var q=tlSay(tlT,k);futSlide=quick;setHero(q.l,q.v,q.a);$('hS').classList.toggle('up',/^\+/.test(q.a));$('hS').classList.toggle('down',/^−/.test(q.a));futSlide=false;}
 function tlShift(T){
 if(!futMoved()){return '';}if(T.hit===null){return '30년 안엔 안 닿아요';}if(T.hit0===null){return futYm(T.hit)+ '에 닿아요';}
 var n=Math.round((T.hit0 - T.hit)/ futMs / MON);return n===0?'':Math.abs(n)+ '달 ' +(n>0?'빨리':'늦게');
