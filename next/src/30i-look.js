@@ -2,9 +2,10 @@
      0 지금 · a 시간 줄(홈에서 끌면 그날의 모든 금액이 함께 바뀜) · b 기록장(홈이 곧 입력장) · c 돈 지도(칸 크기 = 금액).
      고른 값은 이 폰의 미리보기 칸에만 남아요. 저장·보안·셈은 모두 지금 것을 그대로 불러 써요 */
   var LOOKS = [['0', '지금'], ['a', '시간 줄'], ['b', '기록장'], ['c', '돈 지도']], lookV = (function () { var m = /[?&]h=([0abc])/.exec(location.search); if (m) { prefSet('asset.look', m[1]); return m[1]; } var p = pref('asset.look', 'a'); return /^[0abc]$/.test(p) ? p : 'a'; })();
+  function lookFold() { return lookV !== 'b' || window.innerHeight < 700; }
   function lookNow() { return lookV; }
   function dueIdx() { if (!D) { return -1; } var pk = nextPick(), o = pk < 0 ? null : D.options[pk]; return o && !o.recorded && o.date <= D.today ? pk : -1; }
-  function lookSet(v) { if (v === lookV) { return; } if (mode === 'edit' && edited && DRAFT.can()) { DRAFT.flush(); } lookV = v; prefSet('asset.look', v); buzz(8); HA = null; edited = false; cur = null; pickPaint(); balFold = v !== 'b'; paintFold(); init(D); }
+  function lookSet(v) { if (v === lookV) { return; } if (mode === 'edit' && edited && DRAFT.can()) { DRAFT.flush(); } lookV = v; prefSet('asset.look', v); buzz(8); HA = null; edited = false; cur = null; pickPaint(); balFold = lookFold(); paintFold(); init(D); }
   function pickPaint() {
     var a = $('app'); a.setAttribute('data-look', lookV); if (/[?&]nopick/.test(location.search)) { return; } var p = $('pvPick');
     if (!p) { p = el('div', 'pvP'); p.id = 'pvPick'; p.setAttribute('role', 'group'); p.setAttribute('aria-label', '미리보기 홈화면 고르기'); LOOKS.forEach(function (l) { var b = el('button', '', l[1]); b.type = 'button'; b.dataset.h = l[0]; b.onclick = function () { lookSet(l[0]); }; p.appendChild(b); }); a.insertBefore(p, a.firstChild); }
@@ -94,7 +95,7 @@
     };
     window.addEventListener('pointerup', function (e) { end(e, false); }); window.addEventListener('pointercancel', function (e) { end(e, true); });
     window.addEventListener('resize', function () { if (HA && mode === 'home' && lookV === 'a' && HA.at !== sp.clientWidth + 'x' + sp.clientHeight) { haDraw(); haPaint(true); } });
-    pickPaint(); balFold = lookV !== 'b'; paintFold();
+    pickPaint(); balFold = lookFold(); paintFold();
   })();
 
   /* ----- b 기록장 ----- */
@@ -149,7 +150,7 @@
     A.forEach(function (a, i) { var v = num(o.vals[i]); if (v !== null && v > 0 && active(a, o.date)) { it.push({ a: a, v: v, d: p && num(p.vals[i]) !== null ? v - num(p.vals[i]) : 0 }); } }); it.sort(function (x, y) { return y.v - x.v; });
     w.insertBefore(m, l); var W = Math.max(240, m.clientWidth), H = Math.max(200, m.clientHeight), R = mapTiles(it.map(function (x) { return x.v; }), W, H), tot = it.reduce(function (s, x) { return s + x.v; }, 0), was = mapAt, now = {};
     it.forEach(function (x, i) {
-      var r = R[i], b = el('button', 'tile' + (r.w < 96 || r.h < 100 ? ' s' : '') + (r.w < 66 || r.h < 76 ? ' xs' : '')), put = function (z) { ['left', 'top', 'width', 'height'].forEach(function (k, n) { b.style.setProperty(k, [z.x + 2, z.y + 2, z.w - 4, z.h - 4][n].toFixed(1) + 'px'); }); }; b.type = 'button';
+      var r = R[i], b = el('button', 'tile' + (r.w < 96 || r.h < 100 ? ' s' : '') + (r.w < 66 || r.h < 76 ? ' xs' : '') + (r.w >= 108 && r.h < 76 ? ' w' : '')), put = function (z) { ['left', 'top', 'width', 'height'].forEach(function (k, n) { b.style.setProperty(k, [z.x + 2, z.y + 2, z.w - 4, z.h - 4][n].toFixed(1) + 'px'); }); }; b.type = 'button';
       b.appendChild(aIco(x.a.name)); b.appendChild(el('span', 'tN', nmOf(x.a.name).replace(/\([^)]*\)$/, ''))); b.appendChild(el('b', 'tV', vH(x.v))); b.appendChild(el('span', 'tD ' + (x.d ? cls(x.d) : ''), x.d ? hSH(x.d) : '')); b.setAttribute('aria-label', nmOf(x.a.name) + ' ' + hF(x.v) + vU() + ', 전체의 ' + Math.round(x.v / tot * 100) + '%' + (x.d ? ', 지난번보다 ' + hS(x.d) : '') + '. 누르면 자세히');
       now[x.a.name] = r; if (was && was[x.a.name] && !calm()) { put(was[x.a.name]); void b.offsetWidth; requestAnimationFrame(function () { put(r); }); } else { put(r); }
       b.onclick = function () { if (swiped()) { return; } mapOpen(m, x, tot, r, W, H, b); }; m.appendChild(b);

@@ -1379,7 +1379,7 @@ to{transform: translateY(170px)}
 .hTl .tool.ico{display: grid;place-items: center;width: 40px;height: var(--tap);padding: 0;border: 0;border-radius: 20px;background: transparent;color: var(--ink);font-size: 18px;font-weight: 750}
 .hTl .tool.ico svg{width: 22px;height: 22px;fill: none;stroke: currentColor;stroke-width: 2;stroke-linecap: round;stroke-linejoin: round}
 .hTl .tool.ico:active{background: var(--accent-soft)}
-.hSp{grid-column: 1 / -1;height: clamp(104px,21vh,176px);margin: var(--s1) calc(-1 * var(--s2)) 0;touch-action: pan-y;cursor: grab;outline-offset: -2px}
+.hSp{grid-column: 1 / -1;height: clamp(88px,calc(100dvh - 548px),208px);margin: var(--s1) calc(-1 * var(--s2)) 0;touch-action: pan-y;cursor: grab;outline-offset: -2px}
 .hSp svg{display: block;overflow: hidden}
 #app[data-look="c"] .hSp{display: none}
 #app[data-look="c"] .hNs:empty{display: none}
@@ -1460,3 +1460,6 @@ to{transform: translateY(170px)}
 .restL .nm{display: flex;align-items: center;gap: var(--s1)}
 .restL .aic{width: 24px;height: 24px}
 .mixP{margin-left: var(--s1)}
+.tile.w{flex-direction: row;gap: var(--s1)}
+.tile.w .tN{display: block}
+.tile.w .tV{font-size: 14px}
