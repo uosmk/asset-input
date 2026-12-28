@@ -175,7 +175,7 @@
 /* 한 줄 목록: 금액, 비율, 목표 비율 */
 .mix .tg { display: inline; margin-left: 2px; font-weight: 600; } .mix.tgt li:not(.cap) { grid-template-columns: 10px minmax(0, 1fr) auto 5.4em; } #charts[data-place="see"][data-v="trend"][data-one=""] .hs { min-height: 1.45em; }
 /* 그래프 화면: 가르는 선 대신 여백 */
-#charts .futR.fq { border-top: 0; } #charts .seg { border-top: 0; } #charts .mix .fact { border-top: 0; } #charts[data-v="trend"] .hs.up { color: var(--plus); } #charts[data-v="trend"] .hs.down { color: var(--minus); } #charts .hs { font-weight: 600; }
+#charts .futR.fq { border-top: 0; } #charts .seg { border-top: 0; } #charts[data-place="see"] .mix .fact { border-top: 0; } #charts[data-v="trend"] .hs.up { color: var(--plus); } #charts[data-v="trend"] .hs.down { color: var(--minus); } #charts .hs { font-weight: 600; }
 #app .rv .rr, .mgList .mgRow, .whR { border-top-color: transparent; border-bottom-color: transparent; }
 .mgBody > .mgList:first-child { margin-top: var(--s2); } .yrL li, .dayR, .orow, .orow:last-child, .tgL li { border-color: transparent; } .yrS { font-size: 15px; font-weight: 600; } .yrS.up { color: var(--plus); } .yrS.down { color: var(--minus); }
 #app .rv .rr .n, #app .rv .rr .v { font-weight: 600; } #app .rv .rr.memo > .v { color: var(--mute); }
@@ -195,3 +195,6 @@
 /* 창 안이 길면 가운데만 넘기고, 머리와 버튼은 제자리에 */
 .menu .menuIn, .menu .popB { scrollbar-width: none; } .menu .menuIn::-webkit-scrollbar, .menu .popB::-webkit-scrollbar { display: none; }
 #pop:not(.bot) .menuIn > :not(.popB) { flex: none; } #pop:not(.bot) .popB { overflow-y: auto; overscroll-behavior: contain; margin-left: calc(-1 * var(--s2)); margin-right: calc(-1 * var(--s2)); padding: 4px var(--s2); }
+/* 그래프 아래 고르는 알약: 고른 것만 옅게 칠하고, 오른쪽 끝선을 다른 글과 맞춤 */
+#charts .ctl .kb:not([aria-pressed="true"]) { background-color: transparent; } #charts .ctl .kb { border-radius: 16px / 24px; }
+#charts .ctl .keys { margin-right: 0; } #charts .ctl .mixP { margin-right: calc(var(--s1) * -1); }
