@@ -52,7 +52,7 @@
     setTimeout(function () { (m === 'offer' ? $('lockYes') : $('lockIn')).focus({ preventScroll: true }); }, 30); /* 첫 숫자에 테두리가 생기지 않게 판 전체에 */
   }
   function hideLock() {
-    bioStop(); lockMode = ''; pinBuf = '';
+    bioStop(); lockMode = ''; pinBuf = ''; guardLater();
     shut('lock'); $('charts').removeAttribute('aria-hidden'); if (!chartsOpen) { $('app').removeAttribute('aria-hidden'); }
     lastTouch = Date.now();
     var ae = document.activeElement; /* 잠금 판을 닫으면 손가락(포커스)이 갈 곳을 잃지 않게: 메뉴에서 왔으면 메뉴 버튼, 아니면 날짜 */

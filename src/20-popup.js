@@ -8,7 +8,7 @@
   function optIndex(date) { var i = -1; if (D && Array.isArray(D.options)) { D.options.forEach(function (o, k) { if (o.date === date) { i = k; } }); } return i; }
 
   /* 같이 쓰는 작은 창(입력 순서·메모·올해 돌아보기·목표 비율) */
-  var popKind = '', popBack = null, popUnder = null;
+  var popKind = '', popKey = '', popBack = null, popUnder = null;
   function popSay(t, kind) { var m = $('popMsg'); m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = t || ''; }
   function popOpen(kind, title, build) {
     if (popKind) { popClose(true); } byeNow('pop');
@@ -18,7 +18,7 @@
     $('popClose').hidden = kind === 'mat' || kind === 'gap'; /* 22.8.16: 확인 창은 '다시 볼게요'가 닫기라 머리 닫기는 숨겨요(버튼 수 줄이기) */
     $('pop').classList.toggle('bot', has(BOT, kind)); $('pop').querySelector('.menuIn').style.removeProperty('transform'); $('pop').querySelector('.menuIn').classList.remove('held', 'glide');
     $('pop').setAttribute('data-k', kind); /* 22.9.2: 순서 창은 알림 한 줄 자리를 미리 잡아 버튼이 안 움직여요 */
-    build($('popBody'), $('popBtns'));
+    build($('popBody'), $('popBtns')); popKey = leftKey(kind, title); leftBack(popKey, $('popBody'));
     guardLater(); unshut('pop'); popUnder.setAttribute('aria-hidden', 'true');
     setTimeout(function () { if (!popKind) { return; } var f = $('pop').querySelector('input') || $('popClose'); if (f) { try { f.focus(); } catch (x) {} } }, 30);
   }
@@ -43,7 +43,7 @@
       if (!st || e.pointerId !== st.id) { return; } var s = st; st = null; if (!s.on) { box.classList.remove('held'); return; }
       var a = s.l[0], z = s.l[s.l.length - 1], v = e.type === 'pointerup' && z[0] > a[0] && e.timeStamp - z[0] < 80 ? (z[1] - a[1]) / (z[0] - a[0]) : 0, y = nowY(), h = box.offsetHeight;
       box.classList.add('glide'); void box.offsetWidth;
-      if (e.type === 'pointerup' && y + v * 160 > h * 0.4) { box.classList.remove('glide'); if (p.id === 'menu') { closeMenu(); } else if (popKind) { popClose(); } }
+      if (e.type === 'pointerup' && y + v * 160 > h * 0.4) { box.classList.remove('glide'); if (p.id === 'menu') { closeMenu(); } else if (popKind) { popLeave(); } }
       else { put(0); tm = setTimeout(function () { box.classList.remove('glide'); }, 380); /* held는 남겨 둬요. 떼면 올라오는 움직임이 다시 나와요 */ }
     };
     p.addEventListener('pointerup', end); p.addEventListener('pointercancel', end);
@@ -56,8 +56,9 @@
     var to = popBack; popBack = null;
     if (!quiet && to && to.focus && to.isConnected !== false && to.offsetParent !== null) { try { to.focus(); } catch (x) {} }
   }
-  $('popClose').onclick = function () { popClose(); };
-  $('pop').addEventListener('click', function (e) { if (e.target === $('pop')) { popClose(); } });
+  function popLeave() { if (popKind) { leftKeep(popKey, $('popBody')); } popClose(); } /* 확인하지 않고 닫을 때(✕·바깥·끌어내리기·뒤로 가기): 적던 글자는 다음에 열 때까지 남겨요 */
+  $('popClose').onclick = popLeave;
+  $('pop').addEventListener('click', function (e) { if (e.target === $('pop')) { popLeave(); } });
   document.addEventListener('keydown', function (e) { if (popKind && e.key === 'Escape') { e.stopPropagation(); popClose(); } }, true);
   function popBtn(text, cls, fn) { var b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; }
 

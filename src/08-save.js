@@ -1,7 +1,7 @@
   /* 확인 화면: 모든 자산을 한눈에. 줄을 누르면 그 자산으로 가요 */
   function showReview() {
     if (mode === 'edit' && stage === 'step') { swapIn('B'); }
-    stage = 'review'; typing = false; homeArmed = false; viaList = false;
+    stage = 'review'; typing = false; homeArmed = false; viaList = false; stepIn = false;
     var r = totals(), box = $('rows'); box.textContent = '';
     var wrap = el('div', 'rv');
     if (!cur.recorded) { /* 화면 30: 한 줄 도구: 예상 금액 채우기 · 하나씩 넣기 */
@@ -15,7 +15,7 @@
         }; tl.appendChild(ab);
       }
       if (edited) { var nb = el('button', 'tbk', '초기화'); nb.type = 'button'; nb.id = 'draftNo'; nb.onclick = function () { if (busy) { return; } if (!nb.dataset.armed) { nb.dataset.armed = '1'; nb.textContent = '한 번 더'; return; } var i0 = optIndex(cur.date); edited = false; delete cur.memoNew; DRAFT.drop(cur.date); FLOW.drop(cur.date); steps = []; cur = null; buzz(8); say(''); wantReview = true; openDate(i0, null); }; tl.appendChild(nb); }
-      var ob = el('button', 'tbk', '하나씩'); ob.type = 'button'; ob.id = 'toStep'; ob.setAttribute('aria-label', '하나씩 넘기며 넣기'); ob.onclick = function () { if (busy) { return; } prefSet('asset.inMode', 'step'); buzz(6); showStep(firstIdx()); }; tl.appendChild(ob);
+      var ob = el('button', 'tbk', '하나씩'); ob.type = 'button'; ob.id = 'toStep'; ob.setAttribute('aria-label', '하나씩 넘기며 넣기'); ob.onclick = function () { if (busy) { return; } prefSet('asset.inMode', 'step'); buzz(6); stepIn = true; showStep(firstIdx()); }; tl.appendChild(ob);
       wrap.appendChild(tl);
     }
     matRows(wrap); var some = steps.some(function (x) { return x.seen || (x.touched && !x.auto); }); /* 넣기 시작한 뒤에만 남은 지난 값을 가려요 */
@@ -46,7 +46,7 @@
     box.appendChild(wrap); fitNames(box);
     var btns = $('btns'); btns.textContent = '';
     var row = el('div', 'pair nav');
-    row.appendChild(icoBack(goPrev, listMode() ? '홈화면으로' : '마지막 자산으로')); /* 22.8.13: 이전은 작은 화살표 */
+    row.appendChild(icoBack(goPrev, '홈화면으로')); /* 22.8.13: 이전은 작은 화살표 */
     row.appendChild(navBtn('', 'save', 'save', onSave));
     btns.appendChild(row);
     ledReview(); paintReview();
@@ -58,7 +58,7 @@
     if (stage !== 'review') { return; }
     var r = totals(); paintBal(r);
     var b = $('save');
-    b.textContent = saveLabel(); ledSave(b); b.disabled = busy; $('prevBtn').disabled = busy || (listMode() && !canHome());
+    b.textContent = saveLabel(); ledSave(b); b.disabled = busy; $('prevBtn').disabled = busy || !canHome();
     b.classList.toggle('warn', (confirmArmed || earlyArmed) && !busy);
     b.classList.toggle('dim', !busy && r.missing > 0);
   }

@@ -153,7 +153,7 @@ test('입력장: 채워진 채 열리고, 그 자리에서 고쳐 한 번에 저
   a.tap('#save'); await a.wait(80); ok('안 고친 것이 있으면 한 번 물음', /안 고친 것 \d개/.test(a.text('#msg')) && !a.calls.some(c => c.action === 'save'), a.text('#msg')); a.tap('#save'); await a.wait(80); if (a.open('pop')) { a.tap([...a.w.document.querySelectorAll('#popBtns button')].pop()); } await a.until(() => a.calls.some(c => c.action === 'save'), '저장'); const c = a.calls.find(x => x.action === 'save'); ok('보낸 값', JSON.stringify(c).includes('3500000') && JSON.stringify(c).includes('16401000'), c); await a.until(() => !a.$('save'), '저장 뒤'); ok('저장 뒤 화면', !a.$('save'), a.text('#rows')); ok('오류 없음', !a.errs.length, a.errs); a.close();
 });
 test('다른 흐름: 빠진 기록·기록 없음·기록하는 날 아님', async () => {
-  for (const q of ['dec', 'norec', 'missing', 'pricefail', 'many', 'long']) { const a = await home(q, { raw: true }); await a.wait(1500); ok(q, a.text('#rows').length > 20 && !a.errs.length, [a.text('#rows').slice(0, 60), a.errs]); a.close(); }
+  for (const q of ['dec', 'norec', 'missing', 'pricefail', 'many', 'long']) { const a = await home(q, { raw: true }); await a.until(() => a.text('#rows').length > 20, q).catch(() => 0); await a.wait(400); ok(q, a.text('#rows').length > 20 && !a.errs.length, [a.text('#rows').slice(0, 60), a.errs]); a.close(); }
 });
 test('구성은 내 돈 기준, 누르면 부모님 몫까지', async () => {
   const a = await home(); await live(a); await charts(a); a.tap('#seg [data-v="mix"]'); await a.wait(60); const v = () => a.text('#hV'), n = a.text('#hV'); for (const m of ['분류', '자산', '동전']) { a.tap(a.by('.mixBy button', m)); await a.wait(60); ok(m + ' 내 몫', v() === '34,090,000', v()); a.tap('.mixP'); await a.wait(60); ok(m + ' 총합', v() === '43,090,000', v()); a.tap('.mixP'); await a.wait(40); }

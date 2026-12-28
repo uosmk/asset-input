@@ -24,12 +24,12 @@
   function qSay(t, kind) { var m = $('qMsg'); m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = t || ''; }
   function openQ() {
     if (qOpen) { qPaint(); return; }
-    qOpen = true; qBusy = false; qClrArmed = false; qSay('');
+    qOpen = true; qBusy = false; qClrArmed = false; qSay(''); guardLater();
     closeMenu(); qPaint();
     unshut('qBox'); $('app').setAttribute('aria-hidden', 'true');
     setTimeout(function () { var b = $('qBtns').querySelector('.save') || $('qBtns').firstChild; if (b) { b.focus(); } }, 30);
   }
-  function closeQ() { if (!qOpen) { return; } qOpen = false; shut('qBox'); $('app').removeAttribute('aria-hidden'); $('dateBtn').focus(); }
+  function closeQ() { if (!qOpen) { return; } qOpen = false; guardLater(); shut('qBox'); $('app').removeAttribute('aria-hidden'); $('dateBtn').focus(); }
   /* 맡긴 기록에 무엇이 들었는지 한 줄로: 바로 앞 기록과 다른 자산(최대 2개)과 나머지 개수. 올리기 전에 알아볼 수 있게 */
   function qWhat(e) {
     var o = D && D.options ? D.options.filter(function (x) { return x.date === e.date; })[0] : null, p = o ? prevOf(o) : null;

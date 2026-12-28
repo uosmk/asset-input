@@ -31,7 +31,7 @@
   var wipeArmed = false;
   function menuPage(p, focus) { var mb = $('menu').querySelector('.menuIn'), h0 = menuOpen && focus ? mb.offsetHeight : 0, dir = p === 'main' || p === 'set' && menuP === 'out' ? 'B' : 'F'; menuPage1(p, focus); if (h0) { growFrom(mb, h0); mb.removeAttribute('data-sw'); void mb.offsetWidth; mb.setAttribute('data-sw', dir); } else { mb.removeAttribute('data-sw'); } }
   function menuPage1(p, focus) { /* 화면 41: 자주 쓰는 것만 메뉴에, 한 번 정하면 그만인 것은 설정에 */
-    menuP = p; $('menu').setAttribute('data-p', p); $('menuT').textContent = p === 'set' ? '설정' : p === 'out' ? '로그아웃·지우기' : '메뉴'; $('mBack').classList.toggle('hide', p === 'main'); $('mBack').setAttribute('aria-label', p === 'out' ? '설정으로' : '메뉴로'); menuSay('');
+    menuP = p; guardLater(); $('menu').setAttribute('data-p', p); $('menuT').textContent = p === 'set' ? '설정' : p === 'out' ? '로그아웃·지우기' : '메뉴'; $('mBack').classList.toggle('hide', p === 'main'); $('mBack').setAttribute('aria-label', p === 'out' ? '설정으로' : '메뉴로'); menuSay('');
     outAllArmed = false; outArmed = false; updArmed = false; wipeArmed = false; offAsk = false; $('menu').querySelector('.menuIn').scrollTop = 0; fillMenu(); if (focus) { $(focus).focus(); }
   }
   $('mSet').onclick = function () { buzz(4); menuPage('set', 'mBack'); };
@@ -56,6 +56,7 @@
     });
   }
   function resetScreen() {
+    LEFT = {}; mgLeft = null; guardLater(); /* 적다 만 글자도 지워요 */
     LP = null; pendFresh = null; clearTimeout(pendTm); keepCarry = null; /* 화면 28: 받는 중이던 값은 버려요 */
     D = null; DRAFT.lock(); FLOW.lock(); QTY.lock(); cur = null; mode = 'load'; edited = false; trend = null; trendWait = null; trendBase = null; pendingPts = []; trendErr = '';
     steps = []; stage = ''; typing = false; lastSave = null; busy = false;
