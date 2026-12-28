@@ -1,4 +1,4 @@
-/* 자산 기록 화면 45 · 이 파일은 src/에서 node tools/build.js로 만들어요 */
+/* 자산 기록 화면 47 · 이 파일은 src/에서 node tools/build.js로 만들어요 */
 :root{--s1: 8px;--s2: 16px;--s3: 24px;--tap: 48px;--paper: #f5f5f6;--ink: #1b1d21;--mute: #5d6269;--line: #e2e3e6;--accent: #24272c;--accent-soft: rgba(36,39,44,.07);--onAccent: #ffffff;--onWarn: #ffffff;--warn: #a65c00;--warn-soft: rgba(166,92,0,.10);--minus: #b93a3a;--plus: #1b7a4b;--field: #ffffff;--fieldLine: #d6d8dc;--up: #24272c;--down: #c4373a;--gray: #8a8f97}
 :root:where([data-dark]){--paper: #121315;--ink: #eceef0;--mute: #9b9fa6;--line: #2a2c30;--accent: #e9ebee;--accent-soft: rgba(233,235,238,.10);--onAccent: #16181b;--onWarn: #1c1306;--warn: #e0a040;--warn-soft: rgba(224,160,64,.14);--minus: #f07070;--plus: #52c08a;--field: #1b1d20;--fieldLine: #33363b;--up: #e9ebee;--down: #ef6767;--gray: #73777e}
 *{box-sizing: border-box;-webkit-tap-highlight-color: transparent}
@@ -1078,18 +1078,18 @@ html.fit3 body:has(.stp) .bal{margin-bottom: var(--s1)}
 .card .dl,.rowB .vd{font-size: 13px}
 .rr > .c,.rr > .s{font-size: 13px}
 .grab{display: none;flex: none;align-self: center;width: 32px;height: 4px;margin: 0 0 var(--s1);border-radius: 2px;background: var(--fieldLine)}
-#pop.bot{align-items: flex-end}
-#pop.bot .menuIn{border-radius: 20px 20px 0 0;padding: var(--s1) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom));box-shadow: 0 -12px 36px rgba(0,0,0,.22);overflow: visible;max-height: 92%}
-#pop.bot .grab{display: block}
-#pop.bot .menuHead{touch-action: none}
-#pop.bot .grab{touch-action: none}
-#pop.bot .menuIn::after{content: "";position: absolute;left: 0;right: 0;top: 100%;height: 64px;background: var(--paper)}
-#pop.bot .menuIn{position: relative}
-#pop.bot .popB{overflow: hidden}
-#pop.bot .rsL,#pop.bot .whL{max-height: 56vh;max-height: 56dvh}
-@media (prefers-reduced-motion: no-preference){#pop.bot:not(.hide) .menuIn{animation: riseUp .35s var(--spring) both}
-#pop.bot .menuIn.held{animation: none}
-#pop.bot .menuIn.glide{transition: transform .3s var(--spring)}
+:is(#pop,#dates).bot{align-items: flex-end}
+:is(#pop,#dates).bot .menuIn{border-radius: 20px 20px 0 0;padding: var(--s1) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom));box-shadow: 0 -12px 36px rgba(0,0,0,.22);overflow: visible;max-height: 92%}
+:is(#pop,#dates).bot .grab{display: block}
+:is(#pop,#dates).bot .menuHead{touch-action: none}
+:is(#pop,#dates).bot .grab{touch-action: none}
+:is(#pop,#dates).bot .menuIn::after{content: "";position: absolute;left: 0;right: 0;top: 100%;height: 64px;background: var(--paper)}
+:is(#pop,#dates).bot .menuIn{position: relative}
+:is(#pop,#dates).bot .popB{overflow: hidden}
+:is(#pop,#dates).bot .rsL,:is(#pop,#dates).bot .whL{max-height: 56vh;max-height: 56dvh}
+@media (prefers-reduced-motion: no-preference){:is(#pop,#dates).bot:not(.hide) .menuIn{animation: riseUp .35s var(--spring) both}
+:is(#pop,#dates).bot .menuIn.held{animation: none}
+:is(#pop,#dates).bot .menuIn.glide{transition: transform .3s var(--spring)}
 }
 @keyframes riseUp{from{transform: translateY(100%)}
 to{transform: none}
@@ -1152,7 +1152,6 @@ to{transform: none}
 .hsV{margin-left: auto;font-weight: 650;font-variant-numeric: tabular-nums}
 .hsC .kb{margin-top: var(--s1)}
 .vd.run{font-weight: 600}
-.yrU{align-self: flex-start;width: max-content;max-width: 100%;margin-bottom: var(--s2)}
 div.bkR{pointer-events: none}
 .bkV{flex: none;color: var(--mute);font-size: 14px;font-variant-numeric: tabular-nums}
 .bkR.bad .bkV{color: var(--minus)}
@@ -1513,7 +1512,7 @@ to{transform: translateY(170px)}
 }
 @media (prefers-reduced-motion: no-preference){.menu.bye{animation: byeBg .22s ease-out both}
 .menu.bye .menuIn{animation: byeUp .18s ease-in both}
-#menu.bye .menuIn,#pop.bot.bye .menuIn{animation: byeDown .22s cubic-bezier(.4,0,.8,.6) both}
+#menu.bye .menuIn,:is(#pop,#dates).bot.bye .menuIn{animation: byeDown .22s cubic-bezier(.4,0,.8,.6) both}
 .sheet.bye{animation: byeSheet .2s ease-in both}
 .lock.bye{animation: byeLock .22s ease-out both}
 #app[data-sw="F"] .rows,#mgBody[data-sw="F"],#menu .menuIn[data-sw="F"] > :not(.menuHead):not(.grab){animation: swF .32s var(--spring) backwards}
@@ -1568,13 +1567,13 @@ to{transform: translateY(170px)}
 .xB{position: relative}
 .xB:not(.bkB)::before{content: "";position: absolute;left: 50%;top: 50%;width: 30px;height: 30px;margin: -15px 0 0 -15px;border-radius: 50%;background: var(--accent-soft)}
 .xB:not(.bkB) svg{position: relative;width: 18px;height: 18px;stroke-width: 2.4;color: var(--mute)}
-.menu:not(#pop.bot):not(#menu){padding: var(--s1)}
-.menu:not(#pop.bot):not(#menu) .menuIn{margin-top: env(safe-area-inset-top);padding-top: var(--s1);border-radius: var(--r3);max-height: calc(100% - env(safe-area-inset-top))}
+.menu:not(:is(#pop,#dates).bot):not(#menu){padding: var(--s1)}
+.menu:not(:is(#pop,#dates).bot):not(#menu) .menuIn{margin-top: env(safe-area-inset-top);padding-top: var(--s1);border-radius: var(--r3);max-height: calc(100% - env(safe-area-inset-top))}
 #menu{align-items: flex-end}
 #menu .menuIn{position: relative;max-height: 94%;padding: var(--s1) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom));border-radius: var(--r3) var(--r3) 0 0;box-shadow: 0 -12px 36px rgba(0,0,0,.22)}
 #menu .grab{display: block}
 #menu .menuHead,#menu .grab{touch-action: none}
-#menu .grab,#pop.bot .grab{width: 36px;height: 5px;margin-bottom: 0}
+#menu .grab,:is(#pop,#dates).bot .grab{width: 36px;height: 5px;margin-bottom: 0}
 #charts .ctl .rng,.unit{position: relative;display: flex;align-self: center;height: 48px;margin: 0;padding: 0 2px;box-shadow: none;border-radius: 0}
 #charts .ctl .rng::before,.unit::before{content: "";position: absolute;inset: 8px 0;border-radius: 9px;background: var(--accent-soft)}
 #charts .ctl .rng button,.unit button,.mg1 .thm button{position: relative;z-index: 0;height: 48px;min-width: 48px;margin: 0;padding: 0 10px;border: 0;border-radius: 0;background: transparent;color: var(--mute);font-size: 13px;font-weight: 600}
@@ -1613,7 +1612,7 @@ to{transform: translateY(170px)}
 .rr.pick .v{text-underline-offset: 4px;text-decoration-thickness: 1.5px}
 #app .hT{margin-top: 0}
 .note .kb{display: block;margin: var(--s1) auto 0}
-@media (prefers-reduced-motion: no-preference){.menu:not(.hide):not(#pop.bot):not(#menu) .menuIn{animation: popIn .28s var(--spring) both}
+@media (prefers-reduced-motion: no-preference){.menu:not(.hide):not(:is(#pop,#dates).bot):not(#menu) .menuIn{animation: popIn .28s var(--spring) both}
 #menu:not(.hide) .menuIn{animation: riseUp .35s var(--spring) both}
 #menu .menuIn.held{animation: none}
 #menu .menuIn.glide{transition: transform .3s var(--spring)}
@@ -1655,3 +1654,316 @@ to{opacity: 1;transform: none}
 .ai-wallet{--c: #b0855c}
 .ai-gold{--c: #e5b42e}
 .ai-umbrella{--c: #dd7c90}
+:root{--w1: 800;--w2: 750;--w3: 700;--w4: 600}
+#app .top,#charts .top{display: flex;align-items: center;gap: 0;height: var(--tap);margin: calc(-1 * var(--s1)) 0 0;padding: 0}
+#app .top .when,#charts .top .when{flex: 1 1 auto;min-width: 0;display: flex;flex-direction: row;align-items: baseline;gap: var(--s1)}
+#app .when h1,#charts .when h1{flex: 0 1 auto;min-width: 0;margin: 0;font-size: 20px;line-height: 1.3;font-weight: 750;letter-spacing: -0.02em}
+#charts #whatT,#app #title{overflow: hidden;text-overflow: ellipsis;white-space: nowrap}
+.dday,#stTag{flex: none;max-width: 45%;overflow: hidden;text-overflow: ellipsis;white-space: nowrap;font-size: 13px;font-weight: var(--w4);color: var(--mute)}
+#stTag.est,.dday[data-s="est"]{color: var(--c-next)}
+#app .top .tool.ico,#charts .tool.ico{background: transparent;width: 40px;min-width: 40px;height: var(--tap);padding: 0}
+#app .top .tool.ico:disabled{opacity: .35}
+#app .top .bkA,#charts .bkA,#mg .bkA{margin-left: -12px;margin-right: 0}
+.bkA svg{width: 24px;height: 24px;fill: none;stroke: currentColor;stroke-width: 2.2;stroke-linecap: round;stroke-linejoin: round}
+#app .top #homeBtn{display: none}
+#app:has(.rv,.stp) .top #homeBtn{display: grid;place-items: center}
+#app:has(.rv,.stp) .top .tools{display: none}
+#app:has(.nav.home) .top:has(#homeBtn[aria-current="page"]) #chartBtn{display: grid}
+#app .top #hEye{display: none !important}
+#app:not(:has(.nav.home)) .top #chartBtn,#app:not(:has(.nav.home)) .top #hideBtn{display: none}
+.nts{display: flex;gap: var(--s1);height: 32px;margin: 0 0 0 -8px}
+.nts button{position: relative;height: 32px;margin: 0;padding: 0 8px;border: 0;background: transparent;color: var(--mute);font: inherit;font-size: 15px;font-weight: var(--w3);letter-spacing: -0.01em;border-radius: var(--r1);transition: color .2s}
+.nts button::before{content: "";position: absolute;inset: -8px -4px}
+.nts button::after{content: "";position: absolute;left: 8px;right: 8px;bottom: 2px;height: 2px;border-radius: 1px;background: var(--ink);transform: scaleX(0);transition: transform .3s var(--spring)}
+.nts button[aria-pressed="true"]{color: var(--ink)}
+.nts button[aria-pressed="true"]::after{transform: none}
+.nts.solo button{pointer-events: none;color: var(--mute)}
+.nts.solo button::after{display: none}
+.nts.off{display: none}
+.hv,.hNv{font-size: clamp(30px,10vw,40px);line-height: 1.15;font-weight: var(--w1);letter-spacing: -0.035em;font-variant-numeric: tabular-nums;white-space: nowrap}
+#charts .hero{position: relative;flex: none;padding: 0}
+#charts .hv{height: 1.15em;margin: 0 !important}
+#charts .hs,#charts .hs:empty{display: flex;align-items: baseline;gap: var(--s1);min-height: 24px;margin: 0;font-size: 14px;line-height: 24px;font-weight: var(--w4);color: var(--mute);white-space: nowrap;overflow: hidden}
+.hs span{display: inline}
+.hs b{font-size: 16px;font-weight: var(--w3);color: var(--mute);font-variant-numeric: tabular-nums}
+.hs b.up{color: var(--plus)}
+.hs b.down{color: var(--minus)}
+.hs .hp{font-weight: var(--w3);font-variant-numeric: tabular-nums}
+.hs .hl{overflow: hidden;text-overflow: ellipsis;font-size: 14px}
+#stNow{position: absolute;right: 0;top: 4px}
+.hCe b{font-weight: var(--w3)}
+#app .hT{margin: 0}
+.hNv{font-weight: var(--w1)}
+.hT > .nts{grid-column: 1}
+.hT > .hN{grid-column: 1 / -1}
+.hT > .hTl{grid-column: 2;grid-row: 1;margin: 2px 0 0}
+#app .hA .dnl.two .rowB .n{color: var(--ink);font-weight: var(--w4)}
+#app .hA .dnl.two .rowB .v{font-weight: var(--w2)}
+#app.hF .hA .one .rowB .vd{font-weight: var(--w3)}
+.shr{margin-left: 6px;font-size: 11px;font-weight: var(--w4);color: var(--mute)}
+#app .rowB.oth .va,#app .rowB.oth .vd{color: var(--mute);font-weight: var(--w4)}
+#charts{display: flex;flex-direction: column}
+#charts.hide{display: none}
+#charts > *{flex: none}
+#charts .plot{flex: none;width: auto;height: var(--ph,200px);min-height: 0;max-height: none;margin: var(--s1) calc(-1 * var(--s2)) 0;overflow: clip;touch-action: pan-y}
+#charts[data-e] .plot{flex: 1 1 auto}
+#charts[data-e] :is(.ctl,.stH,.stL,#stBtns,.nts,#whatK .chev){display: none}
+#charts[data-e] #whatK{pointer-events: none}
+#charts[data-a="flat"] .plot,#charts[data-a="flat"] .ctl{display: none}
+#charts .ctl{display: flex;align-items: center;justify-content: space-between;gap: var(--s1);min-height: var(--tap);margin: 0}
+#charts .ctl .rng{gap: 0;margin-left: -10px;padding: 0}
+#charts .ctl .rng::before{display: none}
+#charts .ctl .rng button{min-width: 0;padding: 0 10px;font-size: 14px;font-weight: var(--w4)}
+#charts .ctl .rng button[aria-pressed="true"]{font-weight: var(--w3)}
+#charts .ctl .rng button[aria-pressed="true"]::before{background: var(--accent-soft);box-shadow: none;border-radius: 9px}
+#charts .ctl .rng button[hidden]{display: none}
+#charts .ctl .rng button[data-r="fut"][aria-pressed="true"]{color: var(--c-next)}
+.knd{display: flex;margin-right: -8px}
+.knd[hidden]{display: none}
+.knd button{position: relative;width: 36px;height: var(--tap);padding: 0;border: 0;background: transparent;color: var(--mute);opacity: .7}
+.knd button[hidden]{display: none}
+.knd button[aria-pressed="true"]{color: var(--ink);opacity: 1}
+.knd svg{display: block;width: 22px;height: 22px;margin: auto;fill: none;stroke: currentColor;stroke-width: 2;stroke-linecap: round;stroke-linejoin: round}
+.knd button[aria-pressed="true"] svg{stroke-width: 2.6}
+.stL0,.stL1{fill: none;stroke: var(--gn,var(--g-net));stroke-width: 3;stroke-linecap: round;stroke-linejoin: round}
+.stL0{opacity: .22}
+.stL1.est{stroke: var(--g-fut);stroke-width: 2.5;stroke-dasharray: .1 6.5}
+.stA{fill: url(#stG)}
+#charts .gs0{stop-color: var(--gn,var(--g-net));stop-opacity: .2}
+#charts .gs1{stop-color: var(--gn,var(--g-net));stop-opacity: 0}
+.stB0{stroke: var(--mute);stroke-width: 1;stroke-dasharray: 1 5;stroke-linecap: round;opacity: .7}
+.stM{stroke: var(--ink);stroke-width: 1;opacity: .25}
+.stM.on{opacity: .6}
+.stF{fill: var(--paper);stroke: var(--gn,var(--g-net));stroke-width: 2.5}
+.stD circle{fill: var(--gn,var(--g-net));stroke: var(--paper);stroke-width: 2.5}
+.stD .g{fill-opacity: .16;stroke: none}
+.stD.est circle{fill: var(--g-fut)}
+.stE,.stX{font-size: 12px;font-weight: var(--w3);fill: var(--mute);font-variant-numeric: tabular-nums}
+.stX{fill: var(--ink)}
+#charts text{paint-order: stroke;stroke: var(--paper);stroke-width: 3;stroke-linejoin: round}
+#charts .tick{font-size: 12px;font-weight: var(--w4);fill: var(--mute)}
+#charts .tick.yr{fill: var(--ink);font-weight: var(--w3)}
+.stZ{stroke: var(--line)}
+.stGl{stroke: var(--mute);stroke-width: 1;stroke-dasharray: 2 5}
+.stW{fill: none;stroke: var(--mute);stroke-width: 1.5;stroke-dasharray: 2 5}
+.stV{fill: var(--paper);stroke: var(--g-fut);stroke-width: 2.5}
+.stV.on{fill: var(--g-fut);stroke: var(--paper)}
+.futA{fill: var(--g-fut);fill-opacity: .1}
+#charts .bar{opacity: .32}
+#charts .bar.on{opacity: 1}
+#charts .bar.up{fill: var(--gn,var(--g-net))}
+#charts .bar.down{fill: var(--minus)}
+#charts .coins{inset: 0 16px 8px;clip-path: inset(0 -2px -2px)}
+.stH{display: flex;align-items: center;gap: var(--s2);height: var(--tap)}
+.stH[hidden]{display: none}
+.stH button{position: relative;height: var(--tap);padding: 0;border: 0;background: transparent;color: var(--mute);font: inherit;font-size: 17px;font-weight: var(--w3);letter-spacing: -0.02em}
+.stH button[aria-selected="true"]{color: var(--ink)}
+.stH .stBy{margin-left: auto;font-size: 13px;font-weight: var(--w4);letter-spacing: 0}
+.stBy[hidden]{display: none}
+#charts .stL{flex: 1 1 0;min-height: 0;overflow: hidden}
+.stL{--rh: 44px}
+.stL.all{max-height: 64dvh;overflow-y: auto;overscroll-behavior: contain}
+.stR{display: grid;grid-template-columns: 26px minmax(0,1fr) auto;align-items: center;column-gap: 10px;width: 100%;height: var(--rh);padding: 0;border: 0;background: transparent;color: var(--ink);font: inherit;text-align: left}
+.stR .aic{width: 26px;height: 26px;margin: 0}
+.stR .aic svg{display: block;width: 100%;height: 100%}
+.stR > .mk{justify-self: center;width: 10px;height: 10px;border-radius: 50%;background: var(--mk,transparent)}
+.stR .nm{font-size: 15px;font-weight: var(--w4);overflow: hidden;text-overflow: ellipsis;white-space: nowrap}
+.stR .am{font-size: 16px;font-weight: var(--w2);letter-spacing: -0.015em;text-align: right;font-variant-numeric: tabular-nums;white-space: nowrap}
+.stR .am.up{color: var(--plus)}
+.stR .am.down{color: var(--minus)}
+.stR:has(> .stW1){grid-template-columns: 26px minmax(0,1fr) 56px 4.6em}
+.stW1{height: 6px;border-radius: 3px;background: linear-gradient(var(--c-past),var(--c-past)) no-repeat 100% 0 / var(--w) 100%;border-radius: 3px}
+.stR.neg .stW1{background-image: linear-gradient(var(--minus),var(--minus))}
+.stR:has(> .pc){grid-template-columns: 26px minmax(0,1fr) auto 3.6em}
+.stR .pc{font-size: 16px;font-weight: var(--w2);text-align: right;font-variant-numeric: tabular-nums;white-space: nowrap}
+.stR:has(> .pc) .am{font-size: 14px;font-weight: var(--w4);color: var(--mute)}
+.stR .pc small{display: block;font-size: 11px;line-height: 1.1;font-weight: var(--w4);color: var(--mute)}
+.stR.off .pc small{color: var(--warn)}
+.stR.rest .nm,.stR.rest .am{color: var(--mute)}
+.stR.his{grid-template-columns: minmax(0,1fr) auto 7.4em}
+.stR.his .nm{color: var(--mute);font-size: 14px}
+.stR.his .dl{font-size: 14px;font-weight: var(--w3);font-variant-numeric: tabular-nums}
+.dl.up{color: var(--plus)}
+.dl.down{color: var(--minus)}
+.stR.his.on .nm{color: var(--ink);font-weight: var(--w3)}
+.stR.cur .nm{font-weight: var(--w1)}
+.stS{display: flex;align-items: center;gap: var(--s3);width: 100%;height: 56px;padding: 0 0 var(--s1);border: 0;background: transparent;color: var(--ink);font: inherit;text-align: left}
+.stS1{display: flex;flex-direction: column;min-width: 0}
+.stS .k,.stG .k{font-size: 13px;line-height: 18px;font-weight: var(--w4);color: var(--mute)}
+.stS b,.stG b{font-size: 18px;line-height: 24px;font-weight: var(--w2);letter-spacing: -0.02em;font-variant-numeric: tabular-nums;white-space: nowrap}
+:is(.stS,.stG) .up{color: var(--plus)}
+:is(.stS,.stG) .down{color: var(--minus)}
+.stS > svg,.fq > svg{flex: none;width: 16px;height: 16px;margin-left: auto;fill: none;stroke: var(--mute);stroke-width: 2.4;stroke-linecap: round;stroke-linejoin: round;transform: scaleX(-1)}
+.stBr{display: flex;gap: 2px;height: 20px;padding-bottom: 8px}
+.stBr i{flex: var(--w) 1 0;min-width: 2px;background: var(--mk);border-radius: 2px}
+.stBr i:first-child{border-radius: 6px 2px 2px 6px}
+.stBr i:last-child{border-radius: 2px 6px 6px 2px}
+.stBr i:only-child{border-radius: 6px}
+.stN{margin: var(--s3) 0;color: var(--mute);font-size: 14px}
+.stG{display: grid;grid-template-columns: repeat(2,minmax(0,1fr));gap: var(--s2);padding: var(--s2) 0 var(--s1)}
+.stG1{display: grid;grid-template-columns: auto minmax(0,1fr);column-gap: 6px;align-items: baseline;min-width: 0}
+.stG .k{grid-column: 1 / -1}
+.stG small{overflow: hidden;text-overflow: ellipsis;white-space: nowrap;font-size: 12px;font-weight: var(--w4);color: var(--mute)}
+#stBtns:not(:empty){padding-top: var(--s1)}
+#stRec{width: 100%}
+#charts .futR{grid-template-columns: 72px minmax(0,1fr) 64px;height: var(--tap);font-size: 15px}
+.futK{font-size: 15px;font-weight: var(--w4);color: var(--ink)}
+.futV{font-weight: var(--w2)}
+#charts .futR.fq{grid-template-columns: minmax(0,1fr) auto 16px}
+.fq .futV{text-align: right}
+#futB{--tc: var(--c-past)}
+.sumT{position: relative;flex: none}
+.sumT[hidden],#app:has(.stp) .sumT{display: none}
+.sumT .hv{display: block}
+.sumT .chg{display: block;height: 24px;font-size: 16px;line-height: 24px;font-weight: var(--w3);color: var(--mute);font-variant-numeric: tabular-nums}
+.sumT .chg.up{color: var(--plus)}
+.sumT .chg.down{color: var(--minus)}
+#draftNo{position: absolute;right: -8px;top: -8px}
+#app .rows:has(.rv){margin-top: var(--s1)}
+#app .rv .rr:not(.memo):not(.mat){grid-template-columns: minmax(0,1fr) auto;grid-template-areas: "n v" "s c";column-gap: var(--s1)}
+#app .rv .rr{min-height: var(--rrh,52px);border: 0;border-radius: var(--r1);padding-right: 0}
+#app .rv .rr > .n{font-size: 16px;font-weight: var(--w4)}
+#app .rv .rr > .v{font-size: 18px;font-weight: var(--w2);letter-spacing: -0.02em}
+#app .rv .rr > .c{font-size: 13px;font-weight: var(--w3)}
+#app .rv .rr > .s{font-size: 12px;font-weight: var(--w4)}
+#app .rv .rr.wait > .v{color: var(--mute);font-weight: var(--w4)}
+#app .rv .rr.empty > .v{color: var(--mute);font-size: 15px;font-weight: var(--w3)}
+#app .rv .rr.empty.pick > .v{font-size: 18px}
+#app .rv .rr.pick{background: transparent}
+#app .rv .rr.pick::after{content: "";position: absolute;z-index: -1;inset: 0 -8px;border-radius: var(--r1);background: var(--grp);box-shadow: 0 1px 4px rgba(0,0,0,.08),0 0 0 1px var(--line)}
+#app .rv .rr.pick{z-index: 1}
+#app .rv .rr.pick > .v{font-size: 22px;font-weight: var(--w1);text-decoration: none}
+#app .rv .rr.pick > .v::after{content: "";display: inline-block;width: 2px;height: .95em;margin-left: 3px;vertical-align: -.12em;border-radius: 1px;background: var(--c-next)}
+#app .rv .rr.pick > .n{font-weight: var(--w3)}
+#app .rv .rr.memo{min-height: var(--tap);padding: 0}
+#app .rv .rr.memo > .v{font-size: 15px;font-weight: var(--w4)}
+#app.led .rr.memo{display: none}
+.rv{scroll-padding: var(--s1)}
+.ledP{margin-bottom: var(--s1)}
+.ledB{display: flex;gap: var(--s1);margin: 0}
+.ledB .kb{flex: 1 1 auto;min-width: 0;height: var(--tap);padding: 0 12px;font-size: 14px;font-weight: var(--w3);font-variant-numeric: tabular-nums}
+.ledB .kb.ico{flex: none;width: 40px;padding: 0}
+.ledB .kb.ico svg{width: 18px;height: 18px;fill: none;stroke: currentColor;stroke-width: 2;stroke-linecap: round;stroke-linejoin: round}
+.kp.ledK{grid-template-columns: repeat(4,minmax(0,1fr));grid-auto-rows: 50px;gap: 6px;margin: 0}
+.ledK .pk{height: auto;border-radius: var(--r1);font-size: 23px;font-weight: var(--w3)}
+.ledK .pk.fn{font-size: 20px;background: transparent}
+.ledK .pk[aria-pressed="true"]{background: var(--accent);color: var(--onAccent)}
+.ledK .pk.nx{grid-column: span 2;background: var(--accent-soft);font-size: 17px;font-weight: var(--w2)}
+.ledK .pk.nx.warn{background: var(--warn);color: var(--onWarn)}
+#btns .one{display: grid}
+#save{display: flex;align-items: center;justify-content: center;gap: var(--s1);height: 48px !important;font-size: 17px !important}
+#save .bN{font-size: 13px;font-weight: var(--w4);opacity: .75}
+#app.led #save.soft{background: var(--accent-soft);color: var(--ink)}
+#app .foot{padding-top: var(--s1)}
+#app:has(.rv) .foot > .msg{position: absolute;z-index: 3;left: 0;right: 0;top: auto;bottom: calc(100% - var(--s1));transform: none;min-height: 0;margin: 0;padding: var(--s1);display: block;text-align: center;background: var(--paper);font-weight: var(--w3)}
+#app:has(.rv) .foot > .msg:empty{display: none}
+@media (max-height: 760px){.kp.ledK{grid-auto-rows: 44px}
+#app .rv .rr{min-height: var(--rrh,48px)}
+}
+@media (max-height: 700px){.hv,#app .hNv{font-size: 30px}
+#app.led .sumT{display: grid;grid-template-columns: auto minmax(0,1fr);align-items: center}
+#app.led .sumT .hv{font-size: 22px;text-align: right}
+#app.led .sumT .chg,#app.led #draftNo{display: none}
+.stS{height: 48px;padding: 0}
+.stH{height: 40px}
+}
+.stp > .prog,#app:has(.stp) #prevBtn{display: none}
+#app:has(.stp) .pair.nav{grid-template-columns: minmax(0,1fr)}
+#app:has(.stp) #nextBtn{height: 48px;font-size: 17px}
+#app .pair.three.nav{grid-template-columns: repeat(3,minmax(0,1fr))}
+#app .pair.three.nav button{padding: 0 var(--s1);white-space: nowrap}
+#dates{align-items: flex-end}
+:is(#pop,#dates).bot .popB{overflow-y: auto;overscroll-behavior: contain;margin: 0 calc(-1 * var(--s2));padding: 0 var(--s2)}
+:is(#pop,#dates).bot .menuIn{display: flex;flex-direction: column}
+:is(#pop,#dates).bot .menuIn > *{flex: none}
+:is(#pop,#dates).bot .menuIn > .popB{flex: 0 1 auto;min-height: 0}
+#mg .top{display: flex;gap: 0;align-items: center;height: var(--tap);margin: calc(-1 * var(--s1)) 0 0;padding: 0}
+#mg .top h1{margin: 0;font-size: 20px;line-height: 1.3;font-weight: 750;letter-spacing: -0.02em}
+#mg .bkA{width: 40px;min-width: 40px;height: var(--tap);padding: 0;background: transparent}
+#mg .chips{gap: 0 var(--s1);margin: -4px 0}
+#mg .chip{position: relative;z-index: 0;height: var(--tap);padding: 0 14px;border: 0;background: transparent;font-size: 15px;font-weight: var(--w4)}
+#mg .chip::before{content: "";position: absolute;z-index: -1;inset: 4px 0;border-radius: var(--r1);background: var(--accent-soft)}
+#mg .chip[aria-pressed="true"]{background: transparent;color: var(--onAccent);font-weight: var(--w3)}
+#mg .chip[aria-pressed="true"]::before{background: var(--accent)}
+.mgFoot .one{display: grid}
+.mgBody .ghost.danger{background: transparent !important;color: var(--minus)}
+.dayR .mgB{background: transparent;color: var(--mute);font-weight: var(--w4);padding: 0}
+.dayR .memD{font-size: 15px;font-weight: var(--w3);font-variant-numeric: tabular-nums}
+.yrV{font-size: 34px;font-weight: var(--w1)}
+.yrS{margin-top: 0;font-size: 16px;font-weight: var(--w3)}
+.yrL .v{font-size: 16px;font-weight: var(--w2)}
+.yrL .k{font-weight: var(--w4)}
+.orow .onm,.memT{font-weight: var(--w4)}
+.auth .lockLogo{display: none}
+.auth:has(~ .rows.hide){flex: 1 1 auto;display: flex;flex-direction: column;align-items: center;justify-content: center;gap: var(--s3);padding: 0}
+.auth:has(~ .rows.hide) .lockLogo{display: block}
+.auth:has(~ .rows.hide) .authMsg{margin: 0;text-align: center}
+.auth:not(.hide) ~ .rows.hide ~ .foot{display: none}
+.gbtn > .save{min-width: 176px}
+#app:has(#retryB) .rows{display: none}
+#app:has(#retryB) .foot{display: flex;flex-direction: column;margin: auto 0;gap: var(--s3);align-items: center}
+#app:has(#retryB) .foot > .msg{order: -1;margin: 0;font-size: 16px;font-weight: var(--w4);color: var(--ink)}
+#retryB{width: auto;min-width: 176px}
+#app .top #homeBtn:disabled{display: none}
+#app:has(#againBtn) .top:has(#homeBtn) :is(#chartBtn,#hideBtn){display: grid}
+@media (max-width: 350px){#charts .ctl .rng button{padding: 0 7px;font-size: 13px}
+.knd button{width: 30px}
+.knd svg{width: 20px;height: 20px}
+}
+#dateList{display: block;max-height: min(64dvh,600px);overflow-y: auto;scrollbar-width: none}
+#dateList .dc{display: grid;grid-template-columns: minmax(0,1fr) auto 7.4em;align-items: baseline;align-content: center;column-gap: var(--s1);width: 100%;min-height: 44px;padding: 0 var(--s1);border-radius: var(--r1);background: transparent;box-shadow: none;text-align: left}
+#dateList .d1{font-size: 16px;font-weight: var(--w4)}
+#dateList .dl{font-size: 13px;font-weight: var(--w3);font-variant-numeric: tabular-nums}
+#dateList .am{text-align: right;font-size: 16px;font-weight: var(--w2);font-variant-numeric: tabular-nums}
+#dateList .dc.on{background: var(--accent-soft);color: var(--ink)}
+#dateList .dc.todo .am{color: var(--c-next)}
+#dateList .dc.miss .am{color: var(--minus)}
+.dyr{margin: var(--s1) 0 0;padding: 0 var(--s1);font-size: 13px;line-height: 24px;font-weight: var(--w3);color: var(--mute)}
+@media (prefers-reduced-motion: no-preference){#charts[data-sw="F"] > :not(.top){animation: swF .32s var(--spring) backwards}
+#charts[data-sw="B"] > :not(.top){animation: swB .32s var(--spring) backwards}
+.stL.enter .stR{animation: rise .3s var(--spring) backwards;animation-delay: calc(var(--i,0) * 24ms)}
+.enter .stL1.draw{stroke-dasharray: 1;animation: stDraw .6s var(--spring) both}
+@keyframes stDraw{from{stroke-dashoffset: 1}
+to{stroke-dashoffset: 0}
+}
+.enter .stA,.enter .stD,.enter .stF,.enter .stE{animation: fadeIn .3s ease-out .25s backwards}
+#charts .enter .bar{transform-box: fill-box;animation: stGrow .32s var(--spring) backwards;animation-delay: calc(var(--i,0) * 14ms)}
+@keyframes stGrow{from{opacity: 0;transform: scaleY(.4)}
+}
+.ledP.up{animation: padUp .3s var(--spring) backwards}
+.stR,.stS,.knd button,.stH button,.nts button{transition: transform .35s var(--spring),color .2s,opacity .2s}
+.stR:active,.stS:active,.knd button:active{transform: scale(var(--press));transition: transform .1s ease-out}
+#app .rv .rr.pick > .v{transition: font-size .2s var(--spring)}
+}
+.gTop{display: grid;grid-template-columns: minmax(0,1fr) auto;align-items: baseline;gap: var(--s1);margin: var(--s2) 0 var(--s3)}
+.gTop[hidden]{display: none}
+.gE{font-size: 24px;font-weight: var(--w1);letter-spacing: -.02em}
+.gP{font-size: 16px;font-weight: var(--w2);font-variant-numeric: tabular-nums}
+.gTop i{grid-column: 1 / -1;height: 8px;border-radius: 4px;background: var(--accent-soft);overflow: hidden}
+.gTop i b{display: block;height: 100%;border-radius: 4px;background: var(--accent);transition: width .32s var(--spring)}
+.gU{position: relative}
+.gU span{position: absolute;right: var(--s2);top: 0;line-height: var(--tap);color: var(--mute);font-size: 14px;pointer-events: none}
+.gU .gin{padding-right: 64px}
+.mgV{flex: none;font-size: 16px;font-weight: var(--w2);font-variant-numeric: tabular-nums}
+.dayR .memT{display: grid;gap: 2px}
+.dayR .memT b{font-weight: var(--w3)}
+.dayR .memT .memD{font-size: 13px;font-weight: 500}
+.dN{flex: none;font-size: 16px;font-weight: var(--w2);font-variant-numeric: tabular-nums}
+.dN.off{color: var(--mute)}
+.dayR .mgB.dx{width: 40px;min-width: 40px}
+.dayR .mgB.dx::after{content: "×";font-size: 22px;line-height: 1}
+.dayR:not(:has(.dx)){padding-right: 48px}
+.yrB{display: flex;align-items: flex-end;gap: var(--s1);margin: var(--s1) 0 var(--s3)}
+.yrB button{flex: 1 1 0;display: grid;justify-items: center;gap: 4px;min-height: 48px;padding: 0;border: 0;background: none;color: var(--mute);font: inherit;font-size: 13px;font-weight: var(--w4);font-variant-numeric: tabular-nums}
+.yrB i{width: 100%;max-width: 72px;border-radius: 6px;background: var(--accent-soft)}
+.yrB i.m{background: var(--minus);opacity: .35}
+.yrB [aria-pressed="true"]{color: var(--ink)}
+.yrB [aria-pressed="true"] i{background: var(--accent)}
+.yrB [aria-pressed="true"] i.m{background: var(--minus);opacity: 1}
+.memC{flex: none;font-size: 15px;font-weight: var(--w2);font-variant-numeric: tabular-nums}
+.memC.up{color: var(--up)}
+.memC.down{color: var(--minus)}
+.memI .memD{width: auto;min-width: 96px}
+#pop[data-k="memos"] .memI:first-child{border-top: 0}
+#pop[data-k="hist"] .popB{padding-top: var(--s1)}
+:root[data-dark] :is(input,textarea){color-scheme: dark}
