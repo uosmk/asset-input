@@ -2000,7 +2000,7 @@ if(s0<0||list.indexOf(s0)<0){var best=list[list.length - 1];if(s0>=0){list.forEa
 return selGet();
 }
 var MONTH_L=52;
-function frame(){var p=$('plot');var W=Math.max(240,Math.floor(p.clientWidth)),H=Math.max(150,Math.floor(p.clientHeight));return{W:W,H:H,l:MONTH_L,r:12,t:22,b:24,lab:2};}
+function frame(){var p=$('plot');var W=Math.max(240,Math.floor(p.clientWidth)),H=Math.max(110,Math.floor(p.clientHeight));return{W:W,H:H,l:MONTH_L,r:12,t:22,b:24,lab:2};}
 function gridY(svg,f,ticks,y){
 var g=sv('g',{'class':'grid'},svg);
 ticks.forEach(function(v){var yy=Math.round(y(v))+ 0.5;sv('line',{x1:f.l,x2:f.W - f.r,y1:yy,y2:yy,'class':v===0?'zero':''},g);});
@@ -2579,7 +2579,7 @@ var T=assetTrend(),idx=[],ks=$('keys');ks.textContent='';cardD=null;
 if(T){T.dates.forEach(function(_,i){if(cardData(T,i)){idx.push(i);}});}
 if(!idx.length){plotNote('자산별 기록 없음');ks.appendChild(mixToggle());return;}
 shownT=T;var i=pick(idx),d=cardData(T,i),p=$('plot');cardD=d;$('mix').hidden=true;
-p.textContent='';var W=Math.max(240,Math.floor(p.clientWidth)),H=Math.max(150,Math.min(Math.floor(p.clientHeight),Math.round(W*1.7)));
+p.textContent='';var W=Math.max(240,Math.floor(p.clientWidth)),H=Math.max(110,Math.min(Math.floor(p.clientHeight),Math.round(W*1.7)));
 var c=cardCanvas(W,H,Math.max(2,Math.min(4,window.devicePixelRatio||1)),d,true);c.className='cardC' +(entering?' enter':'');c.style.setProperty('width',W + 'px');c.style.setProperty('height',H + 'px');
 c.setAttribute('role','img');c.setAttribute('aria-label',d.date + ' 자산 구성. ' + d.a.map(function(q){return q.n + ' ' + pct1(q.p);}).join(', '));p.appendChild(c);
 var g=el('span','mixBy picB');var b1=el('button','kb','사진으로 저장');b1.type='button';b1.id='cardSave';b1.setAttribute('aria-label','갤러리에 사진으로 저장');b1.onclick=savePic;g.appendChild(b1);
