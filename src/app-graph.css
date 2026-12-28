@@ -148,7 +148,8 @@
 
 }
 
-.ledH { align-items: end; } .ledH .rvT { justify-content: flex-start; gap: 0; margin: 0 0 -8px -8px; } .ledH .rvT .tbk { margin: 0; } .rv > .ledH { min-height: 0; } #app.led .ledH .rvT { visibility: hidden; height: 16px; min-height: 0; }
+.ledH { align-items: center; padding-top: var(--s1); } .ledH .rvT { justify-content: flex-start; gap: 0; margin: -16px 0 -16px -8px; } .ledH .rvT .tbk { margin: 0; } .rv > .ledH { min-height: 0; } #app.led .ledH .rvT { visibility: hidden; }
+.rv.fitR .rr { min-height: var(--rrh); }
 .rv, .dnl, .rows { scrollbar-width: none; } .rv::-webkit-scrollbar, .dnl::-webkit-scrollbar, .rows::-webkit-scrollbar { display: none; }
 .hA .dnl { scrollbar-width: none; }
 

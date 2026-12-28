@@ -53,3 +53,4 @@
 }
  .mg1 #pvN { justify-content: space-between; }
  .hA .va.zero { color: var(--mute); }
+.mg1 > .dayR, .mg1 > .hsR { position: relative; min-height: 48px; padding: var(--s1) var(--s2); border-top: 0; } .mg1 > .hsR { align-items: center; } .popP + .mg1 { margin-top: var(--s1); }

@@ -1,11 +1,13 @@
 
   /* ---------- 기록 지키기 (화면 43, 서버 22) ----------
      저장 잠시 멈추기 · 백업에서 되살리기 · 표 파일로 받기 · 로그인한 기기 · 최근 문제. 모두 설정에서 열어요 */
+  function grpBox(body) { var g = el('div', 'mg1'); body.appendChild(g); return g; } /* 설정과 같은 흰 묶음 */
+  function goMark(b) { sv('path', { d: 'M6 3.5 10.5 8 6 12.5' }, sv('svg', { viewBox: '0 0 16 16', 'class': 'mr', 'aria-hidden': 'true' }, b)); return b; }
   function openKeep() {
     popOpen('keep', '기록 지키기', function (body) {
-      var v22 = has(D, 'paused'), bk = D.backup, row = function (text, fn, right) { var b = el(fn ? 'button' : 'div', 'mi' + (fn ? '' : ' bkR'), ''); if (fn) { b.type = 'button'; b.onclick = fn; } b.appendChild(el('span', 'mt', text)); if (right !== undefined) { b.appendChild(el('span', 'bkV', right)); } body.appendChild(b); return b; };
+      var g = grpBox(body), v22 = has(D, 'paused'), bk = D.backup, row = function (text, fn, right) { var b = el(fn ? 'button' : 'div', 'mi' + (fn ? '' : ' bkR'), ''); if (fn) { b.type = 'button'; b.onclick = fn; } b.appendChild(el('span', 'mt', text)); if (right !== undefined) { b.appendChild(el('span', 'bkV', right)); } g.appendChild(b); return b; };
       if (bk) { row('드라이브 백업', null, bk.err ? dshort(bk.err) + '부터 안 됨' : bk.last ? dlong(bk.last) : bk.wait ? '한 시간 안에' : '아직 없음').classList.toggle('bad', !!bk.err); }
-      if (v22) { row('백업에서 되살리기', openBoxes); } row('기록을 표 파일로 받기', openCsv); if (v22) { row('최근 문제', openProblems); }
+      if (v22) { goMark(row('백업에서 되살리기', openBoxes)); } goMark(row('기록을 표 파일로 받기', openCsv)); if (v22) { goMark(row('최근 문제', openProblems)); }
       if (v22) { var p = row('저장 잠시 멈추기', function () { pauseSet(p, !D.paused); }); p.id = 'mPause'; p.classList.add('wide'); p.setAttribute('role', 'switch'); p.appendChild(el('span', 'sw')); p.classList.toggle('on', D.paused); p.setAttribute('aria-checked', D.paused ? 'true' : 'false'); }
     });
   }
@@ -24,7 +26,7 @@
       ask(body, 'boxes', { action: 'boxes' }, has(D, 'paused'), openBoxes, function (data) {
         var l = (Array.isArray(data.list) ? data.list : []).filter(function (d) { return YMD.test(d); }); if (!l.length) { return '아직 백업 파일이 없어요'; }
         body.appendChild(el('p', 'popP', '지워진 칸만 채워요. 지금 있는 금액은 바뀌지 않아요'));
-        l.forEach(function (d) { var b = el('button', 'mi', ''); b.type = 'button'; b.appendChild(el('span', 'mt', dlong(d) + ' 백업')); b.onclick = function () { boxLook(d); }; body.appendChild(b); });
+        var g = grpBox(body); l.forEach(function (d) { var b = el('button', 'mi', ''); b.type = 'button'; b.appendChild(el('span', 'mt', dlong(d) + ' 백업')); b.onclick = function () { boxLook(d); }; g.appendChild(goMark(b)); });
       });
     });
   }
@@ -32,7 +34,7 @@
     popOpen('boxes', dlong(day) + ' 백업', function (body, btns) {
       ask(body, 'boxes', { action: 'restore', day: day, dry: true }, true, openBoxes, function (data) {
         var r = data.did || {}, lost = Array.isArray(r.lost) ? r.lost : []; if (!r.cells && !r.keep) { return lost.length ? '채울 빈칸이 없어요. 시트에 줄이 없는 날짜: ' + lost.map(dlong).join(', ') : '지워진 것이 없어요'; }
-        var add = function (n, v) { var d = el('div', 'hsR'); d.appendChild(el('span', 'hsN', n)); d.appendChild(el('span', 'hsV', v)); body.appendChild(d); };
+        var g = grpBox(body), add = function (n, v) { var d = el('div', 'hsR'); d.appendChild(el('span', 'hsN', n)); d.appendChild(el('span', 'hsV', v)); g.appendChild(d); };
         if (r.cells) { add('기록 금액', r.cells + '칸'); add('날짜', r.days.slice(0, 4).map(dlong).join(', ') + (r.days.length > 4 ? ' 외 ' + (r.days.length - 4) + '일' : '')); } if (r.keep) { add('메모·목표·넣은 돈', r.keep + '칸'); } if (lost.length) { add('줄이 없어 못 넣음', lost.map(dlong).join(', ')); }
         var ok = popBtn('되살리기', 'save', function () {
           ok.disabled = true; popSay('시트에 적는 중');
@@ -77,13 +79,13 @@
         if (freshDev.length) { freshDev = []; call({ action: 'seen' }); if (mode === 'home') { var b0 = $('devBtn'); if (b0) { b0.remove(); } } }
         var paint = function (l) {
           body.textContent = ''; if (!l.length) { body.appendChild(el('p', 'popP', '로그인 유지 중인 기기가 없어요')); return; }
-          l.forEach(function (x) {
+          var g = grpBox(body); l.forEach(function (x) {
             var day = function (t) { return dlong(new Date(t + 9 * 3600000).toISOString().slice(0, 10)); }, r = el('div', 'dayR'), n = el('div', 'devT'); n.appendChild(el('b', '', devName(x.dev) + (x.me ? ' (이 기기)' : had.indexOf(x.k) >= 0 ? ' (새로 로그인)' : ''))); n.appendChild(el('span', '', day(x.made) + ' 로그인 · 마지막 ' + day(Math.max(x.used, x.made)))); r.appendChild(n);
             if (!x.me) {
               var kb = popBtn('로그아웃', 'mgB', function () { if (!kb.dataset.armed) { kb.dataset.armed = '1'; kb.textContent = '한 번 더'; return; } kb.disabled = true; call({ action: 'kick', k: x.k }).then(function (res) { if (!res.ok) { kb.disabled = false; popSay(failText(res), 'bad'); return; } buzz(12); paint(res.data.list || []); popSay('그 기기를 로그아웃했어요'); }); });
               kb.setAttribute('aria-label', devName(x.dev) + ' 로그아웃'); r.appendChild(kb);
             }
-            body.appendChild(r);
+            g.appendChild(r);
           });
           body.appendChild(el('p', 'popP devP', '모르는 기기가 있으면 로그아웃하고 구글 비밀번호도 바꿔 주세요'));
           btns.textContent = ''; btns.appendChild(popBtn('모든 기기에서 로그아웃', 'ghost', function () { outAll(popSay); }));
@@ -100,7 +102,7 @@
     popOpen('prob', '최근 문제', function (body) {
       ask(body, 'prob', { action: 'problems' }, has(D, 'paused'), openProblems, function (data) {
         var l = Array.isArray(data.list) ? data.list : []; if (!l.length) { return '문제가 없었어요'; }
-        l.forEach(function (x) { var t = new Date(x.at + 9 * 3600000).toISOString(), r = el('div', 'hsR'); r.appendChild(el('span', 'hsN', dshort(t.slice(0, 10)) + ' ' + t.slice(11, 16))); r.appendChild(el('span', 'hsV', (x.kind === 'server' ? '서버' : probAt(x.where) + ' · ' + x.kind) + (x.ver ? ' · ' + x.ver : ''))); body.appendChild(r); });
+        var g = grpBox(body); l.forEach(function (x) { var t = new Date(x.at + 9 * 3600000).toISOString(), r = el('div', 'hsR'); r.appendChild(el('span', 'hsN', dshort(t.slice(0, 10)) + ' ' + t.slice(11, 16))); r.appendChild(el('span', 'hsV', (x.kind === 'server' ? '서버' : probAt(x.where) + ' · ' + x.kind) + (x.ver ? ' · ' + x.ver : ''))); g.appendChild(r); });
       });
     });
   }

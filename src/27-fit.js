@@ -20,8 +20,12 @@
   window.addEventListener('unhandledrejection', function (e) { errSend(e && e.reason && e.reason.name ? e.reason.name : 'Rejection'); });
 
   /* B2 글자를 크게 쓰는 폰: 입력 화면이 넘치면 여백부터, 그래도 넘치면 한글 읽기 줄을 줄여요 */
+  function fitRows(b) { /* 입력장: 열 개 남짓까지는 메모 줄까지 한 화면에 들어오게 줄 높이를 48까지 줄여요 */
+    b.classList.remove('fitR'); var l = b.querySelectorAll('.rr'), h = b.querySelector('.ledH'); if (!l.length || !b.clientHeight || b.scrollHeight <= b.clientHeight + 1) { return; }
+    b.style.setProperty('--rrh', Math.max(48, Math.floor((b.clientHeight - (h ? h.offsetHeight : 0)) / l.length)) + 'px'); b.classList.add('fitR');
+  }
   function fitList() { /* 화면 41: 자산이 많아 한 화면을 넘으면 두 칸으로. 줄 높이(48)는 지켜요 */
-    [].forEach.call($('rows').querySelectorAll('.dn .dnl, .rv'), function (b) { b.classList.remove('two'); if (b.classList.contains('rv')) { return; } if (b.parentNode.classList.contains('hA')) { b.classList.add('two'); fitNames(b); return; } if (b.querySelectorAll('.rowB, .rr:not(.memo)').length > 5 && b.scrollHeight > b.clientHeight + 1) { b.classList.add('two'); fitNames(b); } });
+    [].forEach.call($('rows').querySelectorAll('.dn .dnl, .rv'), function (b) { b.classList.remove('two'); if (b.classList.contains('rv')) { fitRows(b); return; } if (b.parentNode.classList.contains('hA')) { b.classList.add('two'); fitNames(b); return; } if (b.querySelectorAll('.rowB, .rr:not(.memo)').length > 5 && b.scrollHeight > b.clientHeight + 1) { b.classList.add('two'); fitNames(b); } });
   }
   window.addEventListener('resize', fitList);
   function fitScreen() {
