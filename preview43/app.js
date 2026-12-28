@@ -2439,21 +2439,11 @@ if(entering&&bar.style){bar.style.setProperty('--i',String(Math.max(0,idx.indexO
 var ya=avg===null?0:Math.round(y(avg))+ 0.5;
 if(avg!==null){sv('line',{x1:f.l,x2:f.W - f.r,y1:ya,y2:ya,'class':'ref'},svg);}
 labelsY(svg,f,ticks,y);
-if(avg!==null){(function(){
-var lw=84,spots=[[1,-1],[0,-1],[1,1],[0,1]].map(function(c){
-var x1=c[0]?f.W - f.r - lw:f.l + 4,tyy=c[1]<0?ya - 5:ya + 13;
-if(tyy<f.t + 10||tyy>f.H - f.b - 2){return{c:c,x1:x1,y:tyy,hit:1e9};}
-var hit=0;idx.forEach(function(k){var cx=xc(k);if(cx + bw / 2<x1||cx - bw / 2>x1 + lw){return;}var a=Math.min(y0,y(val(k))),b=Math.max(y0,y(val(k)));if(b>=tyy - 12&&a<=tyy + 2){hit++;}});
-return{c:c,x1:x1,y:tyy,hit:hit};
-});
-var bst=spots.reduce(function(b,q){return q.hit<b.hit?q:b;},spots[0]);
-sv('text',{x:bst.c[0]?f.W - f.r - 2:f.l + 6,y:bst.y,'text-anchor':bst.c[0]?'end':'start','class':'refT halo'},svg).textContent=(T.t[last]- T.t[from]>330*86400000?'1년 평균 ':'평균 ')+ vSH(avg);
-})();}
 var sv0=val(i),real=monReal(T,i);
 drawTip(svg,f,xc(i),Math.min(y(sv0),y0),dlong(T.dates[i])+ estTag(i),sv0===0?'변화 없음':vSH(sv0));
 var k2=$('keys');k2.textContent='';k2.appendChild(monToggle());
 if(idx.some(function(q){return T.est[q];})){k2.appendChild(key('sq','est','예정'));}
-setHero(dlong(T.dates[i])+ estTag(i),real===0?'±0':vS(real),monSub(T,i));
+setHero(dlong(T.dates[i])+ estTag(i),real===0?'±0':vS(real),[avg===null?'':(T.t[last]- T.t[from]>330*86400000?'1년 평균 ':'평균 ')+ vSH(avg)].concat(monSub(T,i)));
 table('순자산 변화',['날짜','실제 변화','한 달 기준'],idx.map(function(k){return[dlong(T.dates[k])+ estTag(k),vS(monReal(T,k)),vS(T.month[k])];}));
 monFacts(T,idx);
 return idx;
@@ -4793,7 +4783,9 @@ var ev=T.evs.map(function(e){return{n:e.n,x:x(e.t),y:y(T.net[T.t.indexOf(e.t)]),
 svg.setAttribute('aria-label',svg.getAttribute('aria-label')+ '. 앞날의 일: ' + T.evs.map(function(e){return e.n + ' ' + dlong(new Date(e.t).toISOString().slice(0,10));}).join(', '));if(!ev.length){return;}
 var g=sv('g',{'class':'futF'},svg),last=-99;ev.forEach(function(e){if(e.x - last>=9||e.on){sv('circle',{cx:e.x.toFixed(1),cy:e.y.toFixed(1),r:4.5,'class':'futT' +(e.on?' on':'')},g);last=e.x;}});
 var o=ev.filter(function(e){return e.on;})[0]||ev[0],tx=o.on?o.n:o.n +(ev.length>1?' 외 ' +(ev.length - 1):''),w=tw(tx,12),ty=o.y + 24;if(ty>f.H - f.b - 4){ty=o.y - 14;}
-sv('text',{x:Math.max(f.l,Math.min(o.x - 4,f.W - w - 4)).toFixed(1),y:ty.toFixed(1),'text-anchor':'start','class':'evT halo' +(o.on?' on':'')},g).textContent=tx;
+var tx0=Math.max(f.l,Math.min(o.x - 4,f.W - w - 4)),cx=x(T.t[sel]);
+if(!o.on&&cx>tx0 - 6&&cx<tx0 + w + 6){if(cx + 6 + w>f.W - 2){tx=o.n;w=tw(tx,12);}tx0=Math.max(cx + 6,Math.min(o.x - 4,f.W - w - 2));if(tx0 + w>f.W){return;}}
+sv('text',{x:tx0.toFixed(1),y:ty.toFixed(1),'text-anchor':'start','class':'evT halo' +(o.on?' on':'')},g).textContent=tx;
 }
 function futCtl(){
 if(!futBox){
@@ -4822,7 +4814,7 @@ var ya=yearAgo(T.last,trend.net,trend),from=ya>=0?ya:T.rec[0],d=T.net[T.last]- T
 if(T.gl===null){add('목표','정하기',openGoal,'목표 금액 정하기');}
 else if(T.S.net>=T.gl){add('목표 ' + vH(T.gl),'이뤘어요',openGoal,'목표를 이뤘어요. 새 목표 정하기');}
 else{add('목표 ' + vH(T.gl),T.hit0===null?'30년 넘게 걸려요':futYm(T.hit0)+ '쯤',function(){if(tlT.hit0===null){openGoal();return;}tlTo(tlNear(tlT,Math.min(tlT.t1,nth1(tlT.hit0,1))));},'목표에 닿는 때로 가기');}
-if(T.rec.length>1){add(ya>=0?'지난 1년':'처음부터',vSH(d),function(){cmpPre=ya>=0?'12':'all';goPlace('cmp');},'왜 달라졌는지 분석 보기');}
+if(T.rec.length>1){add(ya>=0?'지난 1년':'처음부터',vSH(d),function(){cmpPre=ya>=0?'12':'all';goPlace('cmp');},'무엇이 달라졌는지 분석 보기');}
 }
 (function(){
 var c=$('charts'),p=$('plot'),hold=0,st=null;

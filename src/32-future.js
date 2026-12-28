@@ -201,7 +201,9 @@
     svg.setAttribute('aria-label', svg.getAttribute('aria-label') + '. 앞날의 일: ' + T.evs.map(function (e) { return e.n + ' ' + dlong(new Date(e.t).toISOString().slice(0, 10)); }).join(', ')); if (!ev.length) { return; }
     var g = sv('g', { 'class': 'futF' }, svg), last = -99; ev.forEach(function (e) { if (e.x - last >= 9 || e.on) { sv('circle', { cx: e.x.toFixed(1), cy: e.y.toFixed(1), r: 4.5, 'class': 'futT' + (e.on ? ' on' : '') }, g); last = e.x; } });
     var o = ev.filter(function (e) { return e.on; })[0] || ev[0], tx = o.on ? o.n : o.n + (ev.length > 1 ? ' 외 ' + (ev.length - 1) : ''), w = tw(tx, 12), ty = o.y + 24; if (ty > f.H - f.b - 4) { ty = o.y - 14; }
-    sv('text', { x: Math.max(f.l, Math.min(o.x - 4, f.W - w - 4)).toFixed(1), y: ty.toFixed(1), 'text-anchor': 'start', 'class': 'evT halo' + (o.on ? ' on' : '') }, g).textContent = tx;
+    var tx0 = Math.max(f.l, Math.min(o.x - 4, f.W - w - 4)), cx = x(T.t[sel]); /* 짚은 날의 세로선과 겹치면 그 오른쪽에 짧게, 그래도 안 되면 이름은 쉬어요 */
+    if (!o.on && cx > tx0 - 6 && cx < tx0 + w + 6) { if (cx + 6 + w > f.W - 2) { tx = o.n; w = tw(tx, 12); } tx0 = Math.max(cx + 6, Math.min(o.x - 4, f.W - w - 2)); if (tx0 + w > f.W) { return; } }
+    sv('text', { x: tx0.toFixed(1), y: ty.toFixed(1), 'text-anchor': 'start', 'class': 'evT halo' + (o.on ? ' on' : '') }, g).textContent = tx;
   }
   /* 그래프 아래 두 줄 자리. 지난 기록을 볼 때는 '목표'와 '지난 1년', 앞날을 볼 때는 '매달 넣는 돈'과 '비트코인 값'. 자리가 늘 같아서 그래프가 흔들리지 않아요 */
   function futCtl() {
@@ -231,7 +233,7 @@
     if (T.gl === null) { add('목표', '정하기', openGoal, '목표 금액 정하기'); }
     else if (T.S.net >= T.gl) { add('목표 ' + vH(T.gl), '이뤘어요', openGoal, '목표를 이뤘어요. 새 목표 정하기'); }
     else { add('목표 ' + vH(T.gl), T.hit0 === null ? '30년 넘게 걸려요' : futYm(T.hit0) + '쯤', function () { if (tlT.hit0 === null) { openGoal(); return; } tlTo(tlNear(tlT, Math.min(tlT.t1, nth1(tlT.hit0, 1)))); }, '목표에 닿는 때로 가기'); }
-    if (T.rec.length > 1) { add(ya >= 0 ? '지난 1년' : '처음부터', vSH(d), function () { cmpPre = ya >= 0 ? '12' : 'all'; goPlace('cmp'); }, '왜 달라졌는지 분석 보기'); }
+    if (T.rec.length > 1) { add(ya >= 0 ? '지난 1년' : '처음부터', vSH(d), function () { cmpPre = ya >= 0 ? '12' : 'all'; goPlace('cmp'); }, '무엇이 달라졌는지 분석 보기'); }
   }
   /* 손가락. 이 그래프에서만 아래의 예전 짚기보다 먼저 받아요 */
   (function () {
