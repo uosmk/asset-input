@@ -2175,6 +2175,7 @@ return{dates:ops.map(function(o){return o.date;}),t:ops.map(function(o){return m
 }
 function oneRoi(name,i0,i1){
 var k=-1,a=null;allA().forEach(function(x,j){if(x.name===name&&k<0){k=j;a=x;}});if(!a||kindOf(a).all){return null;}
+var told=isWild(a)||a.monthly>0||(a.mons||[]).some(function(m){return m[1]>0;})||Object.keys(FL).some(function(d){return has(FL[d],name);});if(!told){return null;}
 var ops=recOps(),L=[];for(var j=i0 + 1;j<=i1;j++){var p=num(valsOf(ops[j - 1])[k]),v=num(valsOf(ops[j])[k]);if(p===null&&v===null){continue;}if(!L.length&&!(p>0)&&v===null){continue;}L.push({p:p,v:v,f:flowOf(a,p,v,ops[j - 1].date,ops[j].date)});}
 return RULES.roi(L);
 }
@@ -4514,7 +4515,7 @@ if(mgErrs.name){name.setAttribute('aria-invalid','true');}
 name.setAttribute('aria-describedby',F.err.id);return name;
 }
 function fCat(body,was){
-var cats=mgCats(),C=field(body,'분류','','cat');if(was&&cats.indexOf(was)<0){cats=[was].concat(cats);}
+var cats=mgCats(),C=field(body,'분류','','cat');if(was){cats=cats.filter(function(c){return catDebt(c)===catDebt(was);}); if(cats.indexOf(was)<0){cats=[was].concat(cats);}}
 C.f.appendChild(chips('분류',cats.map(function(c){return{v:c,t:c};}),mgForm.cat,function(v){mgForm.cat=v;delete mgErrs.cat;mgRender(false);var p=body.querySelector('[aria-label="분류"] [aria-pressed="true"]');if(p){p.focus();}}));
 if(was&&mgForm.cat!==was){C.f.appendChild(el('p','fh','지난 그래프도 새 분류로 바뀌어요'));}
 if(!was&&catDebt(mgForm.cat)){C.f.appendChild(el('p','fh','남은 빚을 그대로 적으면 순자산에서 빠져요'));}
