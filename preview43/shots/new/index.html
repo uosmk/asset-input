@@ -13,13 +13,13 @@
 <link rel="icon" href="../../../icons/favicon-48-v21.png">
 <link rel="apple-touch-icon" href="../../../icons/apple-touch-icon-v21.png">
 <link rel="stylesheet" href="../../../fonts/pretendard.css">
-<link rel="stylesheet" href="app.css?v=1798459843.3af9d8">
-<script src="pvinit.js?v=1798459843.3af9d8"></script>
-<script src="theme.js?v=1798459843.3af9d8"></script>
-<script src="config.js?v=1798459843.3af9d8"></script>
-<script src="demo.js?v=1798459843.3af9d8"></script>
-<script src="lock.js?v=1798459843.3af9d8" defer></script>
-<script src="app.js?v=1798459843.3af9d8" defer></script>
+<link rel="stylesheet" href="app.css?v=1798460352.a81656">
+<script src="pvinit.js?v=1798460352.a81656"></script>
+<script src="theme.js?v=1798460352.a81656"></script>
+<script src="config.js?v=1798460352.a81656"></script>
+<script src="demo.js?v=1798460352.a81656"></script>
+<script src="lock.js?v=1798460352.a81656" defer></script>
+<script src="app.js?v=1798460352.a81656" defer></script>
 </head>
 <body>
 <main class="app" id="app">
@@ -69,7 +69,7 @@
 </section>
 <section class="menu hide" id="goalBox" role="dialog" aria-modal="true" aria-labelledby="goalT">
   <div class="menuIn">
-    <div class="menuHead"><h2 id="goalT">목표</h2><button type="button" class="xB" id="goalNo" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="menuHead"><button type="button" class="xB bkB" id="goalUp" aria-label="메뉴로" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="goalT">목표</h2><button type="button" class="xB" id="goalNo" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="gTop" id="goalTop" hidden><span class="gE" id="goalEta"></span><span class="gP" id="goalPct"></span><i><b></b></i></div>
     <label class="glab" for="goalIn">순자산 목표</label>
     <div class="gU"><input class="gin" id="goalIn" type="text" inputmode="numeric" autocomplete="off" maxlength="12" aria-describedby="goalHint"><span>만 원</span></div>
@@ -92,7 +92,7 @@
 <section class="menu hide" id="pop" role="dialog" aria-modal="true" aria-labelledby="popT">
   <div class="menuIn">
     <i class="grab" aria-hidden="true"></i>
-    <div class="menuHead"><h2 id="popT"></h2><button type="button" class="xB" id="popClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="menuHead"><button type="button" class="xB bkB" id="popUp" aria-label="메뉴로" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="popT"></h2><button type="button" class="xB" id="popClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="popB" id="popBody"></div>
     <p class="msg" id="popMsg" role="status" aria-live="polite"></p>
     <div id="popBtns"></div>

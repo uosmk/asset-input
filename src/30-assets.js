@@ -73,15 +73,16 @@
   function mgBack() { if (mgView === 'check') { mgView = mgForm && mgForm.edit ? 'edit' : 'add'; } else { mgLeft = mgForm; mgView = 'list'; } mgEndFor = ''; guardLater(); mgRender(true); }
   function openMg() {
     if (!D || mgOpen || lockMode || !mgM()) { if (D && !mgM()) { say('서버를 새 버전으로 올리면 자산을 더하고 뺄 수 있어요', 'warn'); } return; }
-    mgOpen = true; mgView = 'list'; mgEndFor = ''; mgCancelArmed = false; mgBusy = false; mgForm = null;
+    mgOpen = true; mgVia = viaTake(); mgView = 'list'; mgEndFor = ''; mgCancelArmed = false; mgBusy = false; mgForm = null;
     mgSay(''); mgToast('');
     unshut('mg'); $('app').setAttribute('aria-hidden', 'true');
     guardLater();
     mgRender(false);
     $('mgClose').focus();
   }
+  function mgOut() { var v = mgVia; closeMg(); viaBack(v); }
   function closeMg() {
-    if (!mgOpen) { return; }
+    if (!mgOpen) { return; } mgVia = '';
     if (mgView !== 'list') { mgLeft = mgForm; } mgOpen = false; mgBusy = false; guardLater();
     shut('mg'); if (!lockMode) { $('app').removeAttribute('aria-hidden'); }
     $('menuBtn').focus();
@@ -374,6 +375,6 @@
     btns.appendChild(row);
     if (focus) { go.focus(); }
   }
-  $('mgClose').onclick = function () { if (mgBusy) { return; } if (mgView === 'list') { closeMg(false); } else if (mgEndFor && mgView === 'edit') { mgEndFor = ''; mgSay(''); mgRender(true); } else { mgBack(); } }; /* 머리의 ‹ 하나로 한 겹씩 */
-  document.addEventListener('keydown', function (e) { if (mgOpen && !lockMode && e.key === 'Escape') { if (mgView !== 'list') { mgBack(); } else { closeMg(false); } } });
+  $('mgClose').onclick = function () { if (mgBusy) { return; } if (mgView === 'list') { mgOut(); } else if (mgEndFor && mgView === 'edit') { mgEndFor = ''; mgSay(''); mgRender(true); } else { mgBack(); } }; /* 머리의 ‹ 하나로 한 겹씩 */
+  document.addEventListener('keydown', function (e) { if (mgOpen && !lockMode && e.key === 'Escape') { if (mgView !== 'list') { mgBack(); } else { mgOut(); } } });
 

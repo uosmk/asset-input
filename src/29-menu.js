@@ -37,8 +37,14 @@
   $('mSet').onclick = function () { buzz(4); menuPage('set', 'mBack'); };
   function menuUp() { if (menuP === 'out') { menuPage('set', 'mAway'); } else { menuPage('main', 'mSet'); } }
   $('mBack').onclick = menuUp; $('mAway').onclick = function () { buzz(4); menuPage('out', 'mBack'); };
-  $('mGoal').onclick = function () { closeMenu(); openGoal(); }; $('mDays').onclick = function () { closeMenu(); openDays(); };
+  $('mGoal').onclick = function () { fromMenu(openGoal, 'main'); }; $('mDays').onclick = function () { fromMenu(openDays, 'main'); };
+  /* 메뉴에서 연 창은 ‹ 와 뒤로 가기로 메뉴에 돌아와요(온 길로). ✕는 바로 홈 */
+  var VIA = '', popVia = '', goalVia = '', mgVia = '';
+  function fromMenu(fn, page) { closeMenu(); VIA = page; fn(); VIA = ''; }
+  function viaTake() { var v = VIA; VIA = ''; return v; }
+  function viaBack(v) { if (v && D && !lockMode) { openMenu(); if (v === 'set') { menuPage('set'); } } }
   function openMenu() {
+    VIA = '';
     if (lockMode) { return; }
     menuOpen = true; outAllArmed = false; outArmed = false; updArmed = false; wipeArmed = false; offAsk = false; menuPage('main');
     unshut('menu'); guardLater();
@@ -81,13 +87,13 @@
   $('mClose').onclick = function () { closeMenu(); $('menuBtn').focus(); };
   $('menu').addEventListener('click', function (e) { if (e.target === $('menu')) { closeMenu(); } });
   document.addEventListener('keydown', function (e) { if (menuOpen && e.key === 'Escape') { if (menuP !== 'main') { menuUp(); return; } closeMenu(); $('menuBtn').focus(); } });
-  $('mAssets').onclick = function () { closeMenu(); openMg(); };
-  $('mOrder').onclick = function () { closeMenu(); openOrder(); };
-  $('mYear').onclick = function () { closeMenu(); openYear(); };
-  $('mMemos').onclick = function () { closeMenu(); openMemos(); };
-  $('mHist').onclick = function () { closeMenu(); openHist(); };
-  $('mBk').onclick = function () { closeMenu(); openKeep(); };
-  $('mDev').onclick = function () { closeMenu(); openDevices(); };
+  $('mAssets').onclick = function () { fromMenu(openMg, 'main'); };
+  $('mOrder').onclick = function () { fromMenu(openOrder, 'main'); };
+  $('mYear').onclick = function () { fromMenu(openYear, 'main'); };
+  $('mMemos').onclick = function () { fromMenu(openMemos, 'main'); };
+  $('mHist').onclick = function () { fromMenu(openHist, 'main'); };
+  $('mBk').onclick = function () { fromMenu(openKeep, 'set'); };
+  $('mDev').onclick = function () { fromMenu(openDevices, 'set'); };
   $('mSkip').onclick = function () { var on = !skipOn(); prefSet('asset.skip', on ? null : 'off'); fillMenu(); buzz(8); if (stage === 'step') { showStep(at); } };
   /* 화면 30 메모 모아 보기: 최근 것부터. 누르면 그날 기록으로 */
   function openMemos() {

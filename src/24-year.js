@@ -60,6 +60,6 @@
       });
     };
     if (trend) { go(); return; }
-    getTrend().then(go);
+    var v = VIA; getTrend().then(function () { VIA = v; go(); VIA = ''; });
   }
 

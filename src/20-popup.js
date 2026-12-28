@@ -11,7 +11,7 @@
   var popKind = '', popKey = '', popBack = null, popUnder = null;
   function popSay(t, kind) { var m = $('popMsg'); m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = t || ''; }
   function popOpen(kind, title, build) {
-    if (popKind) { popClose(true); } byeNow('pop');
+    var pv = popKind ? popVia : viaTake(); if (popKind) { popClose(true); } byeNow('pop'); popVia = pv; $('popUp').hidden = !pv; $('popUp').setAttribute('aria-label', pv === 'set' ? '설정으로' : '메뉴로');
     popKind = kind; popBack = document.activeElement || null;
     popUnder = chartsOpen ? $('charts') : $('app');
     $('popT').textContent = title; $('popBody').textContent = ''; $('popBtns').textContent = ''; popSay('');
@@ -51,13 +51,14 @@
   })();
   function popClose(quiet) {
     if (!popKind) { return; }
-    popKind = ''; guardLater(); shut('pop', function () { $('popBody').textContent = ''; $('popBtns').textContent = ''; }, quiet);
+    popKind = ''; popVia = ''; guardLater(); shut('pop', function () { $('popBody').textContent = ''; $('popBtns').textContent = ''; }, quiet);
     if (popUnder && !lockMode) { popUnder.removeAttribute('aria-hidden'); } popUnder = null;
     var to = popBack; popBack = null;
     if (!quiet && to && to.focus && to.isConnected !== false && to.offsetParent !== null) { try { to.focus(); } catch (x) {} }
   }
   function popLeave() { if (popKind) { leftKeep(popKey, $('popBody')); } popClose(); } /* 확인하지 않고 닫을 때(✕·바깥·끌어내리기·뒤로 가기): 적던 글자는 다음에 열 때까지 남겨요 */
-  $('popClose').onclick = popLeave;
+  function popBackTo() { var v = popVia; popLeave(); viaBack(v); }
+  $('popClose').onclick = popLeave; $('popUp').onclick = popBackTo;
   $('pop').addEventListener('click', function (e) { if (e.target === $('pop')) { popLeave(); } });
   document.addEventListener('keydown', function (e) { if (popKind && e.key === 'Escape') { e.stopPropagation(); popClose(); } }, true);
   function popBtn(text, cls, fn) { var b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; }

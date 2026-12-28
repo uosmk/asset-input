@@ -5,7 +5,7 @@
   function goalSay(t, kind) { var m = $('goalMsg'); m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = t || ''; }
   function openGoal() {
     if (!D || goalOpen) { return; }
-    goalOpen = true; guardLater(); goalBusy = false; goalClrArmed = false; goalBack = document.activeElement || null;
+    goalOpen = true; goalVia = viaTake(); $('goalUp').hidden = !goalVia; guardLater(); goalBusy = false; goalClrArmed = false; goalBack = document.activeElement || null;
     var gl = goalNow();
     $('goalIn').value = gl === null ? '' : String(Math.round(gl / 10000));
     $('planF').classList.toggle('hide', !has(D, 'plan')); $('planIn').value = planNow() === null ? '' : String(Math.round(planNow() / 10000)); $('planIn').placeholder = trend && futLast() >= 0 ? (futNet = true, String(futMon0() / 1e4)) : ''; futNet = false; /* 비워 두면 매달 넣는 돈(흐린 숫자)으로. 서버 22부터 */
@@ -16,7 +16,7 @@
   }
   function closeGoal() {
     if (!goalOpen) { return; }
-    goalOpen = false; guardLater(); shut('goalBox'); $('charts').removeAttribute('aria-hidden');
+    goalOpen = false; goalVia = ''; guardLater(); shut('goalBox'); $('charts').removeAttribute('aria-hidden');
     var to = goalBack; goalBack = null; if (to && to.focus && to.offsetParent !== null) { try { to.focus(); } catch (x) {} } else { $('plot').focus(); }
   }
   function goalVal(id) { /* 만 원 단위 숫자만. 1만 원 ~ 10억 만 원(10조 원) */
@@ -58,6 +58,7 @@
     goalSend(null);
   };
   function leaveGoal() { leftKeep('goal', $('goalBox')); closeGoal(); }
-  $('goalNo').onclick = leaveGoal;
+  function goalBackTo() { var v = goalVia; leaveGoal(); viaBack(v); }
+  $('goalNo').onclick = leaveGoal; $('goalUp').onclick = goalBackTo;
   document.addEventListener('keydown', function (e) { if (goalOpen && e.key === 'Escape') { e.stopPropagation(); leaveGoal(); } }, true);
 
