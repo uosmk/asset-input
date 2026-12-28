@@ -1664,7 +1664,7 @@ to{opacity: 1;transform: none}
 #stTag.est,.dday[data-s="est"]{color: var(--c-next)}
 #app .top .tool.ico,#charts .tool.ico{background: transparent;width: 40px;min-width: 40px;height: var(--tap);padding: 0}
 #app .top .tool.ico:disabled{opacity: .35}
-#app .top .bkA,#charts .bkA{margin-left: -12px;margin-right: 0}
+#app .top .bkA,#charts .bkA,#mg .bkA{margin-left: -12px;margin-right: 0}
 .bkA svg{width: 24px;height: 24px;fill: none;stroke: currentColor;stroke-width: 2.2;stroke-linecap: round;stroke-linejoin: round}
 #app .top #homeBtn{display: none}
 #app:has(.rv,.stp) .top #homeBtn{display: grid;place-items: center}
@@ -1896,17 +1896,21 @@ to{opacity: 1;transform: none}
 .yrL .k{font-weight: var(--w4)}
 .orow .onm,.memT{font-weight: var(--w4)}
 .auth .lockLogo{display: none}
-.auth:has(+ .rows.hide){flex: 1 1 auto;display: flex;flex-direction: column;align-items: center;justify-content: center;gap: var(--s3);padding: 0}
-.auth:has(+ .rows.hide) .lockLogo{display: block}
-.auth:has(+ .rows.hide) .authMsg{margin: 0;text-align: center}
-.auth:not(.hide) + .rows.hide + .foot{display: none}
+.auth:has(~ .rows.hide){flex: 1 1 auto;display: flex;flex-direction: column;align-items: center;justify-content: center;gap: var(--s3);padding: 0}
+.auth:has(~ .rows.hide) .lockLogo{display: block}
+.auth:has(~ .rows.hide) .authMsg{margin: 0;text-align: center}
+.auth:not(.hide) ~ .rows.hide ~ .foot{display: none}
 .gbtn > .save{min-width: 176px}
 #app:has(#retryB) .rows{display: none}
 #app:has(#retryB) .foot{display: flex;flex-direction: column;margin: auto 0;gap: var(--s3);align-items: center}
 #app:has(#retryB) .foot > .msg{order: -1;margin: 0;font-size: 16px;font-weight: var(--w4);color: var(--ink)}
-#retryB{width: auto;min-width: 176px;background: var(--accent);color: var(--onAccent)}
+#retryB{width: auto;min-width: 176px}
 #app .top #homeBtn:disabled{display: none}
 #app:has(#againBtn) .top #chartBtn{display: grid}
+@media (max-width: 350px){#charts .ctl .rng button{padding: 0 7px;font-size: 13px}
+.knd button{width: 30px}
+.knd svg{width: 20px;height: 20px}
+}
 #dateList{display: block;max-height: min(64dvh,600px);overflow-y: auto;scrollbar-width: none}
 #dateList .dc{display: grid;grid-template-columns: minmax(0,1fr) auto 7.4em;align-items: baseline;align-content: center;column-gap: var(--s1);width: 100%;min-height: 44px;padding: 0 var(--s1);border-radius: var(--r1);background: transparent;box-shadow: none;text-align: left}
 #dateList .d1{font-size: 16px;font-weight: var(--w4)}

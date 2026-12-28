@@ -33,7 +33,7 @@
   function setD(data) { D = data; $('menuBtn').classList.toggle('bk', !!(data.backup && data.backup.err)); FLOW.take(data); PREFS.take(data); setTrend(data); remember(data); } /* 자료를 바꾸는 곳은 모두 여기로 */
   function loading(t) { mode = 'load'; stage = ''; $('rows').classList.remove('hide'); $('rows').textContent = ''; $('rows').appendChild(el('div', 'loading', t)); $('btns').textContent = ''; }
   function retryBtn() {
-    var b = el('button', 'ghost wide', '다시 불러오기'); b.type = 'button'; b.id = 'retryB'; b.onclick = load;
+    var b = el('button', 'save', '다시 불러오기'); b.type = 'button'; b.id = 'retryB'; b.onclick = load;
     $('btns').textContent = ''; $('btns').appendChild(b);
   }
   /* 화면 28 바로 열기(사용자 12-16 "앱을 킬때마다 불러오는게 너무 느려. 바로 화면이 나오도록 개선하자"):

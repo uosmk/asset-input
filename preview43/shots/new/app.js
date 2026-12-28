@@ -616,7 +616,7 @@ d.options.sort(function(a,b){return a.date<b.date?-1:1;});return d;
 function setD(data){D=data;$('menuBtn').classList.toggle('bk',!!(data.backup&&data.backup.err));FLOW.take(data);PREFS.take(data);setTrend(data);remember(data);}
 function loading(t){mode='load';stage='';$('rows').classList.remove('hide');$('rows').textContent='';$('rows').appendChild(el('div','loading',t));$('btns').textContent='';}
 function retryBtn(){
-var b=el('button','ghost wide','다시 불러오기');b.type='button';b.id='retryB';b.onclick=load;
+var b=el('button','save','다시 불러오기');b.type='button';b.id='retryB';b.onclick=load;
 $('btns').textContent='';$('btns').appendChild(b);
 }
 var LP=null,pendFresh=null,pendTm=0,keepCarry=null,WAIT_NOTE='새 값 받는 중',SAVE_WAIT='새 값을 받으면 바로 저장해요';
