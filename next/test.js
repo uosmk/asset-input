@@ -42,6 +42,18 @@ test('동전: 자산 수만큼, 누르면 그 자산', async () => {
   const w = n => parseFloat(c().find(x => x.getAttribute('aria-label').startsWith(n)).style.width), b1 = w('비트코인'); ok('비트코인이 가장 큼', b1 === Math.max(...c().map(x => parseFloat(x.style.width))), b1); ok('누르는 크기 48 이상', c().every(x => parseFloat(x.style.width) >= 48), 0); ok('사진 저장 버튼 그대로', !!a.$('cardSave'), 0);
   for (let i = 0; i < 8; i++) { a.tap('#stepPrev'); await a.wait(20); } ok('지난 날은 도약계좌가 작음', w('도약') < 100 && c().length <= 7, w('도약')); c().find(x => /도약/.test(x.textContent)).dispatchEvent(new a.w.MouseEvent('click', { bubbles: true, detail: 0 })); await a.wait(60); ok('그 자산 그래프', a.text('#whatT') === '도약계좌', a.text('#whatT')); ok('오류 없음', !a.errs.length, a.errs); a.close();
 });
+test('손맛: 빠르게 여러 번, 끊긴 터치, 움직이는 중 다시 잡기', async () => {
+  const move = w => { size(w); w.matchMedia = () => ({ matches: false, addEventListener() {}, addListener() {} }); };
+  const a = await home('', { before: move }); await live(a); await charts(a); const h = () => a.text('#hL');
+  for (let i = 0; i < 12; i++) { a.tap('#stepNext'); } await a.wait(700); ok('빨리 눌러도 앞날에 섬', /예상/.test(h()) && !a.$('futC').hidden, h());
+  for (let i = 0; i < 40; i++) { a.tap('#stepPrev'); } await a.wait(700); ok('빨리 눌러도 기록에 섬', !/예상/.test(h()) && a.$('futC').hidden, h());
+  a.tap('#stepNext'); a.tap('[data-v="mix"]'); await a.wait(700); ok('밀리는 중 다른 탭', a.$('futC').hidden && !/예상/.test(h()), h());
+  a.tap(a.by('.kb', '동전')); await a.wait(1500); const box = a.w.document.querySelector('.coins'), c = [...box.querySelectorAll('.coin')], pos = n => (/translate\(([-\d.]+)px,\s*([-\d.]+)px/.exec(n.style.transform) || []).slice(1).map(Number);
+  const pe = (t, n, x, y) => { const e = new a.w.MouseEvent(t, { bubbles: true, cancelable: true, clientX: x, clientY: y }); Object.defineProperty(e, 'isPrimary', { value: true }); Object.defineProperty(e, 'pointerId', { value: 1 }); n.dispatchEvent(e); };
+  const all = () => c.every(n => { const p = pos(n), d = parseFloat(n.style.width); return p[0] > -3 && p[1] > -3 && p[0] + d < 331 && p[1] + d < 303; }); ok('동전이 칸 안에 멈춤', all(), c.map(pos));
+  const n = c[0], p0 = pos(n); pe('pointerdown', n, 100, 100); pe('pointermove', box, 130, 60); await a.wait(60); pe('pointercancel', box, 130, 60); await a.wait(1200); ok('끊긴 터치 뒤에도 칸 안', all() && a.text('#whatT') !== '비트코인', c.map(pos));
+  pe('pointerdown', n, 100, 100); pe('pointermove', box, 160, 40); await a.wait(20); pe('pointerup', box, 220, 10); await a.wait(60); pe('pointerdown', n, 100, 100); await a.wait(100); const q = pos(n); await a.wait(100); ok('날아가다 다시 잡으면 그 자리', Math.abs(pos(n)[0] - q[0]) < 1.5 && Math.abs(pos(n)[1] - q[1]) < 1.5, [q, pos(n)]); pe('pointerup', box, 100, 100); await a.wait(80); ok('제자리에서 떼면 누른 것', a.text('#whatT') === '비트코인', a.text('#whatT')); ok('오류 없음', !a.errs.length, a.errs); a.close();
+});
 test('사진: 읽은 값은 넣기를 눌러야 들어가고, 저장은 따로', async () => {
   const a = await home(); await live(a); a.tap('#homeGo'); await a.wait(600); if (a.$('gapNo')) { a.tap('#gapNo'); } await a.wait(60); a.tap('#toList'); await a.wait(60); a.tap('#camB'); await a.wait(60); a.tap('.shB'); await a.until(() => a.$('photoYes'), '읽음');
   ok('흐릿한 줄은 꺼짐', a.w.document.querySelectorAll('.gapI.on').length === 3 && /3개 넣기/.test(a.text('#photoYes')), a.text('#photoYes')); ok('아직 안 들어감', !a.text('.rv').includes('2,700,000'), 0); a.tap('#photoYes'); await a.wait(60); ok('들어감', a.text('.rv').includes('2,700,000') && a.text('.rv').includes('8,000,000') && !a.text('.rv').includes('3,461,200'), a.text('.rv')); ok('저장은 안 함', !a.calls.some(c => c.action === 'save'), 0);
