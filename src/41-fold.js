@@ -11,7 +11,7 @@
   function fdPut(n, x, y, k) { n.style.setProperty('transform', 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + k.toFixed(4) + ')'); }
   function fdEase(p, a, b) { var t = Math.max(0, Math.min(1, (p - a) / (b - a))); return t * t * (3 - 2 * t); }
   function fdParts(r) { return [r.querySelector('.aic'), r.querySelector('.nt'), r.querySelector('.va'), r.querySelector('.vd')]; }
-  function fdClear(w) { [].forEach.call(w.querySelectorAll('.rowB .aic, .rowB .nt, .rowB .va, .rowB .vd, .addR span'), function (n) { n.style.removeProperty('transform'); n.style.removeProperty('opacity'); }); }
+  function fdClear(w) { [].forEach.call(w.querySelectorAll('.rowB .aic, .rowB .nt, .rowB .va, .rowB .vd, .addR span'), function (n) { n.style.removeProperty('transform'); n.style.removeProperty('opacity'); }); [].forEach.call(w.querySelectorAll('.rowB'), function (r) { r.style.removeProperty('--ly'); }); }
   /* 같은 자산의 그림·이름·금액이 편 자리(두 칸)와 접은 자리(한 줄)에서 각각 어디인지 한 번에 재 둬요. 움직이는 동안은 배치를 건드리지 않고 이 두 자리 사이만 이어요 */
   function fdMeas(w) {
     var a = $('app'), on = a.classList.contains('hF'), w0 = w.style.getPropertyValue('transform'), out = [], see = function (k) {
@@ -28,11 +28,12 @@
     var l = w.querySelector('.dnl'); if (!mv) { FD.m = null; w.style.removeProperty('transform'); if (l) { l.style.removeProperty('--ln'); } fdClear(w); return; }
     a.classList.add('hF'); if (!FD.m || FD.m.length !== F.rows.length || !FD.m[0].e[0].isConnected) { FD.m = fdMeas(w); FD.pt = l.offsetTop - w.offsetTop; }
     w.style.setProperty('transform', 'translateY(' + (F.ch * (1 - p)).toFixed(2) + 'px)'); l.style.setProperty('--ln', F.one ? fdEase(p, 0.7, 1).toFixed(3) : '0');
-    var one = F.one, t = Math.max(0, Math.min(1, p)), fn = one ? fdEase(p, 0.5, 1) : t, f0 = one ? fdEase(p, 0.4, 1) : t, f1 = one ? fdEase(p, 0, 0.62) : t, of = 1 - (one ? fdEase(p, 0.45, 0.82) : t), sc = FD.sc;
+    var one = F.one, t = Math.max(0, Math.min(1, p)), fn = one ? fdEase(p, 0.5, 1) : t, f0 = one ? fdEase(p, 0.4, 1) : t, f1 = one ? fdEase(p, 0, 0.62) : t, of = 1 - (one ? fdEase(p, 0.45, 0.82) : t), sc = FD.sc, py = 0;
     FD.m.forEach(function (m, i) {
       var j = Math.floor(i / F.cols) + 0.5, c0 = j * F.h, c1 = (one ? i + 0.5 : j) * F.h1, y = c0 - sc + (c1 - c0 + sc) * p, b = m.b, o = m.o, pl = FD.pt;
       if (m.e.length === 1) { fdPut(m.e[0], o[0].x - b[0].x, pl + y - b[0].y, 1); m.e[0].style.setProperty('opacity', one ? Math.max(0, 1 - p * 4).toFixed(3) : '1'); return; }
       if (m.e[2].textContent !== m.t) { m.t = m.e[2].textContent; var nw = m.e[2].offsetWidth; b[2].x += one ? b[2].w - nw : 0; b[2].w = nw; }
+      if (one && i) { F.rows[i].style.setProperty('--ly', ((py + y) / 2 - i * F.h1).toFixed(2) + 'px'); } py = y; /* 줄 사이 선도 두 자산 가운데를 따라가요 */
       var kk = [o[0].w / (b[0].w || 1) || 1, o[1].f / b[1].f, o[2].f / b[2].f].map(function (k) { return k + (1 - k) * t; }), fx = i % F.cols ? [fn, fn, f1] : [t, t, f0], x = fx.map(function (f, q) { return o[q].x + (b[q].x - o[q].x) * f; }), g = of;
       if (one) { g = of + (1 - of) * Math.max(0, Math.min(1, (x[1] + b[1].w * kk[1] + 12 - x[2]) / 28)); } /* 금액이 제 이름을 다 비켜 간 만큼만 이름과 같은 줄로 올라와요. 긴 이름도 안 겹쳐요 */
       var yy = function (q) { return pl + y + (o[q].y - pl - c0) * g + (b[q].y - pl - c1) * (1 - g); }; [0, 1, 2].forEach(function (q) { fdPut(m.e[q], x[q] - b[q].x, yy(q) - b[q].y, kk[q]); }); var v = { r: x[2] + b[2].w * kk[2], y: yy(2) };

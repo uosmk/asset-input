@@ -152,7 +152,7 @@
       Promise.all([CACHE.get(), boxesLoad()]).then(function (z) {
         var c = z[0]; if (got || !c || mode !== 'load' || lp !== LP) { return; }
         shown = true; lp.cj = cmpKey(c); staleOn(false); init(c);
-        lp.tm = setTimeout(function () { if (LP === lp && !lp.done && D && D.__cache && !$('msg').textContent) { say(WAIT_NOTE); } }, 1200); /* 금방 오면 알림 없이 */
+        lp.tm = setTimeout(function () { if (LP === lp && !lp.done && D && D.__cache && !$('msg').textContent) { say(WAIT_NOTE, 'wait'); } }, 1200); /* 금방 오면 알림 없이 */
       });
       call({ action: 'load' }).then(function (res) {
         if (lp !== LP) { return; } /* 로그아웃했거나 다시 불러오는 중이면 버려요 */

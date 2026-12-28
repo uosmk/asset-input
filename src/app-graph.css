@@ -136,7 +136,7 @@
 .hA .dnl.two .rowB .vd { display: none; } #app.hF .hA .dnl.two.one { grid-template-columns: minmax(0, 1fr); --ln: 1; } #app.hF .hA .one .rowB { flex-direction: row; align-items: center; justify-content: space-between; column-gap: var(--s2); }
 #app.hF .hA .one .rowB .n { flex: 1 1 auto; color: var(--ink); } #app.hF .hA .one .rowB .v { flex: none; flex-direction: column; align-items: flex-end; justify-content: center; gap: 0; height: auto; letter-spacing: 0; } #app.hF .hA .one .rowB .vd { display: block; font-size: var(--d1, 13px); line-height: 1.2; font-weight: 600; white-space: nowrap; }
 #app.hF .hA .one.tight .rowB .v { flex-direction: row-reverse; align-items: baseline; gap: var(--s1); }
-.hA .one .rowB + .rowB::before { content: ""; position: absolute; top: 0; bottom: auto; left: 0; right: 0; width: auto; height: 1px; border-radius: 0; background: var(--line); opacity: var(--ln, 0); } .hA .one.moving .rowB::before, .hA .one .rowB.settle::before { opacity: 0; }
+.hA .one .rowB + .rowB::before { content: ""; position: absolute; top: 0; bottom: auto; left: 0; right: 0; width: auto; height: 1px; border-radius: 0; background: var(--line); opacity: var(--ln, 0); transform: translateY(var(--ly, 0)); } .hA .one.moving .rowB::before, .hA .one .rowB.settle::before { opacity: 0; }
 #app.hF .hA .one .addR { position: absolute; width: auto; pointer-events: none; } #app.hF1 .hA .one .addR { display: none; }
 /* 칸 사이는 선 없이 여백으로 */
 #app .hA .dnl.two .row { border: 0; }
@@ -188,6 +188,8 @@
 .kb { box-shadow: none; background-color: var(--accent-soft); font-weight: 600; } .kb[aria-pressed="true"] { background-color: var(--accent); } .ledB .kb { font-size: 14px; }
 /* 알림 한 줄: 홈과 숫자판에서는 버튼을 가리지 않게 버튼 바로 위에 */
 #app:has(.nav.home) .foot > .msg, #app.led .foot > .msg { position: absolute; left: 0; right: 0; top: auto; bottom: calc(100% - var(--s1)); transform: none; justify-content: center; padding: var(--s1); text-align: center; background: var(--paper); font-weight: 600; } #app:has(.nav.home) .foot > .msg:empty, #app.led .foot > .msg:empty { display: none; }
+/* 새 값을 기다리는 동안: 홈에서는 글자로 맨 아랫줄을 가리지 않고 큰 숫자만 잠깐 옅게(소리로 읽는 말은 그대로) */
+#app:has(.nav.home) .foot > .msg.wait { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); } #app:has(.nav.home):has(.foot > .msg.wait) .hNv { color: var(--mute); } .hNv { transition: color .3s; }
 .seg.yrs button { min-width: 0; flex: 1 1 0; padding: 0 var(--s1); }
 /* ---------- 이어지는 움직임: 창은 온 길로 돌아가고, 화면은 가는 쪽에서 들어와요 ---------- */
 @keyframes byeBg { to { background-color: transparent; } } @keyframes byeUp { to { opacity: 0; transform: scale(.97); } } @keyframes byeDown { to { transform: translateY(calc(100% + 24px)); } } @keyframes byeSheet { to { opacity: 0; transform: translateY(24px); } } @keyframes byeLock { to { opacity: 0; } }
