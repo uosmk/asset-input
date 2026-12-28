@@ -30,16 +30,16 @@
       if (sd >= 0) { var dt = el('span', 'soon'); dt.setAttribute('aria-hidden', 'true'); nm.appendChild(dt); } /* A4: 입력 화면과 같은 점 */
       nm.appendChild(document.createTextNode(nmOf(s.a.name))); b.appendChild(nm);
       b.appendChild(el('span', 'v', s.v === null ? (s.opt ? '비워 둠' : '비어 있어요') : fmt(s.v)));
-      var idle = !cur.recorded && s.v !== null && s.v === s.prev && !s.touched, sub = s.v === null ? '' : f ? f : mod ? '이전 ' + (s.saved === null ? '빈칸' : fmt(s.saved)) : idle && s.same >= 2 ? (s.same + 1) + '번째 같음' : some && untold(s) ? '안 고침' : '';
+      var sub = s.v === null ? '' : f ? f : mod ? '이전 ' + (s.saved === null ? '빈칸' : fmt(s.saved)) : '', quiet = !sub && s.v !== null && some && untold(s); /* 안 고친 줄은 옅게만. 몇 개인지는 저장 버튼 위에 */
       b.appendChild(el('span', 's', sub));
       b.appendChild(el('span', 'c ' + (diff ? cls(diff * s.g) : ''), diff === null || diff === 0 ? '' : sshort(diff))); /* 홈화면과 같은 짧은 표기. 정확한 금액은 눌러서 봐요 */
-      if (!cur.recorded && !s.touched && !diff && s.v !== null) { b.classList.add('asis'); if (sub && !f) { b.classList.add('idl'); } } /* 아직 안 건드린 지난번 값은 옅게 */
-      b.setAttribute('aria-label', s.a.name + (sd >= 0 ? (sd === 0 ? ', 오늘 끝나요' : ', ' + sd + '일 뒤 끝나요') : '') + ' ' + (s.v === null ? (s.opt ? '비워 둠' : '비어 있음') : fmt(s.v) + '원') + (mod ? ', 이전 ' + (s.saved === null ? '빈칸' : fmt(s.saved) + '원') + '에서 바꿈' : diff ? ', 지난번보다 ' + signed(diff) : '') + (f ? ', ' + f : idle && sub ? ', ' + sub : '') + '. 누르면 고쳐요');
+      if (!cur.recorded && !s.touched && !diff && s.v !== null) { b.classList.add('asis'); if (quiet) { b.classList.add('idl'); } } /* 아직 안 건드린 지난번 값은 옅게 */
+      b.setAttribute('aria-label', s.a.name + (sd >= 0 ? (sd === 0 ? ', 오늘 끝나요' : ', ' + sd + '일 뒤 끝나요') : '') + ' ' + (s.v === null ? (s.opt ? '비워 둠' : '비어 있음') : fmt(s.v) + '원') + (mod ? ', 이전 ' + (s.saved === null ? '빈칸' : fmt(s.saved) + '원') + '에서 바꿈' : diff ? ', 지난번보다 ' + signed(diff) : '') + (f ? ', ' + f : quiet ? ', 안 고침' : '') + '. 누르면 고쳐요');
       wrap.appendChild(b);
     });
     /* A3: 맨 아래 메모 한 줄 */
     var mt = memoNow(), mb = el('button', 'rr memo' + (memoChanged() ? ' chg mod' : '')); mb.type = 'button'; mb.id = 'memoRow'; mb.onclick = openMemo;
-    mb.appendChild(el('span', 'n', '메모')); mb.appendChild(el('span', 'v' + (mt ? '' : ' ph'), mt || '한 줄 남기기'));
+    mb.appendChild(el('span', 'n', '메모')); mb.appendChild(el('span', 'v' + (mt ? '' : ' ph'), mt || ''));
     mb.setAttribute('aria-label', mt ? '메모 ' + mt + '. 누르면 고쳐요' : '메모 없음. 누르면 한 줄 남겨요');
     wrap.appendChild(mb);
     box.appendChild(wrap); fitNames(box);

@@ -151,7 +151,7 @@
       if (tv !== undefined && tot > 0) {
         var off = Math.abs(pcs[ci] - tv) > 5; if (off) { li.classList.add('off'); offN++; }
         var gap = tot * tv / 100 - v, gt = Math.abs(gap) < tot * 0.005 ? '맞음' : vH(Math.abs(gap)) + (gap > 0 ? ' 부족' : ' 넘침'); /* 목표에 맞추려면 얼마가 모자라거나 넘치는지 */
-        li.children[2].appendChild(el('span', 'tg', gt)); li.children[3].appendChild(el('span', 'tg', '목표 ' + tv + '%')); /* 금액 아래에 모자란 금액, 비율 아래에 목표 */
+        li.children[3].appendChild(el('span', 'tg', '/' + tv + '%')); /* 지금 비율 옆에 목표 비율. 모자란 금액은 목표 비율 창에 */
         li.setAttribute('aria-label', C[ci].name + ' ' + vF(v) + vU() + ', ' + pcs[ci] + '%, 목표 ' + tv + '%, ' + gt + (off ? ', 5%p 넘게 벗어남' : ''));
       }
       if (li.style) { li.style.setProperty('--i', String(li0++)); }
@@ -159,7 +159,7 @@
     }
     var owe = mixDebt(T.dates[i]); if (owe) { var dv = el('li', 'owe'); dv.appendChild(el('i', 'mk')); dv.appendChild(el('span', 'nm', '빚')); dv.appendChild(el('span', 'am down', vF(owe))); dv.appendChild(el('span', 'pc', '')); list.appendChild(dv); }
     drawTip(svg, f, x(i), y(tot), dlong(T.dates[i]) + et(i), (byA ? '자산 합 ' : '분류 합 ') + vH(tot));
-    setHero(dlong(T.dates[i]) + et(i), vF(tot + owe), ''); /* 22.9: 가장 큰 몫은 아래 목록 첫 줄이 보여 줘요 */
+    setHero(dnear(T.dates[i]) + et(i), vF(tot + owe), ''); /* 22.9: 가장 큰 몫은 아래 목록 첫 줄이 보여 줘요 */
     table(byA ? '자산별 구성' : '분류별 자산 구성', ['날짜'].concat(C.map(function (c) { return c.name; })), idx.map(function (k) { return [dlong(T.dates[k]) + et(k)].concat(C.map(function (c) { return vF(c.values[k]); })); }));
     return idx;
   }

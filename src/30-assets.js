@@ -154,7 +154,7 @@
     var live = list.filter(function (a) { return !(a.end && a.end < ref); }), done = list.filter(function (a) { return a.end && a.end < ref; });
     var group = function (title, items, ended) {
       if (!items.length) { return; }
-      var h = el('h2', 'mgH', title + ' '); h.appendChild(el('span', '', String(items.length))); body.appendChild(h);
+      if (title) { body.appendChild(el('h2', 'mgH', title)); }
       var ul = el('ul', 'mgList'); body.appendChild(ul);
       items.forEach(function (a) {
         var li = el('li', 'mgRow'), isNew = M.cancel === a.name;
@@ -162,13 +162,13 @@
         nm.appendChild(aIco(a.name)); nm.appendChild(el('span', 'nm', a.name));
         if (isNew) { nm.appendChild(el('span', 'tag', '방금 더함')); }
         txt.appendChild(nm);
-        var bits = [a.cat || '분류 없음'];
+        var bits = []; /* 분류는 고치기에서. 줄에는 이 자산만의 것(몫·매달·끝나는 날) */
         var sh = shareNow(assetOf(a.name)); if (sh !== 1) { bits.push(pctText(sh)); }
-        if (a.monthly > 0) { bits.push(monName(a.cat).slice(0, 2) + ' ' + short(a.monthly) + (catDebt(a.cat) ? ' 갚음' : '')); }
-        if (a.end) { bits.push(ended ? dlong(a.end) + ' 끝남' : dlong(a.end) + '까지'); }
+        if (a.monthly > 0) { bits.push('매달 ' + (catDebt(a.cat) ? '−' : '+') + short(a.monthly)); }
+        if (a.end) { bits.push(ended ? dnear(a.end) + ' 끝남' : dnear(a.end) + '까지'); }
         var sub = el('div', 'mgSub'); /* 조각마다 한 덩어리로: 줄이 바뀌어도 날짜가 둘로 갈라지지 않게 */
         bits.forEach(function (b, bi) { if (bi) sub.appendChild(document.createTextNode(' · ')); sub.appendChild(el('span', '', b)); });
-        txt.appendChild(sub);
+        if (bits.length) { txt.appendChild(sub); }
         li.appendChild(txt);
         if (isNew) {
           li.appendChild(mgBtn(mgCancelArmed ? '한 번 더 눌러 취소' : '추가 취소', 'mgB warn', function () {
@@ -188,7 +188,7 @@
         if (mgEndFor === a.name && !off) { ul.appendChild(mgEndPanel(a)); }
       });
     };
-    group('기록하는 자산', live, false);
+    group('', live, false);
     group('끝난 자산', done, true);
     var add = mgBtn('자산 더하기', 'save', function () { mgFresh(); mgEndFor = ''; mgCancelArmed = false; mgSay(''); mgToast(''); mgPush('add'); }, off || M.free <= 0 || !M.cats.length);
     btns.appendChild(add);

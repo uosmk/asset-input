@@ -34,7 +34,7 @@
     if (gl !== null && gl >= sc.a && gl <= sc.b) { /* 목표선: 점선, 이름은 왼쪽 위 */
       var yg = Math.round(y(gl)) + 0.5;
       sv('line', { x1: f.l, x2: f.W - f.r, y1: yg, y2: yg, 'class': 'goal' }, svg);
-      sv('text', { x: f.l + 6, y: yg - 6, 'class': 'goalT halo' }, svg).textContent = T.net[idx[idx.length - 1]] < gl ? '목표까지 ' + vH(gl - T.net[idx[idx.length - 1]]) : '목표 ' + vH(gl);
+      sv('text', { x: f.l + 6, y: yg - 6, 'class': 'goalT halo' }, svg).textContent = '목표';
     }
     var same = cmp ? null : sameAs(T, all), ys = same ? Math.round(y(same.v)) + 0.5 : 0, xl = x(idx[idx.length - 1]), inView = !!same && same.t !== null && same.t >= t0; /* 화면 29: 지금 금액 가로점선 */
     if (same) { sv('line', { x1: f.l, x2: xl, y1: ys, y2: ys, 'class': 'same' }, svg); svg.setAttribute('aria-label', svg.getAttribute('aria-label') + '. 지금 ' + (one ? '금액' : '순자산') + ': ' + sameText(same)); }
@@ -61,7 +61,7 @@
     var k = $('keys'); k.textContent = '';
     if (!one && !cmp) { /* 화면 31: 그래프 안 글자는 총합·목표·같은 금액이던 날만. 순자산은 위 큰 숫자에 있어요 */
       var ty = Math.max(14, y(T.total[last]) - 10), gy = gl !== null && gl >= sc.a && gl <= sc.b ? y(gl) : -99;
-      if (!(gy > ty - 14 && gy < ty + 5)) { sv('text', { x: x(last), y: ty, 'text-anchor': 'end', 'class': 'end sub halo' }, svg).textContent = '총합 ' + vH(T.total[last]); }
+      if (!(gy > ty - 14 && gy < ty + 5)) { sv('text', { x: x(last), y: ty, 'text-anchor': 'end', 'class': 'end sub halo' }, svg).textContent = '총합'; }
     }
     var lines = along(idx.map(function (q) { return [x(q), y(T.net[q])]; })).concat(one || cmp ? [] : along(idx.map(function (q) { return [x(q), y(T.total[q])]; })));
     if (same) {
@@ -73,7 +73,7 @@
     evNames(svg, f, evs, xt);
     var prev = all.indexOf(i) > 0 ? all[all.indexOf(i) - 1] : -1, ya = yearAgo(i, T.net, T); /* 기간 밖의 앞 기록과도 비교해요 */
     /* 22.9: 큰 숫자 아래는 한 줄만(지난번·1년 전). 총합·부모님 몫·기간 변화는 선 끝 이름과 짚기 말풍선·읽어 주는 표에 있어요 */
-    var s1 = (prev >= 0 ? '지난번 ' + vSH(T.net[i] - T.net[prev]) : '첫 기록') + (ya >= 0 ? ' · 1년 전 ' + vSH(T.net[i] - T.net[ya]) : '');
+    var s1 = prev >= 0 ? vSH(T.net[i] - T.net[prev]) : '첫 기록';
     if (cm >= 0) { compareHero(T, cm, i, one); }
     else {
       var ro = one ? oneRoi(oneA, all[0] > 0 ? all[0] - 1 : 0, i) : null; if (ro && Math.abs(ro.pct) >= 0.05) { s1 = '넣은 돈의 ' + roiText(ro) + ' · ' + s1; } /* 자산 하나: 얼마나 벌었는지 */

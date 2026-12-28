@@ -86,10 +86,10 @@
           });
           w.appendChild(lb); w.appendChild(inp); w.appendChild(sel); box.appendChild(w);
         });
-        if (rows.length < 4) { var ad = el('button', 'kb', '+ 나누기'); ad.type = 'button'; ad.id = 'matAdd'; ad.onclick = function () { rows.push({ l: '나눈 돈', amt: null, to: '' }); buzz(6); paintR(); paintN(); $('matA' + (rows.length - 1)).focus(); }; box.appendChild(ad); }
+        if (rows.length < 4) { var ad = el('button', 'kb', '나누기'); ad.type = 'button'; ad.id = 'matAdd'; ad.onclick = function () { rows.push({ l: '나눈 돈', amt: null, to: '' }); buzz(6); paintR(); paintN(); $('matA' + (rows.length - 1)).focus(); }; box.appendChild(ad); }
       };
       var guess = function () { return RULES.gainGuess(rows.reduce(function (t, r) { return t + (r.amt || 0); }, 0), m.pv, due); };
-      var gw = el('div', 'matR one'), gl = el('label', 'fl', '이 가운데 이자·지원금'), gi = document.createElement('input'); gl.htmlFor = gi.id = 'matG'; gi.type = 'text'; gi.inputMode = 'numeric'; gi.className = 'fi'; gi.autocomplete = 'off'; gi.placeholder = '없음'; setVal(gi, gain || null);
+      var gw = el('div', 'matR one'), gl = el('label', 'fl', '이자·지원금'), gi = document.createElement('input'); gl.htmlFor = gi.id = 'matG'; gi.type = 'text'; gi.inputMode = 'numeric'; gi.className = 'fi'; gi.autocomplete = 'off'; gi.placeholder = '없음'; setVal(gi, gain || null);
       gi.addEventListener('input', function () { gain = readVal(gi) || 0; setVal(gi, gain || null); try { gi.setSelectionRange(gi.value.length, gi.value.length); } catch (x) {} popSay(''); }); gw.appendChild(gl); gw.appendChild(gi);
       paintR(); paintN(); body.appendChild(box); body.appendChild(gw); body.appendChild(chk); body.appendChild(note);
       var row = el('div', 'pair'); row.appendChild(popBtn('나중에', 'ghost', function () { popClose(true); if (stage === 'review') { showReview(); } }));

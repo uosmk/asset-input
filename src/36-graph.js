@@ -23,18 +23,18 @@
     if (end) { var left = daysBetween(D.today, end); rows.push(['만기', left ? left + '일 남음' : '오늘', dlong(end)]); }
     if (mon > 0) { rows.push(['매달 넣는 돈', '', vH(mon)]); var n = end ? Math.max(0, Math.round(daysBetween(D.today, end) / MON)) : 12; if (n > 0) { rows.push([end ? '만기 때' : '이대로 1년 뒤', '예상', vH(v + mon * n)]); } }
     if (i === last && all.length > 1) { var ya = yearAgo(i, T.net, T), b = ya >= 0 ? ya : all[0], d = v - T.net[b]; rows.push([ya >= 0 ? '지난 1년' : '처음부터', ya >= 0 ? '' : dlong(T.dates[b]), d ? vSH(d) : '그대로']); }
-    if (mx >= 0 && T.net[mx] > v) { var p = parts(T.dates[mx]); rows.push(['가장 많았을 때보다', (p.y % 100) + '년 ' + p.m + '월', vSH(v - T.net[mx]), 'down']); }
-    if (tot > 0) { rows.push(['총합에서', '', (Math.round(v / tot * 1000) / 10).toLocaleString('ko-KR') + '%']); }
+    if (mx >= 0 && T.net[mx] > v) { var p = parts(T.dates[mx]); rows.push(['최고점보다', (p.y % 100) + '년 ' + p.m + '월', vSH(v - T.net[mx]), 'down']); }
+    if (tot > 0) { rows.push(['비중', '', (Math.round(v / tot * 1000) / 10).toLocaleString('ko-KR') + '%']); }
     rows.slice(0, 5).forEach(function (r) { factRow(r[0], r[1], r[2], r[3]); });
   }
   function oneNums(T, all) { /* 그래프 없이 */
     var i = all[all.length - 1], from = i, n = 1; selA = i; $('plot').textContent = ''; $('keys').textContent = '';
     for (var j = all.length - 2; j >= 0 && T.net[all[j]] === T.net[i]; j--) { from = all[j]; n++; }
-    setHero(dlong(T.dates[i]) + estTag(i, T), vF(T.net[i]), n > 1 ? dlong(T.dates[from]) + '부터 그대로' : '첫 기록'); oneFacts(T, all, i);
+    setHero(dnear(T.dates[i]) + estTag(i, T), vF(T.net[i]), n > 1 ? dlong(T.dates[from]) + '부터 그대로' : '첫 기록'); oneFacts(T, all, i);
     table(nmOf(oneA) + ' 추이', ['날짜', '금액'], all.map(function (k) { return [dlong(T.dates[k]) + estTag(k, T), vF(T.net[k])]; })); return [i];
   }
   function monFacts(T, idx) { /* 월 변화 아래: 보는 기간에 얼마나 자주 늘었는지, 가장 크게 바뀐 때 */
     factsOn(); var r = idx.filter(function (k) { return !T.est[k] && monReal(T, k) !== null; }); if (r.length < 3) { $('mix').hidden = true; return; }
     var by = function (s) { return r.reduce(function (b, k) { return s * monReal(T, k) > s * monReal(T, b) ? k : b; }, r[0]); }, up = r.filter(function (k) { return monReal(T, k) > 0; }).length, hi = by(1), lo = by(-1);
-    factRow('늘어난 때', '', r.length + '번 중 ' + up + '번'); factRow('가장 많이 늘어난 때', dlong(T.dates[hi]), vSH(monReal(T, hi))); if (monReal(T, lo) < 0) { factRow('가장 많이 줄어든 때', dlong(T.dates[lo]), vSH(monReal(T, lo)), 'down'); }
+    var ym = function (k) { var p = parts(T.dates[k]); return p.y % 100 + '년 ' + p.m + '월'; }; factRow('늘어난 달', '', up + '/' + r.length); factRow('최고', ym(hi), vSH(monReal(T, hi))); if (monReal(T, lo) < 0) { factRow('최저', ym(lo), vSH(monReal(T, lo)), 'down'); }
   }

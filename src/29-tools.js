@@ -7,8 +7,8 @@
     popOpen('keep', '기록 지키기', function (body) {
       var g = grpBox(body), v22 = has(D, 'paused'), bk = D.backup, row = function (text, fn, right) { var b = el(fn ? 'button' : 'div', 'mi' + (fn ? '' : ' bkR'), ''); if (fn) { b.type = 'button'; b.onclick = fn; } b.appendChild(el('span', 'mt', text)); if (right !== undefined) { b.appendChild(el('span', 'bkV', right)); } g.appendChild(b); return b; };
       if (bk) { row('드라이브 백업', null, bk.err ? dshort(bk.err) + '부터 안 됨' : bk.last ? dlong(bk.last) : bk.wait ? '한 시간 안에' : '아직 없음').classList.toggle('bad', !!bk.err); }
-      if (v22) { goMark(row('백업에서 되살리기', openBoxes)); } goMark(row('기록을 표 파일로 받기', openCsv)); if (v22) { goMark(row('최근 문제', openProblems)); }
-      if (v22) { var p = row('저장 잠시 멈추기', function () { pauseSet(p, !D.paused); }); p.id = 'mPause'; p.classList.add('wide'); p.setAttribute('role', 'switch'); p.appendChild(el('span', 'sw')); p.classList.toggle('on', D.paused); p.setAttribute('aria-checked', D.paused ? 'true' : 'false'); }
+      if (v22) { goMark(row('되살리기', openBoxes)); } goMark(row('표 파일로 받기', openCsv)); if (v22) { goMark(row('최근 문제', openProblems)); }
+      if (v22) { var p = row('저장 멈추기', function () { pauseSet(p, !D.paused); }); p.id = 'mPause'; p.classList.add('wide'); p.setAttribute('role', 'switch'); p.appendChild(el('span', 'sw')); p.classList.toggle('on', D.paused); p.setAttribute('aria-checked', D.paused ? 'true' : 'false'); }
     });
   }
   function pauseSet(b, on) {
@@ -25,7 +25,7 @@
     popOpen('boxes', '백업에서 되살리기', function (body) {
       ask(body, 'boxes', { action: 'boxes' }, has(D, 'paused'), openBoxes, function (data) {
         var l = (Array.isArray(data.list) ? data.list : []).filter(function (d) { return YMD.test(d); }); if (!l.length) { return '아직 백업 파일이 없어요'; }
-        body.appendChild(el('p', 'popP', '지워진 칸만 채워요. 지금 있는 금액은 바뀌지 않아요'));
+        body.appendChild(el('p', 'popP', '지워진 칸만 채워요'));
         var g = grpBox(body); l.forEach(function (d) { var b = el('button', 'mi', ''); b.type = 'button'; b.appendChild(el('span', 'mt', dlong(d) + ' 백업')); b.onclick = function () { boxLook(d); }; g.appendChild(goMark(b)); });
       });
     });
@@ -59,8 +59,8 @@
     return '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
   }
   function openCsv() {
-    popOpen('csv', '기록을 표 파일로 받기', function (body, btns) {
-      body.appendChild(el('p', 'popP', '모든 날짜의 금액이 이 폰의 다운로드 폴더에 그대로 저장돼요. 잠기지 않는 파일이라 다른 사람이 쓰는 폰에서는 받지 마세요'));
+    popOpen('csv', '표 파일로 받기', function (body, btns) {
+      body.appendChild(el('p', 'popP', '잠기지 않은 파일로 이 폰에 저장돼요. 남의 폰에서는 받지 마세요'));
       btns.appendChild(popBtn('받기', 'save', function () {
         var a = document.createElement('a'); if (!('download' in a && window.URL && URL.createObjectURL && window.Blob)) { popSay('이 브라우저는 파일로 받을 수 없어요', 'bad'); return; }
         var u = URL.createObjectURL(new Blob([csvText()], { type: 'text/csv;charset=utf-8' })); a.href = u; a.download = '자산기록-' + D.today + '.csv'; document.body.appendChild(a); a.click(); a.parentNode.removeChild(a); setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
@@ -74,20 +74,20 @@
   function devName(d) { var t = /android/.test(d) ? '안드로이드' : /ios/.test(d) ? '아이폰' : /desktop/.test(d) ? '컴퓨터' : '알 수 없는 기기'; return t + (/app/.test(d) ? ' 앱' : ''); }
   function openDevices() {
     var had = freshDev.map(function (x) { return x.k; });
-    outAllArmed = false; popOpen('dev', '로그인한 기기', function (body, btns) {
+    outAllArmed = false; popOpen('dev', '기기', function (body, btns) {
       ask(body, 'dev', { action: 'devices' }, has(D, 'paused'), openDevices, function (data) {
         if (freshDev.length) { freshDev = []; call({ action: 'seen' }); if (mode === 'home') { var b0 = $('devBtn'); if (b0) { b0.remove(); } } }
         var paint = function (l) {
           body.textContent = ''; if (!l.length) { body.appendChild(el('p', 'popP', '로그인 유지 중인 기기가 없어요')); return; }
           var g = grpBox(body); l.forEach(function (x) {
-            var day = function (t) { return dlong(new Date(t + 9 * 3600000).toISOString().slice(0, 10)); }, r = el('div', 'dayR'), n = el('div', 'devT'); n.appendChild(el('b', '', devName(x.dev) + (x.me ? ' (이 기기)' : had.indexOf(x.k) >= 0 ? ' (새로 로그인)' : ''))); n.appendChild(el('span', '', day(x.made) + ' 로그인 · 마지막 ' + day(Math.max(x.used, x.made)))); r.appendChild(n);
+            var day = function (t) { return dnear(new Date(t + 9 * 3600000).toISOString().slice(0, 10)); }, r = el('div', 'dayR'), n = el('div', 'devT'); n.appendChild(el('b', '', devName(x.dev) + (x.me ? ' (이 기기)' : had.indexOf(x.k) >= 0 ? ' (새로 로그인)' : ''))); n.appendChild(el('span', '', day(Math.max(x.used, x.made)))); r.appendChild(n);
             if (!x.me) {
               var kb = popBtn('로그아웃', 'mgB', function () { if (!kb.dataset.armed) { kb.dataset.armed = '1'; kb.textContent = '한 번 더'; return; } kb.disabled = true; call({ action: 'kick', k: x.k }).then(function (res) { if (!res.ok) { kb.disabled = false; popSay(failText(res), 'bad'); return; } buzz(12); paint(res.data.list || []); popSay('그 기기를 로그아웃했어요'); }); });
               kb.setAttribute('aria-label', devName(x.dev) + ' 로그아웃'); r.appendChild(kb);
             }
             g.appendChild(r);
           });
-          body.appendChild(el('p', 'popP devP', '모르는 기기가 있으면 로그아웃하고 구글 비밀번호도 바꿔 주세요'));
+          body.appendChild(el('p', 'popP devP', '모르는 기기면 로그아웃하고 구글 비밀번호를 바꿔 주세요'));
           btns.textContent = ''; btns.appendChild(popBtn('모든 기기에서 로그아웃', 'ghost', function () { outAll(popSay); }));
         };
         paint(Array.isArray(data.list) ? data.list : []);

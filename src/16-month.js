@@ -35,7 +35,7 @@
     });
     drawTip(svg, f, x(i), Math.min(y(dep[i]), y(mkt[i])), dlong(T.dates[i]) + estTag(i), vSH(dep[i]) + ' · ' + vSH(mkt[i]));
     $('keys').textContent = ''; $('keys').appendChild(monToggle());
-    setHero(dlong(T.dates[idx[0]]) + ' → ' + dlong(T.dates[i]) + estTag(i), dep[i] + shr[i] + mkt[i] === 0 ? '±0' : vS(dep[i] + shr[i] + mkt[i]), '');
+    setHero(dnear(T.dates[idx[0]]) + ' → ' + dlong(T.dates[i]) + estTag(i), dep[i] + shr[i] + mkt[i] === 0 ? '±0' : vS(dep[i] + shr[i] + mkt[i]), '');
     var list = $('mix'); list.textContent = ''; list.classList.toggle('enter', entering); barRows(list, partRows({ dep: dep[i], shr: shr[i], mkt: mkt[i] }));
     table('넣은 돈과 시세·이자 누적', ['날짜', '넣은 돈', '시세·이자'], idx.map(function (k) { return [dlong(T.dates[k]) + estTag(k), vF(dep[k]), vF(mkt[k])]; }));
     return idx;
@@ -77,7 +77,7 @@
     drawTip(svg, f, xc(i), Math.min(y(sv0), y0), dlong(T.dates[i]) + estTag(i), sv0 === 0 ? '변화 없음' : vSH(sv0));
     var k2 = $('keys'); k2.textContent = ''; k2.appendChild(monToggle()); /* 22.9: 늘어난 때·줄어든 때 범례는 빼요(0 위·아래로 갈라져 보여요). 평균(점선)은 큰 숫자 아래에 */
     if (idx.some(function (q) { return T.est[q]; })) { k2.appendChild(key('sq', 'est', '예정')); }
-    setHero(dlong(T.dates[i]) + estTag(i), real === 0 ? '±0' : vS(real), [avg === null ? '' : (T.t[last] - T.t[from] > 330 * 86400000 ? '1년 평균 ' : '평균 ') + vSH(avg)].concat(monSub(T, i)));
+    setHero(dnear(T.dates[i]) + estTag(i), real === 0 ? '±0' : vS(real), [avg === null ? '' : (T.t[last] - T.t[from] > 330 * 86400000 ? '1년 평균 ' : '평균 ') + vSH(avg)].concat(monSub(T, i)));
     table('순자산 변화', ['날짜', '실제 변화', '한 달 기준'], idx.map(function (k) { return [dlong(T.dates[k]) + estTag(k), vS(monReal(T, k)), vS(T.month[k])]; }));
     monFacts(T, idx);
     return idx;

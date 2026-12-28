@@ -40,7 +40,7 @@
     if (!D || !Array.isArray(D.assets)) { return; }
     var base = function () { return D.assets.filter(function (a) { return a.end === '' || a.end >= D.today; }).map(function (a) { return a.name; }); };
     var names = ordSort(base(), function (n) { return n; });
-    popOpen('order', '입력 순서·아이콘', function (body, btns) {
+    popOpen('order', '순서·아이콘', function (body, btns) {
       var ol = el('ol', 'ord'); ol.id = 'ordList'; body.appendChild(ol);
       var paint = function (focusName) {
         ol.textContent = '';
@@ -131,7 +131,7 @@
       if (back) { setTimeout(function () { if (popKind !== 'order') { return; } var k = names.indexOf(back), t = k >= 0 ? ol.children[k] && ol.children[k].firstChild : null; if (t) { try { t.focus(); } catch (x) {} } }, 40); }
       var row = el('div', 'pair');
       row.appendChild(popBtn('시트 순서로', 'ghost', function () { ordSet(null); names = base(); paint(''); reorder(); }));
-      row.appendChild(popBtn('다 했어요', 'save', function () { popClose(); }));
+      row.appendChild(popBtn('확인', 'save', function () { popClose(); }));
       btns.appendChild(row);
     });
   }
@@ -194,7 +194,7 @@
       paint('');
       var row = el('div', 'pair');
       row.appendChild(popBtn('이름대로', 'ghost', function () { icoSet(name, null); buzz(6); paint(icoGuess(name)); repaintIcons(); popSay('이름에 맞는 ' + lab(icoGuess(name)) + '(으)로 돌려놨어요'); }));
-      row.appendChild(popBtn('다 했어요', 'save', function () { openOrder(name); }));
+      row.appendChild(popBtn('확인', 'save', function () { openOrder(name); }));
       btns.appendChild(row);
     });
     setTimeout(function () { var f = document.querySelector('#pop .icoB.on'); if (f && popKind === 'icon') { try { f.focus(); } catch (x) {} } }, 40);

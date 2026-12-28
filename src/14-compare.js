@@ -107,8 +107,8 @@
   }
   function compareHero(T, c, i, one) {
     var lo = Math.min(c, i), hi = Math.max(c, i), d = T.net[hi] - T.net[lo], list = $('mix'); list.textContent = ''; list.classList.toggle('enter', entering);
-    var days = dayN(T, lo, hi), avg = perMonth(d, days), pc = T.net[lo] > 0 ? Math.round(d / T.net[lo] * 1000) / 10 : null;
-    setHero(dlong(T.dates[lo]) + ' → ' + dlong(T.dates[hi]), d === 0 ? '±0' : vS(d), [(avg === null ? days + '일 동안' : '한 달 평균 ' + vSH(avg)) + (pc === null ? '' : pc >= 300 ? ' · ' + (Math.round(T.net[hi] / T.net[lo] * 10) / 10).toLocaleString('ko-KR') + '배' : ' · ' + (pc > 0 ? '+' : pc < 0 ? '−' : '') + Math.abs(pc).toLocaleString('ko-KR') + '%')]);
+    var pc = T.net[lo] > 0 ? Math.round(d / T.net[lo] * 1000) / 10 : null;
+    setHero(dnear(T.dates[lo]) + ' → ' + dnear(T.dates[hi]), d === 0 ? '±0' : vS(d), [(pc === null ? '' : pc >= 300 ?  (Math.round(T.net[hi] / T.net[lo] * 10) / 10).toLocaleString('ko-KR') + '배' : (pc > 0 ? '+' : pc < 0 ? '−' : '') + Math.abs(pc).toLocaleString('ko-KR') + '%')]);
     cmpHead(T, lo, hi, c); if (one) { peakRows(T, one, hi); return; }
     var rows = [], sp = splitSum(T, lo, hi), a = optAt(T.dates[lo]), b = optAt(T.dates[hi]);
     if (sp) { rows = partRows(sp); }
@@ -127,11 +127,11 @@
     var mx = peakOf(T), mn = all.reduce(function (b, k) { return T.net[k] < T.net[b] ? k : b; }, all[0]);
     var ds = function (k) { var p = parts(T.dates[k]); return (p.y % 100) + '년 ' + p.m + '월'; }, o = optAt(T.dates[hi]), tot = o ? recSum(valsOf(o), o.date).tot : 0;
     var add = function (n, m, v, c) { var li = el('li', 'np two st'); li.appendChild(el('span', 'nm', n)); li.lastChild.appendChild(el('span', 'stD', m)); li.appendChild(el('span', 'am' + (c ? ' ' + c : ''), v)); list.appendChild(li); };
-    var dx = T.net[hi] - T.net[mx]; add('최고점보다', ds(mx), dx ? vSH(dx) : '지금이 최고', dx ? cls(dx) : ''); var pd = el('i', 'mk pkD'); pd.setAttribute('aria-hidden', 'true'); list.lastChild.firstChild.insertBefore(pd, list.lastChild.firstChild.firstChild); /* 그래프의 원과 같은 색 */
-    if (one) { var q0 = T.dates.indexOf(cmpD), q1 = selGet(), rr = oneRoi(oneA, Math.min(q0, q1), Math.max(q0, q1)); if (rr) { add('넣은 돈 ' + vH(rr.base) + '에 견줘', '', (rr.gain ? vSH(rr.gain) + ' ' : '') + roiText(rr), cls(rr.gain)); } }
+    var dx = T.net[hi] - T.net[mx]; if (dx) { add('최고점보다', ds(mx), vSH(dx), cls(dx)); var pd = el('i', 'mk pkD'); pd.setAttribute('aria-hidden', 'true'); list.lastChild.firstChild.insertBefore(pd, list.lastChild.firstChild.firstChild); } /* 그래프의 원과 같은 색 */
+    if (one) { var q0 = T.dates.indexOf(cmpD), q1 = selGet(), rr = oneRoi(oneA, Math.min(q0, q1), Math.max(q0, q1)); if (rr) { add('수익', '', (rr.gain ? vSH(rr.gain) + ' ' : '') + roiText(rr), cls(rr.gain)); } }
     var sm = hi === all[all.length - 1] ? sameAs(T, all) : null; if (sm && !sm.none) { add('지금과 같던 때', '', sameText(sm).replace('과 같음', '')); } /* 추이의 가로점선이 하던 말을 여기로 */
     if (!one) { return; }
-    var dn = T.net[hi] - T.net[mn]; add('최저점보다', ds(mn), dn ? vSH(dn) : '지금이 최저', cls(dn)); if (tot > 0) { add('총합에서 차지하는 몫', '', (Math.round(T.net[hi] / tot * 1000) / 10).toLocaleString('ko-KR') + '%'); }
+    var dn = T.net[hi] - T.net[mn]; if (dn) { add('최저점보다', ds(mn), vSH(dn), cls(dn)); } if (tot > 0) { add('비중', '', (Math.round(T.net[hi] / tot * 1000) / 10).toLocaleString('ko-KR') + '%'); }
   }
   function memoLine(T, idx, i, one) { /* 메모가 하나라도 있으면 한 줄 자리를 늘 비워 둬요(날짜를 옮길 때 그래프 높이가 흔들리지 않게) */
     var list = $('mix'); list.textContent = ''; list.hidden = one || !idx.some(function (k) { return memoOf(T.dates[k]); }); if (list.hidden) { return; }

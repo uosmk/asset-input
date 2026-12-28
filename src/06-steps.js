@@ -150,7 +150,7 @@
     if (confirmArmed) { return '맞아요, 저장'; }
     if (earlyArmed) { return '그래도 저장'; } /* 22.9.3: 360 폭에서 두 줄로 꺾여서 짧게 */
     if (offArmed) { return '폰에 맡기기'; }
-    return cur.recorded ? dshort(cur.date) + ' 덮어쓰기' : dshort(cur.date) + ' 저장';
+    return cur.recorded ? '덮어쓰기' : '저장';
   }
   function navBtn(text, cls, id, fn) { var b = el('button', cls, text); b.type = 'button'; b.id = id; b.onclick = fn; return b; }
 

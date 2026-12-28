@@ -2,7 +2,7 @@
   function menuVals() { /* 이름 옆에 지금 상태를 적어, 들어가 보지 않아도 알게 */
     var put = function (id, t) { var n = $(id).querySelector('.miV'); if (n) { n.textContent = t || ''; } }, ok = !!D && mode !== 'load', gl = ok ? goalNow() : null, d = ok ? myDays().length : 0;
     var m = ok && D.memos && typeof D.memos === 'object' ? Object.keys(D.memos).filter(function (x) { return YMD.test(x) && memoOf(x); }).length : 0, a = ok ? D.assets.filter(function (x) { return active(x, D.today); }).length : 0;
-    put('mGoal', !ok ? '' : gl === null ? '정하기' : vH(gl)); put('mAssets', a ? a + '개' : ''); put('mDays', d ? d + '개' : ''); put('mMemos', m ? m + '개' : '');
+    put('mGoal', !ok ? '' : gl === null ? '정하기' : vH(gl)); put('mAssets', a ? String(a) : ''); put('mDays', d ? String(d) : ''); put('mMemos', m ? String(m) : '');
   }
   /* 기록하는 날(또는 지난 날)에 열면 아래 버튼이 진하게 '오늘 기록하기'로 바뀌고, 아닌 날에는 옅게 쉬어요. 같은 단추 하나라 화면은 그대로예요 */
   var dueSeen = false;

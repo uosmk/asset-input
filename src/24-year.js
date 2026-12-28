@@ -58,22 +58,21 @@
       if (parts(D.today).m === 1 && ys.indexOf(parts(D.today).y - 1) >= 0) { y = parts(D.today).y - 1; } /* 1월에는 지난해부터 */
       popOpen('year', '돌아보기', function (body, btns) {
         var paint = function () {
-          var r = ys.length ? yearSum(y) : null; body.textContent = ''; $('popT').textContent = r ? y + '년 돌아보기' : '돌아보기';
+          var r = ys.length ? yearSum(y) : null; body.textContent = ''; $('popT').textContent = r ? y + '년' : '돌아보기';
           if (!r) { body.appendChild(el('p', 'popP', '기록이 더 필요해요')); return; }
           if (ys.length > 1) {
             var g = el('div', 'unit yrU'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', '해 고르기');
-            ys.slice(-4).forEach(function (q) { var b = el('button', '', q + '년'); b.type = 'button'; b.setAttribute('aria-pressed', q === y ? 'true' : 'false'); b.onclick = function () { if (q === y) { return; } y = q; buzz(6); paint(); body.querySelector('[aria-pressed="true"]').focus(); }; g.appendChild(b); });
+            ys.slice(-4).forEach(function (q) { var b = el('button', '', String(q)); b.type = 'button'; b.setAttribute('aria-pressed', q === y ? 'true' : 'false'); b.onclick = function () { if (q === y) { return; } y = q; buzz(6); paint(); body.querySelector('[aria-pressed="true"]').focus(); }; g.appendChild(b); });
             body.appendChild(g);
           }
           body.appendChild(el('p', 'yrV ' + cls(r.chg), (r.chg === 0 ? '±0' : vS(r.chg)) + vU()));
-          body.appendChild(el('p', 'yrS', '순자산 ' + (parts(r.to).y !== parts(r.from).y ? dlong(r.from) + ' → ' + dlong(r.to) : dshort(r.from) + ' → ' + dshort(r.to)) + (r.pct !== null ? ' · ' + (r.pct >= 0 ? '+' : '−') + Math.abs(Math.round(r.pct * 10) / 10) + '%' : '')));
-          var dl = el('ul', 'yrL'), gl = goalNow(), left = gl === null || y !== last ? null : gl - trend.net[yearSpan(yearFx(), y)[1]];
+          if (r.pct !== null) { body.appendChild(el('p', 'yrS', (r.pct >= 0 ? '+' : '−') + Math.abs(Math.round(r.pct * 10) / 10) + '%')); }
+          var dl = el('ul', 'yrL');
           var add = function (k, v, c) { var li = el('li', ''); li.appendChild(el('span', 'k', k)); li.appendChild(el('span', 'v' + (c ? ' ' + c : ''), v)); dl.appendChild(li); };
           if (r.sp) { add('넣은 돈', vSH(r.dep), cls(r.dep)); if (r.shr) { add('몫 바뀜', vSH(r.shr), cls(r.shr)); } add('시세·이자', r.mkt === 0 ? '0' : vSH(r.mkt), cls(r.mkt)); }
           if (r.avg !== null) { add('한 달 평균', vSH(r.avg), cls(r.avg)); }
-          var bv = r.best >= 0 ? monBar(trend, r.best) : 0; if (bv > 0) { add('가장 많이 늘어난 달', parts(addDays(trend.dates[r.best], -1)).m + '월 ' + vSH(bv), cls(bv)); }
-          [[r.gain, '많이 번 자산'], [r.lost, '잃은 자산']].forEach(function (z) { if (z[0].length) { add(z[1], z[0].map(function (q) { return nmOf(q.name) + ' ' + vSH(q.d); }).join('\n'), ''); } });
-          if (left !== null) { add('목표까지', left <= 0 ? '넘었어요' : vH(left) + ' 남음', ''); }
+          var bv = r.best >= 0 ? monBar(trend, r.best) : 0; if (bv > 0) { add('최고', parts(addDays(trend.dates[r.best], -1)).m + '월 ' + vSH(bv), cls(bv)); }
+          [[r.gain, '번 자산'], [r.lost, '잃은 자산']].forEach(function (z) { if (z[0].length) { add(z[1], z[0].map(function (q) { return nmOf(q.name) + ' ' + vSH(q.d); }).join('\n'), ''); } });
           body.appendChild(dl);
         };
         paint();

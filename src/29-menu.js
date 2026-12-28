@@ -20,7 +20,7 @@
     swSet('mBuzz', pref('asset.buzz', 'on') === 'on');
     if (window.THEME) { [].forEach.call($('mTheme').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.dataset.m === THEME.mode() ? 'true' : 'false'); }); }
     var qn = Q.count(), cn = CACHE.has() || Object.keys(DR).length > 0 || FLOW.count() > 0 || QTY.get() > 0; $('mWipe').classList.toggle('hide', !qn && !cn); /* B1: 맡긴 기록과 암호화해 둔 지난번 값을 함께 지워요 */
-    $('mWipe').textContent = wipeArmed ? '한 번 더 누르면 지워요' : qn ? '아직 안 올린 기록 ' + qn + '개 지우기' : '이 폰에 둔 값 지우기';
+    $('mWipe').textContent = wipeArmed ? '한 번 더 누르면 지워요' : qn ? '아직 안 올린 기록 ' + qn + '개 지우기' : '이 폰에서 지우기';
     /* 묶음 안 항목이 모두 숨으면 묶음 이름도 숨겨요 */
     Array.prototype.forEach.call($('menu').querySelectorAll('.mgrp'), function (g) {
       var any = Array.prototype.some.call(g.querySelectorAll('.mi'), function (b) { return !b.classList.contains('hide'); });
@@ -81,7 +81,7 @@
   function openMemos() {
     if (!D) { return; }
     var ds = D.memos && typeof D.memos === 'object' ? Object.keys(D.memos).filter(function (d) { return YMD.test(d) && memoOf(d); }).sort().reverse() : [];
-    popOpen('memos', '적어 둔 메모', function (body) {
+    popOpen('memos', '메모', function (body) {
       if (!ds.length) { body.appendChild(el('p', 'popP', '메모 없음')); return; }
       var L = el('div', 'whL'), rl = recList().map(function (o) { return o.date; });
       ds.forEach(function (d) {
@@ -114,7 +114,7 @@
     });
   }
   /* 이력 한 건 → 줄 [이름, 전, 뒤, 되돌릴 자산이면 true]. 처음 적은 기록의 금액은 고친 것이 아니라서 빼요. 새 종류를 더할 때는 HIST에 이름만 더하면 돼요 */
-  var HIST = { asset: '', goal: '목표', targets: '목표 비율', restore: '백업에서 되살림' }, HIST_AS = { add: '더함', cancel: '추가 취소' };
+  var HIST = { asset: '', goal: '목표', targets: '목표 비율', restore: '되살림' }, HIST_AS = { add: '더함', cancel: '추가 취소' };
   function histRows(h) {
     var won = function (v) { return v === null || v === undefined || v === '' ? '빈칸' : typeof v === 'number' ? vF(v) : String(v); }, pc = function (v) { return v === null ? '없음' : v + '%'; }, plain = function (v) { return v === '' || v === null ? '없음' : YMD.test(v) ? dlong(v) : typeof v === 'number' ? vF(v) : String(v); };
     if (h.kind === 'save') {
@@ -126,7 +126,7 @@
   }
   function histCard(h) {
     var c = el('div', 'hsC'), t = new Date(h.at + 9 * 3600000).toISOString(), hd = el('div', 'hsH'), sv1 = h.kind === 'save';
-    hd.appendChild(el('b', '', sv1 ? dlong(h.date) : h.kind === 'asset' ? nmOf(h.name) + (HIST_AS[h.what] ? ' ' + HIST_AS[h.what] : '') : HIST[h.kind] || h.kind)); hd.appendChild(el('span', '', dshort(t.slice(0, 10)) + ' ' + t.slice(11, 16) + (sv1 ? '에 고침' : ''))); c.appendChild(hd);
+    hd.appendChild(el('b', '', sv1 ? dlong(h.date) : h.kind === 'asset' ? nmOf(h.name) + (HIST_AS[h.what] ? ' ' + HIST_AS[h.what] : '') : HIST[h.kind] || h.kind)); hd.appendChild(el('span', '', dshort(t.slice(0, 10)) )); c.appendChild(hd);
     histRows(h).forEach(function (x) { var r = el('div', 'hsR'); r.appendChild(el('span', 'hsN', x[0])); if (x[1] || x[2]) { r.appendChild(el('span', 'hsV', x[1] + ' → ' + x[2])); } c.appendChild(r); });
     var ch = sv1 ? h.ch.filter(function (x) { return x[1] !== null; }) : [], fl = sv1 && Array.isArray(h.flow) ? h.flow : [], mm = sv1 && Array.isArray(h.memo) ? h.memo : null;
     if (!sv1 || optIndex(h.date) < 0) { return c; }
@@ -141,14 +141,14 @@
   /* 화면 30 그래프에 표시할 날(전역 등): 이름과 날짜, 5개까지. 서버에도 둬서 폰을 바꿔도 그대로예요 */
   function openDays() {
     if (!D) { return; }
-    popOpen('days', '만기·기념일 표시', function (body, btns) {
+    popOpen('days', '만기·기념일', function (body, btns) {
       var L = el('div', 'whL'), paint = function () {
         L.textContent = ''; var a = myDays();
         a.forEach(function (x, j) { var r = el('div', 'dayR'); r.appendChild(el('span', 'memT', x.n)); r.appendChild(el('span', 'memD', dlong(x.d))); var del = popBtn('지우기', 'mgB', function () { a.splice(j, 1); prefSet('asset.days', a.length ? JSON.stringify(a) : null); PREFS.mark('days'); buzz(6); paint(); popSay(''); if (chartsOpen) { draw(); } }); del.setAttribute('aria-label', x.n + ' 지우기'); r.appendChild(del); L.appendChild(r); });
       };
       paint(); body.appendChild(L);
       var g = el('div', 'dayF'), n = document.createElement('input'), d = document.createElement('input');
-      n.type = 'text'; n.className = 'fi'; n.maxLength = 10; n.id = 'dayN'; n.placeholder = '이름 (예: 전역)'; n.setAttribute('aria-label', '이름'); n.autocomplete = 'off';
+      n.type = 'text'; n.className = 'fi'; n.maxLength = 10; n.id = 'dayN'; n.placeholder = '이름'; n.setAttribute('aria-label', '이름'); n.autocomplete = 'off';
       d.type = 'date'; d.className = 'fi'; d.id = 'dayD'; d.setAttribute('aria-label', '날짜'); d.min = '2000-01-01'; d.max = '2099-12-31'; g.appendChild(n); g.appendChild(d); body.appendChild(g);
       btns.appendChild(popBtn('더하기', 'save', function () {
         var a = myDays(), nm = memoClean(n.value).slice(0, 10);

@@ -9,7 +9,7 @@
     var gl = goalNow();
     $('goalIn').value = gl === null ? '' : String(Math.round(gl / 10000));
     $('planF').classList.toggle('hide', !has(D, 'plan')); $('planIn').value = planNow() === null ? '' : String(Math.round(planNow() / 10000)); /* 서버 22부터 */
-    $('goalClr').classList.toggle('hide', gl === null); $('goalClr').textContent = '목표 지우기';
+    $('goalClr').classList.toggle('hide', gl === null); $('goalClr').textContent = '지우기';
     goalHint(); goalSay('');
     $('goalBox').classList.remove('hide'); $('charts').setAttribute('aria-hidden', 'true');
     setTimeout(function () { try { $('goalIn').focus(); } catch (x) {} }, 30);
@@ -26,7 +26,7 @@
   }
   function goalHint() { /* 지금 목표 그대로면 달성 예상도 함께(22.9: 그래프 위 목표 글에서 옮김) */
     var v = goalVal(), eta = v !== null && v !== null ? futEta(v, has(D, 'plan') ? goalVal('planIn') : null) : '';
-    $('goalHint').textContent = v === null ? '만 원 단위로 적어요. 3억이면 30000' : '= ' + fmt(v) + '원' + (eta ? ' · ' + eta : '');
+    $('goalHint').textContent = v === null ? '만 원 단위로 적어요. 3억이면 30000' : eta;
   }
   function goalSend(v) {
     if (goalBusy) { return; }

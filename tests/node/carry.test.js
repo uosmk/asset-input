@@ -21,7 +21,7 @@ const row = (a, n) => [...a.w.document.querySelectorAll('.rr .n')].find(x => x.t
   /* 새 화면으로 열기 */
   const n = await open(b, K2); await n.wait(300); const nm = () => [...n.w.document.querySelectorAll('.dn .rowB')].map(r => r.dataset.a.replace(/\(.*/, ''));
   ok('비밀번호 그대로', !n.open('lock'), 0); ok('순서 그대로', nm().slice(0, 3).join() === '바청약,비트코인,가통장', nm()); ok('아이콘 그대로', !!n.w.document.querySelector('.rowB .ai-star'), 0); ok('가리기 그대로', !/\d{3}/.test(n.text('#hNv')), n.text('#hNv')); n.tap('#hEye'); await n.wait(80);
-  ok('비트코인 수량 그대로(오늘 시세로 셈)', /시세로/.test(n.text('#dday')) , [n.text('#dday'), q0]);
+  ok('비트코인 수량 그대로(오늘 시세로 셈)', n.$('dday').dataset.s === 'now' , [n.text('#dday'), q0]);
   n.tap('#menuBtn'); n.tap('#mDays'); await n.wait(80); ok('표시할 날 그대로', /이사/.test(n.text('#popBody')), n.text('#popBody')); n.tap('#popClose'); await n.wait(80);
   ok('넣던 기록이 있다고 알림', /이어서/.test(n.text('#homeGo')), n.text('#homeGo')); n.tap('#homeGo'); await n.wait(200); ok('넣던 값 그대로', /3,333,333/.test(n.text('.rv')), n.text('.rv')); ok('설정 그대로(건너뛰기 끔)', n.$('mSkip').getAttribute('aria-checked') === 'false', 0);
   if (n.$('ledOk')) { n.tap('#ledOk'); } for (let i = 0; i < 5 && !/저장했어요/.test(n.text('#dday')); i++) { if (n.open('pop')) { n.tap([...n.w.document.querySelectorAll('#popBtns button')].pop()); } else if (n.$('save') && !n.$('save').disabled) { n.tap('#save'); } await n.wait(150); if (process.env.V) { console.log(n.text('#title'), '|', n.text('#msg'), '|', n.text('#popT'), '|', n.text('#btns')); } } ok('이어서 저장', b.raw('기록', 40, 4) === 3333333, [b.raw('기록', 40, 4), n.text('#msg')]); ok('새 화면 오류 없음', !n.errs.length, n.errs); n.close();
