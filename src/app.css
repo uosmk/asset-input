@@ -1127,7 +1127,7 @@ html.fit3 body:has(.stp) .bal { margin-bottom: var(--s1); }
 .hsC .kb { margin-top: var(--s1); }
 .vd.run { font-weight: 600; }
 .yrU { align-self: flex-start; width: max-content; max-width: 100%; margin-bottom: var(--s2); }
-.bkR { pointer-events: none; }
+div.bkR { pointer-events: none; } /* 보여만 주는 줄. 같은 모양의 버튼은 눌려야 해요 */
 .bkV { flex: none; color: var(--mute); font-size: 14px; font-variant-numeric: tabular-nums; }
 .bkR.bad .bkV { color: var(--minus); }
 .mgBody > .ghost.wide { margin-top: var(--s3); }
