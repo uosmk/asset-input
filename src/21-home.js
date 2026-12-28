@@ -26,6 +26,7 @@
   function showHome(k) {
     var list = recList(); if (!list.length) { return false; }
     if (typeof k === 'string') { var want = k; k = -1; list.forEach(function (o, i) { if (o.date === want) { k = i; } }); }
+    if (mode === 'edit' && cur) { FLOW.leave(cur.date, edited); }
     homeK = (typeof k !== 'number' || k < 0 || k >= list.length) ? list.length - 1 : k;
     busy = false; confirmArmed = false; earlyArmed = false; offArmed = false; edited = false; typing = false; homeArmed = false;
     mode = 'home'; stage = 'home'; lastSave = null; cur = null; steps = []; at = 0; selAt = -1;

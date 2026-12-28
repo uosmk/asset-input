@@ -1,6 +1,6 @@
   /* 저장한 뒤: 그래프로 바로가기(추이·월 변화·구성)와 저장한 값. [되돌리기] [이전] [처음으로] */
   var lastSave = null;
-  function saved(r) {
+  function saved(r, was) { /* was = 저장하기 전 그 날짜의 넣은 돈(되돌리기에 써요) */
     qtyKeep(); busy = false; confirmArmed = false; earlyArmed = false; edited = false; typing = false; mode = 'done'; stage = 'done';
     var fresh = r && r.read && Array.isArray(r.read.options) && Array.isArray(r.read.assets) ? r.read : null;
     lastSave = { date: r.date, fresh: !!fresh }; netFails = 0; DRAFT.drop(r.date);
@@ -27,7 +27,7 @@
     var doUndo = function () {
       undo.disabled = true; back.disabled = true; undo.textContent = '되돌리는 중';
       call({ action: 'undo', ref: ref }).then(function (res) {
-        if (res.ok) { lastSave = null; wantDate = date; init(res.data); say('방금 저장을 되돌렸어요'); return; } /* 고치던 날짜로 돌아가요 */
+        if (res.ok) { lastSave = null; wantDate = date; init(res.data); if (was) { FLOW.back(date, was); } say('방금 저장을 되돌렸어요'); return; } /* 고치던 날짜로 돌아가요 */
         undo.disabled = false; back.disabled = false; undo.textContent = '다시 되돌리기';
         handleFail(res, doUndo);
       });

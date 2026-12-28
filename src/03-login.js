@@ -4,17 +4,17 @@
     return optIndex(date) < 0 ? null : e;
   }
   function draftN(e) { return Object.keys(e.v).length; }
-  function warnRule(name) { var w = (D && D.config && D.config.warn) || {}; var p = (w.perAsset && Object.prototype.hasOwnProperty.call(w.perAsset, name) && w.perAsset[name]) || {}; return { ratio: firstOf(p.ratio, w.ratio, 2), minDiff: firstOf(p.minDiff, w.minDiff, 100000), zeroFrom: firstOf(p.zeroFrom, w.zeroFrom, 100000) }; }
-  function bigJump(v, lastV, name) {
-    if (lastV === null || lastV === undefined || v === null) { return ''; }
-    var R = warnRule(name);
-    if (v === 0 && lastV >= R.zeroFrom) { return '0원이 됐어요'; }
-    if (lastV <= 0 || v <= 0 || Math.abs(v - lastV) < R.minDiff) { return ''; }
-    var r = v / lastV;
-    if (r >= R.ratio) { return '지난번의 ' + (r >= 10 ? Math.round(r) : Math.round(r * 10) / 10) + '배'; }
-    if (r <= 1 / R.ratio) { return '지난번의 1/' + (1 / r >= 10 ? Math.round(1 / r) : Math.round(10 / r) / 10); }
-    return '';
+  function warnRule(name, a) { var w = (D && D.config && D.config.warn) || {}; var p = (w.perAsset && Object.prototype.hasOwnProperty.call(w.perAsset, name) && w.perAsset[name]) || {}; return { ratio: firstOf(p.ratio, a ? Math.min(firstOf(w.ratio, 2), kindOf(a).ratio) : w.ratio, 2), minDiff: firstOf(p.minDiff, w.minDiff, 100000), zeroFrom: firstOf(p.zeroFrom, w.zeroFrom, 100000) }; }
+  function jumpText(j, due) { /* 셈은 RULES.jump, 여기서는 말로만 */
+    if (!j) { return ''; } var x = function (r) { return r >= 10 ? Math.round(r) : Math.round(r * 10) / 10; };
+    return j.k === 'zero' ? '0원이 됐어요' : j.k === 'up' ? '지난번의 ' + x(j.r) + '배' : j.k === 'down' ? '지난번의 1/' + x(j.r) : j.k === 'less' ? short(j.d) + ' 줄었어요' : (due ? '예상보다 ' : '') + short(j.d) + ' 늘었어요';
   }
+  function assetNamed(n) { return (D ? allA() : []).filter(function (a) { return a.name === n; })[0] || { name: n, cat: '' }; }
+  function bigJump(v, lastV, name) { var a = assetNamed(name); return jumpText(RULES.jump(a, v, lastV, null, 0, warnRule(name, a)), 0); }
+  function jumpOf(s) { /* 입력 중인 자산: 매달 넣는 돈과 적어 둔 넣은 돈까지 봐요 */
+    var due = dueOf(s); return jumpText(RULES.jump(s.a, s.v, s.prev, cur ? flowSet(s.a.name, cur.date) : null, due, warnRule(s.a.name, s.a)), due);
+  }
+  function dueOf(s) { return cur && s.prevDate ? RULES.due(s.a, s.prevDate, cur.date, GP[s.prevDate + '>' + cur.date]) : 0; }
 
   /* ---------- 로그인 ---------- */
   function claims(token) {

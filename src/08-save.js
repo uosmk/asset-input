@@ -6,14 +6,14 @@
     if (!cur.recorded) { /* 화면 30: 한 줄 도구: 예상 금액 채우기 · 하나씩 넣기 */
       var tl = el('div', 'rvT'), au = steps.filter(function (x) { return autoV(x) !== null; });
       if (au.length) { var ab = el('button', 'kb', '매달 넣는 돈 채우기'); ab.type = 'button'; ab.id = 'autoAll'; ab.onclick = function () { if (busy) { return; } steps.forEach(fillAuto); buzz(8); showReview(); }; tl.appendChild(ab); }
-      if (edited) { var nb = el('button', 'kb', '처음부터'); nb.type = 'button'; nb.id = 'draftNo'; nb.onclick = function () { if (busy) { return; } if (!nb.dataset.armed) { nb.dataset.armed = '1'; nb.textContent = '한 번 더 누르면 비워요'; return; } var i0 = optIndex(cur.date); edited = false; delete cur.memoNew; DRAFT.drop(cur.date); steps = []; cur = null; buzz(8); say(''); wantReview = true; openDate(i0, null); }; tl.appendChild(nb); }
+      if (edited) { var nb = el('button', 'kb', '처음부터'); nb.type = 'button'; nb.id = 'draftNo'; nb.onclick = function () { if (busy) { return; } if (!nb.dataset.armed) { nb.dataset.armed = '1'; nb.textContent = '한 번 더 누르면 비워요'; return; } var i0 = optIndex(cur.date); edited = false; delete cur.memoNew; DRAFT.drop(cur.date); FLOW.drop(cur.date); steps = []; cur = null; buzz(8); say(''); wantReview = true; openDate(i0, null); }; tl.appendChild(nb); }
       var ob = el('button', 'tbk', '하나씩'); ob.type = 'button'; ob.id = 'toStep'; ob.setAttribute('aria-label', '하나씩 넘기며 넣기'); ob.onclick = function () { if (busy) { return; } prefSet('asset.inMode', 'step'); buzz(6); showStep(firstIdx()); }; tl.appendChild(ob);
       wrap.appendChild(tl);
     }
-    matRows(wrap); var walked = steps.some(function (x) { return x.seen; }); /* 하나씩 넘기며 넣었을 때만 '안 본 값'을 가려요 */
+    matRows(wrap); var some = steps.some(function (x) { return x.seen || x.touched; }); /* 넣기 시작한 뒤에만 남은 지난 값을 가려요 */
     /* 평소엔 안내 상자 없이: 바뀐 줄은 왼쪽 막대와 변화 금액이 알려 줘요(화면 22.7) */
     steps.forEach(function (s, j) {
-      var f = bigJump(s.v, s.prev, s.a.name), diff = (s.v === null || s.prev === null) ? null : s.v - s.prev;
+      var f = jumpOf(s), diff = (s.v === null || s.prev === null) ? null : s.v - s.prev;
       /* B4 지난 기록 고치기: 저장해 둔 값과 다르면 '이전 → 새'로. 변화 금액도 저장한 값 기준 */
       var mod = cur.recorded && s.v !== s.saved && !(s.saved === null && s.opt && s.v === null);
       if (mod && s.saved !== null && s.v !== null) { diff = s.v - s.saved; }
@@ -23,7 +23,7 @@
       if (sd >= 0) { var dt = el('span', 'soon'); dt.setAttribute('aria-hidden', 'true'); nm.appendChild(dt); } /* A4: 입력 화면과 같은 점 */
       nm.appendChild(document.createTextNode(nmOf(s.a.name))); b.appendChild(nm);
       b.appendChild(el('span', 'v', s.v === null ? (s.opt ? '비워 둠' : '비어 있어요') : fmt(s.v)));
-      var idle = !cur.recorded && s.v !== null && s.v === s.prev && !s.touched, sub = s.v === null ? '' : f ? f : mod ? '이전 ' + (s.saved === null ? '빈칸' : fmt(s.saved)) : idle && s.same >= 2 ? (s.same + 1) + '번째 같음' : idle && !s.seen && walked ? '안 본 값' : '';
+      var idle = !cur.recorded && s.v !== null && s.v === s.prev && !s.touched, sub = s.v === null ? '' : f ? f : mod ? '이전 ' + (s.saved === null ? '빈칸' : fmt(s.saved)) : idle && s.same >= 2 ? (s.same + 1) + '번째 같음' : some && untold(s) ? '안 고침' : '';
       b.appendChild(el('span', 's', sub));
       b.appendChild(el('span', 'c ' + (diff ? cls(diff) : ''), diff === null || diff === 0 ? '' : sshort(diff))); /* 홈화면과 같은 짧은 표기. 정확한 금액은 눌러서 봐요 */
       if (!cur.recorded && !s.touched && !diff && s.v !== null) { b.classList.add('asis'); if (sub && !f) { b.classList.add('idl'); } } /* 아직 안 건드린 지난번 값은 옅게 */
@@ -44,6 +44,8 @@
     paintReview();
     syncGuard(); fitList(); preRead();
   }
+  /* 지난 값 그대로인데 확인한 적도 없는 자산(한 번도 안 열었고, 원래 잘 안 바뀌는 자산도 아님) */
+  function untold(s) { return !cur.recorded && s.v !== null && s.sheet === null && s.v === s.prev && !s.touched && !s.seen && s.same < 2; }
   function paintReview() {
     if (stage !== 'review') { return; }
     var r = totals(); paintBal(r);
@@ -65,7 +67,7 @@
     /* 화면 22: 저장한 날(지난 기록 포함)을 열고 아무것도 안 바꿨으면 시트에 다시 쓰지 않아요 */
     /* 확정된 날(지난 날짜·앱으로 저장한 날)만 막아요. 시트에 손으로 다 적어 둔 날짜 전 줄은 그대로 저장해도 '앱 저장'으로 확정돼요 */
     var settled = !!cur.old || cur.fixed === true || (cur.fixed === undefined && cur.recorded);
-    if (cur.recorded && settled && !steps.some(function (s) { return s.v !== s.saved; }) && !memoChanged()) { say('바꾼 값이 없어요', 'warn'); return; }
+    if (cur.recorded && settled && !steps.some(function (s) { return s.v !== s.saved; }) && !memoChanged()) { if (FLOW.held(cur.date)) { FLOW.free(cur.date); edited = false; DRAFT.drop(cur.date); showHome(cur.date); say('넣은 돈을 고쳤어요'); return; } say('바꾼 값이 없어요', 'warn'); return; }
     if (askMore()) { return; }
     if (offArmed) { stash(); return; }
     if (!guards() && oldD(SAVE_MS)) { refresh(); } /* 화면 39: 받은 지 오래됐으면 저장하기 전에 새로 읽어요 */
@@ -80,6 +82,7 @@
     var early = ahead > 3, why = [];
     if (cur.over) { why.push(cur.over.map(dshort).join(', ') + ' 건너뜀'); } /* 거른 달은 빈 줄을 남기지 않고, 다음에 적을 줄에 이 날짜로 적어요 */
     r.flags = r.flags.filter(function (f) { return f.s.okV === undefined || f.s.okV !== f.s.v; }); /* 넣을 때 이미 확인한 값은 다시 묻지 않아요 */
+    if (!cur.recorded && !sameOk) { var un = steps.filter(untold).length; if (un && steps.some(function (x) { return x.touched; })) { why.push('안 고친 것 ' + un + '개'); } }
     matLeft().forEach(function (m) { why.push(nmOf(m.a.name) + ' 만기 돈 빠짐'); });
     if (!cur.recorded && !sameOk && !r.changed && !steps.some(function (x) { return x.touched; })) { why.push('지난번과 같음'); }
     if (r.flags.length) { why.push('크게 바뀜: ' + r.flags.map(function (f) { return f.s.a.name; }).join(', ')); }
@@ -93,12 +96,12 @@
     var entry = { date: cur.date, values: vals };
     if (memoChanged()) { entry.memo = cur.memoNew; } /* A3: 바꿨을 때만 보내요(빈 글자 = 메모 지우기) */
     entry.seen = seenOf(baseOf(cur), vals); /* 앱이 보고 있던 값: 그사이 시트에서 바뀌었으면 서버가 쓰지 않고 알려요 */
-    matFlow(); var fw = FLOW.part(); if (fw) { entry.notes = fw; }
+    matFlow(); var fw = FLOW.part(cur.date), was = FLOW.before(cur.date); if (fw) { entry.notes = fw; }
     var send = function () {
       busy = true; confirmArmed = false; earlyArmed = false; repaint(); say('');
       call({ action: 'save', entry: entry }).then(function (res) {
         busy = false;
-        if (res.ok) { offArmed = false; if (!res.data || res.data.noted !== false) { FLOW.sent(fw); } saved(res.data); buzz(15); return; }
+        if (res.ok) { offArmed = false; if (!res.data || res.data.noted !== false) { FLOW.sent(fw, entry.date); } else { FLOW.free(entry.date); } saved(res.data, was); buzz(15); return; }
         if (res.code === 'changed') { sheetMoved(res); return; }
         if (res.error === 'network') { checkSaved(entry, res, send); return; }
         buzz([20, 60, 20]); repaint(); handleFail(res, send);
@@ -137,7 +140,7 @@
         repaint(); say(failText(was.late ? was : res) + (DRAFT.can() ? ' 넣던 값은 폰에 남아 있어요' : ''), 'bad'); return;
       }
       takeSess(res); var d = res.data, wasRec = !!(cur && cur.recorded);
-      if (savedIn(d, entry)) {
+      if (savedIn(d, entry)) { FLOW.free(entry.date);
         var o = d.options.filter(function (x) { return x.date === entry.date; })[0]; setD(d); var t = recSum(valsOf(o), o.date);
         saved({ date: o.date, values: o.values, pvals: o.pvals, total: t.tot, net: t.net, chg: o.prevNet === null || o.prevNet === undefined ? null : t.net - o.prevNet, mismatch: [], overwrote: wasRec, fixed: o.fixed, read: d, noUndo: true });
         buzz(15); return;
@@ -150,7 +153,7 @@
   function baseOf(o) { var b = {}, cv = valsOf(o); allA().forEach(function (a, k) { b[a.name] = num(cv[k]); }); return b; }
   function stash() {
     if (!Q.can()) { offArmed = false; repaint(); say('로그인이 유지될 때만 폰에 맡길 수 있어요', 'bad'); return; }
-    var vals = {}; steps.forEach(function (s) { vals[s.a.name] = s.v; }); matFlow();
+    var vals = {}; steps.forEach(function (s) { vals[s.a.name] = s.v; }); matFlow(); FLOW.wait(cur.date);
     var e = { date: cur.date, values: vals, base: baseOf(cur), recorded: !!cur.recorded, at: Date.now() };
     if (memoChanged()) { e.memo = cur.memoNew; }
     busy = true; repaint();

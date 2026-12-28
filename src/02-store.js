@@ -125,8 +125,9 @@
 
   /* 넣은 돈 장부: 날짜 → 자산 → 그사이 넣은(뺀) 돈, 그리고 한 달이 안 되는 기록에서 '그사이 넣은 돈'에 답한 자산.
      원본은 서버에 있고(서버 21~), 폰은 아직 못 보낸 것(FW)만 따로 표시해 두었다가 보내요. 그래서 폰을 바꿔도 같은 분석이 나와요.
-     서버가 옛 버전이면 예전처럼 이 폰에만 두고, 서버가 바뀌면 그때 한꺼번에 보내요. */
-  var FL = Object.create(null), GP = Object.create(null), FW = { flows: {}, gaps: {} };
+     서버가 옛 버전이면 예전처럼 이 폰에만 두고, 서버가 바뀌면 그때 한꺼번에 보내요.
+     넣는 중인 날짜에 적은 것은 FW.hold에 적기 전 모습과 함께 붙잡아 두고, 그 날짜를 저장할 때 같이 보내요. 저장을 그만두면 적기 전으로 돌아가요. */
+  var FL = Object.create(null), GP = Object.create(null), FW = { flows: {}, gaps: {}, hold: {} };
   var FLOW = (function () {
     var MAX = 240, sending = false, tm = 0;
     function clean(o, nul) { /* 날짜와 정수만. nul이면 지우기 표시(null)도 */
@@ -137,12 +138,28 @@
     }
     function cleanG(o) { var r = Object.create(null); if (o && typeof o === 'object' && !Array.isArray(o)) { Object.keys(o).filter(function (k) { return /^\d{4}-\d{2}-\d{2}>\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(o[k]); }).sort().slice(-24).forEach(function (k) { r[k] = o[k].filter(function (n) { return typeof n === 'string'; }); }); } return r; }
     function owed() { return Object.keys(FW.flows).length + Object.keys(FW.gaps).length; }
+    function held(d) { return has(FW.hold, d); }
+    function gapEnd(k) { return k.slice(11); }
+    function pickG(o, d) { var r = {}; Object.keys(o).forEach(function (k) { if (gapEnd(k) === d) { r[k] = o[k].slice(); } }); return r; }
+    function look(d) { return { f: Object.assign({}, FL[d]), g: pickG(GP, d) }; } /* 그 날짜 장부의 지금 모습 */
+    function hold(d) { /* 넣는 중인 날짜에 처음 적을 때: 적기 전 모습을 남겨요 */
+      if (held(d) || mode !== 'edit' || !cur || cur.date !== d) { return; }
+      var o = look(d); o.w = FW.flows[d] ? Object.assign({}, FW.flows[d]) : null; o.gw = pickG(FW.gaps, d); FW.hold[d] = o;
+    }
+    function drop(d, keepGap) { /* 저장을 그만둔 날짜: 적기 전으로 */
+      var o = FW.hold[d]; if (!o) { return; }
+      delete FL[d]; if (Object.keys(o.f).length) { FL[d] = Object.assign(Object.create(null), o.f); } if (o.w) { FW.flows[d] = o.w; } else { delete FW.flows[d]; }
+      if (keepGap && Object.keys(pickG(FW.gaps, d)).length) { K.save(); return; }
+      delete FW.hold[d]; [[GP, o.g], [FW.gaps, o.gw]].forEach(function (x) { Object.keys(pickG(x[0], d)).forEach(function (k) { delete x[0][k]; }); Object.assign(x[0], x[1]); }); K.save();
+    }
+    function free(d) { if (held(d)) { delete FW.hold[d]; later(); } } /* 이제 보내도 돼요 */
     function lay(o, w) { Object.keys(w).forEach(function (d) { Object.keys(w[d]).forEach(function (n) { if (w[d][n] === null) { if (o[d]) { delete o[d][n]; if (!Object.keys(o[d]).length) { delete o[d]; } } } else { if (!o[d]) { o[d] = Object.create(null); } o[d][n] = w[d][n]; } }); }); return o; }
     var K = keeper('asset-flow', 'asset.fn', function (o) {
       var f = o.v === 2 ? clean(o.f) : clean(o), w = o.v === 2 ? clean(o.w, true) : clean(o), g = o.v === 2 ? cleanG(o.g) : {}, gw = o.v === 2 ? cleanG(o.gw) : {};
       Object.keys(f).forEach(function (d) { if (!FL[d]) { FL[d] = f[d]; } }); Object.keys(g).forEach(function (k) { if (!GP[k]) { GP[k] = g[k]; } });
       Object.keys(w).forEach(function (d) { FW.flows[d] = Object.assign(w[d], FW.flows[d] || {}); }); Object.keys(gw).forEach(function (k) { if (!FW.gaps[k]) { FW.gaps[k] = gw[k]; } GP[k] = FW.gaps[k]; }); FL = lay(FL, FW.flows);
-    }, function () { return Object.keys(FL).length || Object.keys(GP).length || owed() ? { v: 2, f: FL, g: GP, w: FW.flows, gw: FW.gaps } : null; });
+      if (o.h && typeof o.h === 'object') { Object.keys(o.h).forEach(function (d) { var z = o.h[d]; if (YMD.test(d) && !held(d) && z && z.f && z.g) { FW.hold[d] = z; } }); }
+    }, function () { return Object.keys(FL).length || Object.keys(GP).length || owed() ? { v: 2, f: FL, g: GP, w: FW.flows, gw: FW.gaps, h: FW.hold } : null; });
     function load() { /* 화면 41까지는 '그사이 넣은 돈' 답을 localStorage에 뒀어요. 장부로 옮기고 지워요 */
       return K.load().then(function () {
         var old = pref('asset.gap', ''); if (!old || !boxCan()) { return; }
@@ -156,31 +173,44 @@
       FL = lay(clean(data.flows), FW.flows); GP = cleanG(data.gaps); Object.keys(FW.gaps).forEach(function (k) { GP[k] = FW.gaps[k]; }); K.save();
       if (owed()) { clearTimeout(tm); tm = setTimeout(push, 400); }
     }
-    function part() { /* 한 번에 60날까지만(서버가 받는 만큼). 남은 것은 이어서 보내요 */
-      if (!owed()) { return null; } var o = { flows: {}, gaps: FW.gaps }; Object.keys(FW.flows).sort().slice(0, 60).forEach(function (d) { o.flows[d] = FW.flows[d]; }); return JSON.parse(JSON.stringify(o));
+    function part(date) { /* 한 번에 60날까지만(서버가 받는 만큼). 남은 것은 이어서 보내요. date = 지금 저장하는 날짜: 붙잡아 둔 것 가운데 그날 것만 함께 */
+      var ok = function (d) { return d === date || !held(d); }, o = { flows: {}, gaps: {} };
+      Object.keys(FW.flows).filter(ok).sort(function (a, b) { return a === date ? -1 : b === date ? 1 : a < b ? -1 : 1; }).slice(0, 60).forEach(function (d) { o.flows[d] = FW.flows[d]; });
+      Object.keys(FW.gaps).forEach(function (k) { if (ok(gapEnd(k))) { o.gaps[k] = FW.gaps[k]; } });
+      return Object.keys(o.flows).length || Object.keys(o.gaps).length ? JSON.parse(JSON.stringify(o)) : null;
     }
-    function sent(p) { /* 보낸 것 가운데 그사이 또 바꾸지 않은 것만 '보냄'으로 */
-      if (!p) { return; }
+    function sent(p, date) { /* 보낸 것 가운데 그사이 또 바꾸지 않은 것만 '보냄'으로 */
+      if (date) { delete FW.hold[date]; } if (!p) { K.save(); return; }
       Object.keys(p.flows).forEach(function (d) { var w = FW.flows[d]; if (!w) { return; } Object.keys(p.flows[d]).forEach(function (n) { if (w[n] === p.flows[d][n]) { delete w[n]; } }); if (!Object.keys(w).length) { delete FW.flows[d]; } });
       Object.keys(p.gaps).forEach(function (k) { if (canon(FW.gaps[k]) === canon(p.gaps[k])) { delete FW.gaps[k]; } }); K.save();
     }
     function push() { /* 조용히 보내요. 안 되면 다음에 불러오거나 저장할 때 다시 */
       if (sending || !owed() || !knows() || D.__cache || !authReady()) { return; }
-      var p = part(); sending = true;
+      var p = part(); if (!p) { return; } sending = true;
       call({ action: 'notes', notes: p }).then(function (res) { sending = false; if (res.ok) { sent(p); if (D && res.data) { D.flows = res.data.flows || D.flows; D.gaps = res.data.gaps || D.gaps; remember(D); } if (owed()) { push(); } } });
     }
+    function put(date, name, v) { if (!FW.flows[date]) { FW.flows[date] = {}; } FW.flows[date][name] = v; var w = {}; w[date] = {}; w[date][name] = v; FL = lay(FL, w); }
     function later() { K.save(); clearTimeout(tm); tm = setTimeout(push, 1200); }
     return {
-      can: boxCan, load: load, take: take, part: function () { return knows() ? part() : null; }, sent: sent, synced: knows,
-      set: function (date, name, v) { /* v가 null이면 지워요(다시 저절로 셈) */
-        if (!FW.flows[date]) { FW.flows[date] = {}; } FW.flows[date][name] = v; var w = {}; w[date] = {}; w[date][name] = v; FL = lay(FL, w); later();
+      can: boxCan, load: load, take: take, part: function (date) { return knows() ? part(date) : null; }, sent: sent, synced: knows, drop: drop, look: look, held: held, before: function (d) { var o = FW.hold[d]; return o ? { f: o.f, g: o.g } : null; }, /* 저장 전 모습 */
+      wait: function (d) { if (held(d)) { FW.hold[d].q = true; K.save(); } }, /* 폰에 맡긴 기록과 함께 기다려요 */
+      leave: function (d, was) { /* 그 날짜 입력 화면을 떠날 때. 넣던 값(DR)이나 맡긴 기록이 있으면 그대로, 값은 안 고치고 넣은 돈만 고친 지난 기록이면 보내고, 나머지는 되돌려요 */
+        if (!held(d) || DR[d] || FW.hold[d].q) { return; } var o = optAt(d); if (o && !was) { free(d); } else { drop(d, true); }
       },
-      gap: function (key, names) { GP[key] = names; FW.gaps[key] = names; later(); },
-      rename: function (a, b) { var mv = function (o) { Object.keys(o).forEach(function (d) { if (has(o[d], a)) { o[d][b] = o[d][a]; delete o[d][a]; } }); }; mv(FL); mv(FW.flows); [GP, FW.gaps].forEach(function (o) { Object.keys(o).forEach(function (k) { o[k] = o[k].map(function (n) { return n === a ? b : n; }); }); }); K.save(); },
+      free: free, tidy: function () { Object.keys(FW.hold).forEach(function (d) { if (!DR[d] && !(FW.hold[d].q && Q.count()) && !(mode === 'edit' && cur && cur.date === d)) { drop(d, true); } }); },
+      back: function (d, was) { /* 저장을 되돌린 뒤: 서버가 장부를 안 되돌렸으면(서버 21) 저장 전 모습으로 맞춰요 */
+        var now = look(d); Object.keys(Object.assign({}, now.f, was.f)).forEach(function (n) { var x = has(was.f, n) ? was.f[n] : null; if ((has(now.f, n) ? now.f[n] : null) !== x) { put(d, n, x); } });
+        Object.keys(now.g).forEach(function (k) { var x = was.g[k] || []; if (canon(now.g[k]) !== canon(x)) { GP[k] = x; FW.gaps[k] = x; } }); if (owed()) { later(); }
+      },
+      set: function (date, name, v) { /* v가 null이면 지워요(다시 저절로 셈) */
+        hold(date); put(date, name, v); later();
+      },
+      gap: function (key, names) { hold(gapEnd(key)); GP[key] = names; FW.gaps[key] = names; later(); },
+      rename: function (a, b) { var mv = function (o) { Object.keys(o).forEach(function (d) { if (has(o[d], a)) { o[d][b] = o[d][a]; delete o[d][a]; } }); }; mv(FL); mv(FW.flows); var mg = function (o) { Object.keys(o).forEach(function (k) { o[k] = o[k].map(function (n) { return n === a ? b : n; }); }); }; mg(GP); mg(FW.gaps); Object.keys(FW.hold).forEach(function (d) { var h = FW.hold[d]; mv({ x: h.f, y: h.w || {} }); mg(h.g); mg(h.gw || {}); }); K.save(); },
       only: function () { return knows() ? owed() : Object.keys(FL).length; }, /* 이 폰에만 있는 것 */
       count: function () { return Object.keys(FL).length; },
-      wipe: function () { clearTimeout(tm); FL = Object.create(null); GP = Object.create(null); FW = { flows: {}, gaps: {} }; prefSet('asset.gap', null); if (knows()) { FL = clean(D.flows); GP = cleanG(D.gaps); } /* 서버에 있는 것은 화면에 그대로 */ return K.wipe(); },
-      lock: function () { clearTimeout(tm); FL = Object.create(null); GP = Object.create(null); FW = { flows: {}, gaps: {} }; K.lock(); }
+      wipe: function () { clearTimeout(tm); FL = Object.create(null); GP = Object.create(null); FW = { flows: {}, gaps: {}, hold: {} }; prefSet('asset.gap', null); if (knows()) { FL = clean(D.flows); GP = cleanG(D.gaps); } /* 서버에 있는 것은 화면에 그대로 */ return K.wipe(); },
+      lock: function () { clearTimeout(tm); FL = Object.create(null); GP = Object.create(null); FW = { flows: {}, gaps: {}, hold: {} }; K.lock(); }
     };
   })();
 
@@ -211,4 +241,4 @@
       wipe: wipe, has: function () { return pref('asset.cn', '') === '1'; }
     };
   })();
-  function boxesLoad() { return Promise.all([DRAFT.load(), FLOW.load(), QTY.load()]); }
+  function boxesLoad() { return Promise.all([DRAFT.load(), FLOW.load(), QTY.load()]).then(function (z) { FLOW.tidy(); return z; }); }

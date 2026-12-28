@@ -39,19 +39,16 @@
   function yearList() { var fx = yearFx(), o = []; if (fx.length) { for (var y = yearOf(trend.dates[fx[0]]); y <= yearOf(trend.dates[fx[fx.length - 1]]); y++) { if (yearSpan(fx, y)) { o.push(y); } } } return o; }
   function yearSum(y) {
     var T = trend, fx = yearFx(), sp = yearSpan(fx, y); if (!sp) { return null; }
-    var b = sp[0], e = sp[1], chg = T.net[e] - T.net[b], r = { y: y, from: T.dates[b], to: T.dates[e], chg: chg, pct: T.net[b] > 0 ? chg / T.net[b] * 100 : null, dep: 0, mkt: 0, sp: false, best: -1, avg: perMonth(chg, dayN(T, b, e)), gain: [] };
+    var b = sp[0], e = sp[1], chg = T.net[e] - T.net[b], r = { y: y, from: T.dates[b], to: T.dates[e], chg: chg, pct: T.net[b] > 0 ? chg / T.net[b] * 100 : null, dep: 0, shr: 0, mkt: 0, by: Object.create(null), sp: false, best: -1, avg: perMonth(chg, dayN(T, b, e)), gain: [] };
     fx.forEach(function (k) {
       if (k <= b || k > e) { return; }
       var p = prevFix(T, k), s = p >= 0 ? split(T.dates[k], T.net[k] - T.net[p]) : null;
-      if (s) { r.dep += s.dep; r.mkt += s.mkt; r.sp = true; }
+      if (s) { r.dep += s.dep; r.shr += s.shr; r.mkt += s.mkt; r.sp = true; splitA(T.dates[k]).forEach(function (x) { partAdd(r.by, x); }); }
       if (p >= 0 && dayN(T, p, k) >= 27 && T.month[k] !== null && (r.best < 0 || monBar(T, k) > monBar(T, r.best))) { r.best = k; }
     });
-    var ob = optAt(r.from), oe = optAt(r.to);
-    if (ob && oe) {
-      var bv = valsOf(ob), ev = valsOf(oe);
-      allA().forEach(function (a, k) { var d = (num(ev[k]) || 0) - (num(bv[k]) || 0); if (d > 0) { r.gain.push({ name: a.name, d: d }); } });
-      r.gain.sort(function (u, v) { return v.d - u.d; }); r.gain = r.gain.slice(0, 2); /* 폰 한 줄에 들게 두 개까지 */
-    }
+    /* 가장 많이 번 자산과 잃은 자산: 넣은 돈을 뺀 시세·이자(내 몫)로. 적금을 많이 넣은 것은 '번 것'이 아니에요 */
+    var g = Object.keys(r.by).map(function (n) { return { name: n, d: Math.round(r.by[n].mkt) }; }).sort(function (u, v) { return v.d - u.d; });
+    r.gain = g.filter(function (q) { return q.d > 0; }).slice(0, 2); r.lost = g.filter(function (q) { return q.d < 0; }).slice(-1); /* 폰 한 줄에 들게 번 것 두 개, 잃은 것 하나 */
     return r;
   }
   function openYear() {
@@ -72,10 +69,10 @@
           body.appendChild(el('p', 'yrS', '순자산 ' + (parts(r.to).y !== parts(r.from).y ? dlong(r.from) + ' → ' + dlong(r.to) : dshort(r.from) + ' → ' + dshort(r.to)) + (r.pct !== null ? ' · ' + (r.pct >= 0 ? '+' : '−') + Math.abs(Math.round(r.pct * 10) / 10) + '%' : '')));
           var dl = el('ul', 'yrL'), gl = goalNow(), left = gl === null || y !== last ? null : gl - trend.net[yearSpan(yearFx(), y)[1]];
           var add = function (k, v, c) { var li = el('li', ''); li.appendChild(el('span', 'k', k)); li.appendChild(el('span', 'v' + (c ? ' ' + c : ''), v)); dl.appendChild(li); };
-          if (r.sp) { add('넣은 돈', vSH(r.dep), cls(r.dep)); add('시세·이자', r.mkt === 0 ? '0' : vSH(r.mkt), cls(r.mkt)); }
+          if (r.sp) { add('넣은 돈', vSH(r.dep), cls(r.dep)); if (r.shr) { add('몫 바뀜', vSH(r.shr), cls(r.shr)); } add('시세·이자', r.mkt === 0 ? '0' : vSH(r.mkt), cls(r.mkt)); }
           if (r.avg !== null) { add('한 달 평균', vSH(r.avg), cls(r.avg)); }
           var bv = r.best >= 0 ? monBar(trend, r.best) : 0; if (bv > 0) { add('가장 많이 늘어난 달', parts(addDays(trend.dates[r.best], -1)).m + '월 ' + vSH(bv), cls(bv)); }
-          if (r.gain.length) { add('많이 늘어난 자산', r.gain.map(function (q) { return nmOf(q.name) + ' ' + vSH(q.d); }).join('\n'), ''); }
+          [[r.gain, '많이 번 자산'], [r.lost, '잃은 자산']].forEach(function (z) { if (z[0].length) { add(z[1], z[0].map(function (q) { return nmOf(q.name) + ' ' + vSH(q.d); }).join('\n'), ''); } });
           if (left !== null) { add('목표까지', left <= 0 ? '넘었어요' : vH(left) + ' 남음', ''); }
           body.appendChild(dl);
         };

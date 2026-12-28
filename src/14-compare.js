@@ -85,10 +85,18 @@
       if (j) { p.appendChild(el('span', 'cmpAr', '→')); } p.appendChild(b);
     });
   }
-  function splitSum(T, lo, hi) { /* 두 날짜 사이의 넣은 돈·시세 합. 하나라도 셈할 수 없으면 null */
-    var r = { dep: 0, mkt: 0 }, p = lo;
-    for (var k = lo + 1; k <= hi; k++) { if (T.net[k] === null) { continue; } var q = split(T.dates[k], T.net[k] - T.net[p]); if (!q) { return null; } r.dep += q.dep; r.mkt += q.mkt; p = k; }
+  function splitSum(T, lo, hi) { /* 두 날짜 사이의 넣은 돈·몫 바뀜·시세 합과 자산마다의 합(by). 하나라도 셈할 수 없으면 null */
+    var r = { dep: 0, shr: 0, mkt: 0, by: Object.create(null) }, p = lo;
+    for (var k = lo + 1; k <= hi; k++) {
+      if (T.net[k] === null) { continue; } var q = split(T.dates[k], T.net[k] - T.net[p]); if (!q) { return null; }
+      r.dep += q.dep; r.shr += q.shr; r.mkt += q.mkt; p = k; splitA(T.dates[k]).forEach(function (x) { partAdd(r.by, x); });
+    }
     return r;
+  }
+  function partAdd(by, x) { var o = by[x.a.name] || (by[x.a.name] = { a: x.a, chg: 0, dep: 0, shr: 0, mkt: 0 }); o.chg += x.chg; o.dep += x.dep; o.shr += x.shr; o.mkt += x.mkt; }
+  function partRows(q) { return [{ k: 'sp', name: '넣은 돈', d: q.dep }].concat(q.shr ? [{ k: 'sp', name: '몫 바뀜', d: q.shr }] : [], [{ k: 'sp', name: '시세·이자', d: q.mkt }]); } /* 몫 바뀜은 있을 때만 */
+  function mineDiff(a, b) { /* 두 기록 사이 자산마다 내 몫이 얼마 바뀌었는지, 많이 바뀐 순서로 */
+    var av = valsOf(a), bv = valsOf(b); return allA().map(function (x, k) { return { k: 'as', name: x.name, d: Math.round(selfPart(x, num(bv[k]) || 0, b.date) - selfPart(x, num(av[k]) || 0, a.date)) }; }).filter(function (q) { return q.d; }).sort(function (u, v) { return Math.abs(v.d) - Math.abs(u.d); });
   }
   function compareHero(T, c, i, one) {
     var lo = Math.min(c, i), hi = Math.max(c, i), d = T.net[hi] - T.net[lo], list = $('mix'); list.textContent = ''; list.classList.toggle('enter', entering);
@@ -96,13 +104,15 @@
     setHero(dlong(T.dates[lo]) + ' → ' + dlong(T.dates[hi]), d === 0 ? '±0' : vS(d), [(avg === null ? days + '일 동안' : '한 달 평균 ' + vSH(avg)) + (pc === null ? '' : pc >= 300 ? ' · ' + (Math.round(T.net[hi] / T.net[lo] * 10) / 10).toLocaleString('ko-KR') + '배' : ' · ' + (pc > 0 ? '+' : pc < 0 ? '−' : '') + Math.abs(pc).toLocaleString('ko-KR') + '%')]);
     cmpHead(T, lo, hi, c); if (one) { peakRows(T, one, hi); return; }
     var rows = [], sp = splitSum(T, lo, hi), a = optAt(T.dates[lo]), b = optAt(T.dates[hi]);
-    if (sp) { rows.push({ k: 'sp', name: '넣은 돈', d: sp.dep }); rows.push({ k: 'sp', name: '시세·이자', d: sp.mkt }); }
-    if (a && b) {
-      var av = valsOf(a), bv = valsOf(b), df = []; allA().forEach(function (x, k) { var q = (num(bv[k]) || 0) - (num(av[k]) || 0); if (q) { df.push({ k: 'as', name: x.name, d: q }); } });
-      df.sort(function (u, v) { return Math.abs(v.d) - Math.abs(u.d); }); rows = rows.concat(df.slice(0, window.innerHeight < 600 ? 1 : window.innerHeight <= 700 ? 2 : 3)); /* 작은 폰은 한 화면에 들어가는 만큼만 */
-    }
+    if (sp) { rows = partRows(sp); }
+    var df = a && b ? mineDiff(a, b) : [], n = window.innerHeight < 600 ? 1 : window.innerHeight <= 700 ? 2 : 3; /* 작은 폰은 한 화면에 들어가는 만큼만 */
+    if (df.length > n + 1) { rows = rows.concat(df.slice(0, n), [{ k: 'sp more', name: '나머지 ' + (df.length - n) + '개', d: df.slice(n).reduce(function (t, q) { return t + q.d; }, 0) }]); } else { rows = rows.concat(df); }
     if (rows.length) { barRows(list, rows); } else { list.appendChild(el('li', 'cap more', '자산별 기록 없음')); }
+    if (df.length) { moreBtn(list, dlong(T.dates[lo]) + '부터 ' + dlong(T.dates[hi]) + '까지 자산마다 보기', function () { openParts(dshort(T.dates[lo]) + ' → ' + dshort(T.dates[hi]), sp ? Object.keys(sp.by).map(function (q) { return sp.by[q]; }) : df.map(function (q) { return { a: assetNamed(q.name), chg: q.d }; })); }); }
     peakRows(T, one, hi);
+  }
+  function moreBtn(list, label, go) { /* 풀이 목록 전체가 하나의 버튼이에요(줄이 얇아서 줄마다 버튼을 두지 않아요) */
+    var li = el('li', 'allB'), b = el('button', '', ''); b.type = 'button'; b.id = 'partsBtn'; b.setAttribute('aria-label', label); b.onclick = go; li.appendChild(b); list.insertBefore(li, list.firstChild);
   }
   function peakRows(T, one, hi) { /* 분석 맨 아래: 뒤 날짜를 최고·최저와 견줘요. 자산 하나면 총합에서 차지하는 몫도 */
     var list = $('mix'), all = []; T.net.forEach(function (v, k) { if (v !== null && !T.est[k]) { all.push(k); } }); if (all.length < 2) { return; }

@@ -105,16 +105,11 @@
     if (r) { p.push(r.toLocaleString('ko-KR')); }
     return (n < 0 ? '−' : '') + p.join(' ') + (r ? '원' : ' 원');
   }
-  function parts(s) { var p = s.split('-'); return { y: +p[0], m: +p[1], d: +p[2] }; }
   function dlabel(s) { var p = parts(s); var w = new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay(); return p.m + '월 ' + p.d + '일 ' + WD[w] + '요일'; }
   function dhead(s) { return dlabel(s).replace('요일', ''); } /* 22.10: 맨 위는 '12월 16일 수'로 짧게(옆에 '홈화면' 자리) */
   function dshort(s) { var p = parts(s); return p.m + '월 ' + p.d + '일'; }
-  function daysBetween(a, b) { var x = parts(a), y = parts(b); return Math.round((Date.UTC(y.y, y.m - 1, y.d) - Date.UTC(x.y, x.m - 1, x.d)) / 86400000); }
-  function monthsBetween(a, b) { var x = parts(a), y = parts(b); var m = (y.y - x.y) * 12 + (y.m - x.m); if (y.d < x.d && y.d !== new Date(Date.UTC(y.y, y.m, 0)).getUTCDate()) { m -= 1; } return Math.max(0, m); } /* 화면 39: 1월 31일 → 2월 28일처럼 말일이면 한 달로 */
-  function active(a, d) { return a.start !== '' && d >= a.start && (a.end === '' || d <= a.end); }
   /* A4: 만기(끝나는 날)까지 남은 날. 오늘부터 30일 안이면 0~30, 아니면 -1. 입력 단계·확인 줄·날짜판이 같은 값을 써요 */
   function soonDays(a) { if (!a || !a.end || !D || !D.today || !YMD.test(a.end)) { return -1; } var g = daysBetween(D.today, a.end); return g >= 0 && g <= 30 ? g : -1; }
-  function selfPart(a, v, d) { var r = (a.ratioDate && d >= a.ratioDate) ? a.ratio2 : a.ratio; if (v < 0) { return v * r; } return Math.max(0, v - a.excl) * r; }
   function readVal(el) { var t = el.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '').slice(0, 13); return t === '' ? null : Number(t); }
   function setVal(el, n) { el.value = (n === null || n === undefined) ? '' : Math.round(n).toLocaleString('ko-KR'); }
   function say(t, kind) { var m = $('msg'), was = m.textContent; m.className = 'msg' + (kind ? ' ' + kind : ''); m.textContent = t || ''; if (stage === 'step' && !was !== !t) { fitScreen(); } } /* 22.9.3: 알림 한 줄이 생기거나 사라지면 숫자판이 가려지지 않게 다시 맞춰요 */

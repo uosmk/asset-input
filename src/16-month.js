@@ -15,7 +15,7 @@
     var idx = inRange(all, T), sp = {}, from = 0;
     idx.forEach(function (k, j) { if (!j) { return; } sp[k] = split(T.dates[k], T.net[k] - T.net[idx[j - 1]]); if (!sp[k]) { from = j; } });
     idx = idx.slice(from); if (idx.length < 2) { plotNote('기록이 더 필요해요'); $('keys').appendChild(monToggle()); return; }
-    var dep = {}, mkt = {}, a = 0, b = 0; idx.forEach(function (k, j) { if (j) { a += sp[k].dep; b += sp[k].mkt; } dep[k] = a; mkt[k] = b; });
+    var dep = {}, shr = {}, mkt = {}, a = 0, s = 0, b = 0; idx.forEach(function (k, j) { if (j) { a += sp[k].dep; s += sp[k].shr; b += sp[k].mkt; } dep[k] = a; shr[k] = s; mkt[k] = b; });
     var i = pick(idx), f = frame(), vs = idx.map(function (k) { return dep[k]; }).concat(idx.map(function (k) { return mkt[k]; }));
     var sc = scale(Math.min(0, Math.min.apply(null, vs)), Math.max(1, Math.max.apply(null, vs)), 3), t0 = T.t[idx[0]], t1 = T.t[idx[idx.length - 1]], last = idx[idx.length - 1];
     var x = function (k) { return f.l + 4 + (T.t[k] - t0) / (t1 - t0) * (f.W - f.l - f.r - 4); }, y = function (v) { return f.t + (1 - (v - sc.a) / (sc.b - sc.a)) * (f.H - f.t - f.b); };
@@ -35,8 +35,8 @@
     });
     drawTip(svg, f, x(i), Math.min(y(dep[i]), y(mkt[i])), dlong(T.dates[i]) + estTag(i), vSH(dep[i]) + ' · ' + vSH(mkt[i]));
     $('keys').textContent = ''; $('keys').appendChild(monToggle());
-    setHero(dlong(T.dates[idx[0]]) + ' → ' + dlong(T.dates[i]) + estTag(i), dep[i] + mkt[i] === 0 ? '±0' : vS(dep[i] + mkt[i]), '');
-    var list = $('mix'); list.textContent = ''; list.classList.toggle('enter', entering); barRows(list, [{ k: 'sp', name: '넣은 돈', d: dep[i] }, { k: 'sp', name: '시세·이자', d: mkt[i] }]);
+    setHero(dlong(T.dates[idx[0]]) + ' → ' + dlong(T.dates[i]) + estTag(i), dep[i] + shr[i] + mkt[i] === 0 ? '±0' : vS(dep[i] + shr[i] + mkt[i]), '');
+    var list = $('mix'); list.textContent = ''; list.classList.toggle('enter', entering); barRows(list, partRows({ dep: dep[i], shr: shr[i], mkt: mkt[i] }));
     table('넣은 돈과 시세·이자 누적', ['날짜', '넣은 돈', '시세·이자'], idx.map(function (k) { return [dlong(T.dates[k]) + estTag(k), vF(dep[k]), vF(mkt[k])]; }));
     return idx;
   }

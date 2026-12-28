@@ -55,7 +55,7 @@
   }
   function openMat(m) {
     var name = m.a.name, old = matDone[name] ? matDone[name].rows.map(function (r) { return { l: r.l, amt: r.amt, to: r.to }; }) : null;
-    var mine = Math.round(selfPart(m.a, m.pv, m.date)), rows = old || (mine > 0 && mine < m.pv ? [{ l: '내 몫', amt: mine, to: '' }, { l: '부모님 몫', amt: m.pv - mine, to: '' }] : [{ l: '받은 돈', amt: m.pv, to: '' }]);
+    var mine = Math.round(selfPart(m.a, m.pv, m.date)), gain = matDone[name] ? matDone[name].gain || 0 : null, due = RULES.due(m.a, m.date, m.a.end, null), rows = old || (mine > 0 && mine < m.pv ? [{ l: '내 몫', amt: mine, to: '' }, { l: '부모님 몫', amt: m.pv - mine, to: '' }] : [{ l: '받은 돈', amt: m.pv, to: '' }]);
     /* 이 만기에서 먼저 더한 금액을 뺀 상태로 셈해요. t = 손으로 적은 금액인지(만기로 더해진 것은 손으로 적은 게 아니에요) */
     var clean = function (st) { if (!mvLive(st)) { return { v: st.v, t: st.touched }; } var own = 0; st.mv.L.forEach(function (x) { if (x.n === name) { own += x.a; } }); return { v: st.mv.L.every(function (x) { return x.n === name; }) ? st.mv.was : st.v - own, t: st.mv.wasT }; };
     var already = false, alTouched = false;
@@ -67,6 +67,7 @@
         var sum = {}, ord = [], tc = false; rows.forEach(function (r) { var st = r.to && r.to.charAt(0) !== '-' ? stepOf(r.to) : null; if (!st) { return; } var c = clean(st); if (c.t) { tc = true; } if (!has(sum, r.to)) { sum[r.to] = { from: c.v === null ? (st.prev || 0) : c.v, add: 0 }; ord.push(r.to); } sum[r.to].add += r.amt || 0; });
         if (!alTouched) { already = tc; } if (!tc) { already = false; }
         chk.classList.toggle('hide', !tc); chk.classList.toggle('on', already); chk.setAttribute('aria-checked', already ? 'true' : 'false');
+        if (gain === null && document.activeElement !== gi) { setVal(gi, guess() || null); }
         note.textContent = ''; ord.forEach(function (t) { var x = sum[t]; note.appendChild(el('p', '', nmOf(t) + ' ' + fmt(x.from) + (already ? '원 그대로' : ' → ' + fmt(x.from + x.add) + '원'))); });
       };
       chk.onclick = function () { alTouched = true; already = !already; buzz(6); paintN(); };
@@ -87,20 +88,24 @@
         });
         if (rows.length < 4) { var ad = el('button', 'kb', '+ 나누기'); ad.type = 'button'; ad.id = 'matAdd'; ad.onclick = function () { rows.push({ l: '나눈 돈', amt: null, to: '' }); buzz(6); paintR(); paintN(); $('matA' + (rows.length - 1)).focus(); }; box.appendChild(ad); }
       };
-      paintR(); paintN(); body.appendChild(box); body.appendChild(chk); body.appendChild(note);
+      var guess = function () { return RULES.gainGuess(rows.reduce(function (t, r) { return t + (r.amt || 0); }, 0), m.pv, due); };
+      var gw = el('div', 'matR one'), gl = el('label', 'fl', '이 가운데 이자·지원금'), gi = document.createElement('input'); gl.htmlFor = gi.id = 'matG'; gi.type = 'text'; gi.inputMode = 'numeric'; gi.className = 'fi'; gi.autocomplete = 'off'; gi.placeholder = '없음'; setVal(gi, gain || null);
+      gi.addEventListener('input', function () { gain = readVal(gi) || 0; setVal(gi, gain || null); try { gi.setSelectionRange(gi.value.length, gi.value.length); } catch (x) {} popSay(''); }); gw.appendChild(gl); gw.appendChild(gi);
+      paintR(); paintN(); body.appendChild(box); body.appendChild(gw); body.appendChild(chk); body.appendChild(note);
       var row = el('div', 'pair'); row.appendChild(popBtn('나중에', 'ghost', function () { popClose(true); if (stage === 'review') { showReview(); } }));
       var ok = popBtn('옮기기', 'save', function () {
         var use = rows.filter(function (r) { return r.amt || r.to; }), bad = -1; rows.forEach(function (r, j) { if (bad < 0 && (r.amt || r.to) && (!r.amt || !r.to)) { bad = j; } });
         if (!use.length) { popSay('금액과 받은 곳이 필요해요', 'bad'); return; }
         if (bad >= 0) { popSay(rows[bad].amt ? '받은 곳을 골라 주세요' : '금액을 적어 주세요', 'bad'); $((rows[bad].amt ? 'matS' : 'matA') + bad).focus(); return; }
         var tot = use.reduce(function (a, r) { return a + r.amt; }, 0); if (tot >= m.pv * 5 && !ok.dataset.ok) { ok.dataset.ok = '1'; ok.textContent = '맞아요'; popSay('지난번의 ' + Math.round(tot / m.pv) + '배', 'warn'); return; }
+        var got = gain === null ? guess() : gain; if (got > tot) { popSay('이자·지원금이 받은 돈보다 많아요', 'bad'); gi.focus(); return; }
         matUndo(name);
         var out = use.map(function (r) {
           var st = r.to === '-' ? null : stepOf(r.to), q = { l: r.l, amt: r.amt, to: r.to, add: false };
           if (st && !already) { q.add = true; mvAdd(st, name, r.amt); }
           return q;
         });
-        matDone[name] = { rows: out }; edited = true; confirmArmed = false; earlyArmed = false;
+        matDone[name] = { rows: out, gain: got }; edited = true; confirmArmed = false; earlyArmed = false;
         if (!memoNow()) { matMemo = memoClean(nmOf(name) + ' 만기 → ' + matWhere(matDone[name])); cur.memoNew = matMemo; }
         buzz(12); popClose(true); if (stage === 'step') { showStep(at); } else { showReview(); }
         var nx = matLeft()[0]; if (nx) { openMat(nx); }

@@ -55,7 +55,7 @@
     if (carry && cur && D.options[i] && cur.date !== D.options[i].date) { DRAFT.flush(); }
     var dr = null; if (!carry) { DRAFT.flush(); dr = D.options[i] ? draftOf(D.options[i].date) : null; if (dr) { carry = dr.v; cur = null; } } /* 화면 39: 넣던 값이 있으면 이어서 */
     if (!(carry && cur && mode === 'edit' && D.options[i] && D.options[i].date === cur.date)) { matReset(); steps = []; }
-    var olds = steps; viaList = false; sameOk = false;
+    var olds = steps; if (mode === 'edit' && cur && D.options[i] && cur.date !== D.options[i].date) { FLOW.leave(cur.date, edited); } viaList = false; sameOk = false;
     cur = D.options[i]; at = 0; typing = false; confirmArmed = false; earlyArmed = false; offArmed = false; fillBack = null; mode = 'edit'; edited = false; homeArmed = false;
     if (cur) { delete cur.memoNew; } /* A3: 고치던 메모는 날짜를 다시 열면 버려요(저장한 메모가 기준) */
     var d = cur.date, prev = prevOf(cur), pvs = valsOf(prev), cvs = valsOf(cur);
@@ -65,7 +65,7 @@
       var pv = prev ? num(pvs[k]) : null;
       var sv0 = cur.recorded ? num(cvs[k]) : null;
       var exp = null;
-      var mon = monAt(a, d); if (!cur.recorded && mon > 0 && prev && pv !== null) { var m = paidM(a, prev.date, d); if (m > 0) { exp = pv + mon * m; } }
+      var mon = monAt(a, d); if (!cur.recorded && mon > 0 && prev && pv !== null) { var m = paidM(a, prev.date, d); if (m > 0) { exp = pv + mon * m; if (isDebt(a) && exp > 0) { exp = 0; } } }
       /* 지난 기록(old)에서 원래 비어 있던 칸은 비워 둬도 돼요(서버 17이 그 칸은 건드리지 않아요) */
       var opt = !!cur.old && cur.recorded && sv0 === null;
       /* 아직 저장 안 한 날짜라도 시트에 손으로 적어 둔 값이 있으면 그 값부터 보여 줘요(서버 17이 그 줄 값을 보내요) */
@@ -99,20 +99,13 @@
       if (s.v === null) { if (!s.opt) { r.missing++; } return; }
       r.tot += s.v; r.net += selfPart(s.a, s.v, d);
       if (s.prev !== null && s.v !== s.prev) { r.changed++; }
-      var j = bigJump(s.v, s.prev, s.a.name); if (j) { r.flags.push({ s: s, text: j }); }
+      var j = jumpOf(s); if (j) { r.flags.push({ s: s, text: j }); }
     });
     return r;
   }
   /* 화면 39 한 달이 안 되는 기록(12월 16일 → 1월 1일): 달로 세면 0이라, 그사이 매달 넣는 돈을 넣었는지 한 번 물어요.
      답(자산 이름만)은 넣은 돈 장부에 두고, 예상 금액과 '넣은 돈·시세' 풀이에 함께 써요. 달 수가 1 이상이면 묻지 않아요 */
-  function paidM(a, prevDate, date) { /* 앞 기록부터 이 날짜까지 매달 넣는 돈이 몇 번인지 */
-    var from = a.start && a.start > prevDate ? a.start : prevDate, m = monthsBetween(from, date);
-    if (m > 0 || from !== prevDate) { return m; }
-    var y = GP[prevDate + '>' + date]; return y && y.indexOf(a.name) >= 0 ? 1 : 0;
-  }
-  function monAt(a, date) { /* 그 날짜의 '매달 넣는 돈'. 금액을 바꿔도 지난 분석은 그때 금액으로 셈해요(서버 21의 mons: [언제부터, 얼마]) */
-    var v = a.monthly || 0; (Array.isArray(a.mons) ? a.mons : []).forEach(function (m) { if (m[0] <= date) { v = m[1]; } }); return v;
-  }
+  function paidM(a, prevDate, date) { return paidTimes(a, prevDate, date, GP[prevDate + '>' + date]); }
   function gapList() {
     var p = cur && !cur.recorded && !cur.old ? prevOf(cur) : null; if (!p || !YMD.test(p.date || '') || p.date.slice(0, 7) === cur.date.slice(0, 7) || p.date >= cur.date || monthsBetween(p.date, cur.date) > 0) { return []; }
     return steps.filter(function (x) { return x.mon > 0 && x.prev !== null && x.sheet === null && !x.touched && !(x.a.start && x.a.start > p.date); });
@@ -213,7 +206,7 @@
     if (stage !== 'step') { return; }
     var s = steps[at], r = totals();
     Array.prototype.forEach.call($('prog').querySelectorAll('.sg'), function (b, j) {
-      var x = steps[j], f = bigJump(x.v, x.prev, x.a.name);
+      var x = steps[j], f = jumpOf(x);
       b.className = 'sg' + (skips(x) ? ' still' : '') + (j === at ? ' on' : j < at ? ' past' : '') + (x.v === null ? (x.opt ? ' skip' : ' empty') : f ? ' flag' : (x.prev !== null && x.v !== x.prev) || (x.prev === null && x.touched) ? ' chg' : ' same');
       b.setAttribute('aria-label', (j + 1) + '번째 ' + x.a.name + (x.v === null ? (x.opt ? ', 비워 둠' : ', 비어 있음') : ', ' + fmt(x.v) + '원') + (skips(x) ? ', 늘 같아서 건너뛰어요' : '') + (j === at ? ', 지금 보는 자산' : ''));
       if (j === at) { b.setAttribute('aria-current', 'step'); } else { b.removeAttribute('aria-current'); }
@@ -242,7 +235,7 @@
         fb.setAttribute('aria-label', fw === null ? '이 가운데 넣은 돈 적기' : (fw < 0 ? '뺀 돈 ' : '넣은 돈 ') + fmt(Math.abs(fw)) + '원. 누르면 고쳐요'); fb.onclick = function () { if (!busy) { openFlow(s.a, s.prev, s.v, cur.date, function () { if (stage === 'step') { paintStep(); } }); } }; dl.appendChild(fb);
       }
     }
-    var j = bigJump(s.v, s.prev, s.a.name);
+    var j = jumpOf(s);
     $('wn').textContent = j && !typing && !s.op && !s.qm || (j && s.ask && s.okV === s.v) ? j : ''; /* 수량을 누르는 중(0.까지)에도 뜨지 않게 */
     /* 화면 30: 0을 하나 더 쳤을 때는 누르는 바로 그때 알려요(지난번의 5배 넘게) */
     var t10 = typing && !s.op && !s.qm && tenX(s) > 1;
