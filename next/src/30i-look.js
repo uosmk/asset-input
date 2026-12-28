@@ -29,7 +29,7 @@
   function haVals(T, k) { /* 그날의 자산별 금액. 앞날은 매달 넣는 돈만 더한 예상 */
     if (k < T.n0) { var r = recList().filter(function (o) { return o.date === T.dates[k]; })[0]; return r ? r.vals : null; }
     var b = homeList().pop(), a = new Date(T.S.t), z = new Date(T.t[k]), m = (z.getUTCFullYear() - a.getUTCFullYear()) * 12 + z.getUTCMonth() - a.getUTCMonth();
-    return b.vals.map(function (v, i) { var q = D.assets[i]; if (num(v) === null || !q) { return v; } var n = m; if (q.end && YMD.test(q.end) && q.end < T.dates[k]) { var e = new Date(ms(q.end)); n = Math.max(0, (e.getUTCFullYear() - a.getUTCFullYear()) * 12 + e.getUTCMonth() - a.getUTCMonth()); } return v + monAt(q, D.today) * n; });
+    return b.vals.map(function (v, i) { var q = D.assets[i]; if (num(v) === null || !q) { return v; } if (!active(q, D.today)) { return null; } var n = m; if (q.end && YMD.test(q.end) && q.end < T.dates[k]) { var e = new Date(ms(q.end)); n = Math.max(0, (e.getUTCFullYear() - a.getUTCFullYear()) * 12 + e.getUTCMonth() - a.getUTCMonth()); } return v + monAt(q, D.today) * n; });
   }
   function haTwo() { return true; }
   /* 자산 목록은 두 칸. 열 개(5·5)가 꽉 차는 크기가 기본이고, 열 개까지는 몇 개든 줄 높이와 글자가 같아요. 열한 개부터는 같은 자리에 6·6, 7·7로 줄여요.
@@ -124,7 +124,7 @@
     var v = haVals(T, k), pv = now ? haVals(T, T.last) : ah ? homeList().pop().vals : at > 0 ? haVals(T, T.rec[at - 1]) : null, A = allA(); if (!v) { return; }
     var L = [].map.call($('rows').querySelectorAll('.dn:not(.away) .rowB'), function (r) { var i = -1; A.forEach(function (a, j) { if (a.name === r.dataset.a) { i = j; } }); var n = num(v[i]), was = pv ? num(pv[i]) : null; return { r: r, n: n, d: n === null || was === null ? 0 : n - was }; }), hi = 0, lo = 0; L.forEach(function (o) { hi = Math.max(hi, o.d); lo = Math.min(lo, o.d); });
     L.forEach(function (o) {
-      var r = o.r, n = o.n, df = o.d, a = r.querySelector('.va'), d = r.querySelector('.vd'), b = r.querySelector('.dB'); if (a.__roll) { stopRoll(a); } a.textContent = n === null ? '-' : est && df ? '약 ' + vH(n) : hF(n);
+      var r = o.r, n = o.n, df = o.d, a = r.querySelector('.va'), d = r.querySelector('.vd'), b = r.querySelector('.dB'); if (a.__roll) { stopRoll(a); } a.classList.toggle('zero', !n); a.textContent = n === null ? '-' : est && df ? '약 ' + vH(n) : hF(n);
       if (!d) { d = el('span', 'vd'); r.querySelector('.v').appendChild(d); } d.className = 'vd ' + (df ? cls(df) : ''); d.textContent = df ? hSH(df) : '';
       if (b) { b.className = 'dB ' + (df && !hid() ? cls(df) : 'none'); b.style.setProperty('--w', (Math.abs(df) / Math.max(hi, -lo, Math.abs(net) * 0.03, 1) * 100).toFixed(1) + '%'); }
     });
@@ -151,6 +151,7 @@
   }
   function haRest() { /* 기록한 날에 서면 그 기록을 정식으로 다시 그려요(그날 있던 자산과 메모까지) */
     var h = HA, T = h.T, k = h.k, d = T.dates[k], i = -1; h.go = null; homeList().forEach(function (o, j) { if (o.date === d) { i = j; } }); haPaint(true);
+    if (i < 0 && homeK !== homeList().length - 1) { var ap = $('app'), m = h.m; ap.classList.add('quiet'); showHome(-1); quietOff(ap); HA.m = m; HA.go = null; HA.end = false; HA.k = k; HA.rv = undefined; haPaint(true); return; } /* 앞날은 지금 있는 자산으로. 끝난 자산 줄은 빼요 */
     if (i >= 0 && i !== homeK) { var app = $('app'); app.classList.add('quiet'); showHome(i); quietOff(app); }
   }
   function haLast() { var T = HA.T; haGo(T.S.live ? T.ah[0] : T.last, 0); if (haBack) { var b = haBack; haBack = null; haRange(b, true); } }

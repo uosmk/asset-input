@@ -52,3 +52,4 @@
   .hRg button::before, .unit button::before { transition: background-color .2s; } .xB:active { transform: scale(var(--press)); }
 }
  .mg1 #pvN { justify-content: space-between; }
+ .hA .va.zero { color: var(--mute); }

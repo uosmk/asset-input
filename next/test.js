@@ -137,6 +137,12 @@ test('홈 시간 줄: 왜 바뀌었나·이대로면·기간, 저장하면 홈�
   const b = await home('h=a'); await live(b); b.tap('#homeGo'); await b.wait(500); b.tap('#save'); await b.until(() => /저장했어요/.test(b.text('#dday')), '저장 뒤 홈'); ok('저장하면 홈', b.$('hTop').hidden === false && !!b.$('undoBtn') && b.text('#againBtn') === '확인' && !!b.w.document.querySelector('.hTl .tow'), [b.text('#btns')]); await b.wait(900); ok('새 값', /1월 1일/.test(b.text('#title')) && rowsNow(b).length === 7, [b.text('#title'), b.text('#hNv')]);
   b.tap('#undoBtn'); await b.wait(700); ok('되돌리기', b.calls.some(c => c.action === 'undo') && (b.$('hTop').hidden || !b.w.document.querySelector('.hTl .tow')), [b.$('hTop').hidden, b.text('#rows').slice(0, 80)]); ok('오류 없음', !b.errs.length, b.errs); b.close();
 });
+test('홈 자산 목록: 열 개까지 같은 크기, 앞날에는 끝난 자산을 뺌', async () => {
+  const a = await home('h=a&dec&n=11'); await live(a); const sp = a.$('hSp'), n = () => rowsNow(a).length; ok('오늘은 열 개', n() === 10, n());
+  a.tap('[data-span="all"]'); await a.wait(60); fire(a, 'pointerdown', sp, 200, 60); fire(a, 'pointermove', sp, 188, 60); fire(a, 'pointermove', sp, 130, 60); await a.wait(200); fire(a, 'pointermove', sp, 130, 60); fire(a, 'pointerup', sp, 130, 60); await a.wait(150); ok('지난 기록엔 그때 있던 것까지', n() === 11 && /전/.test(a.text('#dday')), [n(), a.text('#dday')]);
+  fire(a, 'pointerdown', sp, 100, 60); fire(a, 'pointermove', sp, 112, 60); fire(a, 'pointermove', sp, 240, 60); await a.wait(200); fire(a, 'pointermove', sp, 240, 60); fire(a, 'pointerup', sp, 240, 60); await a.wait(150); ok('앞날은 지금 있는 것만', n() === 10 && /예상/.test(a.text('#dday')), [n(), a.text('#dday')]); ok('오류 없음', !a.errs.length, a.errs); a.close();
+  for (const [q, k] of [[7, 'addR'], [10, ''], [12, ''], [14, '']]) { const b = await home('h=a&n=' + q); await live(b); ok(q + '개', rowsNow(b).length === q && !!b.w.document.querySelector('.addR') === !!k, rowsNow(b).length); b.close(); }
+});
 test('홈 기록장: 채워진 채 열리고, 그 자리에서 고쳐 한 번에 저장', async () => {
   const a = await home('h=b', { raw: true }); await a.until(() => a.$('save'), '기록장'); await a.until(() => a.text('.rv').includes('16,401,000'), '시세'); const row = n => a.by('.rv .rr', n), bt = () => a.text('#save');
   ok('매달 넣는 돈도 채움', /2,700,000/.test(row('적금').textContent) && /8,000,000/.test(row('도약').textContent), row('적금').textContent); ok('그대로인 자산 수', /바뀜 3 · 그대로 4/.test(bt()), bt()); ok('아직 안 씀', !wrote(a).length, wrote(a));
