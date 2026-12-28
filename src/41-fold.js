@@ -2,7 +2,7 @@
      p 하나로 모두 정해져요(0 = 다 폄, 1 = 다 접음). 손가락이 끌면 p가 1:1로 따라가고, 놓으면 그 속도 그대로 스프링이 이어받아요. 어느 순간에 다시 잡아도 보이는 자리에서 이어져요.
      움직이는 동안 배치는 '접은 홈'으로 한 번만 잡아 두고, 그래프는 자리만 납작해지고(선 굵기·글자 그대로), 자산은 옮기고 고르게 키우기만 해요. 그래서 글자가 찌그러지거나 줄이 튀지 않아요.
      앱을 나가면(다른 앱으로 가거나 화면이 꺼지면) 접힌 채로, 오늘로 돌아와요. 앱 안에서 다른 화면에 갔다 오는 것은 그대로예요. */
-  var FD_ROW = 104, FD = { p: 1, to: 1, go: null, v: 0, z: 1, g: null, raf: 0, ts: 0, sc: 0, fade: 0 };
+  var FD_ROW = 124, FD = { p: 1, to: 1, go: null, v: 0, z: 1, g: null, raf: 0, ts: 0, sc: 0, fade: 0 };
   function fdMoving() { return !!FD.g || FD.go !== null; }
   function fdH() { return haFold ? haFold.ch : 160; }
   function fdLook() { var b = $('hFold'); b.setAttribute('aria-expanded', FD.to === 0 ? 'true' : 'false'); }
