@@ -36,7 +36,7 @@
     var p = $('hSp'), T = HA.T, W = Math.max(240, p.clientWidth), H = Math.max(96, p.clientHeight), b = 22, px = HA_M / (MON * futMs), x = function (t) { return (t - T.t0) * px; }; p.textContent = '';
     var top = Math.max(T.gl !== null && T.gl < T.net[T.last] * 2.2 ? T.gl : 0, Math.max.apply(null, T.idx.map(function (k) { return T.net[k]; }))) * 1.12, y = function (v) { return 8 + (1 - Math.max(0, v) / top) * (H - b - 8); };
     var s = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'aria-hidden': 'true' }, p), df = sv('defs', {}, s), g1 = sv('linearGradient', { id: 'haF', x1: 0, y1: 0, x2: 1, y2: 0 }, df); [[0, 1], [0.1, 0], [0.86, 0], [1, 1]].forEach(function (q) { sv('stop', { offset: q[0], 'class': 'haS', 'stop-opacity': q[1] }, g1); });
-    var g = sv('g', { 'class': 'haP' }, s), P = function (a, key) { return a.map(function (k) { return [x(T.t[k]), y(T[key][k])]; }); }, pn = P(T.rec, 'net'), e = pn[pn.length - 1], base = H - b;
+    var g = sv('g', { 'class': 'haP' }, s), P = function (a, key) { return a.map(function (k) { return [x(T.t[k]), y(T[key][k])]; }); }, pn = P(T.S.live ? T.rec.concat(T.ah[0]) : T.rec, 'net'), e = pn[pn.length - 1], base = H - b;
     if (T.gl !== null && y(T.gl) > 4) { sv('line', { x1: -W, x2: x(T.t1) + W, y1: y(T.gl), y2: y(T.gl), 'class': 'haG' }, g); }
     var up = [e].concat(P(T.ah, 'hi')), dn = P(T.ah, 'lo').reverse(); if (T.ah.length) { sv('path', { d: 'M' + up.concat(dn).map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join('L') + 'Z', 'class': 'haB' }, g); }
     sv('path', { d: smooth(pn) + 'L' + e[0] + ',' + base + 'L' + pn[0][0] + ',' + base + 'Z', 'class': 'haW' }, g); sv('path', { d: smooth(pn), 'class': 'haL' }, g); sv('path', { d: smooth([e].concat(P(T.ah, 'net'))), 'class': 'haL est' }, g);
@@ -53,7 +53,7 @@
   function haSay(k) { /* 제목·큰 숫자·자산 줄을 그날 것으로. 줄은 새로 만들지 않고 글자만 바꿔요 */
     var h = HA, T = h.T, q = tlSay(T, k), ah = k >= T.n0, now = ah && T.S.live && T.t[k] === T.S.t, lastI = T.S.live ? T.ah[0] : T.last, p = parts(T.dates[k]);
     $('title').textContent = (p.y === parts(D.today).y ? '' : p.y % 100 + '년 ') + dhead(T.dates[k]); $('dday').textContent = now ? '오늘 시세로' : ah ? (T.nm[k] ? T.nm[k] + ' · ' : '') + '예상' : agoText(T.dates[k]);
-    $('hSp').setAttribute('aria-valuetext', q.l + ' ' + q.v); $('hNv').textContent = q.v; $('hNs').textContent = q.a; $('hNg').textContent = q.b; $('hNow').hidden = k === lastI; $('app').classList.toggle('haFut', ah && !now);
+    $('hSp').setAttribute('aria-valuetext', q.l + ' ' + q.v); $('hNv').textContent = q.v; $('hNs').textContent = now ? '지난번 ' + hSH(T.net[k] - T.net[T.last]) : q.a; $('hNg').textContent = q.b; $('hNow').hidden = k === lastI; $('app').classList.toggle('haFut', ah && !now);
     var v = haVals(T, k), at = T.rec.indexOf(k), pv = now ? haVals(T, T.last) : ah ? homeList().pop().vals : at > 0 ? haVals(T, T.rec[at - 1]) : null, A = allA(); if (!v) { return; }
     [].forEach.call($('rows').querySelectorAll('.dn:not(.away) .rowB'), function (r) {
       var i = -1; A.forEach(function (a, j) { if (a.name === r.dataset.a) { i = j; } }); var n = num(v[i]), was = pv ? num(pv[i]) : null, a = r.querySelector('.va'), d = r.querySelector('.vd'), df = n === null || was === null ? 0 : n - was; if (a.__roll) { stopRoll(a); } a.textContent = n === null ? '-' : hF(n);
@@ -121,15 +121,19 @@
     var ok = navBtn('확인', 'save', 'ledOk', function () { buzz(8); LED = null; showReview(); }); box.appendChild(bar); box.appendChild(pad); box.appendChild(ok); $('app').classList.add('led'); var r = ledRow(j); if (r && r.scrollIntoView) { try { r.scrollIntoView({ block: 'nearest' }); } catch (x) {} }
   }
   function ledGap(s, on) { var p = prevOf(cur); if (!p || !(s.mon > 0) || monthsBetween(p.date, cur.date) > 0) { return; } var key = p.date + '>' + cur.date, n = (GP[key] || []).filter(function (x) { return x !== s.a.name; }); if (on) { n.push(s.a.name); } FLOW.gap(key, n); }
-  function ledPut(v) { var s = steps[LED.j]; mark(s); s.v = v; s.touched = true; s.seen = true; LED.typed = false; edited = true; confirmArmed = false; earlyArmed = false; ledPaint(); }
+  function ledPut(v) { var s = steps[LED.j]; mark(s); s.v = v; s.touched = true; LED.typed = false; edited = true; confirmArmed = false; earlyArmed = false; ledPaint(); }
   function ledKey(q) {
     var s = steps[LED.j], t = LED.typed && s.v ? String(s.v) : ''; if (!LED.typed) { mark(s); } if (q === 'del') { t = (LED.typed ? t : String(s.v === null ? '' : s.v)).slice(0, -1); } else if (q === 'man') { if (!t || t.length > 9) { return; } t += '0000'; } else { if (t.length > 12) { return; } t += q; }
-    s.v = t === '' ? null : Number(t); s.touched = true; s.seen = true; LED.typed = true; edited = true; confirmArmed = false; earlyArmed = false; ledPaint();
+    s.v = t === '' ? null : Number(t); s.touched = true; LED.typed = true; edited = true; confirmArmed = false; earlyArmed = false; ledPaint();
   }
   function ledPaint() { /* 고친 줄만 */
-    var s = steps[LED.j], r = ledRow(LED.j), d = s.v === null || s.prev === null ? 0 : s.v - s.prev; if (!r) { return; } r.classList.remove('asis', 'idl', 'empty'); r.querySelector('.v').textContent = s.v === null ? '비어 있어요' : fmt(s.v); r.querySelector('.s').textContent = bigJump(s.v, s.prev, s.a.name) || ''; var c = r.querySelector('.c'); c.className = 'c ' + (d ? cls(d) : ''); c.textContent = d ? sshort(d) : ''; paintBal(totals());
+    var s = steps[LED.j], r = ledRow(LED.j), d = s.v === null || s.prev === null ? 0 : s.v - s.prev; if (!r) { return; } r.classList.remove('asis', 'idl', 'empty'); r.querySelector(':scope > .v').textContent = s.v === null ? '비어 있어요' : fmt(s.v); r.querySelector(':scope > .s').textContent = bigJump(s.v, s.prev, s.a.name) || ''; var c = r.querySelector(':scope > .c'); c.className = 'c ' + (d ? cls(d) : ''); c.textContent = d ? sshort(d) : ''; paintBal(totals());
   }
-  function ledReview() { $('app').classList.remove('led'); LED = null; if (lookV === '0') { return; } $('hTop').hidden = true; [].forEach.call($('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)'), function (r, j) { var s = steps[j]; r.insertBefore(el('span', 'pvC', s.prev === null ? '' : fmt(s.prev)), r.querySelector('.v')); }); var p = prevOf(cur), t = $('rows').querySelector('.rvT'), h = ledHead(p ? dshort(p.date) : '', dshort(cur.date)), w = $('rows').querySelector('.rv'); w.insertBefore(h, t ? t.nextSibling : w.firstChild); }
+  function ledSave(b) { /* 저장 버튼 아래 줄: 그대로 두는 자산이 몇 개인지 저장 전에 알려요 */
+    if (b) { b.classList.remove('two'); } if (lookV === '0' || busy || confirmArmed || earlyArmed || cur.recorded || !b) { return; } var n = 0, m = 0; steps.forEach(function (s) { if (s.v === null) { return; } if (s.v === s.prev) { m++; } else { n++; } });
+    b.textContent = ''; b.classList.add('two'); b.appendChild(el('span', 'b1', saveLabel())); b.appendChild(el('span', 'b2', m ? '바뀜 ' + n + ' · 지난번 그대로 ' + m : '모두 바뀜'));
+  }
+  function ledReview() { $('app').classList.remove('led'); LED = null; if (lookV === '0') { return; } $('hTop').hidden = true; [].forEach.call($('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)'), function (r, j) { var s = steps[j]; r.insertBefore(el('span', 'pvC', s.prev === null ? '' : fmt(s.prev)), r.querySelector('.v')); }); var p = prevOf(cur), t = $('rows').querySelector('.rvT'), h = ledHead(p ? dshort(p.date) : '', dshort(cur.date)), w = $('rows').querySelector('.rv'); if (t) { t.parentNode.replaceChild(h, t); h.replaceChild(t, h.firstChild); } else { w.insertBefore(h, w.firstChild); } }
 
   /* ----- c 돈 지도 ----- */
   function mapTiles(vs, W, H) { /* 넓이 = 금액. 되도록 네모반듯하게(squarify) */
@@ -145,7 +149,7 @@
     A.forEach(function (a, i) { var v = num(o.vals[i]); if (v !== null && v > 0 && active(a, o.date)) { it.push({ a: a, v: v, d: p && num(p.vals[i]) !== null ? v - num(p.vals[i]) : 0 }); } }); it.sort(function (x, y) { return y.v - x.v; });
     w.insertBefore(m, l); var W = Math.max(240, m.clientWidth), H = Math.max(200, m.clientHeight), R = mapTiles(it.map(function (x) { return x.v; }), W, H), tot = it.reduce(function (s, x) { return s + x.v; }, 0), was = mapAt, now = {};
     it.forEach(function (x, i) {
-      var r = R[i], b = el('button', 'tile' + (r.w < 96 || r.h < 76 ? ' s' : '') + (r.w < 66 || r.h < 60 ? ' xs' : '')), put = function (z) { ['left', 'top', 'width', 'height'].forEach(function (k, n) { b.style.setProperty(k, [z.x + 2, z.y + 2, z.w - 4, z.h - 4][n].toFixed(1) + 'px'); }); }; b.type = 'button';
+      var r = R[i], b = el('button', 'tile' + (r.w < 96 || r.h < 100 ? ' s' : '') + (r.w < 66 || r.h < 76 ? ' xs' : '')), put = function (z) { ['left', 'top', 'width', 'height'].forEach(function (k, n) { b.style.setProperty(k, [z.x + 2, z.y + 2, z.w - 4, z.h - 4][n].toFixed(1) + 'px'); }); }; b.type = 'button';
       b.appendChild(aIco(x.a.name)); b.appendChild(el('span', 'tN', nmOf(x.a.name).replace(/\([^)]*\)$/, ''))); b.appendChild(el('b', 'tV', vH(x.v))); b.appendChild(el('span', 'tD ' + (x.d ? cls(x.d) : ''), x.d ? hSH(x.d) : '')); b.setAttribute('aria-label', nmOf(x.a.name) + ' ' + hF(x.v) + vU() + ', 전체의 ' + Math.round(x.v / tot * 100) + '%' + (x.d ? ', 지난번보다 ' + hS(x.d) : '') + '. 누르면 자세히');
       now[x.a.name] = r; if (was && was[x.a.name] && !calm()) { put(was[x.a.name]); void b.offsetWidth; requestAnimationFrame(function () { put(r); }); } else { put(r); }
       b.onclick = function () { if (swiped()) { return; } mapOpen(m, x, tot, r, W, H, b); }; m.appendChild(b);
