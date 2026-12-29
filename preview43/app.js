@@ -4771,7 +4771,7 @@ function plReset(){PS.a=PS.b='';}
 function plEst(T,k){return T.next.indexOf(k)>=0;}
 function plWhen(T,sp){
 var a=T.dates[sp[0]],b=T.dates[sp[1]];if(!sp[2]){return{6:'6달 동안',12:'1년 동안',36:'3년 동안',all:'처음부터',fut:'1년 뒤 예상'}[PS.r];}
-if(sp[3]){return dnear(b);}return futYm(ms(a))+ '부터 ' +(sp[1]===T.now?'지금까지':futYm(ms(b))+ '까지');
+if(sp[3]){return dnear(b);}return futYm(ms(a))+ '부터 ' +(sp[1]===T.now?'지금까지':(parts(a).y===parts(b).y?parts(b).m + '월':futYm(ms(b)))+ '까지');
 }
 function plParts(T,a,b){
 var j=T.all.indexOf(T.now),ia=T.all.indexOf(a),ib=T.all.indexOf(b),r=ia<j?stParts(T,a,ib<=j?b:T.now):{dep:0,shr:0,mkt:0,by:Object.create(null),l:[]};if(!r){return null;}
@@ -4820,7 +4820,7 @@ var d0=smooth(P.slice(0,n)),d1=smooth(P.slice(n - 1)),ar=function(q){return smoo
 sv('path',{d:ar(P.slice(0,n)),'class':'plA'},g);if(P.length>n){sv('path',{d:ar(P.slice(n - 1)),'class':'plA est'},g);sv('path',{d:d1,'class':'plL est off'},s);sv('path',{d:d1,'class':'plL est'},g);}sv('path',{d:d0,'class':'plL off'},s);sv('path',{d:d0,'class':'plL'},g);
 var pill=function(k,x,side){var t=k===T.now?'지금':futYm(T.t[k]),w=tw(t,13)+ 18;return{k:k,x:x,t:t,w:w,c:Math.max(PL_R + w / 2,Math.min(W - PL_R - w / 2,x)),s:side};},A=pill(a,xa,'a'),B=pill(b,xb,'b'),gap=(A.w + B.w)/ 2 + 6 -(B.c - A.c);if(gap>0){A.c -=gap / 2;B.c +=gap / 2;if(B.c + B.w / 2>W - PL_R){var o=B.c + B.w / 2 - W + PL_R;B.c -=o;A.c -=o;}if(A.c - A.w / 2<PL_R){var u=PL_R - A.c + A.w / 2;A.c +=u;B.c +=u;}}
 [A,B].forEach(function(q){var Y=y(T.v[q.k]),e=plEst(T,q.k)?' est':'',h=PS.go===q.s?' hold':'',m=sv('g',{'class':'plG' + e + h},s);sv('line',{x1:q.x.toFixed(1),x2:q.x.toFixed(1),y1:Y.toFixed(1),y2:base + 6},m);sv('circle',{cx:q.x.toFixed(1),cy:Y.toFixed(1),r:13,'class':'h'},m);sv('circle',{cx:q.x.toFixed(1),cy:Y.toFixed(1),r:7},m);sv('rect',{x:(q.c - q.w / 2).toFixed(1),y:base + 6,width:q.w.toFixed(1),height:26,rx:9},m);stText(m,q.t,q.c,base + 23.5,'middle','plP');});
-var la=vH(T.v[a]),lb=vH(T.v[b]),wa=tw(la,13)/ 2,wb=tw(lb,13)/ 2,ca=Math.max(PL_L + wa,xa),cb=Math.min(W - PL_R - wb,xb),Ya=y(T.v[a])- 18,Yb=y(T.v[b])- 18;if(!(Math.abs(ca - cb)<wa + wb + 6&&Math.abs(Ya - Yb)<15)){stText(s,la,ca,Ya,'middle','plV');}stText(s,lb,cb,Yb,'middle','plV');
+var la=vH(T.v[a]),lb=vH(T.v[b]),wa=tw(la,13)/ 2,wb=tw(lb,13)/ 2,ca=Math.max(PL_L + wa,xa - wa + 6),cb=Math.min(W - PL_R - wb,xb),Ya=y(T.v[a])- 18,Yb=y(T.v[b])- 18;if(!(Math.abs(ca - cb)<wa + wb + 6&&Math.abs(Ya - Yb)<15)){stText(s,la,ca,Ya,'middle','plV');}stText(s,lb,cb,Yb,'middle','plV');
 PLV={L:L,X:X,box:box,grip:[xa,xb,A,B,base]};
 }
 function plDraw1(box,T,W,H,small){if(PL===1){plBars(box,T,W,H);}else if(PL===2){plGain(box,T,W,H,small);}else{plGrip(box,T,W,H,small);}}
