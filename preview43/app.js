@@ -1928,7 +1928,7 @@ if(!D||chartsOpen||stale){return;}
 ST.a=typeof asset==='string'?asset:'';ST.via=false;ST.fd=typeof from==='string'?from:'';ST.d=typeof to==='string'?to:'';ST.tab='chg';ST.vw=null;futReset();if(ST.r==='fut'||ST.r==='own'){ST.r='12';}if(from){ST.r='all';ST.k='line';}
 if(ST.d&&!from&&recList().length&&recList().pop().date===ST.d&&!(HA&&HA.T.S.live)){ST.d='';}
 if(!ST.d&&wantAt&&recList().length&&wantAt!==homeList()[homeList().length - 1].date){ST.d=wantAt;}
-if(PL){PS.fut=false;if(PS.r==='own'&&!from){PS.r=pref('asset.plR','12');}if(from){PS.r='own';PS.a=from;PS.b=ST.d||recList().pop().date;ST.d=ST.fd='';}}
+if(PL){plFutOff();if(PS.r==='own'&&!from){PS.r=pref('asset.plR','12');}if(from){PS.r='own';PS.a=from;PS.b=ST.d||recList().pop().date;ST.d=ST.fd='';}}
 stBack=document.activeElement||null;chartsOpen=true;unshut('charts');$('app').setAttribute('aria-hidden','true');guardLater();$('chartClose').focus();
 if(trend){draw('in');return;}
 stBlank('불러오는 중');
@@ -1941,6 +1941,7 @@ stBlank(res.error==='unknown_action'?'서버를 새 버전으로 올리면 통�
 function stBlank(t){$('mix').textContent='';$('stBtns').textContent='';$('charts').setAttribute('data-e','1');$('whatT').textContent='통계';$('stTag').textContent='';$('hV').textContent='';$('hS').textContent='';$('stNow').hidden=true;var p=$('plot');p.textContent='';p.appendChild(el('p','note',t));}
 function closeCharts(){
 closeGoal();if(popKind){popClose(true);}if(!chartsOpen){return;}
+plFutOff();
 chartsOpen=false;guardLater();cancelAnimationFrame(ST.raf);ST.raf=0;futReset();shut('charts');$('app').removeAttribute('aria-hidden');
 if(hideStale){hideStale=false;if(mode==='home'){quietHome(homeK);stBack=null;}else if(mode==='done'){doneHome();stBack=null;}}
 var back=stBack;stBack=null;if(back&&back.isConnected!==false&&typeof back.focus==='function'&&back!==document.body){try{back.focus();return;}catch(x){}}$('chartBtn').focus();
@@ -4867,11 +4868,12 @@ function plDay(r,T){var b=el('div','plA1 day');b.appendChild(el('span','nm',dnea
 function plMore(){
 popOpen('more','더보기',function(body){
 var L=el('div','mg1'),add=function(t,fn){var b=el('button','mi','');b.type='button';b.appendChild(el('span','mt',t));b.onclick=function(){popClose(true);fn();};L.appendChild(b);};
-if(ST.a){add('자세히',plFacts);}else{add('비중',plMix);add('넣은 돈과 번 돈',plDep);add('달마다 바뀐 돈',plMonths);add('앞날과 목표',function(){PS.fut=true;ST.d='';ST.vw=null;futReset();guardLater();stSlide('F');draw('in');});}
+if(ST.a){add('자세히',plFacts);}else{add('비중',plMix);add('넣은 돈과 번 돈',plDep);add('달마다 바뀐 돈',plMonths);add('앞날과 목표',function(){PS.fut=true;PS.tot=balTot;balTot=false;ST.d='';ST.vw=null;futReset();guardLater();stSlide('F');draw('in');});}
 if(!ST.a||!oneFlat(ST.T)){add('사진으로 저장',savePic);}body.appendChild(L);
 });
 }
-function plUp(){if(PL&&PS.fut&&!ST.a){PS.fut=false;ST.r='all';ST.vw=null;futReset();guardLater();stSlide('B');draw('in');return true;}return false;}
+function plFutOff(){if(PS.fut){PS.fut=false;balTot=PS.tot;}}
+function plUp(){if(PL&&PS.fut&&!ST.a){plFutOff();ST.r='all';ST.vw=null;futReset();guardLater();stSlide('B');draw('in');return true;}return false;}
 function plFacts(){popOpen('facts',nmOf(ST.a),function(body){var g=stFacts(ST.T,stPos(ST.T));if(g){body.appendChild(g);}else{body.appendChild(el('p','popP','더 볼 것이 없어요'));}});}
 function plDep(){var T=stData(),sp=PLC.s.sp,P=PLC.s.T,a=T.dates.indexOf(P.dates[sp[0]]),b=T.dates.indexOf(P.dates[sp[1]]),q=a>=0&&b>a?stParts(T,a,b):null;popOpen('why','넣은 돈과 번 돈',function(body){if(!q){body.appendChild(el('p','popP','자산별 기록이 있는 때만 나눠 볼 수 있어요'));return;}partTable(body,q.l,null);});}
 function plMonths(){var T=plData();popOpen('months','달마다 바뀐 돈',function(body){var z=el('div','plLs all');z.style.setProperty('--rh','44px');body.appendChild(z);plSteps(T).forEach(function(r){z.appendChild(plDay(r,T));});});}

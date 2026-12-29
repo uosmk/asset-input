@@ -7,7 +7,7 @@
     var d = win.document;
     for (var st of steps) {
       if (typeof st === 'number') { await wait(st); continue; }
-      if (st[0] === '@') { var pq = st.slice(1).split('|'), pn = d.querySelector(pq[0]), pr = pn.getBoundingClientRect(), pe = function (t, f, n) { n.dispatchEvent(new win.PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 7, isPrimary: true, pointerType: 'touch', clientX: pr.left + pr.width * f, clientY: pr.top + pr.height * Number(pq[3]) })); }, p0 = Number(pq[1]), p1 = Number(pq[2]), tn = d.elementFromPoint(pr.left + pr.width * p0, pr.top + pr.height * Number(pq[3])) || pn; pe('pointerdown', p0, tn); if (p0 !== p1) { for (var pi = 1; pi <= 12; pi++) { pe('pointermove', p0 + (p1 - p0) * pi / 12, tn); await wait(30); } } pe('pointerup', p1, tn); continue; }
+      if (st[0] === '@') { var pq = st.slice(1).split('|'), pn = d.querySelector(pq[0]), pr = pn.getBoundingClientRect(), pe = function (t, f, n) { n.dispatchEvent(new win.PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 7, isPrimary: true, pointerType: 'touch', clientX: pr.left + pr.width * f, clientY: pr.top + pr.height * Number(pq[3]) })); }, p0 = Number(pq[1]), p1 = Number(pq[2]), tn = d.elementFromPoint(pr.left + pr.width * p0, pr.top + pr.height * Number(pq[3])) || pn; pe('pointerdown', p0, tn); if (p0 !== p1) { for (var pi = 1; pi <= 12; pi++) { pe('pointermove', p0 + (p1 - p0) * pi / 12, tn); await wait(30); } } if (!pq[4]) { pe('pointerup', p1, tn); } continue; }
       if (st[0] === '!') { var ky = st.slice(1).split('|'), kn = d.querySelector(ky[0]); for (var kq = 0; kn && kq < Number(ky[2] || 1); kq++) { kn.focus(); kn.dispatchEvent(new win.KeyboardEvent('keydown', { key: ky[1], bubbles: true, cancelable: true })); await wait(90); } continue; }
       var parts = String(st).split('=>'), sel = parts[0].trim(), n = null, i;
       for (i = 0; i < 40; i++) {
@@ -21,6 +21,9 @@
       await wait(260);
     }
   };
+  var cnt = function (win, root) { var d = win.document, R = d.querySelector(root), n = { t: 0, s: 0, b: 0 }, see = function (e) { if (!e.checkVisibility || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) { return false; } var r = e.getBoundingClientRect(); return (r.width > 0 || r.height > 0) && r.top < H && r.bottom > 0 && r.left < W && r.right > 0; };
+    var w = d.createTreeWalker(R, 4), x; while ((x = w.nextNode())) { if (x.textContent.trim() && x.parentElement && see(x.parentElement) && !x.parentElement.closest('.sr, .sr *, table, defs')) { n.t++; } }
+    R.querySelectorAll('path, circle, line, rect').forEach(function (e) { if (!e.closest('defs, button, mask, .aic') && see(e)) { n.s++; } }); R.querySelectorAll('button, [role=slider], .bndH').forEach(function (e) { if (see(e)) { n.b++; } }); return ' 글 ' + n.t + ' 그림 ' + n.s + ' 누르는 곳 ' + n.b; };
   (async function () {
     for (var s of list) {
       for (var v of vers) {
@@ -28,7 +31,7 @@
         var f = document.createElement('div'); f.className = 'f'; f.innerHTML = '<p>' + s + ' · ' + v + '</p>'; var fr = document.createElement('iframe'); fr.width = W; fr.height = H; f.appendChild(fr); box.appendChild(f);
         Object.keys(localStorage).filter(function (k) { return k.indexOf('pv43:') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); if (sc.ls) { Object.keys(sc.ls).forEach(function (k) { localStorage.setItem('pv43:' + k, sc.ls[k]); }); }
         fr.src = (v + '/') + 'index.html?t=' + Date.now() + '&fast' + (sc.q ? '&' + sc.q : '') + (extra ? '&' + extra.replace(/~/g, '&') : '');
-        await new Promise(function (r) { fr.onload = r; }); await wait(sc.w0 || 900); await run(fr.contentWindow, sc.st || [], f.firstChild); var ae = fr.contentDocument.activeElement; if (ae && ae.blur && ae.tagName === 'BUTTON') { ae.blur(); } await wait(sc.w1 || 700);
+        await new Promise(function (r) { fr.onload = r; }); await wait(sc.w0 || 900); await run(fr.contentWindow, sc.st || [], f.firstChild); var ae = fr.contentDocument.activeElement; if (ae && ae.blur && ae.tagName === 'BUTTON') { ae.blur(); } await wait(sc.w1 || 700); if (P.get('n')) { f.firstChild.textContent += cnt(fr.contentWindow, /charts/.test(sc.q) ? '#charts' : '#hTop'); }
       }
     }
     document.title = 'done'; var z = document.createElement('p'); z.textContent = '모두 띄움'; z.style.position = 'fixed'; z.style.right = '4px'; z.style.top = '0'; document.body.appendChild(z);

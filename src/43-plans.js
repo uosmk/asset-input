@@ -122,11 +122,12 @@
   function plMore() {
     popOpen('more', '더보기', function (body) {
       var L = el('div', 'mg1'), add = function (t, fn) { var b = el('button', 'mi', ''); b.type = 'button'; b.appendChild(el('span', 'mt', t)); b.onclick = function () { popClose(true); fn(); }; L.appendChild(b); };
-      if (ST.a) { add('자세히', plFacts); } else { add('비중', plMix); add('넣은 돈과 번 돈', plDep); add('달마다 바뀐 돈', plMonths); add('앞날과 목표', function () { PS.fut = true; ST.d = ''; ST.vw = null; futReset(); guardLater(); stSlide('F'); draw('in'); }); }
+      if (ST.a) { add('자세히', plFacts); } else { add('비중', plMix); add('넣은 돈과 번 돈', plDep); add('달마다 바뀐 돈', plMonths); add('앞날과 목표', function () { PS.fut = true; PS.tot = balTot; balTot = false; ST.d = ''; ST.vw = null; futReset(); guardLater(); stSlide('F'); draw('in'); }); }
       if (!ST.a || !oneFlat(ST.T)) { add('사진으로 저장', savePic); } body.appendChild(L);
     });
   }
-  function plUp() { if (PL && PS.fut && !ST.a) { PS.fut = false; ST.r = 'all'; ST.vw = null; futReset(); guardLater(); stSlide('B'); draw('in'); return true; } return false; }
+  function plFutOff() { if (PS.fut) { PS.fut = false; balTot = PS.tot; } } /* 앞날은 목표가 순자산이라 순자산으로 보여 주고, 나올 때 되돌려요 */
+  function plUp() { if (PL && PS.fut && !ST.a) { plFutOff(); ST.r = 'all'; ST.vw = null; futReset(); guardLater(); stSlide('B'); draw('in'); return true; } return false; }
   function plFacts() { popOpen('facts', nmOf(ST.a), function (body) { var g = stFacts(ST.T, stPos(ST.T)); if (g) { body.appendChild(g); } else { body.appendChild(el('p', 'popP', '더 볼 것이 없어요')); } }); }
   function plDep() { var T = stData(), sp = PLC.s.sp, P = PLC.s.T, a = T.dates.indexOf(P.dates[sp[0]]), b = T.dates.indexOf(P.dates[sp[1]]), q = a >= 0 && b > a ? stParts(T, a, b) : null; popOpen('why', '넣은 돈과 번 돈', function (body) { if (!q) { body.appendChild(el('p', 'popP', '자산별 기록이 있는 때만 나눠 볼 수 있어요')); return; } partTable(body, q.l, null); }); }
   function plMonths() { var T = plData(); popOpen('months', '달마다 바뀐 돈', function (body) { var z = el('div', 'plLs all'); z.style.setProperty('--rh', '44px'); body.appendChild(z); plSteps(T).forEach(function (r) { z.appendChild(plDay(r, T)); }); }); }

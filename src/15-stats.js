@@ -39,7 +39,7 @@
     ST.a = typeof asset === 'string' ? asset : ''; ST.via = false; ST.fd = typeof from === 'string' ? from : ''; ST.d = typeof to === 'string' ? to : ''; ST.tab = 'chg'; ST.vw = null; futReset(); if (ST.r === 'fut' || ST.r === 'own') { ST.r = '12'; } if (from) { ST.r = 'all'; ST.k = 'line'; }
     if (ST.d && !from && recList().length && recList().pop().date === ST.d && !(HA && HA.T.S.live)) { ST.d = ''; } /* 맨 끝 기록에서 들어오면 '지금': 조금 뒤 시세가 와도 오늘을 따라가요 */
     if (!ST.d && wantAt && recList().length && wantAt !== homeList()[homeList().length - 1].date) { ST.d = wantAt; } /* 지난 날을 보던 홈에서 들어오면 그날 */
-    if (PL) { PS.fut = false; if (PS.r === 'own' && !from) { PS.r = pref('asset.plR', '12'); } if (from) { PS.r = 'own'; PS.a = from; PS.b = ST.d || recList().pop().date; ST.d = ST.fd = ''; } }
+    if (PL) { plFutOff(); if (PS.r === 'own' && !from) { PS.r = pref('asset.plR', '12'); } if (from) { PS.r = 'own'; PS.a = from; PS.b = ST.d || recList().pop().date; ST.d = ST.fd = ''; } }
     stBack = document.activeElement || null; chartsOpen = true; unshut('charts'); $('app').setAttribute('aria-hidden', 'true'); guardLater(); $('chartClose').focus();
     if (trend) { draw('in'); return; }
     stBlank('불러오는 중');
@@ -52,6 +52,7 @@
   function stBlank(t) { $('mix').textContent = ''; $('stBtns').textContent = ''; $('charts').setAttribute('data-e', '1'); $('whatT').textContent = '통계'; $('stTag').textContent = ''; $('hV').textContent = ''; $('hS').textContent = ''; $('stNow').hidden = true; var p = $('plot'); p.textContent = ''; p.appendChild(el('p', 'note', t)); }
   function closeCharts() {
     closeGoal(); if (popKind) { popClose(true); } if (!chartsOpen) { return; }
+    plFutOff();
     chartsOpen = false; guardLater(); cancelAnimationFrame(ST.raf); ST.raf = 0; futReset(); shut('charts'); $('app').removeAttribute('aria-hidden');
     if (hideStale) { hideStale = false; if (mode === 'home') { quietHome(homeK); stBack = null; } else if (mode === 'done') { doneHome(); stBack = null; } } /* 통계에서 고른 쪽이나 가리기를 바꿨으면 뒤 화면도 맞춰요 */
     var back = stBack; stBack = null; if (back && back.isConnected !== false && typeof back.focus === 'function' && back !== document.body) { try { back.focus(); return; } catch (x) {} } $('chartBtn').focus();
