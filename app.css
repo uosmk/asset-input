@@ -1,4 +1,4 @@
-/* 자산 기록 화면 47 · 이 파일은 src/에서 node tools/build.js로 만들어요 */
+/* 자산 기록 화면 48 · 이 파일은 src/에서 node tools/build.js로 만들어요 */
 :root{--s1: 8px;--s2: 16px;--s3: 24px;--tap: 48px;--paper: #f5f5f6;--ink: #1b1d21;--mute: #5d6269;--line: #e2e3e6;--accent: #24272c;--accent-soft: rgba(36,39,44,.07);--onAccent: #ffffff;--onWarn: #ffffff;--warn: #a65c00;--warn-soft: rgba(166,92,0,.10);--minus: #b93a3a;--plus: #1b7a4b;--field: #ffffff;--fieldLine: #d6d8dc;--up: #24272c;--down: #c4373a;--gray: #8a8f97}
 :root:where([data-dark]){--paper: #121315;--ink: #eceef0;--mute: #9b9fa6;--line: #2a2c30;--accent: #e9ebee;--accent-soft: rgba(233,235,238,.10);--onAccent: #16181b;--onWarn: #1c1306;--warn: #e0a040;--warn-soft: rgba(224,160,64,.14);--minus: #f07070;--plus: #52c08a;--field: #1b1d20;--fieldLine: #33363b;--up: #e9ebee;--down: #ef6767;--gray: #73777e}
 *{box-sizing: border-box;-webkit-tap-highlight-color: transparent}
@@ -761,7 +761,6 @@ html.fit2 .card.qm .kr{display: block}
 .tbk{flex: none;height: var(--tap);min-width: var(--tap);border: 0;background: transparent;color: var(--ink);font-weight: 700;text-align: right}
 .rvT{display: flex;align-items: center;gap: var(--s1);min-height: var(--tap)}
 .rvT .tbk{margin-left: auto}
-.sg.still::before{opacity: .35}
 .rr .s{color: var(--mute)}
 .rr.flag .s,.rr.empty .s{color: var(--warn)}
 .rr.mat .n{color: var(--mute)}
@@ -1701,7 +1700,6 @@ to{opacity: 1;transform: none}
 #app .hA .dnl.two .rowB .v{font-weight: var(--w2)}
 #app.hF .hA .one .rowB .vd{font-weight: var(--w3)}
 .shr{margin-left: 6px;font-size: 11px;font-weight: var(--w4);color: var(--mute)}
-#app .rowB.oth .va,#app .rowB.oth .vd{color: var(--mute);font-weight: var(--w4)}
 #charts{display: flex;flex-direction: column}
 #charts.hide{display: none}
 #charts > *{flex: none}
@@ -1826,7 +1824,7 @@ to{opacity: 1;transform: none}
 #app .rv .rr > .v{font-size: 18px;font-weight: var(--w2);letter-spacing: -0.02em}
 #app .rv .rr > .c{font-size: 13px;font-weight: var(--w3)}
 #app .rv .rr > .s{font-size: 12px;font-weight: var(--w4)}
-#app .rv .rr.wait > .v{color: var(--mute);font-weight: var(--w4)}
+#app .rv .rr.wait > .v{color: var(--mute)}
 #app .rv .rr.empty > .v{color: var(--mute);font-size: 15px;font-weight: var(--w3)}
 #app .rv .rr.empty.pick > .v{font-size: 18px}
 #app .rv .rr.pick{background: transparent}
@@ -1967,3 +1965,50 @@ to{stroke-dashoffset: 0}
 #pop[data-k="memos"] .memI:first-child{border-top: 0}
 #pop[data-k="hist"] .popB{padding-top: var(--s1)}
 :root[data-dark] :is(input,textarea){color-scheme: dark}
+#hV,#bV{cursor: pointer}
+#charts .nts.solo ~ .hv,#charts .nts.off ~ .hv{cursor: default}
+.hNv,.hv{transition: opacity .1s}
+.hN:active .hNv,.hv:active{opacity: .6}
+.cur{position: relative;flex: none;display: grid;grid-template-columns: 28px 28px;height: 28px;padding: 0;border: 0;border-radius: 9px;background: var(--accent-soft);color: var(--mute);font: inherit;font-size: 14px;font-weight: var(--w3);line-height: 28px;text-align: center;transform-origin: 100% 50%}
+.cur::before{content: "";position: absolute;inset: -10px -4px}
+.cur::after{content: "";position: absolute;left: 2px;top: 2px;width: 24px;height: 24px;border-radius: 7px;background: var(--paper);box-shadow: 0 1px 2px rgba(0,0,0,.12);transition: transform .3s var(--spring)}
+.cur.us::after{transform: translateX(28px)}
+.cur span{position: relative;z-index: 1;transition: color .2s}
+.cur:not(.us) span:first-child,.cur.us span:last-child{color: var(--ink)}
+#app.haSv .cur{display: none}
+.hRt{grid-column: 2;justify-self: end;display: flex;align-items: center;gap: 20px;height: 24px}
+.hRt .hPl{height: 24px;border-radius: 8px}
+.hT > .hTl{margin: 2px 0 0}
+#charts .nts.off ~ .hv{max-width: calc(100% - 72px)}
+#stTl{position: absolute;right: 0;top: 2px;margin: 0}
+#stTl #stNow{position: relative;right: auto;top: auto}
+#charts[data-e] #stTl{display: none}
+.haPp{fill: var(--paper)}
+.haY{stroke: var(--line);stroke-width: 1}
+.haR,.stR0{fill: var(--paper);stroke: var(--gn,var(--g-net));stroke-width: 1.5}
+#charts .stY{font-size: 11px;font-weight: var(--w4);fill: var(--mute);font-variant-numeric: tabular-nums}
+.haT{font-variant-numeric: tabular-nums}
+.hBd{height: 60px;margin: var(--s1) var(--s2) 0}
+.hBd .bnd,.bndS .bnd{margin: 0 -4px}
+.bndS{height: 40px;padding-top: 4px}
+.bndS[hidden]{display: none}
+.bnd{position: relative;height: 32px;touch-action: none;cursor: grab}
+.bnd::after{content: "";position: absolute;inset: -8px 0}
+.bnd.no{visibility: hidden}
+.bnd svg{position: absolute;left: 0;top: 0;display: block}
+.bndW{position: absolute;left: 0;top: 0;height: 32px;border-radius: 8px;background: var(--accent-soft);transition: background-color .15s}
+.bnd.hold .bndW{box-shadow: inset 0 0 0 100px var(--accent-soft)}
+.bndL{fill: none;stroke: var(--gn,var(--c-past));stroke-width: 2;stroke-linecap: round;stroke-linejoin: round}
+.bndL.est{stroke: var(--c-next);stroke-dasharray: .1 4}
+.bnd .off{opacity: .3}
+.bndH{position: absolute;z-index: 1;left: -4px;top: 5px;width: 8px;height: 22px;border-radius: 4px;background: var(--ink);box-shadow: 0 0 0 2px var(--paper);cursor: ew-resize}
+.bndH::after{content: "";position: absolute;inset: 0;border-radius: 4px;background: var(--ink);transition: transform .15s}
+.bndH.hold::after{transform: scale(1.3,1.12)}
+.bndH:focus-visible{outline: 2px solid var(--ink);outline-offset: 4px}
+.hCap{display: grid;grid-template-columns: 1fr auto 1fr;align-items: baseline;height: 20px;margin-top: 6px;font-size: 13px;line-height: 20px;font-weight: var(--w4);color: var(--mute);font-variant-numeric: tabular-nums;white-space: nowrap}
+.hCap > :last-child{text-align: right}
+.hCm{font-weight: var(--w3)}
+.hCm.up{color: var(--plus)}
+.hCm.down{color: var(--minus)}
+.hCm small{margin-left: 6px;font-size: 13px;font-weight: var(--w4)}
+.hCm small:empty{display: none}
