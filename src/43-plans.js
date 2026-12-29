@@ -73,7 +73,7 @@
   function plOn() { return PL > 0 && !!HA; }
   function plHome(how) {
     var a = $('app'); a.dataset.pl = PL || ''; if (!PL) { return; } var sp = $('hSp'), b = $('plH'), c = PLC.h;
-    if (!b) { b = el('div', 'plH'); b.id = 'plH'; c = plMake('h', plTouch, function () { plSaid(); }); b.appendChild(c.box); b.appendChild(plWords(function () { plHome('go'); plSaid(); })); b.lastChild.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); sp.removeAttribute('role'); sp.tabIndex = -1; sp.appendChild(b); } if (!HA) { b.hidden = true; return; } b.hidden = false;
+    if (!b) { b = el('div', 'plH'); b.id = 'plH'; c = plMake('h', plTouch, function () { plSaid(); }); b.appendChild(c.box); b.appendChild(plWords(function () { plHome('go'); plSaid(); })); b.lastChild.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); sp.removeAttribute('role'); sp.removeAttribute('aria-label'); sp.removeAttribute('aria-valuetext'); sp.tabIndex = -1; sp.appendChild(b); } if (!HA) { b.hidden = true; return; } b.hidden = false;
     var T = plData(); c.set(T, haW(), Math.max(96, (haFold ? haFold.ch : 240) - 48), how); plWordsPaint(b.lastChild, T); plGeo();
   }
   function plGeo() { var b = $('plH'); if (!b || !PL) { return; } var q = Math.max(0, 1 - FD.p); b.style.setProperty('opacity', Math.max(0, Math.min(1, (q - 0.15) / 0.6)).toFixed(3)); b.style.setProperty('transform', 'translateY(' + (-(1 - q) * 28).toFixed(1) + 'px)'); }

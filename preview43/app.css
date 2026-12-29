@@ -2027,6 +2027,7 @@ to{stroke-dashoffset: 0}
 #charts.plF .hero > .nts:not(.solo) button[aria-pressed="false"],#charts.plF .hero > .nts button::after{display: none}
 #plH{height: 100%}
 #plH[hidden]{display: none}
+:is(#plH,#plS){-webkit-user-select: none;user-select: none;-webkit-touch-callout: none}
 .plG0{touch-action: pan-y;cursor: grab;border-radius: var(--r1)}
 .plG0 svg{display: block;overflow: visible;pointer-events: none}
 .plG0:focus-visible{outline: 2px solid var(--ink);outline-offset: -2px}
