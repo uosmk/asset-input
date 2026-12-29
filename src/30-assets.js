@@ -122,8 +122,10 @@
     if (mode !== 'edit' || !cur) { setD(data); return; }
     var carry = edited ? touchedMap() : null, onName = stage === 'step' && steps[at] ? steps[at].a.name : '', wasReview = stage === 'review', onList = viaList, onIn = stepIn;
     var mk = typeof cur.memoNew === 'string' ? cur.memoNew : null, me = edited;
-    wantDate = cur.date; wantReview = wasReview; init(data, carry || (me ? {} : null));
+    var led = wasReview && !me && !cur.recorded && !cur.old, pad = !!LED; if (led) { ledAt = LED && steps[LED.j] ? steps[LED.j].a.name : ''; } /* 화면 48: 기록 화면을 열자마자 새 값이 오면, 처음 연 것과 똑같이 다시(채워 둔 값과 숫자판까지). 전에는 숫자판이 사라지고 '그사이 넣은 돈'을 또 물었어요 */
+    wantDate = cur.date; wantReview = wasReview && !led; init(data, carry || (me ? {} : null));
     if (me && mode === 'edit' && cur) { edited = true; if (mk !== null) { cur.memoNew = mk; if (stage === 'review') { showReview(); } } }
+    if (led && !pad && LED) { ledShut(); }
     if (onName) { steps.forEach(function (x, j) { if (x.a.name === onName && (j !== at || stage !== 'step')) { viaList = onList; stepIn = onIn; showStep(j); } }); } /* 보던 자산 그대로 */
   }
   function mgEnd(name, date, isUndo) {
