@@ -22,7 +22,7 @@
   function plReset() { PS.a = PS.b = ''; }
   function plEst(T, k) { return T.next.indexOf(k) >= 0; }
   function plWhen(T, sp) { /* 언제부터 언제까지 */
-    var a = T.dates[sp[0]], b = T.dates[sp[1]]; if (!sp[2]) { return { 6: '6달 동안', 12: '1년 동안', 36: '3년 동안', all: '처음부터', fut: '1년 뒤 예상' }[PS.r]; }
+    var a = T.dates[sp[0]], b = T.dates[sp[1]]; if (!sp[2]) { var nm = { 6: 183, 12: 365, 36: 1096 }[PS.r]; if (nm && sp[0] === T.all[0] && (ms(b) - ms(a)) / 864e5 < nm * 0.9) { return '처음부터'; } /* 기록이 그만큼 없으면 */ return { 6: '6달 동안', 12: '1년 동안', 36: '3년 동안', all: '처음부터', fut: '1년 뒤 예상' }[PS.r]; }
     if (sp[3]) { return dnear(b); } return futYm(ms(a)) + '부터 ' + (sp[1] === T.now ? '지금까지' : (parts(a).y === parts(b).y ? parts(b).m + '월' : futYm(ms(b))) + '까지');
   }
   function plParts(T, a, b) { /* 두 날 사이의 넣은 돈과 번 돈, 자산마다. 앞날은 넣을 돈만. 자산별 기록이 없으면 null */
@@ -89,7 +89,7 @@
   }
   function plWordsPaint(g) { var own = !!PS.b; [].forEach.call(g.children, function (b) { b.setAttribute('aria-pressed', b.dataset.r === PS.r && !own ? 'true' : 'false'); b.classList.toggle('was', b.dataset.r === PS.r && own); }); }
   function plLeg(p, box, lose) { /* 넣은 돈 · 번 돈 */
-    box.textContent = ''; if (!p) { return; } [['넣은 돈', p.dep + p.shr, 'dep'], ['번 돈', p.mkt, p.mkt < 0 ? 'lose' : 'win']].forEach(function (z) { var c = el('span', 'plK ' + z[2]); c.appendChild(el('i')); c.appendChild(el('span', '', z[0])); c.appendChild(el('b', '', z[1] ? vSH(z[1]) : '0')); box.appendChild(c); });
+    box.textContent = ''; if (!p) { return; } [['넣은 돈', p.dep + p.shr, 'dep'], [p.mkt < 0 ? '잃은 돈' : '번 돈', p.mkt, p.mkt < 0 ? 'lose' : 'win']].forEach(function (z) { var c = el('span', 'plK ' + z[2]); c.appendChild(el('i')); c.appendChild(el('span', '', z[0])); c.appendChild(el('b', '', z[1] ? vSH(z[1]) : '0')); box.appendChild(c); });
   }
 
   /* ---- 손가락 ---- 톡 = 그날, 쓱 = 그 사이. 3안은 가까운 손잡이를 잡아요 */

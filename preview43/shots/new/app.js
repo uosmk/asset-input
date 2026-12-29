@@ -4770,7 +4770,7 @@ function plSee(T){ var b=plBase(T,PS.r),i=T.all.indexOf(b[0]),j=T.all.indexOf(b[
 function plReset(){PS.a=PS.b='';}
 function plEst(T,k){return T.next.indexOf(k)>=0;}
 function plWhen(T,sp){
-var a=T.dates[sp[0]],b=T.dates[sp[1]];if(!sp[2]){return{6:'6달 동안',12:'1년 동안',36:'3년 동안',all:'처음부터',fut:'1년 뒤 예상'}[PS.r];}
+var a=T.dates[sp[0]],b=T.dates[sp[1]];if(!sp[2]){var nm={6:183,12:365,36:1096}[PS.r];if(nm&&sp[0]===T.all[0]&&(ms(b)- ms(a))/ 864e5<nm*0.9){return '처음부터';} return{6:'6달 동안',12:'1년 동안',36:'3년 동안',all:'처음부터',fut:'1년 뒤 예상'}[PS.r];}
 if(sp[3]){return dnear(b);}return futYm(ms(a))+ '부터 ' +(sp[1]===T.now?'지금까지':(parts(a).y===parts(b).y?parts(b).m + '월':futYm(ms(b)))+ '까지');
 }
 function plParts(T,a,b){
@@ -4830,7 +4830,7 @@ var g=el('div','plR');g.setAttribute('role','group');g.setAttribute('aria-label'
 }
 function plWordsPaint(g){var own=!!PS.b;[].forEach.call(g.children,function(b){b.setAttribute('aria-pressed',b.dataset.r===PS.r&&!own?'true':'false');b.classList.toggle('was',b.dataset.r===PS.r&&own);});}
 function plLeg(p,box,lose){
-box.textContent='';if(!p){return;}[['넣은 돈',p.dep + p.shr,'dep'],['번 돈',p.mkt,p.mkt<0?'lose':'win']].forEach(function(z){var c=el('span','plK ' + z[2]);c.appendChild(el('i'));c.appendChild(el('span','',z[0]));c.appendChild(el('b','',z[1]?vSH(z[1]):'0'));box.appendChild(c);});
+box.textContent='';if(!p){return;}[['넣은 돈',p.dep + p.shr,'dep'],[p.mkt<0?'잃은 돈':'번 돈',p.mkt,p.mkt<0?'lose':'win']].forEach(function(z){var c=el('span','plK ' + z[2]);c.appendChild(el('i'));c.appendChild(el('span','',z[0]));c.appendChild(el('b','',z[1]?vSH(z[1]):'0'));box.appendChild(c);});
 }
 function plNear(cx){var V=PLV;if(!V){return -1;}var x=cx - V.box.getBoundingClientRect().left,r=-1,d=1e9;V.L.forEach(function(k,j){var z=Math.abs(V.X(k,j)- x);if(z<d){d=z;r=k;}});return r;}
 function plDown(T,cx){

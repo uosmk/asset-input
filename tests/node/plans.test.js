@@ -19,6 +19,7 @@ const n = t => { if (t === '그대로') { return 0; } const m = /([+−]?)([\d,]
       $('hideBtn2').click(); await a.wait(20); is(!/\d{3},\d{3}|\d만/.test($('charts').querySelector('#plS').textContent + $('hV').textContent), why + ' 가리기 ' + ($('plS').textContent.match(/.{8}\d만/) || '')); $('hideBtn2').click();
       const row = q('.plA1:not(.rest), button.plSt'); if (row) { row.click(); await a.wait(40); is($('charts').dataset.pl === '', why + ' 자산 하나로'); }
     }
+    if (p && x === '&few=2') { is(!/1년 동안/.test($('hWhy').textContent), why + ' 두 번뿐인데 1년 동안'); }
     is(!a.errs.length, why + ' 오류 ' + a.errs.slice(0, 2)); a.close();
   } }
   console.log('안 시험: 통과 ' + ok + ' · 실패 ' + bad); process.exit(bad ? 1 : 0);
