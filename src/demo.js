@@ -85,6 +85,7 @@
       o.prevNet = p ? netAll(p) : null; o.prevTotal = p ? sumAll(p) : null;
     });
   }
+  var FEW = Number((/[?&]few=(\d+)/.exec(q) || [])[1]) || 0; if (FEW) { var rc = data.options.filter(function (o) { return o.recorded; }).slice(-FEW); data.options = data.options.filter(function (o) { return !o.recorded || rc.indexOf(o) >= 0; }); } /* ?few=2: 기록이 두 번뿐일 때 */
   if (q.indexOf('oldserver') < 0) { linkPrev(); } else { data.options.forEach(function (o) { o.prevTotal = sum(last); o.prevNet = netOf(last); o.prev = { date: LASTD, values: last }; }); }
   if (!S21) { /* 고친 이력 보기: 종류마다 하나씩 */
     var H0 = Date.parse(TODAY + 'T03:00:00Z'), D9 = 86400000;

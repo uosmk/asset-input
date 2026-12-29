@@ -7,7 +7,7 @@ const PV = process.env.PV || path.join(__dirname, '../../preview43');
 module.exports = async function boot(q, opt) {
   opt = opt || {}; const errs = [], calls = [], read = f => fs.readFileSync(path.join(opt.pv || PV, f), 'utf8');
   const html = read('index.html').replace(/<script[^>]*><\/script>/g, '').replace(/<link[^>]*>/g, '').replace(/<meta http-equiv[^>]*>/, '');
-  const d = new JSDOM(html, { url: 'https://x.test/asset-input/preview43/?fast&' + (q || ''), runScripts: 'outside-only', pretendToBeVisual: true }), w = d.window;
+  const d = new JSDOM(html, { url: 'https://x.test/asset-input/preview43/?fast&' + (/plan=/.test(q || '') ? '' : 'plan=0&') + (q || ''), runScripts: 'outside-only', pretendToBeVisual: true }), w = d.window;
   w.addEventListener('error', e => errs.push(String(e.message))); process.removeAllListeners('unhandledRejection'); process.on('unhandledRejection', e => errs.push('약속 오류 ' + (e && e.stack || e)));
   w.matchMedia = () => ({ matches: true, addEventListener() {}, addListener() {} }); w.indexedDB = opt.idb || new IDBFactory();
   Object.defineProperty(w, 'crypto', { value: require('crypto').webcrypto, configurable: true }); Object.assign(w, { TextEncoder, TextDecoder, structuredClone, scrollTo() {} });

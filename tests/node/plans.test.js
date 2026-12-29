@@ -1,9 +1,9 @@
 /* 화면 49 시험: 고르는 안 세 가지가 열리고, 합이 맞고, 오류가 없는지 */
 'use strict';
 const boot = require('./boot.js'); let ok = 0, bad = 0; const is = (c, m) => { if (c) { ok++; } else { bad++; console.log('실패', m); } };
-const n = t => { const m = /([+−]?)([\d,]+)(만)?/.exec(t); return m ? (m[1] === '−' ? -1 : 1) * Number(m[2].replace(/,/g, '')) * (m[3] ? 1e4 : 1) : NaN; };
+const n = t => { if (t === '그대로') { return 0; } const m = /([+−]?)([\d,]+)(만)?/.exec(t); return m ? (m[1] === '−' ? -1 : 1) * Number(m[2].replace(/,/g, '')) * (m[3] ? 1e4 : 1) : NaN; };
 (async () => {
-  for (const x of ['', '&n=14', '&debt', '&dec', '&skip', '&missing', '&long', '&n=1']) { for (const p of [0, 1, 2, 3]) {
+  for (const x of ['', '&n=14', '&debt', '&dec', '&skip', '&missing', '&long', '&n=1', '&few=1', '&few=2', '&few=3']) { for (const p of [0, 1, 2, 3]) {
     const a = await boot('plan=' + p + x, { tot: true }), { $, w } = a, d = w.document, why = 'p' + p + x; const q = s => d.querySelector(s), qa = s => [...d.querySelectorAll(s)];
     if (p) {
       is(q('#plH svg'), why + ' 홈 그림'); for (const r of ['36', 'all', 'fut', '12']) { const b = q('#plH [data-r="' + r + '"]'); b.click(); await a.wait(20); is(b.getAttribute('aria-pressed') === 'true', why + ' 기간 ' + r); is(/[\d그첫]/.test($('hWhy').textContent), why + ' 말 ' + $('hWhy').textContent); }
