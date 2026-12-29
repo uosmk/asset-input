@@ -2132,10 +2132,10 @@ i.lose{background: var(--minus)}
 .plFb .plG0{margin: 0 calc(-1 * var(--s2))}
 .plQ{flex: 1 1 0;min-height: 0;display: flex;flex-direction: column}
 .plSt{grid-template-columns: 24px minmax(0,26%) minmax(0,1fr) 4.6em}
-.plSt.sum{grid-template-columns: minmax(0,calc(26% + 34px)) minmax(0,1fr) 4.6em}
-.plSt.sum .mk{display: none}
-.plSt.sum .nm{font-weight: var(--w3)}
-.plSt.sum .am{font-size: 16px}
+.plSt.tt{grid-template-columns: minmax(0,calc(26% + 34px)) minmax(0,1fr) 4.6em}
+.plSt.tt .mk{display: none}
+.plSt.tt .nm{font-weight: var(--w3)}
+.plSt.tt .am{font-size: 16px}
 .plTr{position: relative;height: 100%}
 .plTr i{position: absolute;top: calc(50% - 7px);height: 14px;border-radius: 3px}
 .plTr .tot{background: linear-gradient(90deg,transparent,var(--c-past) 28px)}
