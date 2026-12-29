@@ -65,14 +65,16 @@
     var g = el('div', 'plR'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', '보는 기간');
     [['12', '1년'], ['36', '3년'], ['all', '전체'], ['own', '직접']].forEach(function (z) { var b = el('button', '', z[1]); b.type = 'button'; b.dataset.r = z[0]; b.onclick = function () { if (PS.r === z[0]) { return; } if (z[0] === 'own') { var T = chartsOpen && ST.a ? plOne() : plData(), sp = plSpan(T); if (sp[0] === T.L[0] && T.L.length > 4) { sp[0] = T.L[Math.floor(T.L.length / 2)]; } PS.a = T.dates[sp[0]]; PS.b = T.dates[sp[1]]; } else { prefSet('asset.plR', z[0]); } PS.r = z[0]; buzz(6); go(); }; g.appendChild(b); }); return g;
   }
-  function plWordsPaint(g) { [].forEach.call(g.children, function (b) { b.setAttribute('aria-pressed', b.dataset.r === PS.r ? 'true' : 'false'); }); }
+  function plWordsPaint(g, T) { /* 기록이 3년이 안 되면 '3년'은 '전체'와 같은 그림이라 쉬어요 */
+    var m = (T.t[T.now] - T.t[T.L[0]]) / futMs / MON, n = 0; [].forEach.call(g.children, function (b) { b.hidden = b.dataset.r === '36' && m < 35; n += b.hidden ? 0 : 1; b.setAttribute('aria-pressed', b.dataset.r === PS.r || PS.r === '36' && m < 35 && b.dataset.r === 'all' ? 'true' : 'false'); }); g.style.setProperty('--n', String(n));
+  }
 
   /* ---- 홈 ---- */
   function plOn() { return PL > 0 && !!HA; }
   function plHome(how) {
     var a = $('app'); a.dataset.pl = PL || ''; if (!PL) { return; } var sp = $('hSp'), b = $('plH'), c = PLC.h;
     if (!b) { b = el('div', 'plH'); b.id = 'plH'; c = plMake('h', plTouch, function () { plSaid(); }); b.appendChild(c.box); b.appendChild(plWords(function () { plHome('go'); plSaid(); })); b.lastChild.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); sp.removeAttribute('role'); sp.tabIndex = -1; sp.appendChild(b); } if (!HA) { b.hidden = true; return; } b.hidden = false;
-    c.set(plData(), haW(), Math.max(96, (haFold ? haFold.ch : 240) - 48), how); plWordsPaint(b.lastChild); plGeo();
+    var T = plData(); c.set(T, haW(), Math.max(96, (haFold ? haFold.ch : 240) - 48), how); plWordsPaint(b.lastChild, T); plGeo();
   }
   function plGeo() { var b = $('plH'); if (!b || !PL) { return; } var q = Math.max(0, 1 - FD.p); b.style.setProperty('opacity', Math.max(0, Math.min(1, (q - 0.15) / 0.6)).toFixed(3)); b.style.setProperty('transform', 'translateY(' + (-(1 - q) * 28).toFixed(1) + 'px)'); }
   function plTouch(k) { /* 손을 댄 날을 제목, 큰 숫자, 자산 목록에 */ if (!HA) { return; } var c = PLC.h; if (c.k0 === undefined) { c.k0 = HA.k; } if (k < 0) { k = c.k0; c.k0 = undefined; } HA.go = null; HA.k = k; HA.m = HA.T.t[k]; haSay(k); }
@@ -89,7 +91,7 @@
     var T = ST.a ? plOne() : plData(), b = $('plS'), g = PLC.s; c.removeAttribute('data-e'); ST.T = ST.a ? T : stData(); if (!T.L.length) { return false; }
     if (!b) { b = el('div', 'plS'); b.id = 'plS'; g = plMake('s', function (k) { plSee1(k < 0 ? g.sp[1] : k); }, function () { plSee1(g.sp[1]); }); b.appendChild(g.box); b.appendChild(plWords(function () { plStats('go'); })); b.appendChild(el('div', 'plLs')); c.insertBefore(b, $('stBtns')); }
     c.dataset.a = ST.a ? 'on' : ''; c.removeAttribute('data-r'); c.removeAttribute('data-k'); c.style.removeProperty('--gn'); ntPaint(); $('stBtns').textContent = ''; if (ST.a && active(stAsset(ST.a), D.today) && nextPick() >= 0) { stRecBtn(); } [].forEach.call($('heroBox').querySelectorAll('.nts'), function (n) { n.classList.toggle('off', !!ST.a && (stAll() || !notMine(stAsset(ST.a), D.today))); }); $('stNow').hidden = true; $('stTag').textContent = ST.a ? shareTag(stAsset(ST.a), D.today) || (stAll() ? '부모님' : '') : '';
-    if (how === 'in') { clearTimeout(g.out); g.k = -1; } var n = ST.a ? 6 : D.assets.filter(function (a) { return active(a, D.today); }).length, H = b.clientHeight || 560; g.set(T, c.clientWidth || 390, Math.round(Math.max(128, Math.min(248, H - 48 - 8 - Math.max(5, n) * 40))), how === 'go' || how === 'nt' ? 'go' : ''); plWordsPaint(b.children[1]); g.rows = null; plSee1(g.k >= 0 ? g.k : g.sp[1], how); stTable(ST.T); return true;
+    if (how === 'in') { clearTimeout(g.out); g.k = -1; } var n = ST.a ? 6 : D.assets.filter(function (a) { return active(a, D.today); }).length, H = b.clientHeight || 560; g.set(T, c.clientWidth || 390, Math.round(Math.max(128, Math.min(248, H - 48 - 8 - Math.max(5, n) * 40))), how === 'go' || how === 'nt' ? 'go' : ''); plWordsPaint(b.children[1], T); g.rows = null; plSee1(g.k >= 0 ? g.k : g.sp[1], how); stTable(ST.T); return true;
   }
   function plSee1(k, how) { /* 고른 날을 제목, 큰 숫자, 목록에 */
     var g = PLC.s, T = g.T, hv = $('hV'), to = vF(T.v[k]), t = g.k >= 0, w = $('whatT'); w.textContent = ST.a ? nmOf(ST.a) : t ? dnear(T.dates[k]) : '통계'; w.style.removeProperty('font-size'); for (var z = 20; z >= 14 && w.scrollWidth > w.clientWidth + 1; z--) { w.style.setProperty('font-size', z + 'px'); } $('whatK').setAttribute('aria-label', ST.a ? nmOf(ST.a) + ', 누르면 다른 자산' : w.textContent);
@@ -109,7 +111,7 @@
     if (cut) { var q = it.slice(n); L.appendChild(make({ rest: q, get: function (v) { return q.reduce(function (s, r) { return s + r.get(v); }, 0); }, n: '나머지 ' + q.length + '개', all: function () { popOpen('rest', '바뀐 돈', function (body) { var z = el('div', 'plLs all'); z.style.setProperty('--rh', '44px'); body.appendChild(z); it.forEach(function (r) { z.appendChild(make(r)); }); }); } })); }
   }
   function plRow(r, V) {
-    var go = r.a ? function () { if (popKind) { popClose(true); } stGo(r.a.name); } : r.all, b = el(go ? 'button' : 'div', 'plA1' + (r.a ? '' : ' rest')), nm = r.a ? nmOf(r.a.name) : r.n, am = el('b', 'am', ''); if (go) { b.type = 'button'; b.onclick = go; } b.appendChild(r.a ? aIco(r.a.name) : el('i', 'mk')); b.appendChild(el('span', 'nm', nm)); b.appendChild(am);
+    var go = r.a ? function () { if (popKind) { popClose(true); } stGo(r.a.name); } : r.all, b = el(go ? 'button' : 'div', 'plA1' + (r.a ? '' : ST.a ? ' rest day' : ' rest')), nm = r.a ? nmOf(r.a.name) : r.n, am = el('b', 'am', ''); if (go) { b.type = 'button'; b.onclick = go; } if (r.a || !ST.a) { b.appendChild(r.a ? aIco(r.a.name) : el('i', 'mk')); } b.appendChild(el('span', 'nm', nm)); b.appendChild(am);
     r.put = function (v) { var d = r.get(v); am.textContent = d ? vSH(d) : '0'; am.className = 'am ' + (d ? hid() ? '' : cls(d) : 'zero'); b.setAttribute('aria-label', nm + ' ' + (d ? vS(d) : '그대로') + (r.a ? '. 누르면 이 자산' : '')); }; r.put(V); if (!popKind) { PLC.s.rows.push(r); } return b;
   }
   function plPast(T) { /* 자산 하나의 지난 기록: 날짜와 바뀐 돈 */
@@ -126,7 +128,7 @@
       if (!ST.a || !oneFlat(ST.T)) { add('사진으로 저장', savePic); } body.appendChild(L);
     });
   }
-  function plFutOff() { if (PS.fut) { PS.fut = false; balTot = PS.tot; } } /* 앞날은 목표가 순자산이라 순자산으로 보여 주고, 나올 때 되돌려요 */
+  function plFutOff() { if (PS.fut) { PS.fut = false; balTot = PS.tot; ntPaint(); } } /* 앞날은 목표가 순자산이라 순자산으로 보여 주고, 나올 때 되돌려요 */
   function plUp() { if (PL && PS.fut && !ST.a) { plFutOff(); ST.r = 'all'; ST.vw = null; futReset(); guardLater(); stSlide('B'); draw('in'); return true; } return false; }
   function plFacts() { popOpen('facts', nmOf(ST.a), function (body) { var g = stFacts(ST.T, stPos(ST.T)); if (g) { body.appendChild(g); } else { body.appendChild(el('p', 'popP', '더 볼 것이 없어요')); } }); }
   function plDep() { var T = stData(), sp = PLC.s.sp, P = PLC.s.T, a = T.dates.indexOf(P.dates[sp[0]]), b = T.dates.indexOf(P.dates[sp[1]]), q = a >= 0 && b > a ? stParts(T, a, b) : null; popOpen('why', '넣은 돈과 번 돈', function (body) { if (!q) { body.appendChild(el('p', 'popP', '자산별 기록이 있는 때만 나눠 볼 수 있어요')); return; } partTable(body, q.l, null); }); }
@@ -137,7 +139,7 @@
       var put = function () {
         var T = plData(), k = PLC.s.sp[1], V = haVals(T, k), cat = ST.by === 'cat', tg = cat ? targetsNow() : {}, m = Object.create(null), l = []; z.textContent = ''; by.textContent = cat ? '자산별로 보기' : '분류별로 보기'; if (!V) { z.appendChild(el('p', 'popP', '이때는 자산별 기록이 없어요')); return; }
         allA().forEach(function (a, i) { var v = part(a, num(V[i]), T.dates[k]); if (!(v > 0)) { return; } if (!cat) { l.push({ a: a, n: nmOf(a.name), v: v }); return; } var c = a.cat || '기타'; if (!m[c]) { l.push(m[c] = { c: c, n: c, v: 0 }); } m[c].v += v; }); l.sort(function (x, y) { return y.v - x.v; }); var tot = l.reduce(function (s, x) { return s + x.v; }, 0), pc = shares(l.map(function (x) { return x.v; }), tot, 100), np = {}; l.forEach(function (x, i) { np[x.n] = pc[i]; });
-        l.forEach(function (x, i) { var b = el('button', 'plA1 mix' + (x.a ? '' : ' day')); b.type = 'button'; if (x.a) { b.appendChild(aIco(x.a.name)); } b.appendChild(el('span', 'nm', x.n)); b.appendChild(el('span', 'su', tg[x.c] !== undefined ? '목표 ' + tg[x.c] + '%' : vH(x.v))); b.appendChild(el('b', 'am', pc[i] + '%')); b.onclick = function () { popClose(true); if (x.a) { stGo(x.a.name); } else { openTargets(l.map(function (q) { return q.c; }), np); } }; z.appendChild(b); });
+        l.forEach(function (x, i) { var b = el('button', 'plA1 pcR' + (x.a ? '' : ' day')); b.type = 'button'; if (x.a) { b.appendChild(aIco(x.a.name)); } b.appendChild(el('span', 'nm', x.n)); b.appendChild(el('span', 'su', tg[x.c] !== undefined ? '목표 ' + tg[x.c] + '%' : vH(x.v))); b.appendChild(el('b', 'am', pc[i] + '%')); b.onclick = function () { popClose(true); if (x.a) { stGo(x.a.name); } else { openTargets(l.map(function (q) { return q.c; }), np); } }; z.appendChild(b); });
       }; by.onclick = function () { ST.by = ST.by === 'cat' ? 'asset' : 'cat'; prefSet('asset.mixBy', ST.by); buzz(6); put(); }; put();
     });
   }
