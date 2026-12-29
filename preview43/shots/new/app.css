@@ -1983,6 +1983,7 @@ to{stroke-dashoffset: 0}
 #stTl{position: absolute;right: 0;top: 2px;margin: 0}
 #stTl #stNow{position: relative;right: auto;top: auto}
 #charts[data-e] #stTl{display: none}
+.haPp{fill: var(--paper)}
 .haY{stroke: var(--line);stroke-width: 1}
 .haR,.stR0{fill: var(--paper);stroke: var(--gn,var(--g-net));stroke-width: 1.5}
 #charts .stY{font-size: 11px;font-weight: var(--w4);fill: var(--mute);font-variant-numeric: tabular-nums}

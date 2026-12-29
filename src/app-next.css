@@ -111,7 +111,7 @@
 .hRt { grid-column: 2; justify-self: end; display: flex; align-items: center; gap: 20px; height: 24px; } .hRt .hPl { height: 24px; border-radius: 8px; } .hT > .hTl { margin: 2px 0 0; }
 #charts .nts.off ~ .hv { max-width: calc(100% - 72px); } #stTl { position: absolute; right: 0; top: 2px; margin: 0; } #stTl #stNow { position: relative; right: auto; top: auto; } #charts[data-e] #stTl { display: none; }
 /* 세로 눈금과 기록한 날 */
-.haY { stroke: var(--line); stroke-width: 1; } .haR, .stR0 { fill: var(--paper); stroke: var(--gn, var(--g-net)); stroke-width: 1.5; } #charts .stY { font-size: 11px; font-weight: var(--w4); fill: var(--mute); font-variant-numeric: tabular-nums; } .haT { font-variant-numeric: tabular-nums; }
+.haPp { fill: var(--paper); } .haY { stroke: var(--line); stroke-width: 1; } .haR, .stR0 { fill: var(--paper); stroke: var(--gn, var(--g-net)); stroke-width: 1.5; } #charts .stY { font-size: 11px; font-weight: var(--w4); fill: var(--mute); font-variant-numeric: tabular-nums; } .haT { font-variant-numeric: tabular-nums; }
 /* 기간 띠 */
 .hBd { height: 60px; margin: var(--s1) var(--s2) 0; } .hBd .bnd, .bndS .bnd { margin: 0 -4px; }
 .bndS { height: 40px; padding-top: 4px; } .bndS[hidden] { display: none; }

@@ -10,9 +10,9 @@
   function ledNeed(s) { /* 아직 안 본 줄인지 */ return !cur.recorded && !s.opt && (s.v === null || !s.touched && !s.seen && s.sheet === null); }
   function ledNext(j) { return j + 1 < steps.length ? j + 1 : -1; } /* 바로 아래 줄 */
   function ledFirst() { var j = -1; if (ledAt) { steps.forEach(function (s, k) { if (s.a.name === ledAt) { j = k; } }); ledAt = ''; } if (j < 0 && !cur.recorded && !cur.old && !matList().length) { j = 0; if (steps.some(function (s) { return s.touched && !s.auto; })) { steps.some(function (s, k) { if (ledNeed(s)) { j = k; return true; } return false; }); } /* 적다가 다시 들어오면 멈춘 줄부터 */ } if (j >= 0) { ledPick(j, true); } }
-  function ledPrice() { /* 비트코인 수량을 넣어 둔 폰: 시세가 오면 그 줄만 오늘 금액으로 */
+  function ledPrice() { /* 비트코인 수량을 넣어 둔 폰: 시세가 오면 그 줄만 오늘 금액으로. 수량을 적는 중(qm)이면 손대지 않아요(화면 48: 전에는 수량 칸이 몰래 금액 칸으로 바뀌었어요) */
     var s = steps.filter(function (x) { return qtyCan(x) && (!x.touched || x.auto) && x.sheet === null; })[0], d0 = cur && cur.date; if (!s) { return; }
-    btcPrice().then(function (ok) { if (!ok || mode !== 'edit' || !cur || cur.date !== d0 || steps.indexOf(s) < 0 || s.touched && !s.auto || LED && steps[LED.j] === s && LED.typed) { return; } var e0 = edited; if (qtyPut(s)) { s.auto = true; edited = e0; if (stage === 'review') { ledPaint(steps.indexOf(s)); paintReview(); } } });
+    btcPrice().then(function (ok) { if (!ok || mode !== 'edit' || !cur || cur.date !== d0 || steps.indexOf(s) < 0 || s.qm || s.touched && !s.auto || LED && steps[LED.j] === s && LED.typed) { return; } var e0 = edited; if (qtyPut(s)) { s.auto = true; edited = e0; if (stage === 'review') { ledPaint(steps.indexOf(s)); paintReview(); } } });
   }
   function ledRow(j) { return $('rows').querySelectorAll('.rv .rr:not(.memo):not(.mat)')[j]; }
   function ledPick(j, quiet) {
