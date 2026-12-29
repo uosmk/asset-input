@@ -1,4 +1,5 @@
 /* 브라우저 없이(jsdom) 앱을 켜는 틀. 화면 모양은 못 보고, 하는 일만 봐요.
+   PLAN=1을 붙이면 실제 앱과 같은 화면 49로, 없으면 옛 화면(48) 모습으로 돌려요
    필요한 것: npm i jsdom fake-indexeddb (이 폴더나 NODE_PATH)
    boot('주소 뒤 글자', { srv: 가짜 시트에 붙은 서버 }) → { w, $, tap, type, wait, until, errs, calls } */
 'use strict';
@@ -7,7 +8,7 @@ const PV = process.env.PV || path.join(__dirname, '../../preview43');
 module.exports = async function boot(q, opt) {
   opt = opt || {}; const errs = [], calls = [], read = f => fs.readFileSync(path.join(opt.pv || PV, f), 'utf8');
   const html = read('index.html').replace(/<script[^>]*><\/script>/g, '').replace(/<link[^>]*>/g, '').replace(/<meta http-equiv[^>]*>/, '');
-  const d = new JSDOM(html, { url: 'https://x.test/asset-input/preview43/?fast&' + (/plan=/.test(q || '') ? '' : 'plan=0&') + (q || ''), runScripts: 'outside-only', pretendToBeVisual: true }), w = d.window;
+  const d = new JSDOM(html, { url: 'https://x.test/asset-input/preview43/?fast&' + (/plan=/.test(q || '') || process.env.PLAN === '1' ? '' : 'plan=0&') + (q || ''), runScripts: 'outside-only', pretendToBeVisual: true }), w = d.window;
   w.addEventListener('error', e => errs.push(String(e.message))); process.removeAllListeners('unhandledRejection'); process.on('unhandledRejection', e => errs.push('약속 오류 ' + (e && e.stack || e)));
   w.matchMedia = () => ({ matches: true, addEventListener() {}, addListener() {} }); w.indexedDB = opt.idb || new IDBFactory();
   Object.defineProperty(w, 'crypto', { value: require('crypto').webcrypto, configurable: true }); Object.assign(w, { TextEncoder, TextDecoder, structuredClone, scrollTo() {} });

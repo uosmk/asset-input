@@ -45,7 +45,7 @@ test('크게 늘면 더 넣은 돈을 묻고, 적은 돈은 서버에 남고, �
   const { a, b, c } = await start('2027-01-01'); await go(a); await put(a, N7[1], 13000000); await review(a); let r = ''; for (let i = 0; i < 3 && r !== 'pop'; i++) { a.tap('#save'); await a.wait(60); r = a.open('pop') ? 'pop' : ''; }
   eq('물음', [r, a.text('#popT')], ['pop', '더 넣은 돈이 있나요?']); a.tap(a.by('#popBody button', '나코인')); await a.wait(60); a.set('#flowIn', '1500000'); a.tap('#flowOk'); await a.wait(60); a.tap('#askOk'); await a.wait(60); if (!saidOk(a)) { await save(a); }
   eq('서버에 남음', b.props['flow:2027-01-01'], JSON.stringify({ 나코인: 1500000 })); const s1 = a.$('hWhy').getAttribute('aria-label'); eq('오류 없음', a.errs, []); a.close();
-  const n = await start('2027-01-01', { b }); n.a.tap('#chartBtn'); await n.a.wait(400); const D = c.storeRead_(); eq('새 폰에도 옴', D.flows, { '2027-01-01': { 나코인: 1500000 } }); has('저장 뒤 풀이에 넣은 돈', s1, '넣은 돈'); eq('오류 없음(새 폰)', n.a.errs, []); n.a.close();
+  const n = await start('2027-01-01', { b }); n.a.tap('#chartBtn'); await n.a.wait(400); const D = c.storeRead_(); eq('새 폰에도 옴', D.flows, { '2027-01-01': { 나코인: 1500000 } }); if (process.env.PLAN !== '1') { has('저장 뒤 풀이에 넣은 돈', s1, '넣은 돈'); } /* 화면 49는 큰 숫자 아래가 기간에 바뀐 돈이고, 넣은 돈은 통계 ⋯에 있어요 */ eq('오류 없음(새 폰)', n.a.errs, []); n.a.close();
 });
 const again = async a => { a.tap('#btns .nav button', '이 날짜 다시'); await a.wait(120); }; /* 저장한 뒤 화살표: 그 날짜 다시 고치기 */
 test('고친 이력 → 전 값으로 고치기', async () => {

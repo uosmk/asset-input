@@ -1,12 +1,16 @@
-  /* ---------- 단순한 그래프 (화면 49 시험. 사용자 12-29 "다 이상해. 심플하게. 너무 복잡해") ----------
-     시험 화면에서만 켜져요(실제 앱에서는 PL이 늘 0). ?plan=0이면 지금 화면(48).
+  /* ---------- 단순한 그래프 (화면 49. 사용자 12-29 "다 이상해. 심플하게. 너무 복잡해") ----------
+     실제 앱에서는 늘 켜져 있어요(PL 1). 시험 화면에서만 ?plan=0이면 앞의 화면(48).
      홈 그래프와 통계가 같은 그림 하나를 써요: 선 하나, 옅은 눈금 두세 개, 시작과 끝 날짜, 기간 네 낱말.
      손을 대면 그날 금액과 그때까지 바뀐 돈이 위의 큰 숫자 자리에서 바뀌고, 떼면 잠깐 뒤 제자리로.
      '직접'을 누르면 처음부터 다 보이고 손잡이 두 개로 시작과 끝을 정해요. 통계 아래는 자산마다 바뀐 돈뿐.
      비중 · 넣은 돈과 번 돈 · 달마다 바뀐 돈 · 앞날과 목표는 통계 오른쪽 위 ⋯ 에 하나씩 있어요.
      PS: r 기간(12, 36, all, own) · a, b 직접 고른 두 날 · fut ⋯에서 앞날을 연 동안 */
-  var PL = 0, PS = { r: '12', a: '', b: '', fut: false }, PLC = {}, PL_L = 64, PL_R = 16;
-  if (window.__pvIsolated) { PL = /[?&]plan=0/.test(location.search) ? 0 : 1; PS.r = (function (v) { return /^(12|36|all)$/.test(v) ? v : '12'; })(pref('asset.plR', '12')); }
+  var PL = window.__pvIsolated && /[?&]plan=0/.test(location.search) ? 0 : 1, PS = { r: '12', a: '', b: '', fut: false }, PLC = {}, PL_L = 64, PL_R = 16;
+  function plPref() { var v = pref('asset.plR', '12'); return /^(12|36|all)$/.test(v) ? v : '12'; }
+  PS.r = plPref();
+  function plWipe() { /* 로그아웃하면 그림과 목록, 기억한 값까지 지워요. 다시 들어오면 새로 만들어요 */
+    ['h', 's'].forEach(function (n) { var c = PLC[n], b = $(n === 'h' ? 'plH' : 'plS'); if (c) { c.off(); } if (b) { b.remove(); } }); PLC = {}; PS.a = PS.b = ''; if (PS.r === 'own') { PS.r = plPref(); }
+  }
   function plData() { /* 지난 기록과 오늘. L 날들의 자리, now 맨 끝 */
     var T = tlData(), S = T.S; T.now = S.live ? T.ah[0] : T.last; T.L = T.rec.concat(S.live ? [T.ah[0]] : []); T.v = T.net; return T;
   }
@@ -46,10 +50,12 @@
     var mark = c.mark = function () { /* 점, 세로 금, 손잡이의 자리만 */
       var T = c.T, a = c.p(c.sp[0]), b = c.p(c.sp[1]), day = function (k) { return k === T.live || k === T.now && T.S && T.S.live ? '오늘' : futYm(T.t[k]); }, put = function (n, t, x) { var w = tw(t, 12) / 2; n.textContent = t; n.__w = w; n.__x = Math.max(PL_R + w, Math.min(c.W - PL_R - w, x)); };
       put(c.ta, day(c.sp[0]), a[0]); put(c.tb, day(c.sp[1]), b[0]); var gap = c.ta.__w + c.tb.__w + 8 - (c.tb.__x - c.ta.__x); if (gap > 0) { c.ta.__x -= gap / 2; c.tb.__x += gap / 2; var o = Math.max(0, c.tb.__x + c.tb.__w - c.W + PL_R); c.ta.__x -= o; c.tb.__x -= o; } [c.ta, c.tb].forEach(function (n) { n.setAttribute('x', n.__x.toFixed(1)); }); if (c.sp[0] === c.sp[1]) { c.ta.textContent = ''; }
-      c.ml.setAttribute('visibility', c.k >= 0 && !c.own ? 'visible' : 'hidden'); if (c.dg) { var p = c.p(c.k >= 0 ? c.k : c.sp[1]); c.dg.setAttribute('cx', p[0].toFixed(1)); c.dg.setAttribute('cy', p[1].toFixed(1)); c.ml.setAttribute('x1', p[0].toFixed(1)); c.ml.setAttribute('x2', p[0].toFixed(1)); }
-      if (c.own) { [a, b].forEach(function (q, i) { c.h[i].setAttribute('transform', 'translate(' + q[0].toFixed(1) + ' 0)'); c.h[i].__c.setAttribute('cy', q[1].toFixed(1)); c.h[i].classList.toggle('hold', !!st && st.s === i); }); c.cb.setAttribute('x', a[0].toFixed(1)); c.cb.setAttribute('width', Math.max(0, b[0] - a[0]).toFixed(1)); }
+      var q = c.k >= 0 ? c.k : id === 'h' && HA && c.L.indexOf(HA.k) >= 0 ? HA.k : c.sp[1]; /* 홈에서 지난 날을 골라 보고 있으면 점도 그날에 */
+      c.ml.setAttribute('visibility', q !== c.sp[1] && !c.own || c.k >= 0 && !c.own ? 'visible' : 'hidden'); if (c.dg) { var p = c.p(q); c.dg.setAttribute('cx', p[0].toFixed(1)); c.dg.setAttribute('cy', p[1].toFixed(1)); c.ml.setAttribute('x1', p[0].toFixed(1)); c.ml.setAttribute('x2', p[0].toFixed(1)); }
+      if (c.own) { [a, b].forEach(function (z, i) { c.h[i].setAttribute('transform', 'translate(' + z[0].toFixed(1) + ' 0)'); c.h[i].__c.setAttribute('cy', z[1].toFixed(1)); c.h[i].classList.toggle('hold', !!st && st.s === i); }); c.cb.setAttribute('x', a[0].toFixed(1)); c.cb.setAttribute('width', Math.max(0, b[0] - a[0]).toFixed(1)); }
     };
-    c.show = function (k, stay) { clearTimeout(c.out); if (k === c.k) { return; } c.k = k; mark(); on(k); if (stay) { c.out = setTimeout(function () { c.show(-1); }, stay); } };
+    c.off = function () { clearTimeout(hold); clearTimeout(c.out); cancelAnimationFrame(c.raf); st = null; c.T = c.vw = c.rows = null; c.L = []; };
+    c.show = function (k, stay) { clearTimeout(c.out); if (k === c.k || !c.T) { return; } c.k = k; mark(); on(k); if (stay) { c.out = setTimeout(function () { c.show(-1); }, stay); } };
     var grab = function (cx) { if (!c.own) { c.show(near(cx)); buzz(3); return; } var x = cx - c.box.getBoundingClientRect().left, a = X(c.sp[0]), b = X(c.sp[1]); st.s = Math.abs(x - a) < Math.abs(x - b) ? 0 : 1; st.off = [a, b][st.s] - x; if (Math.abs(st.off) > 32) { st.off = 0; } go(cx); },
       go = function (cx) { if (!c.own) { var k0 = near(cx); if (k0 >= 0 && k0 !== c.k) { buzz(3); c.show(k0); } return; } var k = near(cx + st.off), o = c.sp[1 - st.s], i = I(k); if (st.s ? i <= I(o) : i >= I(o)) { i = I(o) + (st.s ? 1 : -1); k = c.T.L[i]; } if (k === undefined || k === c.sp[st.s]) { mark(); return; } c.sp[st.s] = k; PS.a = c.T.dates[c.sp[0]]; PS.b = c.T.dates[c.sp[1]]; buzz(3); mark(); set(); };
     c.box.addEventListener('pointerdown', function (e) { if (!e.isPrimary || !c.T || c.T.L.length < 2 || e.pointerType === 'mouse' && e.button) { return; } st = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: e.clientX }; clearTimeout(c.out); c.on = false; clearTimeout(hold); hold = setTimeout(function () { if (st && !st.on) { st.on = c.on = true; grab(st.cx); } }, 140); });
@@ -81,7 +87,7 @@
   function plStill() { return !!PLC.h && PLC.h.k >= 0; }
   function plLet() { /* 다른 데로 가기 전에 손 댄 날을 놓아요 */ if (plStill()) { PLC.h.show(-1); } }
   function plSaid() { /* 큰 숫자 아래: 이 기간에 얼마 바뀌었는지. 접은 홈은 지난번보다 그대로 */
-    if (!PL || !HA || FD.to === 1) { return; } var T = plData(), s = plSpan(T), k = HA.k, n = $('hWhy'), t = plStill(); if (haSv && haSv.date === T.dates[k] && haSv.won) { return; } if (T.L.indexOf(k) < T.L.indexOf(s[0])) { s = [T.L[0], T.now]; } if (PS.r === 'own' && !t && k === T.now) { k = s[1]; }
+    if (!PL || !HA || FD.to === 1) { return; } var T = plData(), s = plSpan(T), k = HA.k, n = $('hWhy'), t = plStill(); if (!t && PLC.h && PLC.h.T && PLC.h.T.L.indexOf(k) >= 0) { PLC.h.mark(); } if (haSv && haSv.date === T.dates[k] && haSv.won) { return; } if (T.L.indexOf(k) < T.L.indexOf(s[0])) { s = [T.L[0], T.now]; } if (PS.r === 'own' && !t && k === T.now) { k = s[1]; }
     n.setAttribute('aria-label', plChg(n, T, s, k) + '. 누르면 통계'); if (t) { $('hNow').hidden = true; haAct(''); } if (PS.r === 'own' && !t && HA.k === T.now) { $('hNv').textContent = vF(T.v[k]); $('title').textContent = dnear(T.dates[k]); }
   }
 

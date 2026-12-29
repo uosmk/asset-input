@@ -26,5 +26,15 @@ const n = t => { if (/그대로/.test(t)) { return 0; } const m = /([+−]?)([\d
     if (x === '&few=2') { is(!/1년 동안/.test($('hWhy').textContent), why + ' 두 번뿐인데 1년 동안'); }
     is(!a.errs.length, why + ' 오류 ' + a.errs.slice(0, 2)); a.close();
   }
+  { /* 지난 날을 고르면 점도 그날에, 손 댄 채 로그아웃해도 금액이 되살아나지 않음 */
+    const a = await boot('plan=1', { tot: true }), { $, w } = a, d = w.document, cx = () => Number(d.querySelector('#plH .plD').getAttribute('cx')), WON = /\d,\d{3}|\d\s*[만억]/; await a.wait(900); const c0 = cx();
+    d.querySelector('h1 button').click(); await a.wait(200); [...d.querySelectorAll('button')].find(b => /9월 16일.*\d,\d{3}/.test(b.getAttribute('aria-label') || '')).click(); await a.wait(400);
+    is(/9월 16일/.test($('title').textContent) && cx() < c0 - 20, '지난 날에 점 ' + $('title').textContent + ' ' + c0 + ' ' + cx()); $('hNow').click(); await a.wait(400); is(Math.abs(cx() - c0) < 1 && /1월 1일/.test($('title').textContent), '오늘로 ' + $('title').textContent + ' ' + cx());
+    d.querySelector('#plH .plR button').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); await a.wait(50); is(/1월 1일/.test($('title').textContent), '화살표로 앞날에 가지 않음 ' + $('title').textContent);
+    d.querySelector('#plH [data-r="all"]').click(); $('chartBtn').click(); await a.wait(100); d.querySelector('#plS .plG0').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); $('chartClose').click(); await a.wait(60); d.querySelector('#plH .plG0').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    a.tap('#menuBtn'); a.tap('#mSet'); a.tap('#mAway'); a.tap('#mOut'); if (!a.open('auth')) { a.tap('#mOut'); } await a.wait(6600); is(!d.getElementById('plH') && !d.getElementById('plS') && !WON.test($('hTop').textContent + $('charts').textContent), '로그아웃 6초 뒤에도 금액 없음');
+    w.google.accounts.id.prompt(); await a.until(() => $('homeGo') && !$('homeGo').disabled, '다시 로그인'); await a.wait(900); is(d.querySelector('#plH svg') && d.querySelector('#plH [data-r="all"]').getAttribute('aria-pressed') === 'true', '다시 로그인하면 그림과 기간이 돌아옴'); is(!a.errs.length, '로그아웃 오류 ' + a.errs.slice(0, 2)); a.close();
+  }
+  { /* 시험 화면 표시가 없는 실제 앱에서도 켜짐 */ const src = require('fs').readFileSync(require('path').join(__dirname, '../../src/43-plans.js'), 'utf8'), L = /var PL = ([^;]*?), PS =/.exec(src)[1]; is(new Function('window', 'location', 'return ' + L)({}, { search: '?plan=0' }) === 1, '실제 앱에서는 늘 켜짐'); }
   console.log('단순한 화면: 통과 ' + ok + ' · 실패 ' + bad); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log('멈춤', e.stack); process.exit(1); });

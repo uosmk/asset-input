@@ -76,7 +76,7 @@
   }
   function homeStep(d) { /* 앞뒤 날짜로 한 칸: 시간 줄의 손잡이가 움직여요 */
     if (mode !== 'home' || busy || stale || !HA || FD.p > 0) { return; }
-    var x = HA.T.idx, j = x.indexOf(HA.k); haGo(x[Math.max(0, Math.min(x.length - 1, j + d))], 0);
+    var x = PL ? plData().L : HA.T.idx, j = x.indexOf(HA.k); /* 단순한 홈은 오늘까지만 */ haGo(x[Math.max(0, Math.min(x.length - 1, j + d))], 0);
   }
   var swAt = 0;
   function swiped() { return Date.now() - swAt < 400; } /* 방금 끌었으면 누르기로 보지 않아요 */
