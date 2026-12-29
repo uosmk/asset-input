@@ -56,13 +56,13 @@
     var back = stBack; stBack = null; if (back && back.isConnected !== false && typeof back.focus === 'function' && back !== document.body) { try { back.focus(); return; } catch (x) {} } $('chartBtn').focus();
   }
   function stGo(name) { /* 통계 → 자산 하나 */ ST.a = name; ST.via = true; if (ST.r === 'fut') { ST.r = '12'; } buzz(8); guardLater(); stSlide('F'); draw('in'); $('whatK').focus(); }
-  function stUp() { /* 뒤로 한 겹: 자산 하나 → 통계 → 온 곳 */ if (ST.a && ST.via) { ST.a = ''; ST.via = false; guardLater(); stSlide('B'); draw('in'); return; } closeCharts(); }
+  function stUp() { /* 뒤로 한 겹: 자산 하나 → 통계 → 온 곳 */ if (PL && PS.o && !ST.a) { PS.o = ''; guardLater(); draw('open'); return; } if (ST.a && ST.via) { ST.a = ''; ST.via = false; guardLater(); stSlide('B'); draw('in'); return; } closeCharts(); }
   function stSlide(d) { var c = $('charts'); c.removeAttribute('data-sw'); if (calm() || document.hidden) { return; } void c.offsetWidth; c.setAttribute('data-sw', d); setTimeout(function () { c.removeAttribute('data-sw'); }, 340); }
   function stAsset(n) { return allA().filter(function (a) { return a.name === n; })[0] || null; }
 
   /* 그리기. how: 'in' 처음 열거나 화면을 옮김 · 'nt' 순자산↔총합 · 'r' 기간이 바뀜 · 'go' 손가락으로 고르는 중 · 'fut' 앞날 줄을 미는 중 · 없으면 그 자리에서 다시 */
   function draw(how) {
-    if (!trend || !chartsOpen) { return; } if (ST.a && !stAsset(ST.a)) { ST.a = ''; }
+    if (!trend || !chartsOpen) { return; } if (ST.a && !stAsset(ST.a)) { ST.a = ''; } if (plStats(how)) { return; }
     var c = $('charts'), T = ST.T = stData(); if (!T.idx.length) { stBlank('기록 없음'); stEmpty(); return; } c.removeAttribute('data-e'); ntPaint();
     var P = stPos(T), kd = stKind(), flat = !!ST.a && oneFlat(T); c.setAttribute('data-a', ST.a ? flat ? 'flat' : 'on' : ''); c.setAttribute('data-k', kd); c.setAttribute('data-r', ST.r);
     if (ST.a) { c.style.setProperty('--gn', 'var(--k-' + assetKind(ST.a) + ')'); } else { c.style.removeProperty('--gn'); }
@@ -212,7 +212,7 @@
     });
     [].forEach.call($('rng').children, function (b) { b.onclick = function () { var r = b.dataset.r; if (ST.r === r) { return; } var f = stFut(); ST.r = r; ST.fd = ''; ST.hold = 0; if (f || r === 'fut') { ST.d = ''; futReset(); } if (r !== 'fut') { prefSet('asset.range', r); } buzz(8); draw('r'); }; });
     [].forEach.call($('stKind').children, function (b) { b.onclick = function () { var k = b.dataset.k; if (stKind() === k) { return; } ST.k = k; ST.vw = null; prefSet('asset.stK', k); if (k === 'coin') { ST.tab = 'mix'; } buzz(8); draw('k'); }; });
-    $('stNow').onclick = function () { ST.d = ''; ST.fd = ''; buzz(6); draw('r'); }; $('chartClose').onclick = stUp; $('chartBtn').onclick = function () { openCharts(''); }; $('whatK').onclick = function () { if (ST.a) { openWhat(); } else { openStDates(); } };
+    $('stNow').onclick = function () { plReset(); ST.d = ''; ST.fd = ''; buzz(6); draw('r'); }; $('chartClose').onclick = stUp; $('chartBtn').onclick = function () { openCharts(''); }; $('whatK').onclick = function () { if (ST.a) { openWhat(); } else { openStDates(); } };
     document.addEventListener('keydown', function (e) { if (chartsOpen && !popKind && !goalOpen && !dsOpen && e.key === 'Escape') { stUp(); } });
     if (window.ResizeObserver) { var was = ''; new ResizeObserver(function () { var n = $('charts').clientWidth + 'x' + $('charts').clientHeight; if (chartsOpen && trend && n !== was) { was = n; ST.vw = null; draw(); } }).observe($('charts')); }
   })();

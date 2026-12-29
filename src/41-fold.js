@@ -43,7 +43,7 @@
   function fdStart() { $('app').removeAttribute('data-sw'); /* 넘겨 둔 긴 목록은 넘긴 자리에서부터 */ var l = $('rows').querySelector('.dn .dnl'); if (!fdMoving()) { FD.sc = l && FD.p === 0 ? l.scrollTop : 0; } }
   function fdRest() { FD.go = null; FD.v = 0; FD.sc = 0; haFit(); fdPaint(); if (FD.p === 0) { haRefit(); haHint(); } }
   function fdGo(to, v, z) {
-    fdStart(); var was = FD.to; FD.to = to; FD.g = null; fdLook(); if (to === 1 && HA && mode === 'home') { fdToday(); }
+    fdStart(); var was = FD.to; FD.to = to; FD.g = null; fdLook(); if (PL && HA) { $('hNow').firstChild.textContent = '오늘'; if (to === 1) { plReset(); } plHome(); haSay(HA.k); } if (to === 1 && HA && mode === 'home') { fdToday(); }
     if (calm() || document.hidden) { var ch = FD.p !== to; FD.p = to; fdRest(); if (ch && was !== to && !document.hidden) { fdFade(); } return; }
     FD.go = to; FD.v = v || 0; FD.z = z || 1; FD.ts = 0; fdPaint(); fdKick();
   }

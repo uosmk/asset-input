@@ -17,6 +17,13 @@
     box.appendChild(row); g.appendChild(h); g.appendChild(box); far.parentNode.insertBefore(g, far);
   };
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', pvRow); } else { pvRow(); }
+  /* 화면 49 시험: 맨 위 띠에서 안을 바꿔 봐요. ?plan=1이면 띠 없이 그 안만 */
+  var pvPlan = function () {
+    if (/[?&]plan=/.test(q)) { return; } var b = document.createElement('div'), now = localStorage.getItem('asset.plan') || '2', st = document.documentElement; b.id = 'pvPlan'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', '시험 화면의 안 고르기');
+    [['0', '지금'], ['1', '1안'], ['2', '2안'], ['3', '3안']].forEach(function (z) { var n = document.createElement('button'); n.type = 'button'; n.textContent = z[1]; n.dataset.p = z[0]; n.setAttribute('aria-pressed', z[0] === now ? 'true' : 'false'); n.onclick = function () { [].forEach.call(b.children, function (x) { x.setAttribute('aria-pressed', x === n ? 'true' : 'false'); }); window.dispatchEvent(new CustomEvent('pvplan', { detail: z[0] })); }; b.appendChild(n); });
+    document.body.appendChild(b); st.classList.add('pvP');
+  };
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', pvPlan); } else { pvPlan(); }
   window.__pvQty = 11550000; /* 지어낸 수량(사토시) */
   if (localStorage.getItem('asset.days') === null) { localStorage.setItem('asset.days', JSON.stringify([{ n: '전역', d: '2027-02-15' }, { n: '복학', d: '2027-03-02' }])); } /* 지어낸 날짜 */
   window.google = { accounts: { id: {
