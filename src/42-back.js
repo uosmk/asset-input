@@ -8,7 +8,7 @@
     var n = 0;
     if (mode === 'edit' && cur && steps.length) { n = canHome() ? 1 : 0; if (stage === 'step') { n += viaList || stepIn ? 1 : 0; if (!viaList) { for (var j = prevIdx(at); j >= 0; j = prevIdx(j)) { n++; } } } }
     else if (mode === 'done' && lastSave) { n = 1; }
-    return n + (menuOpen ? { main: 1, set: 2, out: 3 }[menuP] || 1 : 0) + (qOpen ? 1 : 0) + (chartsOpen ? (ST.a && ST.via ? 2 : 1) + (PL && PS.o && (!ST.a || ST.via) ? 1 : 0) : 0) + (mgOpen ? (MG_LV[mgView] || 1) + viaN(mgVia) : 0) + (dsOpen ? 1 : 0) + (popKind ? 1 + viaN(popVia) : 0) + (goalOpen ? 1 + viaN(goalVia) : 0);
+    return n + (menuOpen ? { main: 1, set: 2, out: 3 }[menuP] || 1 : 0) + (qOpen ? 1 : 0) + (chartsOpen ? (ST.a && ST.via ? 2 : 1) + (PL && PS.fut && !ST.a ? 1 : 0) : 0) + (mgOpen ? (MG_LV[mgView] || 1) + viaN(mgVia) : 0) + (dsOpen ? 1 : 0) + (popKind ? 1 + viaN(popVia) : 0) + (goalOpen ? 1 + viaN(goalVia) : 0);
   }
   function backOne() { /* 맨 위 한 겹. 닫지 않았으면 false */
     if (lockMode) { return false; }

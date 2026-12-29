@@ -49,16 +49,20 @@
   }
   var tgArgs = null;
   /* 자산 하나: 알맞은 숫자 넷과 지난 기록. 맨 아래에서 바로 기록하러 가요 */
-  function stOne(T, P, L) {
+  function stFacts(T, P) { /* 알맞은 숫자 넷 */
     var a = stAsset(ST.a), last = T.idx[T.idx.length - 1], v = T.v[P.i], on = active(a, D.today), mon = on ? monAt(a, D.today) * (balTot || stAll() ? 1 : shareAt(a, D.today)) : 0, V = stVals(T, P.i), tot = V ? sumBy(V, T.dates[P.i]) : 0, mx = peakOf(T), end = a.end && YMD.test(a.end) && a.end >= D.today ? a.end : '', C = [], add = function (k, x, c, s) { C.push([k, x, c || '', s || '']); };
     var r0 = recOps(), i0 = -1, i1 = -1; r0.forEach(function (o, j) { if (o.date === T.dates[P.f]) { i0 = j; } if (o.date === T.dates[P.i]) { i1 = j; } }); if (P.i === T.live) { i1 = r0.length - 1; } var ro = i0 >= 0 && i1 > i0 ? oneRoi(ST.a, i0, i1) : null;
     if (ro && ro.gain) { add('번 돈', vSH(ro.gain * (balTot || stAll() ? 1 : shareAt(a, D.today))), cls(ro.gain), roiText(ro)); } if (mon > 0) { add('매달', vH(mon)); }
     if (end) { var left = daysBetween(D.today, end); add('만기', left ? left + '일 남음' : '오늘', '', dnear(end)); if (mon > 0) { add('만기 때', vH(T.v[last] + mon * Math.max(0, Math.round(left / MON))), '', '예상'); } }
     if (tot > 0 && v > 0 && !(stAll() && !balTot)) { add('비중', (Math.round(v / tot * 1000) / 10).toLocaleString('ko-KR') + '%'); } if (mx >= 0 && T.v[mx] > v) { var p = parts(T.dates[mx]); add('최고점보다', vSH(v - T.v[mx]), 'down', p.y % 100 + '년 ' + p.m + '월'); }
-    var g = el('div', 'stG'); C.slice(0, 4).forEach(function (z) { var c = el('div', 'stG1'); c.appendChild(el('span', 'k', z[0])); c.appendChild(el('b', hid() ? '' : z[2], z[1])); if (z[3]) { c.appendChild(el('small', '', z[3])); } g.appendChild(c); }); if (C.length) { L.appendChild(g); }
-    L.style.setProperty('--rh', '40px'); var rows = T.idx.filter(function (k) { return k !== T.live; }).map(function (k) { var q = T.idx[T.idx.indexOf(k) - 1], d = q === undefined ? null : T.v[k] - T.v[q]; return { k: k, d: d }; }).filter(function (x) { return x.d !== 0; }).reverse(), used = g.offsetHeight, room = Math.max(0, Math.floor((L.clientHeight - used) / 40)); /* 바뀐 때만 */
+    var g = el('div', 'stG'); C.slice(0, 4).forEach(function (z) { var c = el('div', 'stG1'); c.appendChild(el('span', 'k', z[0])); c.appendChild(el('b', hid() ? '' : z[2], z[1])); if (z[3]) { c.appendChild(el('small', '', z[3])); } g.appendChild(c); }); return C.length ? g : null;
+  }
+  function stRecBtn() { var go = navBtn('기록하기', 'save', 'stRec', function () { var n = ST.a; closeCharts(); goInput(n); }); go.setAttribute('aria-label', nmOf(ST.a) + ' 기록하기'); $('stBtns').appendChild(go); }
+  function stOne(T, P, L) {
+    var last = T.idx[T.idx.length - 1], g = stFacts(T, P); if (g) { L.appendChild(g); }
+    L.style.setProperty('--rh', '40px'); var rows = T.idx.filter(function (k) { return k !== T.live; }).map(function (k) { var q = T.idx[T.idx.indexOf(k) - 1], d = q === undefined ? null : T.v[k] - T.v[q]; return { k: k, d: d }; }).filter(function (x) { return x.d !== 0; }).reverse(), used = g ? g.offsetHeight : 0, room = Math.max(0, Math.floor((L.clientHeight - used) / 40)); /* 바뀐 때만 */
     rows.slice(0, room).forEach(function (x) { var b = el('button', 'stR his'), day = T.dates[x.k]; b.type = 'button'; b.appendChild(el('span', 'nm', dnear(day))); b.appendChild(el('span', 'dl ' + (x.d === null || hid() ? '' : cls(x.d)), x.d === null ? '첫 기록' : vSH(x.d))); b.appendChild(el('b', 'am', vF(T.v[x.k]))); if (x.k === P.i) { b.classList.add('on'); } b.onclick = function () { ST.d = x.k === last ? '' : day; buzz(6); draw('go'); }; L.appendChild(b); }); L.style.setProperty('--rh', '40px');
-    if (on && nextPick() >= 0) { var go = navBtn('기록하기', 'save', 'stRec', function () { var n = ST.a; closeCharts(); goInput(n); }); go.setAttribute('aria-label', nmOf(ST.a) + ' 기록하기'); $('stBtns').appendChild(go); }
+    if (active(stAsset(ST.a), D.today) && nextPick() >= 0) { stRecBtn(); }
   }
   function stGoalRow(T) { /* 앞날 맨 위 줄: 목표에 닿는 때 */
     var b = $('stGoal'); if (!b) { return; } b.textContent = ''; var gl = goalNow(), t = futTot() ? '순자산에서 보여요' : gl === null ? '정하기' : T.S.net >= gl ? '이뤘어요' : T.hit === null ? '30년 넘게' : futYm(T.hit); b.appendChild(el('span', 'futK', gl === null ? '목표' : '목표 ' + vH(gl))); b.appendChild(el('b', 'futV', t)); b.appendChild(chevIcon()); b.setAttribute('aria-label', '목표 ' + (gl === null ? '정하기' : vH(gl) + ', ' + t + '. 누르면 고쳐요'));

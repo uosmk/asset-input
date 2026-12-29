@@ -192,7 +192,7 @@
     if (i < 0 && homeK !== homeList().length - 1) { var m = h.m; quietHome(-1); HA.m = m; HA.go = null; HA.end = false; HA.k = k; haPaint(true); return; } /* 앞날은 지금 있는 자산으로. 끝난 자산 줄은 빼요 */
     if (i >= 0 && i !== homeK) { quietHome(i); }
   }
-  function haLast() { plReset(); plHome(); var T = HA.T; haGo(T.S.live ? T.ah[0] : T.last, 0); if (haBack) { var b = haBack; haBack = null; haRange(b, true); } }
+  function haLast() { if (PL) { plLet(); plHome(); } var T = HA.T; haGo(T.S.live ? T.ah[0] : T.last, 0); if (haBack) { var b = haBack; haBack = null; haRange(b, true); } }
   function haHint() { /* 처음 한 번만: 종이가 살짝 밀렸다 돌아와 끌 수 있다는 걸 보여요 */
     if (PL || FD.p > 0 || haHint.on || calm() || pref('asset.hSeen', '') === '1') { return; } haHint.on = true;
     setTimeout(function () { haHint.on = false; if (FD.p > 0 || fdMoving() || !HA || HA.go !== null || HA.g || mode !== 'home' || chartsOpen || popKind || document.hidden) { return; } prefSet('asset.hSeen', '1'); var h = HA; h.show = true; h.go = h.m; h.v = -560 / h.px; h.z = 0.7; h.om = 9; haKick(); }, 1200);
@@ -234,16 +234,16 @@
       if (fdMove(e)) { return; }
       if (pin && HA) { var q = e.pointerId === pin.a.id ? pin.a : e.pointerId === pin.b.id ? pin.b : null; if (!q) { return; } q.x = e.clientX; q.y = e.clientY; var T0 = HA.T, r0 = pin.d / Math.max(24, Math.hypot(pin.a.x - pin.b.x, pin.a.y - pin.b.y)), c0 = (pin.w[0] + pin.w[1]) / 2, h0 = Math.max(31 * futMs, (pin.w[1] - pin.w[0]) / 2 * r0); swAt = Date.now(); haSet(Math.max(T0.t0, c0 - h0), Math.min(T0.t1, c0 + h0), false); return; } /* 두 손가락: 벌리면 짧은 기간, 오므리면 긴 기간 */
       if (!st || e.pointerId !== st.id || !HA) { return; } st.lx = e.clientX; st.ly = e.clientY; if (holdD) { st = null; HA.g = null; return; } var dx = e.clientX - st.x, dy = e.clientY - st.y;
-      if (!st.on) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { fdGrab(e, st.y + (dy > 0 ? 10 : -10)); st = null; return; } if (Math.abs(dx) <= 10 || FD.p > 0) { return; } if (plOn()) { if (!st.sp) { st = null; return; } if (!st.pg) { st.pg = plDown(plData(), st.x); swAt = Date.now(); } if (st.pg && plMove(st.pg, e.clientX)) { plHomeSet(false); } return; } st.on = true; st.bx = st.x + (dx > 0 ? 10 : -10); HA.go = null; HA.g = true; st.m = HA.m; swAt = Date.now(); }
+      if (plOn() && PLC.h && PLC.h.on) { swAt = Date.now(); st = null; return; } if (!st.on) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { fdGrab(e, st.y + (dy > 0 ? 10 : -10)); st = null; return; } if (Math.abs(dx) <= 10 || FD.p > 0) { return; } if (plOn()) { swAt = Date.now(); st = null; return; } st.on = true; st.bx = st.x + (dx > 0 ? 10 : -10); HA.go = null; HA.g = true; st.m = HA.m; swAt = Date.now(); }
       st.v.push([e.timeStamp, e.clientX]); while (st.v.length > 2 && e.timeStamp - st.v[0][0] > 90) { st.v.shift(); }
       var lm = haLim(), m = st.m - dir() * (e.clientX - st.bx) / HA.px, c1 = Math.max(lm[0], Math.min(lm[1], m)), ov = (m - c1) * HA.px, w = HA.f > 0.5 ? 60 : HA.W; HA.m = c1 + (ov < 0 ? -1 : 1) * Math.abs(ov) * w * 0.55 / (w + 0.55 * Math.abs(ov)) / HA.px; haKick();
     });
     var end = function (e, cancel) {
       if (fdUp(e, cancel)) { return; }
       if (pin && (e.pointerId === pin.a.id || e.pointerId === pin.b.id)) { pin = null; swAt = Date.now(); if (HA) { HA.g = null; if (haR === 'own' && haOwn) { haSet(haOwn[0], haOwn[1], true); } } return; }
-      if (!st || e.pointerId !== st.id) { return; } var q = st; st = null; if (!HA) { return; } HA.g = null; if (q.pg) { swAt = Date.now(); PS.go = ''; plHomeSet(); return; }
+      if (!st || e.pointerId !== st.id) { return; } var q = st; st = null; if (!HA) { return; } HA.g = null;
       if (q.on) { swAt = Date.now(); var f = q.v[0], dt = e.timeStamp - f[0], v = !cancel && dt > 8 && dt < 220 ? dir() * (e.clientX - f[1]) / dt * 1000 : 0, T = HA.T; haGo(haStop(T, Math.max(T.t0, Math.min(T.t1, HA.m - v * 0.499 / HA.px))), -v / HA.px); return; }
-      if (q.sp && FD.p === 0 && !cancel && Math.abs(e.clientX - q.x) <= 10 && Math.abs(e.clientY - q.y) <= 10) { buzz(6); if (plOn()) { plTap(plData(), e.clientX); plHomeSet(); return; } var X = e.clientX - sp.getBoundingClientRect().left - haMx() + HA.x(HA.m), ev = null; if (haOnGoal(X, e.clientY - sp.getBoundingClientRect().top)) { haGoal(); return; } (HA.ev || []).forEach(function (o) { if (X > o.x0 - 14 && X < o.x1 + 14 && o.ev.length > 1) { ev = o.ev.filter(function (z) { return z.t > HA.m + 1; })[0] || o.ev[0]; } }); /* 모인 점은 누를 때마다 다음 일로 */
+      if (q.sp && FD.p === 0 && !cancel && Math.abs(e.clientX - q.x) <= 10 && Math.abs(e.clientY - q.y) <= 10) { buzz(6); if (plOn()) { return; } var X = e.clientX - sp.getBoundingClientRect().left - haMx() + HA.x(HA.m), ev = null; if (haOnGoal(X, e.clientY - sp.getBoundingClientRect().top)) { haGoal(); return; } (HA.ev || []).forEach(function (o) { if (X > o.x0 - 14 && X < o.x1 + 14 && o.ev.length > 1) { ev = o.ev.filter(function (z) { return z.t > HA.m + 1; })[0] || o.ev[0]; } }); /* 모인 점은 누를 때마다 다음 일로 */
         haGo(ev ? HA.T.t.indexOf(ev.t) : haStop(HA.T, HA.m + (X - HA.x(HA.m)) / HA.px), 0); }
     };
     window.addEventListener('pointerup', function (e) { end(e, false); }); window.addEventListener('pointercancel', function (e) { end(e, true); });

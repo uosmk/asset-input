@@ -39,6 +39,7 @@
     ST.a = typeof asset === 'string' ? asset : ''; ST.via = false; ST.fd = typeof from === 'string' ? from : ''; ST.d = typeof to === 'string' ? to : ''; ST.tab = 'chg'; ST.vw = null; futReset(); if (ST.r === 'fut' || ST.r === 'own') { ST.r = '12'; } if (from) { ST.r = 'all'; ST.k = 'line'; }
     if (ST.d && !from && recList().length && recList().pop().date === ST.d && !(HA && HA.T.S.live)) { ST.d = ''; } /* 맨 끝 기록에서 들어오면 '지금': 조금 뒤 시세가 와도 오늘을 따라가요 */
     if (!ST.d && wantAt && recList().length && wantAt !== homeList()[homeList().length - 1].date) { ST.d = wantAt; } /* 지난 날을 보던 홈에서 들어오면 그날 */
+    if (PL) { PS.fut = false; if (PS.r === 'own' && !from) { PS.r = pref('asset.plR', '12'); } if (from) { PS.r = 'own'; PS.a = from; PS.b = ST.d || recList().pop().date; ST.d = ST.fd = ''; } }
     stBack = document.activeElement || null; chartsOpen = true; unshut('charts'); $('app').setAttribute('aria-hidden', 'true'); guardLater(); $('chartClose').focus();
     if (trend) { draw('in'); return; }
     stBlank('불러오는 중');
@@ -56,7 +57,7 @@
     var back = stBack; stBack = null; if (back && back.isConnected !== false && typeof back.focus === 'function' && back !== document.body) { try { back.focus(); return; } catch (x) {} } $('chartBtn').focus();
   }
   function stGo(name) { /* 통계 → 자산 하나 */ ST.a = name; ST.via = true; if (ST.r === 'fut') { ST.r = '12'; } buzz(8); guardLater(); stSlide('F'); draw('in'); $('whatK').focus(); }
-  function stUp() { /* 뒤로 한 겹: 자산 하나 → 통계 → 온 곳 */ if (PL && PS.o && !ST.a) { PS.o = ''; guardLater(); draw('open'); return; } if (ST.a && ST.via) { ST.a = ''; ST.via = false; guardLater(); stSlide('B'); draw('in'); return; } closeCharts(); }
+  function stUp() { /* 뒤로 한 겹: 자산 하나 → 통계 → 온 곳 */ if (plUp()) { return; } if (ST.a && ST.via) { ST.a = ''; ST.via = false; guardLater(); stSlide('B'); draw('in'); return; } closeCharts(); }
   function stSlide(d) { var c = $('charts'); c.removeAttribute('data-sw'); if (calm() || document.hidden) { return; } void c.offsetWidth; c.setAttribute('data-sw', d); setTimeout(function () { c.removeAttribute('data-sw'); }, 340); }
   function stAsset(n) { return allA().filter(function (a) { return a.name === n; })[0] || null; }
 
@@ -212,7 +213,7 @@
     });
     [].forEach.call($('rng').children, function (b) { b.onclick = function () { var r = b.dataset.r; if (ST.r === r) { return; } var f = stFut(); ST.r = r; ST.fd = ''; ST.hold = 0; if (f || r === 'fut') { ST.d = ''; futReset(); } if (r !== 'fut') { prefSet('asset.range', r); } buzz(8); draw('r'); }; });
     [].forEach.call($('stKind').children, function (b) { b.onclick = function () { var k = b.dataset.k; if (stKind() === k) { return; } ST.k = k; ST.vw = null; prefSet('asset.stK', k); if (k === 'coin') { ST.tab = 'mix'; } buzz(8); draw('k'); }; });
-    $('stNow').onclick = function () { plReset(); ST.d = ''; ST.fd = ''; buzz(6); draw('r'); }; $('chartClose').onclick = stUp; $('chartBtn').onclick = function () { openCharts(''); }; $('whatK').onclick = function () { if (ST.a) { openWhat(); } else { openStDates(); } };
+    $('stNow').onclick = function () { ST.d = ''; ST.fd = ''; buzz(6); draw('r'); }; $('chartClose').onclick = stUp; $('chartBtn').onclick = function () { openCharts(''); }; $('whatK').onclick = function () { if (ST.a) { openWhat(); } else { openStDates(); } };
     document.addEventListener('keydown', function (e) { if (chartsOpen && !popKind && !goalOpen && !dsOpen && e.key === 'Escape') { stUp(); } });
     if (window.ResizeObserver) { var was = ''; new ResizeObserver(function () { var n = $('charts').clientWidth + 'x' + $('charts').clientHeight; if (chartsOpen && trend && n !== was) { was = n; ST.vw = null; draw(); } }).observe($('charts')); }
   })();

@@ -12,7 +12,7 @@
   }
   function picText(ctx, t, x, y, font, color, align) { ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || 'left'; ctx.fillText(t, x, y); }
   function makePic() {
-    var svg = $('plot').querySelector('svg');
+    var one = PL && !PS.fut && $('plS'), svg = (one || $('plot')).querySelector('svg');
     if (!svg || !window.XMLSerializer || !document.createElement('canvas').getContext) { return Promise.reject(new Error('none')); }
     var vb = (svg.getAttribute('viewBox') || '').split(/\s+/).map(Number), W = vb[2] || svg.clientWidth, H = vb[3] || svg.clientHeight;
     var cl = svg.cloneNode(true); picInline(svg, cl);
@@ -20,7 +20,7 @@
     cl.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); cl.setAttribute('width', W); cl.setAttribute('height', H);
     var xml = new XMLSerializer().serializeToString(cl);
     var ink = getComputedStyle($('hV')).color, mute = getComputedStyle($('hS')).color, bg = getComputedStyle($('charts')).backgroundColor; if (!bg || /rgba(.*,s*0)/.test(bg)) { bg = '#ffffff'; }
-    var items = [].slice.call($('mix').querySelectorAll('.stR')).slice(0, 14);
+    var items = [].slice.call((one || $('mix')).querySelectorAll('.stR, .plA1')).slice(0, 14);
     var P = 20, HERO = 92, LI = 24, FOOT = 34, sc = 2, CW = W + P * 2, CH = P + HERO + H + 10 + items.length * LI + FOOT;
     var FF = (getComputedStyle(document.body).fontFamily || '') || '"Pretendard Variable", system-ui, sans-serif'; // 화면에 쓰는 글꼴 그대로
     return new Promise(function (res, rej) {
@@ -79,7 +79,7 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Tab') { document.documentElement.removeAttribute('data-touch'); } }, true);
   /* 화면 31 더보기: 가끔 쓰는 일은 여기 한곳에 */
   $('chartMore').onclick = function () {
-    if (!trend || !ST.T) { return; }
+    if (!trend || !ST.T) { return; } if (PL && !PS.fut) { plMore(); return; }
     popOpen('more', '더보기', function (body) {
       var L = el('div', 'mg1'), add = function (t, v, fn) { var b = el('button', 'mi', ''); b.type = 'button'; b.appendChild(el('span', 'mt', t)); if (v) { b.appendChild(el('span', 'miV', v)); } b.onclick = function () { fn(b); }; L.appendChild(b); };
       var P = stPos(ST.T), d = P.i === ST.T.live ? '' : ST.T.dates[P.i], oi = d && optAt(d) ? optIndex(d) : -1;

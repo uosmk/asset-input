@@ -11,7 +11,7 @@
   function hasShare() { return !!D && allA().some(function (a) { return a.ratio < 1 || a.excl > 0 || (a.ratioDate && a.ratio2 < 1); }); } /* 모두 내 것이면 두 숫자가 같아서 고를 필요가 없어요 */
   function ntMake(box) {
     box.classList.add('nts'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', '큰 숫자 고르기');
-    [[true, '총합'], [false, '순자산']].forEach(function (z) { var b = el('button', '', z[1]); b.type = 'button'; b.dataset.t = z[0] ? 'tot' : 'net'; b.onclick = function () { ntSet(z[0]); }; box.appendChild(b); }); ntBox.push(box); return box;
+    [[true, '총합'], [false, '순자산']].forEach(function (z) { var b = el('button', '', z[1]); b.type = 'button'; b.dataset.t = z[0] ? 'tot' : 'net'; b.onclick = function () { if (PL && balTot === z[0] && (chartsOpen || mode === 'home')) { ntFlip(); return; } ntSet(z[0]); }; box.appendChild(b); }); ntBox.push(box); return box;
   }
   function ntPaint() {
     var one = !!D && !hasShare(); ntBox.forEach(function (x) { x.classList.toggle('solo', one); [].forEach.call(x.children, function (b) { var on = (b.dataset.t === 'tot') === balTot || one && b.dataset.t === 'net'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.hidden = one && b.dataset.t === 'tot'; }); });
