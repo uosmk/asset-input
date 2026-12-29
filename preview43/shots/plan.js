@@ -5,3 +5,6 @@
   });
   ['why', 'mix', 'goal'].forEach(function (k) { S['s2' + k] = { q: 'go=charts&plan=2', w0: 1700, st: ['.plF[data-k="' + k + '"] .plFh', 800] }; });
 })();
+(function () { var S = window.SC, o = ['#hFold', 900]; /* 손가락: @선택자|x0|x1|y (0~1) */
+  [1, 2, 3].forEach(function (p) { S['d' + p] = { q: 'plan=' + p, w0: 1900, st: o.concat([p === 3 ? '@#plH .plG0|0.44|0.3|0.6' : '@#plH .plG0|0.4|0.72|0.6', 700]) }; S['t' + p] = { q: 'plan=' + p, w0: 1900, st: o.concat(['@#plH .plG0|0.5|0.5|0.6', 700]) }; S['sd' + p] = { q: 'go=charts&plan=' + p, w0: 1700, st: [p === 1 ? '@.plYr.on .plYc|0.2|0.6|0.6' : p === 3 ? '@#plS .plG0|0.44|0.3|0.6' : '@#plS .plG0|0.4|0.72|0.6', 700] }; S['st' + p] = { q: 'go=charts&plan=' + p, w0: 1700, st: [p === 1 ? '@.plYr.on .plYc|0.2|0.2|0.6' : '@#plS .plG0|0.5|0.5|0.6', 700] }; });
+})();

@@ -2022,10 +2022,10 @@ to{stroke-dashoffset: 0}
 #plH[hidden]{display: none}
 .plG0 svg{display: block;overflow: visible}
 .plG0{touch-action: pan-y}
-#charts #plS{flex: 1 1 0;min-height: 0;display: flex;flex-direction: column;margin-top: var(--s1);overflow: hidden}
+#charts #plS{flex: 1 1 0;min-height: 0;display: flex;flex-direction: column;margin: var(--s1) calc(-1 * var(--s2)) 0;padding: 0 var(--s2);overflow: hidden}
 #plS > .plG0{flex: none;margin: 0 calc(-1 * var(--s2));overflow: clip;cursor: grab}
-.plR{display: flex;gap: 0;height: 40px;margin: 0 var(--s2) 0 6px}
-#plS > .plR{flex: none;margin: 0 0 0 -10px}
+.plR{display: flex;gap: 0;height: 40px;margin: 0 var(--s2)}
+#plS > .plR{flex: none;margin: 0}
 .plR button{position: relative;z-index: 0;min-width: 48px;height: 40px;padding: 0 10px;border: 0;background: transparent;color: var(--mute);font: inherit;font-size: 14px;font-weight: var(--w4)}
 .plR button::before{content: "";position: absolute;z-index: -1;inset: 6px 0;border-radius: 9px;background: transparent}
 .plR button::after{content: "";position: absolute;inset: -4px 0}
@@ -2038,12 +2038,10 @@ to{stroke-dashoffset: 0}
 :is(#plH,#plS) .plT{font-size: 12px;font-weight: var(--w4);fill: var(--mute)}
 :is(#plH,#plS) :is(.plT.yr,.plT.on){fill: var(--ink);font-weight: var(--w3)}
 :is(#plH,#plS) .plV{font-size: 13px;font-weight: var(--w3);fill: var(--ink)}
-.plB{fill: var(--c-past);opacity: .24}
-.plB.in{opacity: .55}
-.plB.end{opacity: 1}
-.plB.est{fill: var(--c-next);opacity: .3}
-.plB.est.in{opacity: .6}
-.plB.est.end{opacity: 1}
+.plB{--f: var(--c-past);fill: color-mix(in srgb,var(--f) 24%,var(--paper))}
+.plB.est{--f: var(--c-next)}
+.plB.in{fill: color-mix(in srgb,var(--f) 55%,var(--paper))}
+.plB.end{fill: var(--f)}
 .plL{fill: none;stroke: var(--c-past);stroke-width: 3;stroke-linecap: round;stroke-linejoin: round}
 .plL.off{opacity: .22}
 .plL.est{stroke: var(--c-next);stroke-dasharray: .1 6.5}
@@ -2073,14 +2071,14 @@ to{stroke-dashoffset: 0}
 .plLg.two{justify-content: space-between}
 .plK{display: inline-flex;align-items: center;gap: 6px}
 .plK i{width: 10px;height: 10px;border-radius: 3px;background: var(--c-past)}
-.plK.dep i{opacity: .5}
+.plK.dep i{background: color-mix(in srgb,var(--c-past) 50%,var(--paper))}
 .plK.win i{background: var(--plus)}
 .plK.lose i{background: var(--minus)}
 .plK b{color: var(--ink);font-weight: var(--w3);font-variant-numeric: tabular-nums}
 .plK.win b{color: var(--plus)}
 .plK.lose b{color: var(--minus)}
-.dep{background: color-mix(in srgb,var(--c-past) 50%,var(--paper))}
-.win{background: var(--plus)}
+i.dep{background: color-mix(in srgb,var(--c-past) 50%,var(--paper))}
+i.win{background: var(--plus)}
 i.lose{background: var(--minus)}
 .plLs{flex: 1 1 0;min-height: 0;overflow: hidden}
 .plLs.all{max-height: 64dvh;overflow-y: auto}
@@ -2139,8 +2137,9 @@ i.lose{background: var(--minus)}
 .plSt.sum .am{font-size: 16px}
 .plTr{position: relative;height: 100%}
 .plTr i{position: absolute;top: calc(50% - 7px);height: 14px;border-radius: 3px}
-.plTr .tot{background: var(--c-past)}
-.plTr .tot.est{background: var(--c-next)}
+.plTr .tot{background: linear-gradient(90deg,transparent,var(--c-past) 28px)}
+.plTr .cn{top: 50%;width: 1px;height: 100%;margin-left: -.5px;border-radius: 0;background: var(--mute);opacity: .35}
+.plTr .tot.est{background: linear-gradient(90deg,transparent,var(--c-next) 28px)}
 @media (prefers-reduced-motion: no-preference){.plF{transition: height .36s var(--spring)}
 .plFb{animation: fadeIn .25s ease-out}
 .plR button,.plFh,.plA1,.plSt{transition: transform .35s var(--spring),color .2s}

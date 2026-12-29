@@ -7,6 +7,7 @@
     var d = win.document;
     for (var st of steps) {
       if (typeof st === 'number') { await wait(st); continue; }
+      if (st[0] === '@') { var pq = st.slice(1).split('|'), pn = d.querySelector(pq[0]), pr = pn.getBoundingClientRect(), pe = function (t, f, n) { n.dispatchEvent(new win.PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 7, isPrimary: true, pointerType: 'touch', clientX: pr.left + pr.width * f, clientY: pr.top + pr.height * Number(pq[3]) })); }, p0 = Number(pq[1]), p1 = Number(pq[2]), tn = d.elementFromPoint(pr.left + pr.width * p0, pr.top + pr.height * Number(pq[3])) || pn; pe('pointerdown', p0, tn); if (p0 !== p1) { for (var pi = 1; pi <= 12; pi++) { pe('pointermove', p0 + (p1 - p0) * pi / 12, tn); await wait(30); } } pe('pointerup', p1, tn); continue; }
       if (st[0] === '!') { var ky = st.slice(1).split('|'), kn = d.querySelector(ky[0]); for (var kq = 0; kn && kq < Number(ky[2] || 1); kq++) { kn.focus(); kn.dispatchEvent(new win.KeyboardEvent('keydown', { key: ky[1], bubbles: true, cancelable: true })); await wait(90); } continue; }
       var parts = String(st).split('=>'), sel = parts[0].trim(), n = null, i;
       for (i = 0; i < 40; i++) {
